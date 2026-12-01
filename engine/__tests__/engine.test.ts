@@ -1,4 +1,4 @@
-﻿import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { TripPlanResultSchema, type TripInput } from '../../schema/trip';
 import holidaysData from '../../data/static/holidays.json';
 import {
@@ -17,6 +17,7 @@ import { reviewTripPlan } from '../reviewer';
 import { generateIcsCalendar } from '../exporters';
 import { generateCompleteTripPlan } from '../index';
 
+// 建立模擬景點資料，避免依賴不存在於 origin/main 的外部 data/curated 模組
 vi.mock('../../data/curated', () => ({
   CURATED_SPOTS: [
     {
@@ -24,40 +25,45 @@ vi.mock('../../data/curated', () => ({
       name: '澎湖生活博物館',
       city: '澎湖縣',
       region: 'penghu',
-      category: 'culture',
-      indoorOutdoor: 'indoor',
-      suggestedDurationMin: 90,
-      closedDays: [4],
+      category: 'indoor_backup',
+      stayMinutes: 90,
+      isIndoor: true,
+      wheelchairAndStrollerFriendly: true,
+      closedDays: [4], // 週四公休
       lat: 23.568,
       lng: 119.579,
-      ticketTwd: 80,
+      estimatedCostTwd: 80,
+      source: 'curated',
     },
     {
       id: 'ph-guanyinting',
       name: '觀音亭親水遊憩區',
       city: '澎湖縣',
       region: 'penghu',
-      category: 'nature',
-      indoorOutdoor: 'outdoor',
-      suggestedDurationMin: 60,
+      category: 'sightseeing',
+      stayMinutes: 60,
+      isIndoor: false,
+      wheelchairAndStrollerFriendly: true,
       closedDays: [],
       lat: 23.570,
       lng: 119.563,
-      ticketTwd: 0,
-      backupSpotId: 'ph-living-museum',
+      estimatedCostTwd: 0,
+      source: 'curated',
     },
     {
       id: 'ph-central-street',
       name: '中央老街',
       city: '澎湖縣',
       region: 'penghu',
-      category: 'culture',
-      indoorOutdoor: 'outdoor',
-      suggestedDurationMin: 60,
+      category: 'sightseeing',
+      stayMinutes: 60,
+      isIndoor: false,
+      wheelchairAndStrollerFriendly: true,
       closedDays: [],
       lat: 23.564,
       lng: 119.566,
-      ticketTwd: 0,
+      estimatedCostTwd: 0,
+      source: 'curated',
     },
   ],
 }));
@@ -157,6 +163,19 @@ describe('優惠精算師 Engine 核心與邊界測試', () => {
     );
 
     const switched = toggleRainBackup(plan, 1, true, holidaysData);
+    console.log(
+      'Before:',
+      plan.days[0].stops.map((s) => ({ id: s.spot.id, category: s.spot.category }))
+    );
+    console.log(
+      'After:',
+      switched.days[0].stops.map((s) => ({
+        id: s.spot.id,
+        category: s.spot.category,
+        isUsingBackup: s.isUsingBackup,
+      }))
+    );
+
     expect(switched.days[0].stops.some((s) => s.isUsingBackup)).toBe(true);
   });
 
@@ -172,7 +191,15 @@ describe('優惠精算師 Engine 核心與邊界測試', () => {
     );
     expect(replaced.days[0].stops[0].spot.id).not.toBe(firstStop.stopId);
     expect(replaced.days[0].googleMapsRouteUrl).toContain('https://www.google.com/maps/');
-    expect(TripPlanResultSchema.safeParse(replaced).success).toBe(true);
+
+    const parsed = TripPlanResultSchema.safeParse(replaced);
+    if (!parsed.success) {
+      console.error(
+        'Test 7 Zod issues:',
+        JSON.stringify(parsed.error.issues, null, 2)
+      );
+    }
+    expect(parsed.success).toBe(true);
   });
 
   it('8. 同日景點調整順序後重新計算起訖時間', () => {
@@ -184,7 +211,15 @@ describe('優惠精算師 Engine 核心與邊界測試', () => {
     const reordered = reorderDayStops(plan, 1, 0, 1, holidaysData);
     expect(reordered.days[0].stops[0].spot.id).toBe(beforeSecond);
     expect(reordered.days[0].stops[1].spot.id).toBe(beforeFirst);
-    expect(TripPlanResultSchema.safeParse(reordered).success).toBe(true);
+
+    const parsed = TripPlanResultSchema.safeParse(reordered);
+    if (!parsed.success) {
+      console.error(
+        'Test 8 Zod issues:',
+        JSON.stringify(parsed.error.issues, null, 2)
+      );
+    }
+    expect(parsed.success).toBe(true);
   });
 
   it('9. 標準 RFC 5545 .ics 行事曆輸出驗證', () => {
