@@ -1,0 +1,53 @@
+{
+  "hsr": {
+    "earlyBird": [
+      { "discount": 0.65, "advanceDaysMin": 28, "advanceDaysMax": 28 },
+      { "discount": 0.80, "advanceDaysMin": 8, "advanceDaysMax": 27 },
+      { "discount": 0.90, "advanceDaysMin": 5, "advanceDaysMax": 7 }
+    ],
+    "collegeStudentDiscounts": [0.5, 0.75, 0.88],
+    "seniorDiscount": 0.5,
+    "disabledDiscount": 0.5,
+    "disabledCompanionDiscount": 0.5,
+    "childDiscount": 0.5
+  },
+  "tra": {
+    "seniorDiscount": 0.5,
+    "disabledDiscount": 0.5,
+    "disabledCompanionDiscount": 0.5,
+    "childDiscount": 0.5,
+    "taiwanPassTraPriceTwd": 2500
+  },
+  "tpassMonthlyPrices": {
+    "north": 1200,
+    "central": 699,
+    "south": 999,
+    "east": 399
+  },
+  "offshore": {
+    "residentAirDiscount": 0.7,
+    "residentFerryDiscount": 0.5,
+    "returnFlightTaxFreeRate": 0.05,
+    "airChildDiscount": 0.75,
+    "airSeniorDiscount": 0.5,
+    "ferryChildDiscount": 0.5,
+    "ferrySeniorDiscount": 0.5,
+    "ferryInfantInsuranceRate": 0.1
+  },
+  "lodging": {
+    "weekendMultiplier": 1.4,
+    "holidayMultiplier": 1.8,
+    "basePricePerRoom": {
+      "budget": 1600,
+      "standard": 3000,
+      "premium": 6000,
+      "none": 0
+    }
+  },
+  "localTransport": {
+    "rentalCarPerDayTwd": 2000,
+    "scooterPerDayTwd": 450,
+    "taiwanTouristShuttleDayPassTwd": 250,
+    "youbikePerDayTwd": 60
+  }
+}
