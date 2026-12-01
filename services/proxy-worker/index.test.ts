@@ -1,0 +1,308 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  AIR_KV_TTL_SECONDS,
+  createWorkerHandler,
+  MARINE_KV_TTL_SECONDS,
+  RAIL_LIVE_KV_TTL_SECONDS,
+  TDX_TOKEN_KV_KEY,
+  TDX_TOKEN_TTL_SECONDS,
+  WEATHER_KV_TTL_SECONDS,
+} from './index';
+import {
+  evaluateSeaRiskLevel,
+  parseCwaWaveHeightMeters,
+  parseCwaWindBeaufort,
+} from './sea-risk';
+import type { KVNamespace, KVNamespacePutOptions, ProxyWorkerEnv } from './types';
+
+function createMockKv(): {
+  kv: KVNamespace;
+  store: Map<string, { value: string; options?: KVNamespacePutOptions }>;
+} {
+  const store = new Map<string, { value: string; options?: KVNamespacePutOptions }>();
+  const kv: KVNamespace = {
+    async get(key: string, type?: 'text' | 'json') {
+      const entry = store.get(key);
+      if (!entry) return null;
+      if (type === 'json') {
+        return JSON.parse(entry.value);
+      }
+      return entry.value;
+    },
+    async put(key: string, value: string, options?: KVNamespacePutOptions) {
+      store.set(key, { value, options });
+    },
+    async delete(key: string) {
+      store.delete(key);
+    },
+  };
+  return { kv, store };
+}
+
+function createTestEnv(kv: KVNamespace): ProxyWorkerEnv {
+  return {
+    CACHE_KV: kv,
+    TDX_CLIENT_ID: 'secret-client-id',
+    TDX_CLIENT_SECRET: 'secret-client-value',
+    CWA_API_KEY: 'secret-cwa-key',
+    ALLOWED_ORIGINS: 'https://taiwan-trip-planner.github.io,https://aaaaron-pro.github.io',
+  };
+}
+
+describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
+  it('stores TDX OAuth token in KV (4h TTL) and reuses it across fresh worker instances without calling TDX auth again', async () => {
+    const { kv, store } = createMockKv();
+    const env = createTestEnv(kv);
+
+    let tokenCalls = 0;
+    let marineCalls = 0;
+
+    const mockFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/openid-connect/token')) {
+        tokenCalls += 1;
+        return new Response(
+          JSON.stringify({ access_token: 'kv-token-abc', expires_in: 86400 }),
+          { status: 200 }
+        );
+      }
+      if (url.includes('/Shipping/')) {
+        marineCalls += 1;
+        return new Response(JSON.stringify([{ RouteName: '東港-小琉球' }]), {
+          status: 200,
+        });
+      }
+      return new Response(JSON.stringify([]), { status: 200 });
+    });
+
+    // Instance 1: cold KV -> fetches token (TTL 14400) + marine (TTL 900)
+    const worker1 = createWorkerHandler(mockFetch as unknown as typeof fetch);
+    const res1 = await worker1.fetch(
+      new Request('https://worker.example/api/marine?region=xiaoliuqiu', {
+        headers: { Origin: 'https://taiwan-trip-planner.github.io' },
+      }),
+      env
+    );
+    expect(res1.status).toBe(200);
+    expect(tokenCalls).toBe(1);
+    expect(marineCalls).toBe(1);
+    expect(store.get(TDX_TOKEN_KV_KEY)?.options?.expirationTtl).toBe(
+      TDX_TOKEN_TTL_SECONDS
+    );
+    expect(store.get('tdx:marine:xiaoliuqiu')?.options?.expirationTtl).toBe(
+      MARINE_KV_TTL_SECONDS
+    );
+
+    // Instance 2 (brand new worker instance, zero shared memory):
+    // 1) Same marine key hits KV without calling TDX marine OR TDX token
+    const worker2 = createWorkerHandler(mockFetch as unknown as typeof fetch);
+    const res2 = await worker2.fetch(
+      new Request('https://worker.example/api/marine?region=xiaoliuqiu', {
+        headers: { Origin: 'https://taiwan-trip-planner.github.io' },
+      }),
+      env
+    );
+    expect(res2.status).toBe(200);
+    const body2 = (await res2.json()) as { source: string };
+    expect(body2.source).toBe('cache');
+    expect(tokenCalls).toBe(1);
+    expect(marineCalls).toBe(1);
+
+    // 2) Different endpoint (/api/air) still reuses KV token without re-authenticating
+    const resAir = await worker2.fetch(
+      new Request('https://worker.example/api/air?airport=MZG', {
+        headers: { Origin: 'https://taiwan-trip-planner.github.io' },
+      }),
+      env
+    );
+    expect(resAir.status).toBe(200);
+    expect(tokenCalls).toBe(1);
+    expect(store.get('tdx:air:MZG')?.options?.expirationTtl).toBe(AIR_KV_TTL_SECONDS);
+
+    // 3) Rail live caches for 10 minutes (600s) and reuses KV token
+    const resRail = await worker2.fetch(
+      new Request('https://worker.example/api/rail-live?mode=hsr&station=1000', {
+        headers: { Origin: 'https://taiwan-trip-planner.github.io' },
+      }),
+      env
+    );
+    expect(resRail.status).toBe(200);
+    expect(tokenCalls).toBe(1);
+    expect(store.get('tdx:rail:hsr:1000')?.options?.expirationTtl).toBe(
+      RAIL_LIVE_KV_TTL_SECONDS
+    );
+  });
+
+  it('integrates CWA weather/tide/wave into SeaRiskLevel and caches for 3 hours', async () => {
+    const { kv, store } = createMockKv();
+    const env = createTestEnv(kv);
+    let cwaCalls = 0;
+
+    const mockFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      cwaCalls += 1;
+      if (url.includes('F-C0032-001')) {
+        return new Response(
+          JSON.stringify({
+            records: {
+              location: [
+                {
+                  locationName: '澎湖縣',
+                  weatherElement: [
+                    { elementName: 'Wx', time: [{ parameter: { parameterName: '多雲時陰' } }] },
+                    { elementName: 'MinT', time: [{ parameter: { parameterName: '19' } }] },
+                    { elementName: 'MaxT', time: [{ parameter: { parameterName: '24' } }] },
+                    { elementName: 'PoP', time: [{ parameter: { parameterName: '30' } }] },
+                  ],
+                },
+              ],
+            },
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes('F-A0021-001')) {
+        return new Response(
+          JSON.stringify({
+            records: {
+              TideForecasts: [
+                {
+                  Location: {
+                    LocationName: '澎湖縣馬公',
+                    TimePeriods: {
+                      Daily: [
+                        {
+                          Time: [{ Tide: '滿潮', DateTime: '2026-12-01T10:30:00+08:00' }],
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes('F-A0020-001')) {
+        return new Response(
+          JSON.stringify({
+            records: {
+              location: [
+                {
+                  locationName: '澎湖海面',
+                  weatherElement: [
+                    { elementName: 'WaveHeight', time: [{ parameter: { parameterName: '1.8公尺' } }] },
+                    { elementName: 'WindSpeed', time: [{ parameter: { parameterName: '6至7級' } }] },
+                  ],
+                },
+              ],
+            },
+          }),
+          { status: 200 }
+        );
+      }
+      return new Response('{}', { status: 404 });
+    });
+
+    const worker = createWorkerHandler(mockFetch as unknown as typeof fetch);
+    const res1 = await worker.fetch(
+      new Request('https://worker.example/api/weather?region=penghu', {
+        headers: { Origin: 'https://aaaaron-pro.github.io' },
+      }),
+      env
+    );
+    expect(res1.status).toBe(200);
+    const data1 = (await res1.json()) as {
+      source: string;
+      seaRisk: { level: string; waveHeightM?: number };
+      tideSummary?: string;
+    };
+    expect(data1.source).toBe('cwa_live');
+    expect(data1.seaRisk.level).toBe('amber');
+    expect(data1.seaRisk.waveHeightM).toBe(1.8);
+    expect(data1.tideSummary).toContain('滿潮');
+    expect(cwaCalls).toBe(3);
+    expect(store.get('cwa:weather:penghu')?.options?.expirationTtl).toBe(
+      WEATHER_KV_TTL_SECONDS
+    );
+
+    // Second request hits KV cache; zero upstream CWA calls
+    const res2 = await worker.fetch(
+      new Request('https://worker.example/api/weather?region=penghu', {
+        headers: { Origin: 'https://aaaaron-pro.github.io' },
+      }),
+      env
+    );
+    const data2 = (await res2.json()) as { source: string };
+    expect(data2.source).toBe('cache');
+    expect(cwaCalls).toBe(3);
+  });
+
+  it('enforces route-specific SeaRiskLevel thresholds and CWA wave parsers', () => {
+    expect(parseCwaWaveHeightMeters('1至1.8公尺')).toBe(1.8);
+    expect(parseCwaWindBeaufort('6至7級')).toBe(7);
+
+    // Xiaoliuqiu is stricter than Matsu at 1.9m
+    expect(
+      evaluateSeaRiskLevel({ region: 'xiaoliuqiu', waveHeightM: 1.9, windBeaufort: 5 })
+        .level
+    ).toBe('amber');
+    expect(
+      evaluateSeaRiskLevel({ region: 'xiaoliuqiu', waveHeightM: 2.1, windBeaufort: 5 })
+        .level
+    ).toBe('red');
+    expect(
+      evaluateSeaRiskLevel({ region: 'matsu', waveHeightM: 1.7, windBeaufort: 5 }).level
+    ).toBe('green');
+    expect(
+      evaluateSeaRiskLevel({ region: 'penghu', waveHeightM: 1.0, isPortClosed: true })
+        .level
+    ).toBe('red');
+  });
+
+  it('enforces strict GitHub Pages CORS and hides secrets in errors', async () => {
+    const { kv } = createMockKv();
+    const env = createTestEnv(kv);
+
+    const failingFetch = vi.fn(async () => {
+      throw new Error(`leak check ${env.TDX_CLIENT_SECRET} ${env.CWA_API_KEY}`);
+    });
+    const worker = createWorkerHandler(failingFetch as unknown as typeof fetch);
+
+    // Disallowed origin -> 403 without wildcard
+    const forbiddenRes = await worker.fetch(
+      new Request('https://worker.example/api/health', {
+        headers: { Origin: 'https://evil.example.com' },
+      }),
+      env
+    );
+    expect(forbiddenRes.status).toBe(403);
+    expect(forbiddenRes.headers.get('Access-Control-Allow-Origin')).toBeNull();
+
+    // Allowed origin preflight -> 204
+    const preflightRes = await worker.fetch(
+      new Request('https://worker.example/api/weather?region=penghu', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://taiwan-trip-planner.github.io' },
+      }),
+      env
+    );
+    expect(preflightRes.status).toBe(204);
+    expect(preflightRes.headers.get('Access-Control-Allow-Origin')).toBe(
+      'https://taiwan-trip-planner.github.io'
+    );
+
+    // Upstream failure must not leak secret keys
+    const errRes = await worker.fetch(
+      new Request('https://worker.example/api/marine?region=penghu', {
+        headers: { Origin: 'https://taiwan-trip-planner.github.io' },
+      }),
+      env
+    );
+    expect(errRes.status).toBe(502);
+    const errText = await errRes.text();
+    expect(errText).not.toContain(env.TDX_CLIENT_SECRET);
+    expect(errText).not.toContain(env.CWA_API_KEY);
+  });
+});

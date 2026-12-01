@@ -1,0 +1,135 @@
+{
+  "version": "2026-12-01",
+  "currency": "TWD",
+  "taiwanPass": {
+    "description": "Taiwan PASS 整合高鐵／台鐵、捷運與台灣好行套票，適合跨縣市多日自由行。",
+    "plans": [
+      {
+        "id": "taiwan-pass-hsr-classic",
+        "name": "Taiwan PASS 高鐵經典版",
+        "priceTwd": 2500,
+        "includedTransport": ["hsr", "taiwan_tourist_shuttle", "youbike"],
+        "eligibleRegions": ["taipei", "tainan", "hualien_taitung", "other_tw"],
+        "notes": "含高鐵三日周遊券、四大都會區捷運及台灣好行精選路線兌換額度。"
+      },
+      {
+        "id": "taiwan-pass-tra-east",
+        "name": "Taiwan PASS 台鐵經典版（花東振興適用）",
+        "priceTwd": 2800,
+        "includedTransport": ["tra", "taiwan_tourist_shuttle"],
+        "eligibleRegions": ["hualien_taitung", "taipei", "tainan", "other_tw"],
+        "notes": "含台鐵五日周遊券（含部分自強號劃位額度）與台灣好行接駁優惠。"
+      }
+    ]
+  },
+  "tpass": {
+    "description": "TPASS 行政院通勤月票（30 日內無限次搭乘指定區域台鐵、捷運、公車與台灣好行）。",
+    "regions": {
+      "north": {
+        "name": "基北北桃 1200 都會通",
+        "monthlyPriceTwd": 1200,
+        "coveredModes": ["tra", "taiwan_tourist_shuttle", "youbike"],
+        "coveredCities": ["台北市", "新北市", "基隆市", "桃園市"],
+        "singleTripOffsetEstimateTwd": 260,
+        "notes": "已持有北區月票者，台北—基隆區間台鐵、雙北公車與 YouBike 前 30 分鐘可直接折抵。"
+      },
+      "central": {
+        "name": "中彰投苗通勤月票",
+        "monthlyPriceTwd": 999,
+        "coveredModes": ["tra", "taiwan_tourist_shuttle", "youbike"],
+        "coveredCities": ["台中市", "彰化縣", "南投縣", "苗栗縣"],
+        "singleTripOffsetEstimateTwd": 220,
+        "notes": "涵蓋區內台鐵通勤路段及中部台灣好行路線。"
+      },
+      "south": {
+        "name": "南高屏 999 通勤月票",
+        "monthlyPriceTwd": 999,
+        "coveredModes": ["tra", "taiwan_tourist_shuttle", "youbike"],
+        "coveredCities": ["台南市", "高雄市", "屏東縣"],
+        "singleTripOffsetEstimateTwd": 240,
+        "notes": "台南、高雄、屏東市區公車、台鐵及台南好行路線可享月票折抵（不含離島民營船票）。"
+      },
+      "east": {
+        "name": "花蓮／台東通勤月票",
+        "monthlyPriceTwd": 399,
+        "coveredModes": ["tra", "taiwan_tourist_shuttle"],
+        "coveredCities": ["花蓮縣", "台東縣"],
+        "singleTripOffsetEstimateTwd": 180,
+        "notes": "適用於區內台鐵非對號／指定區間及台灣好行縱谷／海岸線。"
+      },
+      "none": {
+        "name": "未持有 TPASS",
+        "monthlyPriceTwd": 0,
+        "coveredModes": [],
+        "coveredCities": [],
+        "singleTripOffsetEstimateTwd": 0,
+        "notes": "改依單程票價與電子票證優惠計算。"
+      }
+    }
+  },
+  "domesticTravelSubsidy": {
+    "description": "可配置之國旅補助與平假日價差規則骨架，供精算引擎動態開關。",
+    "configurableRules": {
+      "weekdayLodgingSubsidy": {
+        "enabled": true,
+        "subsidyPerRoomPerNightTwd": 1000,
+        "eligibleWeekdays": [0, 1, 2, 3, 4],
+        "eligibleRegions": ["hualien_taitung", "penghu", "kinmen", "matsu", "green_island", "orchid_island"],
+        "requiresNonHoliday": true,
+        "notes": "平日（週日至週四非國定假日）入住合法旅宿每房每晚最高補助額度，可依觀光署最新檔期調整。"
+      },
+      "taiwanTouristShuttleHalfPrice": {
+        "enabled": true,
+        "discountRate": 0.5,
+        "paymentMethod": "electronic_ticket",
+        "notes": "持悠遊卡／一卡通搭乘台灣好行指定路線享半價優惠。"
+      },
+      "offshoreAirTaxExemption": {
+        "enabled": true,
+        "exemptRegions": ["penghu", "kinmen", "matsu", "green_island", "orchid_island"],
+        "taxSavedRate": 0.05,
+        "notes": "離島居民或離島回程航段依規定免徵 5% 營業稅。"
+      },
+      "weekdayLodgingSurgeMultiplier": {
+        "weekday": 1.0,
+        "fridayAndSunday": 1.25,
+        "saturdayAndHoliday": 1.45,
+        "notes": "週末與連假旅宿旺日加價倍率，精算引擎可據此計算 weekdayShiftSavingHint。"
+      }
+    }
+  },
+  "statutoryDiscounts": {
+    "senior65Plus": {
+      "railRate": 0.5,
+      "domesticAirRate": 0.5,
+      "ferryRate": 0.5,
+      "publicMuseumRate": 0.0,
+      "notes": "年滿 65 歲長輩雙鐵、國內航線與離島船票皆享 5 折，持地方敬老卡可再享市區公車點數折抵。"
+    },
+    "collegeStudent": {
+      "hsrSelectedTrainRate": 0.5,
+      "hsrPeakTrainRate": 0.75,
+      "museumStudentRate": 0.5,
+      "notes": "大專院校生憑學生證可搶高鐵指定車次 5 折／75 折優惠。"
+    },
+    "child3To12": {
+      "railRate": 0.5,
+      "domesticAirRate": 0.75,
+      "ferryRate": 0.5,
+      "notes": "3 至 12 歲兒童雙鐵與船票半價、國內線機票 75 折。"
+    },
+    "infantUnder3": {
+      "railRate": 0.0,
+      "domesticAirRate": 0.0,
+      "ferryInsuranceFlatTwd": 60,
+      "notes": "未滿 3 歲嬰兒不佔位雙鐵與國內線免費，離島客輪僅收保險清潔費。"
+    },
+    "disabledWithCompanion": {
+      "railRate": 0.5,
+      "domesticAirRate": 0.5,
+      "ferryRate": 0.5,
+      "companionCount": 1,
+      "notes": "身心障礙者及必要陪伴者 1 人同享雙鐵、國內線與船班半價。"
+    }
+  }
+}

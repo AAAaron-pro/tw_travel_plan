@@ -1,0 +1,271 @@
+{
+  "updatedAt": "2026-12-01T00:00:00Z",
+  "disclaimer": "離島民營船班常受東北季風、潮汐或假日人潮影響機動加班或停航，出發前 2 小時請務必點選 sourceUrl 確認最新開航公告。",
+  "routes": [
+    {
+      "routeId": "donggang-xiaoliuqiu-joint",
+      "region": "xiaoliuqiu",
+      "operator": "東琉線交通客船聯營處（公營／民營聯營）",
+      "from": "屏東東港碼頭",
+      "to": "小琉球白沙尾觀光港",
+      "estimatedMinutes": 25,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.dongliu.com.tw/",
+      "faresTwd": {
+        "adultRoundTrip": 450,
+        "adultOneWay": 250,
+        "halfRoundTrip": 225,
+        "halfOneWay": 125,
+        "infantInsuranceRoundTrip": 60,
+        "residentRoundTrip": 120
+      },
+      "schedules": [
+        { "departureTime": "07:00", "arrivalTime": "07:25", "days": "daily" },
+        { "departureTime": "08:00", "arrivalTime": "08:25", "days": "daily" },
+        { "departureTime": "09:00", "arrivalTime": "09:25", "days": "daily" },
+        { "departureTime": "10:45", "arrivalTime": "11:10", "days": "daily" },
+        { "departureTime": "12:36", "arrivalTime": "13:01", "days": "daily" },
+        { "departureTime": "14:00", "arrivalTime": "14:25", "days": "daily" },
+        { "departureTime": "15:36", "arrivalTime": "16:01", "days": "daily" },
+        { "departureTime": "17:00", "arrivalTime": "17:25", "days": "daily" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "07:40", "arrivalTime": "08:05", "days": "daily" },
+        { "departureTime": "09:00", "arrivalTime": "09:25", "days": "daily" },
+        { "departureTime": "10:30", "arrivalTime": "10:55", "days": "daily" },
+        { "departureTime": "12:00", "arrivalTime": "12:25", "days": "daily" },
+        { "departureTime": "14:00", "arrivalTime": "14:25", "days": "daily" },
+        { "departureTime": "15:00", "arrivalTime": "15:25", "days": "daily" },
+        { "departureTime": "16:30", "arrivalTime": "16:55", "days": "daily" },
+        { "departureTime": "17:30", "arrivalTime": "17:55", "days": "daily" }
+      ],
+      "notes": "連假與週末人潮多時約每 15 至 20 分鐘機動加開；泰富與藍白航運亦於同碼頭發船。"
+    },
+    {
+      "routeId": "yanpu-dafu-xiaoliuqiu",
+      "region": "xiaoliuqiu",
+      "operator": "大福琉球航運（鹽琉線）",
+      "from": "屏東新園鹽埔漁港",
+      "to": "小琉球大福漁港",
+      "estimatedMinutes": 25,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.dafuliuqiu.com/",
+      "faresTwd": {
+        "adultRoundTrip": 410,
+        "adultOneWay": 230,
+        "halfRoundTrip": 210,
+        "halfOneWay": 115,
+        "infantInsuranceRoundTrip": 60,
+        "residentRoundTrip": 120
+      },
+      "schedules": [
+        { "departureTime": "07:50", "arrivalTime": "08:15", "days": "daily" },
+        { "departureTime": "09:30", "arrivalTime": "09:55", "days": "daily" },
+        { "departureTime": "11:00", "arrivalTime": "11:25", "days": "daily" },
+        { "departureTime": "13:30", "arrivalTime": "13:55", "days": "daily" },
+        { "departureTime": "15:30", "arrivalTime": "15:55", "days": "daily" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "08:40", "arrivalTime": "09:05", "days": "daily" },
+        { "departureTime": "10:20", "arrivalTime": "10:45", "days": "daily" },
+        { "departureTime": "12:10", "arrivalTime": "12:35", "days": "daily" },
+        { "departureTime": "14:30", "arrivalTime": "14:55", "days": "daily" },
+        { "departureTime": "16:40", "arrivalTime": "17:05", "days": "daily" }
+      ],
+      "notes": "碼頭旁停車位較東港充裕，開車族連假可改搭鹽琉線避開東港排隊。"
+    },
+    {
+      "routeId": "fugang-green-island",
+      "region": "green_island",
+      "operator": "凱旋／天王星／綠島之星客輪（富岡—綠島線）",
+      "from": "台東富岡漁港",
+      "to": "綠島南寮漁港",
+      "estimatedMinutes": 50,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.motcmpb.gov.tw/",
+      "faresTwd": {
+        "adultRoundTrip": 1120,
+        "adultOneWay": 560,
+        "halfRoundTrip": 560,
+        "halfOneWay": 280,
+        "infantInsuranceRoundTrip": 120,
+        "residentRoundTrip": 560
+      },
+      "schedules": [
+        { "departureTime": "07:30", "arrivalTime": "08:20", "days": "daily" },
+        { "departureTime": "09:30", "arrivalTime": "10:20", "days": "daily" },
+        { "departureTime": "11:30", "arrivalTime": "12:20", "days": "seasonal_peak" },
+        { "departureTime": "13:30", "arrivalTime": "14:20", "days": "daily" },
+        { "departureTime": "15:30", "arrivalTime": "16:20", "days": "daily" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "08:30", "arrivalTime": "09:20", "days": "daily" },
+        { "departureTime": "10:30", "arrivalTime": "11:20", "days": "daily" },
+        { "departureTime": "12:30", "arrivalTime": "13:20", "days": "seasonal_peak" },
+        { "departureTime": "14:30", "arrivalTime": "15:20", "days": "daily" },
+        { "departureTime": "16:30", "arrivalTime": "17:20", "days": "daily" }
+      ],
+      "notes": "東北季風期間冬季僅保留固定早午班次，建議提前 40 分鐘到港報到並自備暈船藥。"
+    },
+    {
+      "routeId": "fugang-orchid-island",
+      "region": "orchid_island",
+      "operator": "綠島之星／金星客輪（富岡—蘭嶼線）",
+      "from": "台東富岡漁港",
+      "to": "蘭嶼開元港",
+      "estimatedMinutes": 140,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.motcmpb.gov.tw/",
+      "faresTwd": {
+        "adultRoundTrip": 2300,
+        "adultOneWay": 1200,
+        "halfRoundTrip": 1150,
+        "halfOneWay": 600,
+        "infantInsuranceRoundTrip": 240,
+        "residentRoundTrip": 1150
+      },
+      "schedules": [
+        { "departureTime": "07:30", "arrivalTime": "09:50", "days": "daily" },
+        { "departureTime": "13:00", "arrivalTime": "15:20", "days": "seasonal_peak" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "10:00", "arrivalTime": "12:20", "days": "daily" },
+        { "departureTime": "15:30", "arrivalTime": "17:50", "days": "seasonal_peak" }
+      ],
+      "notes": "秋冬東北季風常造成富岡—蘭嶼停航，規劃冬季行程建議優先搭配台東豐年機場小飛機或保留本島雨備。"
+    },
+    {
+      "routeId": "houbihu-orchid-island",
+      "region": "orchid_island",
+      "operator": "恆星／綠島之星（後壁湖—蘭嶼線）",
+      "from": "屏東墾丁後壁湖漁港",
+      "to": "蘭嶼開元港",
+      "estimatedMinutes": 135,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.motcmpb.gov.tw/",
+      "faresTwd": {
+        "adultRoundTrip": 2300,
+        "adultOneWay": 1200,
+        "halfRoundTrip": 1150,
+        "halfOneWay": 600,
+        "infantInsuranceRoundTrip": 240,
+        "residentRoundTrip": 1150
+      },
+      "schedules": [
+        { "departureTime": "07:30", "arrivalTime": "09:45", "days": "mar_to_oct" },
+        { "departureTime": "13:00", "arrivalTime": "15:15", "days": "mar_to_oct" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "10:00", "arrivalTime": "12:15", "days": "mar_to_oct" },
+        { "departureTime": "15:30", "arrivalTime": "17:45", "days": "mar_to_oct" }
+      ],
+      "notes": "後壁湖航線主要於每年 3 月中至 10 月初行駛，冬季通常休航。"
+    },
+    {
+      "routeId": "budai-magong-penghu",
+      "region": "penghu",
+      "operator": "凱旋／滿天星／太吉之星／雲豹藍鵲輪（布袋—馬公）",
+      "from": "嘉義布袋商港",
+      "to": "澎湖馬公港",
+      "estimatedMinutes": 80,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.penghu.gov.tw/",
+      "faresTwd": {
+        "adultRoundTrip": 1950,
+        "adultOneWay": 1000,
+        "halfRoundTrip": 975,
+        "halfOneWay": 500,
+        "infantInsuranceRoundTrip": 200,
+        "residentRoundTrip": 975
+      },
+      "schedules": [
+        { "departureTime": "09:30", "arrivalTime": "10:50", "days": "apr_to_oct" },
+        { "departureTime": "10:00", "arrivalTime": "11:20", "days": "apr_to_oct" },
+        { "departureTime": "10:30", "arrivalTime": "11:50", "days": "apr_to_oct" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "15:30", "arrivalTime": "16:50", "days": "apr_to_oct" },
+        { "departureTime": "16:30", "arrivalTime": "17:50", "days": "apr_to_oct" }
+      ],
+      "notes": "布袋—馬公快輪主要營運 4 至 10 月；11 月至隔年 3 月東北季風季改以國內線班機或高雄澎湖輪為主。"
+    },
+    {
+      "routeId": "kaohsiung-magong-penghu-wheel",
+      "region": "penghu",
+      "operator": "台灣航業澎湖輪（高雄—馬公）",
+      "from": "高雄港旅運碼頭",
+      "to": "澎湖馬公港",
+      "estimatedMinutes": 270,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.tnc-taiwan.com.tw/",
+      "faresTwd": {
+        "adultRoundTrip": 1548,
+        "adultOneWay": 860,
+        "halfRoundTrip": 774,
+        "halfOneWay": 430,
+        "infantInsuranceRoundTrip": 120,
+        "residentRoundTrip": 774
+      },
+      "schedules": [
+        { "departureTime": "09:00", "arrivalTime": "13:30", "days": "scheduled_day_trip" },
+        { "departureTime": "23:30", "arrivalTime": "06:00", "days": "scheduled_overnight" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "16:00", "arrivalTime": "20:30", "days": "scheduled_day_trip" }
+      ],
+      "notes": "澎湖輪耐浪度高，冬季仍維持部分航班並可托運汽機車；夜航臥鋪需另加價。"
+    },
+    {
+      "routeId": "magong-qimei-penghu",
+      "region": "penghu",
+      "operator": "澎湖縣車船處南海之星／民營南海快艇",
+      "from": "澎湖馬公南海遊客中心碼頭",
+      "to": "澎湖七美南滬港（經望安）",
+      "estimatedMinutes": 80,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.penghu.gov.tw/",
+      "faresTwd": {
+        "adultRoundTrip": 860,
+        "adultOneWay": 450,
+        "halfRoundTrip": 430,
+        "halfOneWay": 225,
+        "infantInsuranceRoundTrip": 100,
+        "residentRoundTrip": 430
+      },
+      "schedules": [
+        { "departureTime": "08:30", "arrivalTime": "09:50", "days": "daily" },
+        { "departureTime": "09:30", "arrivalTime": "10:50", "days": "daily" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "13:30", "arrivalTime": "14:50", "days": "daily" },
+        { "departureTime": "15:00", "arrivalTime": "16:20", "days": "daily" }
+      ],
+      "notes": "浪高達到黃燈（>= 1.5m）時建議改搭較穩定的公營南海之星，紅燈（>= 2.5m）改排馬公本島室內線。"
+    },
+    {
+      "routeId": "keelung-nangan-matsu",
+      "region": "matsu",
+      "operator": "新臺馬輪／臺馬之星（基隆—馬祖）",
+      "from": "基隆港西岸旅客碼頭",
+      "to": "馬祖南竿福澳港（先馬後東／先東後馬）",
+      "estimatedMinutes": 480,
+      "source": "ferry_fallback",
+      "sourceUrl": "https://www.shinhwa.com.tw/",
+      "faresTwd": {
+        "adultRoundTrip": 2000,
+        "adultOneWay": 1050,
+        "halfRoundTrip": 1000,
+        "halfOneWay": 525,
+        "infantInsuranceRoundTrip": 200,
+        "residentRoundTrip": 1000
+      },
+      "schedules": [
+        { "departureTime": "22:00", "arrivalTime": "06:30", "days": "odd_even_rotation" }
+      ],
+      "returnSchedules": [
+        { "departureTime": "09:30", "arrivalTime": "17:30", "days": "odd_even_rotation" }
+      ],
+      "notes": "每日上午 11:00 前公告當晚是否開航；若遇濃霧或東北季風停航，可改訂松山—南竿／北竿班機。"
+    }
+  ]
+}

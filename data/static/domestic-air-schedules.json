@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "source": "tdx_static",
+  "flights": [
+    {
+      "mode": "domestic_air",
+      "from": "台北松山機場 (TSA)",
+      "to": "澎湖機場 (MZG)",
+      "departureTime": "08:40",
+      "arrivalTime": "09:35",
+      "estimatedMinutes": 55,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 2450,
+      "discountNotes": ["定期航班 B78605（季班表骨架）"]
+    },
+    {
+      "mode": "domestic_air",
+      "from": "澎湖機場 (MZG)",
+      "to": "台北松山機場 (TSA)",
+      "departureTime": "16:10",
+      "arrivalTime": "17:05",
+      "estimatedMinutes": 55,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 2333,
+      "discountNotes": ["定期航班 B78616（季班表骨架，離島回程免徵營業稅）"]
+    },
+    {
+      "mode": "domestic_air",
+      "from": "高雄小港機場 (KHH)",
+      "to": "澎湖機場 (MZG)",
+      "departureTime": "09:10",
+      "arrivalTime": "09:50",
+      "estimatedMinutes": 40,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 1820,
+      "discountNotes": ["定期航班 AE335（季班表骨架）"]
+    },
+    {
+      "mode": "domestic_air",
+      "from": "台北松山機場 (TSA)",
+      "to": "金門機場 (KNH)",
+      "departureTime": "08:05",
+      "arrivalTime": "09:15",
+      "estimatedMinutes": 70,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 2650,
+      "discountNotes": ["定期航班 B78809（季班表骨架）"]
+    },
+    {
+      "mode": "domestic_air",
+      "from": "台北松山機場 (TSA)",
+      "to": "馬祖南竿機場 (LZN)",
+      "departureTime": "07:50",
+      "arrivalTime": "08:45",
+      "estimatedMinutes": 55,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 2380,
+      "discountNotes": ["定期航班 B78751（季班表骨架）"]
+    },
+    {
+      "mode": "domestic_air",
+      "from": "台東豐年機場 (TTT)",
+      "to": "綠島機場 (GNI)",
+      "departureTime": "09:05",
+      "arrivalTime": "09:20",
+      "estimatedMinutes": 15,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 1070,
+      "discountNotes": ["定期航班 DA7303（季班表骨架）"]
+    },
+    {
+      "mode": "domestic_air",
+      "from": "台東豐年機場 (TTT)",
+      "to": "蘭嶼機場 (KYD)",
+      "departureTime": "09:50",
+      "arrivalTime": "10:15",
+      "estimatedMinutes": 25,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 1440,
+      "discountNotes": ["定期航班 DA7505（季班表骨架）"]
+    }
+  ]
+}

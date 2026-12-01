@@ -1,0 +1,15 @@
+name = "tw-trip-proxy-worker"
+main = "index.ts"
+compatibility_date = "2025-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://taiwan-trip-planner.github.io,https://aaaaron-pro.github.io,https://taiwan-trip-plans.pages.dev"
+
+[[kv_namespaces]]
+binding = "CACHE_KV"
+id = "REPLACE_WITH_CLOUDFLARE_KV_NAMESPACE_ID"
+
+# Secrets (set via `wrangler secret put`, never commit values here):
+# - TDX_CLIENT_ID
+# - TDX_CLIENT_SECRET
+# - CWA_API_KEY
