@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🕷️ WebScraper Pro — 網路爬蟲工具</title>
+  <meta name="description" content="強大的網路爬蟲工具，支援靜態網頁抓取，並可輸出為精美的 Excel 檔案。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">🕷️</div>
+        <div class="logo-text">
+          <span class="logo-title">WebScraper Pro</span>
+          <span class="logo-sub">網路爬蟲工具</span>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-green">✅ 靜態網頁</span>
+        <span class="badge badge-blue">📊 Excel 輸出</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Left Panel: Config -->
+    <section class="panel panel-config" id="configPanel">
+      <div class="panel-header">
+        <h2 class="panel-title">⚙️ 爬蟲設定</h2>
+        <p class="panel-desc">設定目標網址與爬取選項</p>
+      </div>
+
+      <!-- URL Input -->
+      <div class="form-group" id="urlGroup">
+        <label class="form-label" for="urlInput">
+          🌐 目標網址 <span class="required">*</span>
+        </label>
+        <div class="url-input-wrap">
+          <input
+            type="url"
+            id="urlInput"
+            class="form-input"
+            placeholder="https://example.com"
+            autocomplete="off"
+          />
+          <button class="btn btn-preview" id="previewBtn" onclick="previewPage()">
+            <span class="btn-icon">🔍</span>
+            預覽
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick URL Examples -->
+      <div class="quick-urls">
+        <span class="quick-label">快速範例：</span>
+        <button class="quick-btn" onclick="setUrl('https://news.ycombinator.com')">Hacker News</button>
+        <button class="quick-btn" onclick="setUrl('https://books.toscrape.com')">Books</button>
+        <button class="quick-btn" onclick="setUrl('https://quotes.toscrape.com')">Quotes</button>
+      </div>
+
+      <!-- Options -->
+      <div class="options-grid">
+        <div class="form-group">
+          <label class="form-label" for="pagesInput">📄 抓取頁數</label>
+          <input type="number" id="pagesInput" class="form-input" value="1" min="1" max="50" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="delayInput">⏱ 延遲（秒）</label>
+          <input type="number" id="delayInput" class="form-input" value="1" min="0.5" max="10" step="0.5" />
+        </div>
+      </div>
+
+      <!-- Pagination Selector -->
+      <div class="form-group collapsible-group" id="advancedGroup">
+        <div class="collapsible-header" onclick="toggleAdvanced()">
+          <span>🔧 進階設定（CSS Selector）</span>
+          <span class="collapse-icon" id="collapseIcon">▼</span>
+        </div>
+        <div class="collapsible-body" id="advancedBody">
+          <div class="form-group" style="margin-top:12px">
+            <label class="form-label" for="paginationInput">
+              翻頁按鈕 Selector
+              <span class="form-hint">e.g. <code>a.next</code></span>
+            </label>
+            <input type="text" id="paginationInput" class="form-input" placeholder="a.next-page" />
+          </div>
+
+          <div class="selector-section">
+            <div class="selector-header">
+              <label class="form-label">自訂欄位 Selectors</label>
+              <button class="btn-add-selector" onclick="addSelector()">＋ 新增欄位</button>
+            </div>
+            <div id="selectorList" class="selector-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start Button -->
+      <button class="btn btn-start" id="startBtn" onclick="startScrape()">
+        <span class="start-icon">🚀</span>
+        <span>開始爬取</span>
+      </button>
+    </section>
+
+    <!-- Right Panel: Results -->
+    <section class="panel panel-results" id="resultsPanel">
+      <div class="panel-header">
+        <h2 class="panel-title">📊 爬取結果</h2>
+        <div class="result-actions" id="resultActions" style="display:none">
+          <button class="btn btn-download" id="downloadBtn" onclick="downloadExcel()">
+            <span>📥</span> 下載 Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Info Card -->
+      <div class="preview-card" id="previewCard" style="display:none">
+        <div class="preview-title" id="previewTitle"></div>
+        <div class="preview-url" id="previewUrl"></div>
+        <div class="preview-desc" id="previewDesc"></div>
+        <div class="element-counts" id="elementCounts"></div>
+        <div class="preview-sections">
+          <div class="preview-section" id="headingsSection">
+            <div class="section-title">📰 標題預覽</div>
+            <div id="headingsList"></div>
+          </div>
+          <div class="preview-section" id="linksSection">
+            <div class="section-title">🔗 連結預覽</div>
+            <div id="linksList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Area -->
+      <div class="progress-area" id="progressArea" style="display:none">
+        <div class="progress-status">
+          <div class="status-indicator" id="statusIndicator">
+            <div class="spinner"></div>
+          </div>
+          <div class="status-text" id="statusText">準備中...</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar" style="width:0%"></div>
+        </div>
+        <div class="progress-meta" id="progressMeta"></div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="table-wrap" id="tableWrap" style="display:none">
+        <div class="table-header">
+          <div class="table-title" id="tableTitle">資料預覽（最多 100 筆）</div>
+          <div class="table-count" id="tableCount"></div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="dataTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🕸️</div>
+        <div class="empty-title">尚未開始爬取</div>
+        <div class="empty-desc">輸入網址並點擊「預覽」查看網頁結構，<br/>或直接點擊「開始爬取」取得資料。</div>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-state" id="errorState" style="display:none">
+        <div class="error-icon">⚠️</div>
+        <div class="error-title">發生錯誤</div>
+        <div class="error-desc" id="errorDesc"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
