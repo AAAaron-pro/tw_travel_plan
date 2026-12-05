@@ -506,7 +506,7 @@ DAYS_PATTERNS = [
 GROUP_KEYWORDS: dict[str, str] = {
     "adult": r"大人|成人",
     "collegeStudent": r"大學生",
-    "child3To12": r"小朋友|小孩|兒童|孩子",
+    "child3To12": r"(?:[讀念上]?(?:國小|小學)的?)?(?:小朋友|小孩|兒童|孩子)|國小生|小學生",
     "infantUnder3": r"嬰兒|嬰幼兒|寶寶",
 }
 
@@ -676,6 +676,33 @@ def merge_rule_fields(model_data: dict[str, Any], rules: dict[str, Any]) -> dict
         else:
             merged[key] = value
     return merged
+
+
+# 模型會憑空補身分（主機實測「一個國小孩子」被多算一位大學生）：原文沒提到的身分一律不收
+IDENTITY_HINTS: dict[str, str] = {
+    "collegeStudent": r"大學|大專",
+    "senior65Plus": r"長輩|長者|老人|阿公|阿嬤|爺爺|奶奶|外公|外婆|敬老|6[5-9]\s*歲|[7-9]\d\s*歲",
+    "child3To12": r"小孩|小朋友|兒童|孩子|國小|小學|幼稚園|幼兒園|兒子|女兒",
+    "infantUnder3": r"嬰兒|嬰幼兒|寶寶|未滿\s*[3三]",
+    "disabled": r"身障|身心障礙|殘障|輪椅|愛心",
+    "disabledCompanion": r"陪伴|身障|身心障礙|殘障|輪椅|愛心",
+    "offshoreResidentCount": r"設籍|居民|在地人|澎湖人|金門人|馬祖人",
+}
+RAIN_HINT_RE = re.compile(r"雨|室內")
+
+
+def drop_ungrounded_guesses(data: dict[str, Any], text: str) -> dict[str, Any]:
+    text = unicodedata.normalize("NFKC", text)
+    grounded = dict(data)
+    group = grounded.get("group")
+    if isinstance(group, dict):
+        grounded["group"] = {
+            k: v for k, v in group.items()
+            if k not in IDENTITY_HINTS or re.search(IDENTITY_HINTS[k], text)
+        }
+    if not RAIN_HINT_RE.search(text):
+        grounded["avoidRainOutdoor"] = None
+    return grounded
 
 
 THINK_BLOCK_RE = re.compile(r"<think>.*?(</think>|$)", re.DOTALL)
@@ -850,7 +877,9 @@ def create_app(
             data = json.loads(raw_json)
             if not isinstance(data, dict):
                 raise ValueError("Ollama JSON must be an object")
-            data = merge_rule_fields(data, extract_rule_fields(req.text, date.today()))
+            data = drop_ungrounded_guesses(
+                merge_rule_fields(data, extract_rule_fields(req.text, date.today())), req.text
+            )
             try:
                 parsed = ParsedTripInput.model_validate(data)
             except ValidationError as exc:

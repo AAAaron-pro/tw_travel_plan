@@ -370,7 +370,7 @@ async def test_parse_input_normalizes_empty_senior_card_county_to_none(raw_count
     assert resp.json()["parsed"]["passes"]["seniorCardCounty"] is None
 
 
-async def post_parse_input(ollama_content: object) -> httpx.Response:
+async def post_parse_input(ollama_content: object, text: str = "台北兩個大人去玩三天") -> httpx.Response:
     async def handler(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
@@ -384,7 +384,7 @@ async def post_parse_input(ollama_content: object) -> httpx.Response:
         transport=httpx.ASGITransport(app=app),
         base_url="http://testserver",
     ) as client:
-        resp = await client.post("/api/parse-input", json={"text": "台北兩個大人去玩三天"})
+        resp = await client.post("/api/parse-input", json={"text": text})
 
     await mock_client.aclose()
     return resp
@@ -652,3 +652,36 @@ async def test_parse_input_fills_fields_the_model_missed():
     assert parsed["group"]["adult"] == 2
     assert parsed["days"] == 3
     assert "group" not in resp.json()["missingFields"]
+
+
+HOST_BUG_TEXT = "兩個大人帶一個國小孩子 12月20日從高雄出發去小琉球兩天 每人預算5000 想慢慢玩"
+
+
+def test_extract_rule_fields_reads_child_with_school_modifier():
+    assert extract_rule_fields(HOST_BUG_TEXT, RULE_TODAY)["group"] == {"adult": 2, "child3To12": 1}
+    assert extract_rule_fields("一個國小生跟一個大人", RULE_TODAY)["group"] == {"adult": 1, "child3To12": 1}
+
+
+@pytest.mark.asyncio
+async def test_parse_input_drops_identities_and_rain_flag_not_in_text():
+    # 主機實測：模型把「國小孩子」多算一位大學生，沒提到下雨也填 false
+    resp = await post_parse_input(
+        {"group": {"adult": 2, "collegeStudent": 1, "child3To12": 1}, "avoidRainOutdoor": False},
+        text=HOST_BUG_TEXT,
+    )
+
+    assert resp.status_code == 200
+    parsed = resp.json()["parsed"]
+    assert parsed["group"]["adult"] == 2
+    assert parsed["group"]["child3To12"] == 1
+    assert parsed["group"]["collegeStudent"] == 0
+    assert parsed["avoidRainOutdoor"] is None
+
+    # 原文有提到的身分照收
+    resp = await post_parse_input(
+        {"group": {"adult": 2, "senior65Plus": 1}, "avoidRainOutdoor": True},
+        text="兩個大人帶一位長輩去澎湖，下雨想待室內",
+    )
+    parsed = resp.json()["parsed"]
+    assert parsed["group"]["senior65Plus"] == 1
+    assert parsed["avoidRainOutdoor"] is True
