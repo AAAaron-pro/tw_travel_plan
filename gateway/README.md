@@ -25,3 +25,45 @@ CORS_ORIGINS="https://your-account.github.io,http://localhost:5173" \
 # 執行單元測試（以 httpx.MockTransport 模擬 127.0.0.1:11434）
 pytest gateway/test_main.py -v
 ```
+
+## 主機首次安裝（Windows，照順序做）
+
+以下指令都在主機的 PowerShell 執行。每裝完一個工具，**開一個新的 PowerShell 視窗**再往下做，新指令才找得到。
+
+1. **確認硬體**：`nvidia-smi` 有顯示 NVIDIA 顯示卡、顯示記憶體 6 GB 以上最理想；沒有獨立顯卡也能跑，但只能用 CPU，回應會慢很多（見第 6 步）。
+2. **安裝工具**：
+   ```powershell
+   winget install Git.Git Python.Python.3.12 Ollama.Ollama Cloudflare.cloudflared
+   ```
+3. **下載模型並試跑**（約 3.3 GB）：
+   ```powershell
+   ollama pull qwen3.5:4b
+   ollama run qwen3.5:4b "用一句話介紹澎湖"
+   ollama ps   # PROCESSOR 欄顯示 100% GPU 代表有用到顯示卡
+   ```
+   Ollama 預設只聽 `127.0.0.1:11434`，**不要**設定 `OLLAMA_HOST=0.0.0.0`，否則模型會直接暴露在網路上。
+4. **下載程式碼並安裝閘道依賴**：
+   ```powershell
+   git clone https://github.com/AAAaron-pro/tw_travel_plan.git
+   cd tw_travel_plan
+   py -m venv .venv
+   .\.venv\Scripts\pip install -r gateway\requirements.txt
+   ```
+   之後更新程式碼：`git pull`。
+5. **啟動閘道**（這個視窗要一直開著）：
+   ```powershell
+   $env:CORS_ORIGINS = "https://aaaaron-pro.github.io,http://localhost:5173"
+   .\.venv\Scripts\uvicorn gateway.main:app --host 127.0.0.1 --port 8000
+   ```
+6. **測試**（另開一個視窗）：
+   ```powershell
+   Invoke-RestMethod http://127.0.0.1:8000/health
+   Invoke-RestMethod http://127.0.0.1:8000/api/parse-input -Method Post -ContentType "application/json; charset=utf-8" -Body '{"text":"我們4個大人下個月從台北去澎湖玩3天"}'
+   ```
+   第二個指令若回 `504`（模型逾時），代表模型在這台跑太慢：先在第 5 步啟動前加 `$env:OLLAMA_TIMEOUT_SECONDS = "30"` 再試。
+7. **對外開放給前端**（另開一個視窗）：
+   ```powershell
+   cloudflared tunnel --url http://127.0.0.1:8000
+   ```
+   畫面會給一個 `https://xxx.trycloudflare.com` 網址，前端就連這個。這個網址每次重開都會變，只適合測試；要固定網址，需要在 Cloudflare 上有自己的網域並建立具名通道。
+8. **長時間開著**：Windows 電源設定改成「永不睡眠」。Ollama 開機會自己啟動，閘道（第 5 步）和 cloudflared（第 7 步）重開機後要再手動開。
