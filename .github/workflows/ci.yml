@@ -1,8 +1,8 @@
 name: PR Checks
 
 on:
+  # 不限目標分支：疊在其他功能分支上的 PR 也要跑檢查
   pull_request:
-    branches: [main]
 
 jobs:
   frontend-checks:
