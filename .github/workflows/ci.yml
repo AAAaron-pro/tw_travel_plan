@@ -31,7 +31,10 @@ jobs:
             feat/ui-*)          allowed='^(src/|data/curated/)' ;;
             feat/fare-engine-*) allowed='^(engine/|data/curated/)' ;;
             feat/route-intel-*) allowed='^(services/|data/)' ;;
-            *) echo "分支 $HEAD_REF 不在三個組員角色前綴內，略過目錄邊界檢查（架構師分支走 CODEOWNERS 審查）"; exit 0 ;;
+            feat/arch-*) echo "架構師分支，目錄邊界改由 CODEOWNERS 審查"; exit 0 ;;
+            *)
+              echo "::error::分支 $HEAD_REF 不符合命名規則，請改用 feat/ui-、feat/fare-engine-、feat/route-intel- 或 feat/arch- 開頭（例：feat/fare-engine-<主題>），CI 才知道要套哪個目錄邊界"
+              exit 1 ;;
           esac
           outside=$(git diff --name-only "FETCH_HEAD...HEAD" | grep -Ev "$allowed" || true)
           if [ -n "$outside" ]; then
