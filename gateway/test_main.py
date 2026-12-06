@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -17,7 +18,9 @@ from main import (  # noqa: E402
     SlidingWindowRateLimiter,
     clamp_summary,
     create_app,
+    extract_rule_fields,
     find_ungrounded_numbers,
+    merge_rule_fields,
     parse_cors_origins,
     validate_loopback_ollama_url,
 )
@@ -367,7 +370,7 @@ async def test_parse_input_normalizes_empty_senior_card_county_to_none(raw_count
     assert resp.json()["parsed"]["passes"]["seniorCardCounty"] is None
 
 
-async def post_parse_input(ollama_content: object) -> httpx.Response:
+async def post_parse_input(ollama_content: object, text: str = "台北兩個大人去玩三天") -> httpx.Response:
     async def handler(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
@@ -381,7 +384,7 @@ async def post_parse_input(ollama_content: object) -> httpx.Response:
         transport=httpx.ASGITransport(app=app),
         base_url="http://testserver",
     ) as client:
-        resp = await client.post("/api/parse-input", json={"text": "台北兩個大人去玩三天"})
+        resp = await client.post("/api/parse-input", json={"text": text})
 
     await mock_client.aclose()
     return resp
@@ -562,3 +565,123 @@ def test_python_enums_match_schema_trip_ts():
         assert list(typing.get_args(getattr(main, name))) == ts_enums[name], name
 
     assert set(main.ParsedIdentityCounts.model_fields) == set(ts_enums["IdentityKey"]) | {"offshoreResidentCount"}
+
+
+RULE_TODAY = date(2026, 12, 6)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "我們4個大人下個月從台北去澎湖玩3天",
+            {"origin": "taipei_keelung", "destination": "penghu", "days": 3, "group": {"adult": 4}},
+        ),
+        (
+            "兩個大人帶一個小孩從高雄出發去小琉球兩天一夜，想悠閒一點",
+            {"origin": "kaohsiung", "destination": "xiaoliuqiu", "days": 2,
+             "group": {"adult": 2, "child3To12": 1}, "pace": "relaxed"},
+        ),
+        (
+            "從新竹搭飛機去金門三天兩夜，2位大人，每人預算1萬5",
+            {"origin": "taoyuan_hsinchu_miaoli", "destination": "kinmen", "days": 3,
+             "group": {"adult": 2}, "preferredTransport": ["domestic_air"], "budgetPerPersonTwd": 15000},
+        ),
+        (
+            "屏東到蘭嶼，6天5夜，4個大人2個小朋友，租機車",
+            {"origin": "pingtung", "destination": "orchid_island", "days": 6,
+             "group": {"adult": 4, "child3To12": 2}, "preferredTransport": ["scooter"]},
+        ),
+        (
+            "宜蘭出發去臺北一日遊，一個大人，行程排滿一點",
+            {"origin": "yilan_hualien_taitung", "destination": "taipei", "days": 1,
+             "group": {"adult": 1}, "pace": "packed"},
+        ),
+    ],
+)
+def test_extract_rule_fields_reads_clear_phrases(text: str, expected: dict):
+    assert extract_rule_fields(text, RULE_TODAY) == expected
+
+
+def test_extract_rule_fields_skips_negated_transport_and_infers_date_year():
+    rules = extract_rule_fields("12月20日從台南去綠島五天，不想坐飛機，想搭船", RULE_TODAY)
+    assert rules["preferredTransport"] == ["ferry"]
+    assert rules["startDate"] == "2026-12-20"
+    # 已經過去的月日 → 明年
+    assert extract_rule_fields("3/1去澎湖", RULE_TODAY)["startDate"] == "2027-03-01"
+    assert extract_rule_fields("2027年2月30日去澎湖", RULE_TODAY).get("startDate") is None
+
+
+def test_extract_rule_fields_leaves_unclear_phrases_to_the_model():
+    # 兩個目的地、「下個月」、沒單位的小數字、「不要太緊湊」
+    rules = extract_rule_fields("下個月去澎湖再到金門，一個人預算3，不要太緊湊", RULE_TODAY)
+    assert "destination" not in rules
+    assert "startDate" not in rules
+    assert "budgetPerPersonTwd" not in rules
+    assert rules["pace"] == "relaxed"
+    # 「去台南到處吃」的台南不是出發地；「3天後」不是天數
+    rules = extract_rule_fields("3天後去台南到處吃", RULE_TODAY)
+    assert "origin" not in rules
+    assert "days" not in rules
+    assert rules["destination"] == "tainan"
+
+
+def test_merge_rule_fields_overrides_model_and_drops_invented_dates():
+    model = {
+        "origin": None,
+        "destination": "green_island",
+        "startDate": "2023-12-20",
+        "group": {"adult": 1, "senior65Plus": 1, "child3To12": None, "infantUnder3": "0"},
+        "lodgingTier": "standard",
+    }
+    rules = {"destination": "orchid_island", "group": {"adult": 4}}
+    merged = merge_rule_fields(model, rules)
+    assert merged["destination"] == "orchid_island"
+    assert merged["startDate"] is None
+    assert merged["group"] == {"adult": 4, "senior65Plus": 1}
+    assert merged["lodgingTier"] == "standard"
+
+
+@pytest.mark.asyncio
+async def test_parse_input_fills_fields_the_model_missed():
+    resp = await post_parse_input({"destination": "penghu", "days": 3, "group": None})
+
+    assert resp.status_code == 200
+    parsed = resp.json()["parsed"]
+    # post_parse_input 的原文是「台北兩個大人去玩三天」
+    assert parsed["group"]["adult"] == 2
+    assert parsed["days"] == 3
+    assert "group" not in resp.json()["missingFields"]
+
+
+HOST_BUG_TEXT = "兩個大人帶一個國小孩子 12月20日從高雄出發去小琉球兩天 每人預算5000 想慢慢玩"
+
+
+def test_extract_rule_fields_reads_child_with_school_modifier():
+    assert extract_rule_fields(HOST_BUG_TEXT, RULE_TODAY)["group"] == {"adult": 2, "child3To12": 1}
+    assert extract_rule_fields("一個國小生跟一個大人", RULE_TODAY)["group"] == {"adult": 1, "child3To12": 1}
+
+
+@pytest.mark.asyncio
+async def test_parse_input_drops_identities_and_rain_flag_not_in_text():
+    # 主機實測：模型把「國小孩子」多算一位大學生，沒提到下雨也填 false
+    resp = await post_parse_input(
+        {"group": {"adult": 2, "collegeStudent": 1, "child3To12": 1}, "avoidRainOutdoor": False},
+        text=HOST_BUG_TEXT,
+    )
+
+    assert resp.status_code == 200
+    parsed = resp.json()["parsed"]
+    assert parsed["group"]["adult"] == 2
+    assert parsed["group"]["child3To12"] == 1
+    assert parsed["group"]["collegeStudent"] == 0
+    assert parsed["avoidRainOutdoor"] is None
+
+    # 原文有提到的身分照收
+    resp = await post_parse_input(
+        {"group": {"adult": 2, "senior65Plus": 1}, "avoidRainOutdoor": True},
+        text="兩個大人帶一位長輩去澎湖，下雨想待室內",
+    )
+    parsed = resp.json()["parsed"]
+    assert parsed["group"]["senior65Plus"] == 1
+    assert parsed["avoidRainOutdoor"] is True
