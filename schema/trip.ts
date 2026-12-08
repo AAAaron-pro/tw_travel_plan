@@ -150,6 +150,70 @@ const HttpUrlSchema = z
   .url('須為有效的網址')
   .refine(isHttpOrHttpsUrl, '網址僅允許 http 或 https 協定');
 
+export const SpotTagSchema = z.enum([
+  'seafood',
+  'night_market',
+  'ocean_view',
+  'nature_walk',
+  'culture_history',
+  'paid_experience',
+  'indoor_ac',
+  'easy_walk',
+  'free_spot',
+]);
+export type SpotTag = z.infer<typeof SpotTagSchema>;
+
+export const PriceSourceSchema = z.enum([
+  'curated',
+  'official',
+  'estimated_by_category',
+  'google_price_level',
+  'web_search',
+  'user_input',
+]);
+export type PriceSource = z.infer<typeof PriceSourceSchema>;
+
+// 定義在 TripInputSchema 之前，因為 mustVisit 的外部景點要用它
+export const CuratedSpotSchema = z
+  .object({
+    id: z.string().min(1),
+    region: RegionCodeSchema,
+    name: z.string().min(1),
+    category: z.enum(['sightseeing', 'food', 'indoor_backup', 'lodging']),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    stayMinutes: z.number().int().min(1),
+    closedDays: z.array(z.number().int().min(0).max(6)),
+    isIndoor: z.boolean(),
+    wheelchairAndStrollerFriendly: z.boolean(),
+    estimatedCostTwd: z.number().int().min(0),
+    source: z.enum(['curated', 'tdx_v2', 'gov_open', 'osm', 'google_places', 'web_search', 'user_input']),
+    tips: z.string().min(1).optional(),
+    tags: z.array(SpotTagSchema).optional(),
+    // 沒填視為 'curated'
+    priceSource: PriceSourceSchema.optional(),
+    priceSourceUrl: HttpUrlSchema.optional(),
+    hoursVerified: z.boolean().optional(),
+    // Google 條款：長期只存 place_id，其他欄位不落地
+    googlePlaceId: z.string().min(1).optional(),
+  })
+  .superRefine((s, ctx) => {
+    if ((s.priceSource === 'official' || s.priceSource === 'web_search') && !s.priceSourceUrl) {
+      ctx.addIssue({
+        code: 'custom',
+        message: '價格來自官網或網路搜尋時須附上來源網址',
+        path: ['priceSourceUrl'],
+      });
+    }
+  });
+export type CuratedSpot = z.infer<typeof CuratedSpotSchema>;
+
+export const MustVisitRefSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('library'), spotId: z.string().min(1) }),
+  z.object({ kind: z.literal('external'), spot: CuratedSpotSchema }),
+]);
+export type MustVisitRef = z.infer<typeof MustVisitRefSchema>;
+
 export const TripInputSchema = z.object({
   origin: OriginRegionSchema,
   destination: RegionCodeSchema,
@@ -163,6 +227,8 @@ export const TripInputSchema = z.object({
   preferredTransport: z.array(TransportPreferenceSchema).min(1),
   pace: z.enum(['relaxed', 'balanced', 'packed']),
   avoidRainOutdoor: z.boolean().optional(),
+  mustVisit: z.array(MustVisitRefSchema).max(3).optional(),
+  preferredTags: z.array(SpotTagSchema).min(1).optional(),
 });
 export type TripInput = z.infer<typeof TripInputSchema>;
 
@@ -193,23 +259,6 @@ export const TransportLegSchema = z.object({
   seaRisk: SeaRiskInfoSchema.optional(),
 });
 export type TransportLeg = z.infer<typeof TransportLegSchema>;
-
-export const CuratedSpotSchema = z.object({
-  id: z.string().min(1),
-  region: RegionCodeSchema,
-  name: z.string().min(1),
-  category: z.enum(['sightseeing', 'food', 'indoor_backup', 'lodging']),
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-  stayMinutes: z.number().int().min(1),
-  closedDays: z.array(z.number().int().min(0).max(6)),
-  isIndoor: z.boolean(),
-  wheelchairAndStrollerFriendly: z.boolean(),
-  estimatedCostTwd: z.number().int().min(0),
-  source: z.enum(['curated', 'tdx_v2']),
-  tips: z.string().min(1).optional(),
-});
-export type CuratedSpot = z.infer<typeof CuratedSpotSchema>;
 
 export const DayStopSchema = z.object({
   stopId: z.string().min(1),
@@ -296,3 +345,71 @@ export const TripPlanResultSchema = z.object({
     .refine(isValidIsoDateTime, '時間戳記須為有效的 ISO-8601 日期時間'),
 });
 export type TripPlanResult = z.infer<typeof TripPlanResultSchema>;
+
+// ============================================================================
+// 3. Progressive Clarification & Budget Tradeoff (v4 plan)
+// ============================================================================
+
+const ClarificationOptionBase = {
+  optionId: z.string().min(1),
+  label: z.string().min(1),
+  description: z.string().min(1).optional(),
+};
+
+// 每個 fieldKey 綁定自己的 value 型別，選項值不會和欄位對不上
+const option = <K extends string, V extends z.ZodType>(fieldKey: K, value: V) =>
+  z.object({ ...ClarificationOptionBase, fieldKey: z.literal(fieldKey), value });
+
+export const ClarificationOptionSchema = z.discriminatedUnion('fieldKey', [
+  option('origin', OriginRegionSchema),
+  option('destination', RegionCodeSchema),
+  option('startDate', calendarDateSchema('出發日期格式須為 YYYY-MM-DD')),
+  option('days', TripInputSchema.shape.days),
+  option('group', IdentityCountsSchema),
+  option('budgetPerPersonTwd', TripInputSchema.shape.budgetPerPersonTwd),
+  option('lodgingTier', LodgingTierSchema),
+  option('preferredTransport', TripInputSchema.shape.preferredTransport),
+  option('pace', TripInputSchema.shape.pace),
+  option('preferredTags', z.array(SpotTagSchema).min(1)),
+  option('spotCost', z.object({ spotId: z.string().min(1), estimatedCostTwd: z.number().int().min(0) })),
+]);
+export type ClarificationOption = z.infer<typeof ClarificationOptionSchema>;
+
+export const ClarificationQuestionSchema = z.object({
+  questionId: z.string().min(1),
+  round: z.number().int().min(1).max(3),
+  kind: z.enum(['missing_core', 'spot_price_tier', 'style_preference']),
+  prompt: z.string().min(1).max(120),
+  multiSelect: z.boolean(),
+  targetSpotId: z.string().min(1).optional(),
+  options: z.array(ClarificationOptionSchema).min(2).max(5),
+});
+export type ClarificationQuestion = z.infer<typeof ClarificationQuestionSchema>;
+
+export const BudgetTradeoffOptionSchema = z.object({
+  optionId: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  projectedTotalTwd: z.number().int().min(0),
+  savedTotalTwd: z.number().int().min(0),
+  projectedPerIdentity: z.array(IdentityCostShareSchema).min(1),
+  fitsBudget: z.boolean(),
+  keptMustVisitIds: z.array(z.string().min(1)),
+  patch: z.object({
+    lodgingTier: LodgingTierSchema.optional(),
+    preferredTransport: TripInputSchema.shape.preferredTransport.optional(),
+    startDate: calendarDateSchema('建議日期格式須為 YYYY-MM-DD').optional(),
+    preferFreeSideSpots: z.boolean().optional(),
+  }),
+});
+export type BudgetTradeoffOption = z.infer<typeof BudgetTradeoffOptionSchema>;
+
+export const BudgetTradeoffProposalSchema = z.object({
+  isOverBudget: z.boolean(),
+  currentProjectedTotalTwd: z.number().int().min(0),
+  budgetTotalTwd: z.number().int().min(0),
+  minimumFeasibleTotalTwd: z.number().int().min(0),
+  belowPhysicalFloor: z.boolean(),
+  options: z.array(BudgetTradeoffOptionSchema).max(3),
+});
+export type BudgetTradeoffProposal = z.infer<typeof BudgetTradeoffProposalSchema>;
