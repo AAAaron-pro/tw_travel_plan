@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   BudgetBreakdownSchema,
+  BudgetTradeoffProposalSchema,
+  ClarificationOptionSchema,
+  ClarificationQuestionSchema,
   countTravelers,
   CuratedSpotSchema,
   DayPlanSchema,
@@ -302,5 +305,111 @@ describe('schema/trip.ts contract & Zod validation', () => {
       expect(DayPlanSchema.safeParse({ ...baseDay, googleMapsRouteUrl: badUrl }).success).toBe(false);
       expect(TransportLegSchema.safeParse({ ...baseLeg, sourceUrl: badUrl }).success).toBe(false);
     }
+  });
+});
+
+describe('v4 漸進式反問合約', () => {
+  const spot = mockPenghuTripPlan.days[0].stops[0].spot;
+  const input = mockPenghuTripPlan.input;
+
+  it('必去景點最多 3 個，外部景點要有完整欄位，偏好標籤不可為空', () => {
+    const lib = { kind: 'library', spotId: 'ph-kuibishan' };
+    const external = { kind: 'external', spot: { ...spot, id: 'user-1', source: 'user_input', priceSource: 'user_input' } };
+    expect(TripInputSchema.safeParse({ ...input, mustVisit: [lib, lib, external], preferredTags: ['seafood'] }).success).toBe(true);
+    expect(TripInputSchema.safeParse({ ...input, mustVisit: [lib, lib, lib, lib] }).success).toBe(false);
+    expect(TripInputSchema.safeParse({ ...input, mustVisit: [{ kind: 'external', spot: {} }] }).success).toBe(false);
+    expect(TripInputSchema.safeParse({ ...input, preferredTags: [] }).success).toBe(false);
+  });
+
+  it('價格來源是官網或網路搜尋時一定要附 http(s) 網址', () => {
+    expect(CuratedSpotSchema.safeParse({ ...spot, priceSource: 'web_search' }).success).toBe(false);
+    expect(CuratedSpotSchema.safeParse({ ...spot, priceSource: 'official' }).success).toBe(false);
+    expect(
+      CuratedSpotSchema.safeParse({ ...spot, priceSource: 'web_search', priceSourceUrl: 'javascript:alert(1)' }).success
+    ).toBe(false);
+    expect(
+      CuratedSpotSchema.safeParse({ ...spot, priceSource: 'web_search', priceSourceUrl: 'https://example.com/price' }).success
+    ).toBe(true);
+    expect(
+      CuratedSpotSchema.safeParse({
+        ...spot,
+        source: 'google_places',
+        priceSource: 'estimated_by_category',
+        tags: ['ocean_view'],
+        hoursVerified: false,
+        googlePlaceId: 'ChIJ-demo',
+      }).success
+    ).toBe(true);
+  });
+
+  it('反問選項的值型別要跟 fieldKey 對得上', () => {
+    const base = { optionId: 'o1', label: '選項' };
+    expect(ClarificationOptionSchema.safeParse({ ...base, fieldKey: 'days', value: '3' }).success).toBe(false);
+    expect(ClarificationOptionSchema.safeParse({ ...base, fieldKey: 'days', value: 3 }).success).toBe(true);
+    expect(
+      ClarificationOptionSchema.safeParse({
+        ...base,
+        fieldKey: 'spotCost',
+        value: { spotId: 'ph-kuibishan', estimatedCostTwd: 1500 },
+      }).success
+    ).toBe(true);
+    expect(
+      ClarificationOptionSchema.safeParse({ ...base, fieldKey: 'group', value: { ...emptyGroup, adult: 2 } }).success
+    ).toBe(true);
+    expect(ClarificationOptionSchema.safeParse({ ...base, fieldKey: 'group', value: emptyGroup }).success).toBe(false);
+    expect(ClarificationOptionSchema.safeParse({ ...base, fieldKey: 'unknown', value: 1 }).success).toBe(false);
+  });
+
+  it('反問最多 3 輪、每題 2 到 5 個選項', () => {
+    const opt = (d: number) => ({ optionId: `days-${d}`, label: `${d} 天`, fieldKey: 'days', value: d });
+    const q = {
+      questionId: 'q-days',
+      round: 1,
+      kind: 'missing_core',
+      prompt: '這趟想玩幾天？',
+      multiSelect: false,
+      options: [opt(2), opt(3)],
+    };
+    expect(ClarificationQuestionSchema.safeParse(q).success).toBe(true);
+    expect(ClarificationQuestionSchema.safeParse({ ...q, round: 4 }).success).toBe(false);
+    expect(ClarificationQuestionSchema.safeParse({ ...q, options: [opt(2)] }).success).toBe(false);
+    expect(ClarificationQuestionSchema.safeParse({ ...q, options: [1, 2, 3, 4, 5, 6].map(opt) }).success).toBe(false);
+  });
+
+  it('預算取捨方案用總額＋分身分拆帳，最多 3 個方案', () => {
+    const option = {
+      optionId: 'downgrade-lodging-free-spots',
+      title: '改住平價民宿＋空檔配免費海灘老街',
+      summary: '保住七美浮潛，住宿改平價並搭配免費海景與銅板小吃，兩人合計 13,500 元',
+      projectedTotalTwd: 13500,
+      savedTotalTwd: 4300,
+      projectedPerIdentity: [
+        {
+          identity: 'adult',
+          count: 2,
+          transportPerPersonTwd: 3200,
+          lodgingPerPersonTwd: 1800,
+          activityPerPersonTwd: 1750,
+          totalPerPersonTwd: 6750,
+          appliedDiscounts: [],
+        },
+      ],
+      fitsBudget: true,
+      keptMustVisitIds: ['penghu-qimei-snorkel'],
+      patch: { lodgingTier: 'budget', preferFreeSideSpots: true },
+    };
+    const proposal = {
+      isOverBudget: true,
+      currentProjectedTotalTwd: 17800,
+      budgetTotalTwd: 14000,
+      minimumFeasibleTotalTwd: 12400,
+      belowPhysicalFloor: false,
+      options: [option],
+    };
+    expect(BudgetTradeoffProposalSchema.parse(proposal).options[0].fitsBudget).toBe(true);
+    expect(BudgetTradeoffProposalSchema.safeParse({ ...proposal, options: [option, option, option, option] }).success).toBe(false);
+    expect(
+      BudgetTradeoffProposalSchema.safeParse({ ...proposal, options: [{ ...option, patch: { startDate: '2026-02-30' } }] }).success
+    ).toBe(false);
   });
 });
