@@ -1,0 +1,41 @@
+{
+  "region": "hualien_taitung",
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "reviewChecklist": [
+    "確認 closedDays（0=週日 .. 6=週六）是否正確",
+    "確認 isIndoor（純室內雨備改為 true）與無障礙友善度 wheelchairAndStrollerFriendly",
+    "將 tips 改為自然台灣繁體中文避雷提醒（例如停車、潮汐或排隊建議）"
+  ],
+  "spots": [
+    {
+      "id": "tdx-scenic-ht-001",
+      "region": "hualien_taitung",
+      "name": "七星潭風景區",
+      "category": "sightseeing",
+      "lat": 24.0282,
+      "lng": 121.6285,
+      "stayMinutes": 90,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": true,
+      "estimatedCostTwd": 0,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    },
+    {
+      "id": "tdx-scenic-ht-002",
+      "region": "hualien_taitung",
+      "name": "池上伯朗大道",
+      "category": "sightseeing",
+      "lat": 23.0972,
+      "lng": 121.2196,
+      "stayMinutes": 90,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": true,
+      "estimatedCostTwd": 0,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    }
+  ]
+}
