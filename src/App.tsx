@@ -20,7 +20,11 @@ import { PrintSheet } from './components/PrintSheet';
 import { SurveyWizard } from './components/SurveyWizard';
 import { TakeawayToolbar } from './components/TakeawayToolbar';
 import { defaultGatewayClient } from './lib/gatewayClient';
-import { defaultMockMutations, sanitizeGroupCounts } from './lib/mockMutations';
+import {
+  engineMutations,
+  getDefaultFutureStartDate,
+  sanitizeGroupCounts,
+} from './lib/engineAdapter';
 import {
   defaultShareClient,
   loadActivePlanCache,
@@ -47,7 +51,7 @@ export interface AppProps {
 }
 
 export function App({
-  mutations = defaultMockMutations,
+  mutations = engineMutations,
   gatewayClient = defaultGatewayClient,
   shareClient = defaultShareClient,
   initialView = 'survey',
@@ -60,9 +64,16 @@ export function App({
     return cached ?? structuredClone(mockPenghuTripPlan);
   });
 
-  const [draftInput, setDraftInput] = useState<TripInput>(() =>
-    structuredClone((initialPlan ?? mockPenghuTripPlan).input)
-  );
+  const [draftInput, setDraftInput] = useState<TripInput>(() => {
+    if (initialPlan) {
+      return structuredClone(initialPlan.input);
+    }
+    const baseInput = structuredClone(mockPenghuTripPlan.input);
+    return {
+      ...baseInput,
+      startDate: getDefaultFutureStartDate(7),
+    };
+  });
   const [viewMode, setViewMode] = useState<'survey' | 'dashboard'>(initialView);
   const [surveyStep, setSurveyStep] = useState<1 | 2 | 3>(1);
   const [missingFields, setMissingFields] = useState<string[]>([]);

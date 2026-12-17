@@ -11,8 +11,8 @@ import type {
 
 /**
  * 預留串接 engine/mutations 的標準回呼介面。
- * 開發初期由 src/lib/mockMutations.ts 提供確定性實作，
- * 等優惠精算師與路線情報員合併後可直接注入真實引擎函式。
+ * 由 src/lib/engineAdapter.ts 呼叫 engine/ 確定性實作，
+ * 測試時亦可傳入自訂 Spy 或假物件驗證事件流。
  */
 export interface TripMutationHandlers {
   generatePlan: (

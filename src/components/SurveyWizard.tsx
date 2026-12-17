@@ -38,7 +38,7 @@ import {
   TPASS_OPTIONS,
   TRANSPORT_OPTIONS,
 } from '../constants/labels';
-import { sanitizeGroupCounts } from '../lib/mockMutations';
+import { sanitizeGroupCounts } from '../lib/engineAdapter';
 
 interface SurveyWizardProps {
   value: TripInput;

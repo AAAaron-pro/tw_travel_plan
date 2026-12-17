@@ -10,10 +10,16 @@ import {
 } from '@testing-library/react';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { CURATED_SPOTS } from '../../data/curated';
+import { generateCompleteTripPlan } from '../../engine';
 import { mockPenghuTripPlan, mockTainanTripPlan } from '../../schema/mockTripData';
-import type { TripPlanResult } from '../../schema/trip';
+import type { TripInput, TripPlanResult } from '../../schema/trip';
 import { App } from '../App';
-import { defaultMockMutations } from '../lib/mockMutations';
+import {
+  computeAdvanceDays,
+  engineMutations,
+  getDefaultFutureStartDate,
+} from '../lib/engineAdapter';
 import { buildTripIcsContent } from '../lib/takeaway';
 import type { GatewayClient, ShareClient, TripMutationHandlers } from '../types/mutations';
 
@@ -40,14 +46,18 @@ afterEach(() => {
 });
 
 describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
-  it('1. 可修改出發地並加減同團混搭身分人數（含必要陪伴者 1 對 1 上限保護）', () => {
-    const generateSpy = vi.fn(defaultMockMutations.generatePlan);
+  it('1. 預設帶入未來出發日，可修改出發地並加減同團混搭身分人數（含必要陪伴者 1 對 1 上限保護）', () => {
+    const generateSpy = vi.fn(engineMutations.generatePlan);
     const mutations: TripMutationHandlers = {
-      ...defaultMockMutations,
+      ...engineMutations,
       generatePlan: generateSpy,
     };
 
     render(<App mutations={mutations} initialView="survey" />);
+
+    // 預設出發日應為今天往後 7 天，而非舊範本過期日期
+    const startDateInput = screen.getByLabelText('出發日期') as HTMLInputElement;
+    expect(startDateInput.value).toBe(getDefaultFutureStartDate(7));
 
     // Step 1：修改出發地
     const originSelect = screen.getByLabelText('從哪裡出發') as HTMLSelectElement;
@@ -103,9 +113,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       }),
     };
 
-    const generateSpy = vi.fn(defaultMockMutations.generatePlan);
+    const generateSpy = vi.fn(engineMutations.generatePlan);
     const mutations: TripMutationHandlers = {
-      ...defaultMockMutations,
+      ...engineMutations,
       generatePlan: generateSpy,
     };
 
@@ -167,13 +177,13 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     });
   });
 
-  it('3. 結果頁單點替換（換順路點）與海象黃燈切雨備按鈕事件正確觸發並更新畫面', () => {
-    const replaceSpy = vi.fn(defaultMockMutations.replaceStop);
-    const toggleStopBackupSpy = vi.fn(defaultMockMutations.toggleStopRainBackup);
-    const toggleDayBackupSpy = vi.fn(defaultMockMutations.toggleDayRainBackup);
+  it('3. 結果頁單點替換（換順路點）、單點切雨備與海象黃燈一鍵切雨備皆透過引擎正確更新', () => {
+    const replaceSpy = vi.fn(engineMutations.replaceStop);
+    const toggleStopBackupSpy = vi.fn(engineMutations.toggleStopRainBackup);
+    const toggleDayBackupSpy = vi.fn(engineMutations.toggleDayRainBackup);
 
     const mutations: TripMutationHandlers = {
-      ...defaultMockMutations,
+      ...engineMutations,
       replaceStop: replaceSpy,
       toggleStopRainBackup: toggleStopBackupSpy,
       toggleDayRainBackup: toggleDayBackupSpy,
@@ -189,7 +199,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
 
     const timeline = screen.getByLabelText('每日時間軸與微調');
 
-    // 第 1 天：點擊「換順路點：奎壁山摩西分海」
+    // 第 1 天：點擊「換順路點：奎壁山摩西分海」，應換成 data/curated 澎湖其他景點
     expect(within(timeline).getByText('奎壁山摩西分海')).toBeTruthy();
     fireEvent.click(
       within(timeline).getByRole('button', { name: '換順路點：奎壁山摩西分海' })
@@ -201,16 +211,41 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       'ph-day1-stop1'
     );
     expect(within(timeline).queryByText('奎壁山摩西分海')).toBeNull();
-    expect(within(timeline).getByText('西嶼東臺古堡與大菓葉玄武岩')).toBeTruthy();
+    const validPenghuReplacementNames = CURATED_SPOTS.filter(
+      (s) => s.region === 'penghu' && s.id !== 'ph-kuibishan'
+    ).map((s) => s.name);
+    const firstHeadingAfterReplace = within(timeline).getAllByRole('heading', {
+      level: 3,
+    })[0].textContent;
+    expect(validPenghuReplacementNames).toContain(firstHeadingAfterReplace);
 
-    // 切換到第 2 天（海象黃燈浪高 1.8 公尺）：測試「一鍵切雨備」與單點「切雨備」
+    // 第 1 天第 2 站：測試單點「切雨備」與切回原點
+    fireEvent.click(
+      within(timeline).getByRole('button', {
+        name: '切雨備：澎湖跨海大橋與二崁聚落',
+      })
+    );
+    expect(toggleStopBackupSpy).toHaveBeenCalledWith(
+      expect.any(Object),
+      1,
+      'ph-day1-stop2'
+    );
+    expect(within(timeline).getByText('澎湖水族館')).toBeTruthy();
+
+    fireEvent.click(
+      within(timeline).getByRole('button', { name: '切雨備：澎湖水族館' })
+    );
+    expect(
+      within(timeline).getByText('澎湖跨海大橋與二崁聚落')
+    ).toBeTruthy();
+
+    // 切換到第 2 天（海象黃燈浪高 1.8 公尺）：測試「一鍵切雨備」
     fireEvent.click(within(timeline).getByRole('tab', { name: /第 2 天/ }));
     expect(within(timeline).getByText(/海象黃燈風浪提醒/)).toBeTruthy();
     expect(
       within(timeline).getByText('七美雙心石滬（視開航狀況）')
     ).toBeTruthy();
 
-    // 點擊海象橫幅上的「一鍵切雨備」
     fireEvent.click(within(timeline).getByRole('button', { name: '一鍵切雨備' }));
     expect(toggleDayBackupSpy).toHaveBeenCalledWith(
       expect.any(Object),
@@ -218,19 +253,6 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       true
     );
     expect(within(timeline).getByText('澎湖海洋地質公園中心')).toBeTruthy();
-
-    // 再點單點上的「切雨備：澎湖海洋地質公園中心」（切回原點）
-    fireEvent.click(
-      within(timeline).getByRole('button', { name: '切雨備：澎湖海洋地質公園中心' })
-    );
-    expect(toggleStopBackupSpy).toHaveBeenCalledWith(
-      expect.any(Object),
-      2,
-      'ph-day2-stop1'
-    );
-    expect(
-      within(timeline).getByText('七美雙心石滬（視開航狀況）')
-    ).toBeTruthy();
   });
 
   it('4. AA 分帳抽屜可正常展開收合，有整數尾差時清楚顯示並核對總額，且 aiSummary 僅在存在時顯示', () => {
@@ -359,7 +381,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     }
   });
 
-  it('7. 支援景點上下移動順序、刪除、一鍵改平日出發省錢與 localStorage 離線收藏', () => {
+  it('7. 支援景點上下移動順序、刪除、一鍵改平日出發（引擎重算）與 localStorage 離線收藏', () => {
     render(<App initialPlan={mockTainanTripPlan} initialView="dashboard" />);
 
     const timeline = screen.getByLabelText('每日時間軸與微調');
@@ -379,7 +401,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       .map((el) => el.textContent);
     expect(headingsAfterMove).toEqual(['安平古堡與安平老街', '奇美博物館']);
 
-    // 點擊「改 2026-12-07 出發（省 NT$ 1,800）」
+    // 點擊「改 2026-12-07 出發（省 NT$ 1,800）」，由引擎重算平日行程與金額
     fireEvent.click(
       screen.getByRole('button', { name: /改 2026-12-07 出發/ })
     );
@@ -394,5 +416,54 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       within(timeline).getByRole('button', { name: '刪除：奇美博物館' })
     );
     expect(within(timeline).queryByText('奇美博物館')).toBeNull();
+  });
+
+  it('8. 架構師對帳回歸測試：2 大 2 小台北去澎湖 3 天之所有票價、住宿、活動與 AA 分帳與 engine/ 完全一致', () => {
+    const input: TripInput = {
+      origin: 'taipei_keelung',
+      destination: 'penghu',
+      startDate: '2027-01-13',
+      days: 3,
+      budgetPerPersonTwd: 9500,
+      lodgingTier: 'standard',
+      roomCount: 2,
+      group: {
+        adult: 2,
+        collegeStudent: 0,
+        senior65Plus: 0,
+        child3To12: 2,
+        infantUnder3: 0,
+        disabled: 0,
+        disabledCompanion: 0,
+        offshoreResidentCount: 0,
+      },
+      passes: {
+        tpassRegion: 'none',
+      },
+      preferredTransport: ['domestic_air', 'ferry'],
+      pace: 'balanced',
+    };
+
+    const viaAdapter = engineMutations.generatePlan(input);
+    const viaEngineDirect = generateCompleteTripPlan(
+      input,
+      CURATED_SPOTS,
+      undefined,
+      undefined,
+      computeAdvanceDays(input.startDate)
+    );
+
+    expect(viaAdapter.budget).toEqual(viaEngineDirect.budget);
+    expect(viaAdapter.budget.transportTwd).toBe(7200);
+    expect(viaAdapter.budget.lodgingTwd).toBe(12800);
+    expect(viaAdapter.budget.activityAndFoodTwd).toBe(10260);
+    expect(
+      viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'adult')
+        ?.totalPerPersonTwd
+    ).toBe(8165);
+    expect(
+      viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'child3To12')
+        ?.totalPerPersonTwd
+    ).toBe(6965);
   });
 });

@@ -1,0 +1,240 @@
+import { CURATED_SPOTS } from '../../data/curated';
+import {
+  calculateBudgetAndSplits,
+  generateCompleteTripPlan,
+  recalculateDaySchedule,
+  reorderDayStops,
+  replaceStopWithNearbyBackup,
+  reviewTripPlan,
+  toggleRainBackup,
+} from '../../engine';
+import {
+  countTravelers,
+  TripPlanResultSchema,
+  type IdentityCounts,
+  type TripInput,
+  type TripPlanResult,
+} from '../../schema/trip';
+import type { TripMutationHandlers } from '../types/mutations';
+
+/**
+ * 計算出發日期距離今天的天數，供高鐵早鳥窗判斷使用
+ */
+export function computeAdvanceDays(startDate: string, now = new Date()): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return 0;
+  const [y, m, d] = startDate.split('-').map(Number);
+  const targetUtc = Date.UTC(y, m - 1, d);
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((targetUtc - todayUtc) / 86_400_000));
+}
+
+/**
+ * 產生從今天往後推算的預設出發日（YYYY-MM-DD），避免打開表單就跳過期提醒
+ */
+export function getDefaultFutureStartDate(daysAhead = 7, now = new Date()): string {
+  const target = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + Math.max(0, Math.trunc(daysAhead))
+  );
+  const year = target.getFullYear();
+  const month = String(target.getMonth() + 1).padStart(2, '0');
+  const day = String(target.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * 純表單人數欄位防呆：確保必要陪伴者不超過身障旅客，離島居民不超過總人數
+ */
+export function sanitizeGroupCounts(next: IdentityCounts): IdentityCounts {
+  const disabled = Math.max(0, Math.trunc(next.disabled));
+  const disabledCompanion = Math.min(
+    disabled,
+    Math.max(0, Math.trunc(next.disabledCompanion))
+  );
+  const cleaned: IdentityCounts = {
+    adult: Math.max(0, Math.trunc(next.adult)),
+    collegeStudent: Math.max(0, Math.trunc(next.collegeStudent)),
+    senior65Plus: Math.max(0, Math.trunc(next.senior65Plus)),
+    child3To12: Math.max(0, Math.trunc(next.child3To12)),
+    infantUnder3: Math.max(0, Math.trunc(next.infantUnder3)),
+    disabled,
+    disabledCompanion,
+    offshoreResidentCount: 0,
+  };
+  const maxTotal = countTravelers(cleaned);
+  cleaned.offshoreResidentCount = Math.min(
+    maxTotal,
+    Math.max(0, Math.trunc(next.offshoreResidentCount))
+  );
+  return cleaned;
+}
+
+function generatePlanSync(
+  input: TripInput,
+  options?: { modeUsed?: 'ai_assisted' | 'rule_only' }
+): TripPlanResult {
+  const advanceDays = computeAdvanceDays(input.startDate);
+  const result = generateCompleteTripPlan(
+    input,
+    CURATED_SPOTS,
+    undefined,
+    undefined,
+    advanceDays
+  );
+  const modeUsed = options?.modeUsed ?? result.modeUsed;
+  return TripPlanResultSchema.parse({
+    ...result,
+    modeUsed,
+  });
+}
+
+/**
+ * 所有票價、身分優惠、AA 分帳、排程時間與審查警示皆委派給 engine/ 確定性計算
+ */
+export const engineMutations = {
+  generatePlan: generatePlanSync,
+
+  replaceStop(plan: TripPlanResult, dayIndex: number, stopId: string): TripPlanResult {
+    const targetDay = plan.days.find((d) => d.dayIndex === dayIndex);
+    const currentStop = targetDay?.stops.find((s) => s.stopId === stopId);
+    if (!currentStop) return plan;
+
+    // 先排除原本的景點編號，避免引擎在候選池中選回原景點
+    const candidates = CURATED_SPOTS.filter((s) => s.id !== currentStop.spot.id);
+    const updated = replaceStopWithNearbyBackup(
+      plan,
+      dayIndex,
+      stopId,
+      candidates
+    );
+    return TripPlanResultSchema.parse(updated);
+  },
+
+  moveStop(
+    plan: TripPlanResult,
+    dayIndex: number,
+    stopId: string,
+    direction: 'up' | 'down'
+  ): TripPlanResult {
+    const targetDay = plan.days.find((d) => d.dayIndex === dayIndex);
+    if (!targetDay) return plan;
+    const fromIndex = targetDay.stops.findIndex((s) => s.stopId === stopId);
+    if (fromIndex < 0) return plan;
+    const toIndex = direction === 'up' ? fromIndex - 1 : fromIndex + 1;
+    if (toIndex < 0 || toIndex >= targetDay.stops.length) return plan;
+
+    const updated = reorderDayStops(plan, dayIndex, fromIndex, toIndex);
+    return TripPlanResultSchema.parse(updated);
+  },
+
+  removeStop(plan: TripPlanResult, dayIndex: number, stopId: string): TripPlanResult {
+    const targetDay = plan.days.find((d) => d.dayIndex === dayIndex);
+    if (!targetDay) return plan;
+    const remainingStops = targetDay.stops.filter((s) => s.stopId !== stopId);
+    if (remainingStops.length === targetDay.stops.length) return plan;
+
+    const startTime = targetDay.stops[0]?.startTime ?? '09:00';
+    const days = plan.days.map((d) => {
+      if (d.dayIndex !== dayIndex) return d;
+      const scheduled = recalculateDaySchedule(
+        remainingStops,
+        plan.input.preferredTransport,
+        startTime,
+        d.seaRisk
+      );
+      return {
+        ...d,
+        stops: scheduled.stops,
+        legs: scheduled.legs,
+        googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
+      };
+    });
+
+    const budget = calculateBudgetAndSplits(
+      plan.input,
+      undefined,
+      computeAdvanceDays(plan.input.startDate)
+    );
+    const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
+
+    return TripPlanResultSchema.parse({
+      ...plan,
+      days,
+      budget,
+      reviewWarnings,
+    });
+  },
+
+  toggleStopRainBackup(
+    plan: TripPlanResult,
+    dayIndex: number,
+    stopId: string
+  ): TripPlanResult {
+    const targetDay = plan.days.find((d) => d.dayIndex === dayIndex);
+    const targetStop = targetDay?.stops.find((s) => s.stopId === stopId);
+    if (!targetDay || !targetStop?.backupSpot) return plan;
+
+    const startTime = targetDay.stops[0]?.startTime ?? '09:00';
+    const days = plan.days.map((d) => {
+      if (d.dayIndex !== dayIndex) return d;
+      const swappedStops = d.stops.map((s) => {
+        if (s.stopId !== stopId || !s.backupSpot) return s;
+        return {
+          ...s,
+          spot: s.backupSpot,
+          backupSpot: s.spot,
+          isUsingBackup: !s.isUsingBackup,
+        };
+      });
+      const scheduled = recalculateDaySchedule(
+        swappedStops,
+        plan.input.preferredTransport,
+        startTime,
+        d.seaRisk
+      );
+      return {
+        ...d,
+        stops: scheduled.stops,
+        legs: scheduled.legs,
+        googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
+      };
+    });
+
+    const budget = calculateBudgetAndSplits(
+      plan.input,
+      undefined,
+      computeAdvanceDays(plan.input.startDate)
+    );
+    const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
+
+    return TripPlanResultSchema.parse({
+      ...plan,
+      days,
+      budget,
+      reviewWarnings,
+    });
+  },
+
+  toggleDayRainBackup(
+    plan: TripPlanResult,
+    dayIndex: number,
+    enableBackup: boolean
+  ): TripPlanResult {
+    const updated = toggleRainBackup(plan, dayIndex, enableBackup);
+    return TripPlanResultSchema.parse(updated);
+  },
+
+  applyWeekdayShift(
+    plan: TripPlanResult,
+    suggestedStartDate: string
+  ): TripPlanResult {
+    return generatePlanSync(
+      {
+        ...plan.input,
+        startDate: suggestedStartDate,
+      },
+      { modeUsed: plan.modeUsed }
+    );
+  },
+} satisfies TripMutationHandlers;
