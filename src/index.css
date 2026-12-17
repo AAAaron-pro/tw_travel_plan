@@ -15,11 +15,12 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family:
+      -apple-system,
+      BlinkMacSystemFont,
+      "SF Pro Text",
       "Noto Sans TC",
       "PingFang TC",
       "Microsoft JhengHei",
-      system-ui,
-      -apple-system,
       sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -30,71 +31,152 @@
   }
 }
 
-/* 8-state tactile interactive button (< 200ms transitions, 44x44px minimum target) */
-.tactile-btn {
-  min-height: 44px;
-  min-width: 44px;
-  touch-action: manipulation;
-  user-select: none;
-  cursor: pointer;
-  transition:
-    background-color 140ms ease-out,
-    border-color 140ms ease-out,
-    color 140ms ease-out,
-    transform 100ms ease-out,
-    opacity 140ms ease-out;
+@layer components {
+  /* 8-state tactile control (< 160ms ease-out, 44x44px minimum target) */
+  .tactile-btn {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+    user-select: none;
+    cursor: pointer;
+    transition:
+      background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 80ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 140ms ease-out;
+  }
+
+  .tactile-btn:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  .tactile-btn:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+
+  .tactile-btn:disabled,
+  .tactile-btn[aria-disabled="true"] {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .tactile-field {
+    min-height: 44px;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-control);
+    transition:
+      border-color 140ms ease-out,
+      background-color 140ms ease-out;
+  }
+
+  .tactile-field:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+
+  .tactile-field:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
+    border-color: var(--accent-primary);
+  }
+
+  .tactile-field:disabled {
+    background-color: var(--bg-subtle);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  .field-missing-ring {
+    border-color: var(--status-amber-text);
+    background-color: var(--status-amber-bg);
+  }
+
+  /* 編輯風底線頁籤（絕不換行、零膠囊外框） */
+  .editorial-tab {
+    min-height: 44px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    touch-action: manipulation;
+    cursor: pointer;
+    transition:
+      color 140ms ease-out,
+      border-color 140ms ease-out,
+      transform 80ms ease-out;
+  }
+
+  .editorial-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .editorial-tab:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  .editorial-tab:active {
+    transform: scale(0.97);
+  }
+
+  .editorial-tab[aria-selected="true"],
+  .editorial-tab[aria-pressed="true"] {
+    color: var(--text-primary);
+    border-bottom-color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* 6px 直角矩形加減計數器 */
+  .editorial-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-control);
+    background-color: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .editorial-stepper-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    background-color: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color 120ms ease-out,
+      transform 80ms ease-out,
+      opacity 120ms ease-out;
+  }
+
+  .editorial-stepper-btn:hover:not(:disabled) {
+    background-color: var(--bg-subtle);
+  }
+
+  .editorial-stepper-btn:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+  }
+
+  .editorial-stepper-btn:active:not(:disabled) {
+    transform: scale(0.96);
+    background-color: var(--bg-muted);
+  }
+
+  .editorial-stepper-btn:disabled {
+    color: var(--text-muted);
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
 }
 
-.tactile-btn:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
-}
-
-.tactile-btn:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: scale(0.97);
-}
-
-.tactile-btn:disabled,
-.tactile-btn[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* 8-state tactile form input / select */
-.tactile-field {
-  min-height: 44px;
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  transition:
-    border-color 140ms ease-out,
-    background-color 140ms ease-out,
-    box-shadow 140ms ease-out;
-}
-
-.tactile-field:hover:not(:disabled) {
-  border-color: var(--border-strong);
-}
-
-.tactile-field:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 1px;
-  border-color: var(--accent-primary);
-}
-
-.tactile-field:disabled {
-  background-color: var(--bg-subtle);
-  color: var(--text-muted);
-  cursor: not-allowed;
-}
-
-.field-missing-ring {
-  border-color: var(--accent-primary);
-  background-color: var(--status-amber-bg);
-}
-
-/* Numbered Leaflet marker (Warm Tactile, no default PNG icon dependency) */
+/* Numbered Leaflet marker (Editorial Ink + Amber active focus) */
 .tw-map-pin-wrapper {
   background: transparent;
   border: 0;
@@ -113,25 +195,29 @@
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.22);
+  box-shadow: 0 2px 8px rgba(26, 25, 24, 0.22);
   transition:
-    transform 120ms ease-out,
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
     background-color 120ms ease-out;
 }
 
 .tw-map-pin--active {
-  background-color: var(--accent-primary);
-  transform: scale(1.12);
+  background-color: var(--status-amber-text);
+  transform: scale(1.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tactile-btn,
   .tactile-field,
+  .editorial-tab,
+  .editorial-stepper-btn,
   .tw-map-pin {
     transition: none;
   }
 
-  .tactile-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  .tactile-btn:active:not(:disabled):not([aria-disabled="true"]),
+  .editorial-tab:active,
+  .editorial-stepper-btn:active:not(:disabled) {
     transform: none;
   }
 }
@@ -140,7 +226,7 @@
   html,
   body {
     background-color: #ffffff !important;
-    color: #1c1917 !important;
+    color: #1a1918 !important;
     font-size: 11pt;
   }
 

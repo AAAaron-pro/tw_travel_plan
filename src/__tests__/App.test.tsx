@@ -199,6 +199,11 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
 
     const timeline = screen.getByLabelText('每日時間軸與微調');
 
+    // 先點第 1 站的「調整」展開微調列（降噪設計：預設收斂，點一次展開 44px 按鈕組）
+    fireEvent.click(
+      within(timeline).getByRole('button', { name: '調整：奎壁山摩西分海' })
+    );
+
     // 第 1 天：點擊「換順路點：奎壁山摩西分海」，應換成 data/curated 澎湖其他景點
     expect(within(timeline).getByText('奎壁山摩西分海')).toBeTruthy();
     fireEvent.click(
@@ -219,7 +224,12 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     })[0].textContent;
     expect(validPenghuReplacementNames).toContain(firstHeadingAfterReplace);
 
-    // 第 1 天第 2 站：測試單點「切雨備」與切回原點
+    // 展開第 2 站微調列：測試單點「切雨備」與切回原點
+    fireEvent.click(
+      within(timeline).getByRole('button', {
+        name: '調整：澎湖跨海大橋與二崁聚落',
+      })
+    );
     fireEvent.click(
       within(timeline).getByRole('button', {
         name: '切雨備：澎湖跨海大橋與二崁聚落',
@@ -239,7 +249,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       within(timeline).getByText('澎湖跨海大橋與二崁聚落')
     ).toBeTruthy();
 
-    // 切換到第 2 天（海象黃燈浪高 1.8 公尺）：測試「一鍵切雨備」
+    // 切換到第 2 天（海象黃燈浪高 1.8 公尺）：海象橫幅的「一鍵切雨備」常駐可直接點
     fireEvent.click(within(timeline).getByRole('tab', { name: /第 2 天/ }));
     expect(within(timeline).getByText(/海象黃燈風浪提醒/)).toBeTruthy();
     expect(
@@ -324,12 +334,16 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     await waitFor(() => {
       expect(screen.getByText(/旅伴唯讀分享模式/)).toBeTruthy();
     });
+    // 唯讀模式不顯示調整鈕
     expect(
-      screen.queryByRole('button', { name: '換順路點：奎壁山摩西分海' })
+      screen.queryByRole('button', { name: '調整：奎壁山摩西分海' })
     ).toBeNull();
 
-    // 點擊「複製到我的裝置微調」後解鎖微調按鈕
+    // 點擊「複製到我的裝置微調」後解鎖調整與微調按鈕
     fireEvent.click(screen.getByRole('button', { name: '複製到我的裝置微調' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '調整：奎壁山摩西分海' })
+    );
     expect(
       screen.getByRole('button', { name: '換順路點：奎壁山摩西分海' })
     ).toBeTruthy();
@@ -392,6 +406,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       .map((el) => el.textContent);
     expect(headingsBefore).toEqual(['奇美博物館', '安平古堡與安平老街']);
 
+    // 點擊「編輯行程」開關展開所有站點的微調列
+    fireEvent.click(within(timeline).getByRole('button', { name: '編輯行程' }));
+
     // 將「安平古堡與安平老街」上移
     fireEvent.click(
       within(timeline).getByRole('button', { name: '上移：安平古堡與安平老街' })
@@ -407,9 +424,14 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     );
     expect(screen.getByText(/已改為平日 2026-12-07 出發/)).toBeTruthy();
 
-    // 點擊「離線收藏」寫入 localStorage 並更新計數
-    fireEvent.click(screen.getByRole('button', { name: '離線收藏' }));
-    expect(screen.getByRole('button', { name: /離線行程夾（1）/ })).toBeTruthy();
+    // 打開「外帶與分享」Action Sheet 並點擊「離線收藏」寫入 localStorage
+    fireEvent.click(screen.getByRole('button', { name: /外帶與分享/ }));
+    const sheet = screen.getByRole('dialog', { name: '外帶與分享選單' });
+    fireEvent.click(within(sheet).getByRole('button', { name: '離線收藏' }));
+    expect(within(sheet).getByText(/離線行程夾（1）/)).toBeTruthy();
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '關閉外帶與分享選單' })
+    );
 
     // 刪除「奇美博物館」
     fireEvent.click(

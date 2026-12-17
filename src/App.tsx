@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
+  Bookmark,
   Compass,
   List,
   Loader2,
   Map as MapIcon,
-  MapPin,
   SlidersHorizontal,
 } from 'lucide-react';
 import {
@@ -19,12 +19,12 @@ import { NaturalLanguageBar } from './components/NaturalLanguageBar';
 import { PrintSheet } from './components/PrintSheet';
 import { SurveyWizard } from './components/SurveyWizard';
 import { TakeawayToolbar } from './components/TakeawayToolbar';
-import { defaultGatewayClient } from './lib/gatewayClient';
 import {
   engineMutations,
   getDefaultFutureStartDate,
   sanitizeGroupCounts,
 } from './lib/engineAdapter';
+import { defaultGatewayClient } from './lib/gatewayClient';
 import {
   defaultShareClient,
   loadActivePlanCache,
@@ -85,6 +85,7 @@ export function App({
   const [highlightedStopId, setHighlightedStopId] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [isReadOnlyShare, setIsReadOnlyShare] = useState<boolean>(false);
+  const [isTakeawaySheetOpen, setIsTakeawaySheetOpen] = useState<boolean>(false);
 
   // 若網址帶有 ?share= 或 ?snapshot=，自動載入旅伴分享的唯讀行程並切換至結果頁
   useEffect(() => {
@@ -208,6 +209,7 @@ export function App({
     setSelectedDayIndex(1);
     setIsReadOnlyShare(false);
     setFeedbackMessage(null);
+    setMobilePanel('list');
     setViewMode('dashboard');
   };
 
@@ -218,6 +220,7 @@ export function App({
     setSelectedDayIndex(1);
     setIsReadOnlyShare(false);
     setFeedbackMessage(null);
+    setMobilePanel('list');
     setViewMode('dashboard');
   };
 
@@ -283,7 +286,9 @@ export function App({
     const nextPlan = mutations.toggleDayRainBackup(plan, dayIndex, enableBackup);
     setPlan(nextPlan);
     applyPriceFeedback(
-      enableBackup ? `第 ${dayIndex} 天已一鍵切換為室內雨備` : `第 ${dayIndex} 天已切回原訂戶外行程`,
+      enableBackup
+        ? `第 ${dayIndex} 天已一鍵切換為室內雨備`
+        : `第 ${dayIndex} 天已切回原訂戶外行程`,
       prevTotal,
       nextPlan.budget.discountedTotalTwd
     );
@@ -308,43 +313,43 @@ export function App({
     if (typeof window !== 'undefined' && window.history?.replaceState) {
       window.history.replaceState({}, '', window.location.pathname);
     }
-    setFeedbackMessage('已複製一份副本到你的裝置！現在可以自由替換景點、調順序或切換雨備。');
+    setFeedbackMessage(
+      '已複製一份副本到你的裝置！現在可以自由替換景點、調順序或切換雨備。'
+    );
   };
 
   return (
     <div
       className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
-      style={{ paddingBottom: 'calc(28px + env(safe-area-inset-bottom))' }}
+      style={{ paddingBottom: 'calc(76px + env(safe-area-inset-bottom))' }}
     >
-      {/* 頂部導覽列（列印時隱藏） */}
-      <header className="no-print border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      {/* 頂部純白高不透明度黏性導覽（不透出下方殘影、極簡底線文字導覽） */}
+      <header className="no-print sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-10">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--accent-primary)]">
-              <Compass size={22} strokeWidth={1.5} aria-hidden="true" />
-            </span>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-                台灣國內與離島旅遊規劃
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
-                雙鐵航班對時 · 同團混搭優惠精算 · 海象室內雨備一鍵切
-              </p>
-            </div>
+            <Compass
+              size={20}
+              strokeWidth={1.5}
+              className="shrink-0 text-[var(--text-primary)]"
+              aria-hidden="true"
+            />
+            <h1 className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)] sm:text-base">
+              台灣<span className="hidden sm:inline">國內與離島</span>旅遊規劃
+            </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* 桌機／橫向平板中央極簡底線導覽（零膠囊） */}
+          <nav
+            aria-label="主畫面模式切換"
+            className="hidden items-center gap-7 lg:flex"
+          >
             <button
               type="button"
               aria-pressed={viewMode === 'survey'}
               onClick={() => setViewMode('survey')}
-              className={`tactile-btn inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border px-3.5 py-2 text-xs font-semibold sm:text-sm ${
-                viewMode === 'survey'
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-              }`}
+              className="editorial-tab inline-flex items-center gap-1.5 text-sm"
             >
-              <SlidersHorizontal size={16} strokeWidth={1.5} aria-hidden="true" />
+              <SlidersHorizontal size={15} strokeWidth={1.5} aria-hidden="true" />
               <span>填寫旅遊條件</span>
             </button>
 
@@ -352,46 +357,44 @@ export function App({
               type="button"
               aria-pressed={viewMode === 'dashboard'}
               onClick={() => setViewMode('dashboard')}
-              className={`tactile-btn inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border px-3.5 py-2 text-xs font-semibold sm:text-sm ${
-                viewMode === 'dashboard'
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-              }`}
+              className="editorial-tab inline-flex items-center gap-1.5 text-sm"
             >
-              <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
+              <List size={15} strokeWidth={1.5} aria-hidden="true" />
               <span>行程與分帳結果</span>
             </button>
+          </nav>
 
-            <div
-              role="group"
-              aria-label="快速套用範本行程"
-              className="flex flex-wrap items-center gap-2"
-            >
-              {MOCK_TRIP_PLANS.map((sample) => {
-                const isPenghu = sample.input.destination === 'penghu';
-                const label = isPenghu ? '澎湖 3 天範本' : '台南 2 天範本';
-                return (
-                  <button
-                    key={sample.input.destination}
-                    type="button"
-                    onClick={() =>
-                      handleLoadTemplate(isPenghu ? mockPenghuTripPlan : mockTainanTripPlan)
-                    }
-                    className="tactile-btn tabular-nums inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  >
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
+          {/* 範本快選（純文字動作，零膠囊外框） */}
+          <div
+            role="group"
+            aria-label="快速套用範本行程"
+            className="flex items-center gap-3"
+          >
+            {MOCK_TRIP_PLANS.map((sample) => {
+              const isPenghu = sample.input.destination === 'penghu';
+              const label = isPenghu ? '澎湖 3 天範本' : '台南 2 天範本';
+              return (
+                <button
+                  key={sample.input.destination}
+                  type="button"
+                  onClick={() =>
+                    handleLoadTemplate(
+                      isPenghu ? mockPenghuTripPlan : mockTainanTripPlan
+                    )
+                  }
+                  className="tactile-btn tabular-nums inline-flex items-center px-1 text-xs font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--text-primary)]"
+                >
+                  <span>{label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </header>
 
-      {/* 螢幕主內容區（列印時切換為潔淨 PrintSheet） */}
-      <main className="no-print mx-auto max-w-6xl px-4 pt-5 sm:px-6">
+      <main className="no-print">
         {viewMode === 'survey' ? (
-          <div className="mx-auto flex max-w-4xl flex-col gap-5">
+          <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 pt-6 sm:px-6 lg:px-8">
             <NaturalLanguageBar
               gatewayClient={gatewayClient}
               initialDegraded={initialDegraded}
@@ -410,124 +413,168 @@ export function App({
             />
           </div>
         ) : (
-          <div className="flex flex-col gap-5">
-            {/* 預算總覽 + 150 字導讀 + 改平日建議 + AA 分帳抽屜 */}
-            <BudgetOverview
-              plan={plan}
-              isReadOnlyShare={isReadOnlyShare}
-              onApplyWeekdayShift={handleApplyWeekdayShift}
-            />
-
-            {/* 外帶工具列：Google Maps 路線、.ics、列印、離線收藏、Firestore 免登入唯讀分享 */}
-            <TakeawayToolbar
-              plan={plan}
-              activeDay={activeDay}
-              shareClient={shareClient}
-              isReadOnlyShare={isReadOnlyShare}
-              onLoadSavedPlan={(savedPlan) => {
-                setPlan(savedPlan);
-                setDraftInput(structuredClone(savedPlan.input));
-                setSelectedDayIndex(1);
-                setIsReadOnlyShare(false);
-                setFeedbackMessage('已載入離線收藏行程！');
-              }}
-              onCopySharedToLocal={handleCopySharedToLocal}
-            />
-
-            {/* 手機與直向平板（< 1024px）「列表 / 地圖」切換器，避免地圖擠壓閱讀空間 */}
-            <div
-              role="group"
-              aria-label="行動版列表與地圖檢視切換"
-              className="flex items-center gap-2 lg:hidden"
-            >
-              <button
-                type="button"
-                aria-pressed={mobilePanel === 'list'}
-                onClick={() => setMobilePanel('list')}
-                className={`tactile-btn flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border px-4 py-2.5 text-sm font-semibold ${
-                  mobilePanel === 'list'
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-                }`}
-              >
-                <List size={17} strokeWidth={1.5} aria-hidden="true" />
-                <span>時間軸列表</span>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={mobilePanel === 'map'}
-                onClick={() => setMobilePanel('map')}
-                className={`tactile-btn flex flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border px-4 py-2.5 text-sm font-semibold ${
-                  mobilePanel === 'map'
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
-                }`}
-              >
-                <MapIcon size={17} strokeWidth={1.5} aria-hidden="true" />
-                <span>路線地圖</span>
-              </button>
+          <div>
+            {/* 全寬開放式純白總覽＋外帶帶（手機地圖模式時收起，讓地圖滿版呈現） */}
+            <div className={mobilePanel === 'map' ? 'hidden lg:block' : 'block'}>
+              <BudgetOverview
+                plan={plan}
+                isReadOnlyShare={isReadOnlyShare}
+                onApplyWeekdayShift={handleApplyWeekdayShift}
+                actionSlot={
+                  <TakeawayToolbar
+                    plan={plan}
+                    activeDay={activeDay}
+                    shareClient={shareClient}
+                    isReadOnlyShare={isReadOnlyShare}
+                    isSheetOpen={isTakeawaySheetOpen}
+                    onSheetOpenChange={setIsTakeawaySheetOpen}
+                    onLoadSavedPlan={(savedPlan) => {
+                      setPlan(savedPlan);
+                      setDraftInput(structuredClone(savedPlan.input));
+                      setSelectedDayIndex(1);
+                      setIsReadOnlyShare(false);
+                      setFeedbackMessage('已載入離線收藏行程！');
+                    }}
+                    onCopySharedToLocal={handleCopySharedToLocal}
+                  />
+                }
+              />
             </div>
 
-            {/* 平板橫向與桌機（>= 1024px）採左時間軸＋右地圖並列雙欄 */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-              <div
-                className={`lg:col-span-7 ${
-                  mobilePanel === 'map' ? 'hidden lg:block' : 'block'
-                }`}
-              >
-                <DayTimeline
-                  days={plan.days}
-                  activeDay={activeDay}
-                  highlightedStopId={highlightedStopId}
-                  feedbackMessage={feedbackMessage}
-                  isReadOnlyShare={isReadOnlyShare}
-                  onSelectDay={(dayIdx) => {
-                    setSelectedDayIndex(dayIdx);
-                    setHighlightedStopId(null);
-                  }}
-                  onFocusStop={setHighlightedStopId}
-                  onReplaceStop={handleReplaceStop}
-                  onMoveStop={handleMoveStop}
-                  onRemoveStop={handleRemoveStop}
-                  onToggleStopRainBackup={handleToggleStopRainBackup}
-                  onToggleDayRainBackup={handleToggleDayRainBackup}
-                />
-              </div>
+            {/* 下方寬敞主工作區（max-w-7xl、寬闊欄距 gap-10） */}
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
 
-              <aside
-                aria-label="互動路線地圖欄"
-                className={`lg:sticky lg:top-5 lg:col-span-5 ${
-                  mobilePanel === 'list' ? 'hidden lg:block' : 'block'
-                }`}
-              >
-                <Suspense
-                  fallback={
-                    <div className="flex h-[360px] items-center justify-center gap-2 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm text-[var(--text-secondary)] lg:h-[520px]">
-                      <Loader2
-                        size={18}
-                        strokeWidth={1.5}
-                        className="animate-spin text-[var(--accent-primary)]"
-                        aria-hidden="true"
-                      />
-                      <span>載入內政部國土測繪中心電子地圖中…</span>
-                    </div>
-                  }
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+                <div
+                  className={`lg:col-span-7 ${
+                    mobilePanel === 'map' ? 'hidden lg:block' : 'block'
+                  }`}
                 >
-                  <LazyTaiwanMap
-                    day={activeDay}
+                  <DayTimeline
+                    days={plan.days}
+                    activeDay={activeDay}
                     highlightedStopId={highlightedStopId}
-                    onSelectStop={(stopId) => {
-                      setHighlightedStopId(stopId);
-                      setMobilePanel('list');
+                    feedbackMessage={feedbackMessage}
+                    isReadOnlyShare={isReadOnlyShare}
+                    onSelectDay={(dayIdx) => {
+                      setSelectedDayIndex(dayIdx);
+                      setHighlightedStopId(null);
                     }}
+                    onFocusStop={setHighlightedStopId}
+                    onReplaceStop={handleReplaceStop}
+                    onMoveStop={handleMoveStop}
+                    onRemoveStop={handleRemoveStop}
+                    onToggleStopRainBackup={handleToggleStopRainBackup}
+                    onToggleDayRainBackup={handleToggleDayRainBackup}
                   />
-                </Suspense>
-              </aside>
+                </div>
+
+                <aside
+                  aria-label="互動路線地圖欄"
+                  className={`lg:sticky lg:top-[84px] lg:col-span-5 ${
+                    mobilePanel === 'list' ? 'hidden lg:block' : 'block'
+                  }`}
+                >
+                  <Suspense
+                    fallback={
+                      <div className="flex h-[380px] items-center justify-center gap-2 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm text-[var(--text-secondary)] lg:h-[560px]">
+                        <Loader2
+                          size={18}
+                          strokeWidth={1.5}
+                          className="animate-spin text-[var(--text-primary)]"
+                          aria-hidden="true"
+                        />
+                        <span>載入內政部國土測繪中心電子地圖中…</span>
+                      </div>
+                    }
+                  >
+                    <LazyTaiwanMap
+                      day={activeDay}
+                      highlightedStopId={highlightedStopId}
+                      onSelectStop={(stopId) => {
+                        setHighlightedStopId(stopId);
+                        setMobilePanel('list');
+                      }}
+                    />
+                  </Suspense>
+                </aside>
+              </div>
             </div>
           </div>
         )}
       </main>
+
+      {/* 手機與直向平板貼底細線導覽列（移除浮動膠囊氣泡） */}
+      <nav
+        aria-label="行動版底部導覽列"
+        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <button
+          type="button"
+          aria-pressed={viewMode === 'survey'}
+          onClick={() => setViewMode('survey')}
+          className={`tactile-btn flex flex-col items-center justify-center gap-0.5 border-t-2 py-2 text-[11px] font-semibold ${
+            viewMode === 'survey'
+              ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-muted)]'
+          }`}
+        >
+          <SlidersHorizontal size={18} strokeWidth={1.5} aria-hidden="true" />
+          <span>規劃</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={viewMode === 'dashboard' && mobilePanel === 'list'}
+          onClick={() => {
+            setViewMode('dashboard');
+            setMobilePanel('list');
+          }}
+          className={`tactile-btn flex flex-col items-center justify-center gap-0.5 border-t-2 py-2 text-[11px] font-semibold ${
+            viewMode === 'dashboard' && mobilePanel === 'list'
+              ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-muted)]'
+          }`}
+        >
+          <List size={18} strokeWidth={1.5} aria-hidden="true" />
+          <span>行程</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={viewMode === 'dashboard' && mobilePanel === 'map'}
+          onClick={() => {
+            setViewMode('dashboard');
+            setMobilePanel('map');
+          }}
+          className={`tactile-btn flex flex-col items-center justify-center gap-0.5 border-t-2 py-2 text-[11px] font-semibold ${
+            viewMode === 'dashboard' && mobilePanel === 'map'
+              ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-muted)]'
+          }`}
+        >
+          <MapIcon size={18} strokeWidth={1.5} aria-hidden="true" />
+          <span>地圖</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={isTakeawaySheetOpen}
+          onClick={() => {
+            setViewMode('dashboard');
+            setIsTakeawaySheetOpen(true);
+          }}
+          className={`tactile-btn flex flex-col items-center justify-center gap-0.5 border-t-2 py-2 text-[11px] font-semibold ${
+            isTakeawaySheetOpen
+              ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-muted)]'
+          }`}
+        >
+          <Bookmark size={18} strokeWidth={1.5} aria-hidden="true" />
+          <span>收藏</span>
+        </button>
+      </nav>
 
       {/* 列印專用全展開行程單 */}
       <PrintSheet plan={plan} />
