@@ -364,9 +364,19 @@
 <li><strong>#17 色票</strong>：配色已定案（#20），等介面設計師改 <code>src/styles/tokens.css</code>。</li>
 </ol>
 
-<h2>五、更新紀錄</h2>
+<h2>五、提醒</h2>
 <ul>
-<li><strong>2026-12-18 晚上</strong>：配色定案為深赭（#20）；引擎問題開成問題單 #21–#26；新增 PR 互審分工；決定問句潤飾先不做、先不用 Google、Worker 維持現狀；關閉 #6。</li>
+<li><strong>所有人</strong>：開 PR 時在右側 Reviewers 指定審查人（分工見 <code>AGENTS.md</code> 的「PR 互審分工」），至少 1 人 Approve、CI 綠燈後由架構師合併。</li>
+<li><strong>優惠精算師</strong>：問題單 #21–#26 已指派；做 #26 時順便把 #6 分支的 <code>data/static/routes.json</code> 搬到 <code>data/curated/</code>。#16 要先合併最新 <code>main</code>。</li>
+<li><strong>介面設計師</strong>：#17 只差把 <code>src/styles/tokens.css</code> 改成 <code>#f4f4f0</code>／<code>#b45309</code>（hover <code>#92400e</code>）；亮赭 <code>#d97706</code> 不能當按鈕底色。</li>
+<li><strong>路線情報員</strong>：請回覆 #13 與 Task 2 的時程；在 <code>services/README.md</code> 補 Worker 部署步驟（金鑰名稱、KV 建立方式），帳號出狀況時別人才能重新部署；<code>wrangler.toml</code> 的 <code>ALLOWED_ORIGINS</code> 還留著舊網域。</li>
+<li><strong>Worker 免費額度</strong>：每天約 10 萬次請求，專題用不完；KV 寫入每天約 1,000 次比較容易先碰到，快取不要每次查詢都寫。用完只是快取失效，不會壞（數字以 Cloudflare 官方說明為準）。</li>
+<li><strong>線上版</strong>：主機沒有架設，線上永遠是純表單＋規則引擎模式，這是預期行為。</li>
+</ul>
+
+<h2>六、更新紀錄</h2>
+<ul>
+<li><strong>2026-12-18 晚上</strong>：配色定案為深赭（#20）；引擎問題開成問題單 #21–#26；新增 PR 互審分工；決定問句潤飾先不做、先不用 Google、Worker 維持現狀；關閉 #6；新增「提醒」區。</li>
 <li><strong>2026-12-18 下午</strong>：即時資料 Worker 已部署並實測（海象端點待修）；#17 審查完成，待確認配色；路線情報員完成度 20% → 30%、外部服務 10% → 20%。</li>
 <li><strong>2026-12-18</strong>：建立進度頁。</li>
 </ul>
