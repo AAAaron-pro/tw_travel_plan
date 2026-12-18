@@ -14,11 +14,11 @@
    - 一律從最新 `main` 切出 `feat/<角色>-<主題>` 分支開發並推送功能分支，再依 `.github/pull_request_template.md` 發起 Pull Request（若使用 `/backup` 技能亦須依此分支＋PR 流程執行）。
 
 3. **禁止私自改動根目錄依賴檔**：
-   - 專案已預裝 `react`、`zod`、`lucide-react`、`vite-plugin-pwa`、`leaflet`、`react-leaflet` 與 `@types/leaflet`。
+   - 專案已預裝 `react`、`zod`、`lucide-react`、`vite-plugin-pwa`、`leaflet`、`react-leaflet`、`@types/leaflet`，以及元件測試用的 `jsdom`、`@testing-library/react`、`@testing-library/dom`（測試檔開頭加 `// @vitest-environment jsdom`）。
    - 非架構師分支禁止執行會改寫 `package.json` 或 `package-lock.json` 的安裝指令，有新套件需求請先請架構師統一加進 `main`。
 
 4. **介面美學、觸控與台灣在地口語**：
-   - 採 Warm Tactile 暖紙白 `#f4f4f0`／暖赭 `#d97706` 視覺、零巢狀卡片、無原始 Emoji（統一用 `lucide-react` 1.5px SVG）、金額時刻啟用 `tabular-nums`、按鈕至少 `44px × 44px`。
+   - 配色由介面設計師決定（推薦參考 Warm Tactile 暖紙白 `#f4f4f0`／深赭 `#b45309`），文字對底色至少 4.5:1（亮赭 `#d97706` 白字對比不足，不能當按鈕底色）、零巢狀卡片、無原始 Emoji（統一用 `lucide-react` 1.5px SVG）、金額時刻啟用 `tabular-nums`、按鈕至少 `44px × 44px`。
    - 文案使用自然台灣繁體中文，禁用翻譯腔與大陸網路黑話；**主機**離線或逾時必須無縫退回純表單與規則引擎。
 
 5. **推送前必跑自我檢查**：

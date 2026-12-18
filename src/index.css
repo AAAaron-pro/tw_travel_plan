@@ -2,8 +2,16 @@
 @import "./styles/tokens.css";
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html,
   body {
+    margin: 0;
+    padding: 0;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family:
@@ -14,6 +22,7 @@
       -apple-system,
       sans-serif;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   .tabular-nums {
@@ -21,14 +30,19 @@
   }
 }
 
+/* 8-state tactile interactive button (< 200ms transitions, 44x44px minimum target) */
 .tactile-btn {
   min-height: 44px;
   min-width: 44px;
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    transform 120ms ease;
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out,
+    transform 100ms ease-out,
+    opacity 140ms ease-out;
 }
 
 .tactile-btn:focus-visible {
@@ -36,6 +50,110 @@
   outline-offset: 2px;
 }
 
-.tactile-btn:active {
-  transform: scale(0.98);
+.tactile-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+.tactile-btn:disabled,
+.tactile-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 8-state tactile form input / select */
+.tactile-field {
+  min-height: 44px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  transition:
+    border-color 140ms ease-out,
+    background-color 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+
+.tactile-field:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.tactile-field:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+  border-color: var(--accent-primary);
+}
+
+.tactile-field:disabled {
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.field-missing-ring {
+  border-color: var(--accent-primary);
+  background-color: var(--status-amber-bg);
+}
+
+/* Numbered Leaflet marker (Warm Tactile, no default PNG icon dependency) */
+.tw-map-pin-wrapper {
+  background: transparent;
+  border: 0;
+}
+
+.tw-map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background-color: var(--text-primary);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.22);
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.tw-map-pin--active {
+  background-color: var(--accent-primary);
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactile-btn,
+  .tactile-field,
+  .tw-map-pin {
+    transition: none;
+  }
+
+  .tactile-btn:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background-color: #ffffff !important;
+    color: #1c1917 !important;
+    font-size: 11pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -11,9 +12,15 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from main import (  # noqa: E402
+    ConcurrencyGuard,
     GatewaySettings,
+    QueueFullError,
     SlidingWindowRateLimiter,
+    clamp_summary,
     create_app,
+    extract_rule_fields,
+    find_ungrounded_numbers,
+    merge_rule_fields,
     parse_cors_origins,
     validate_loopback_ollama_url,
 )
@@ -47,6 +54,7 @@ def make_summary_payload() -> dict:
                     "appliedDiscounts": ["敬老 5 折"],
                 },
             ],
+            "roundingRemainderTwd": 0,
         },
         "reviewWarnings": [
             {
@@ -99,8 +107,9 @@ async def test_parse_input_success_and_missing_fields():
                 "senior65Plus": 1,
                 "child3To12": 0,
                 "infantUnder3": 0,
-                "disabledWithCompanion": 0,
-                "offshoreResident": False,
+                "disabled": 0,
+                "disabledCompanion": 0,
+                "offshoreResidentCount": 0,
             },
             "passes": {"seniorCardCounty": "台北市", "tpassRegion": "north"},
             "preferredTransport": ["domestic_air", "ferry"],
@@ -196,9 +205,12 @@ async def test_summarize_enforces_150_chars_and_anti_fabrication_prompt():
     body = resp.json()
     assert len(body["summary"]) <= 150
     assert body["charCount"] == len(body["summary"])
-    assert body["summary"].endswith("…")
+    # Cut at the last full sentence instead of mid-number
+    assert body["summary"].endswith("。")
+    assert "NT$ 31,900" in body["summary"]
     assert captured_payload["model"] == "qwen3.5:4b"
     assert captured_payload["options"] == {"num_ctx": 4096}
+    assert captured_payload["think"] is False
     system_msg = captured_payload["messages"][0]["content"]
     assert "嚴禁捏造" in system_msg
 
@@ -333,7 +345,7 @@ async def test_parse_input_normalizes_empty_senior_card_county_to_none(raw_count
             "days": 3,
             "budgetPerPersonTwd": 9000,
             "lodgingTier": "standard",
-            "group": {"adult": 2, "offshoreResident": False},
+            "group": {"adult": 2},
             "passes": {"seniorCardCounty": raw_county, "tpassRegion": "none"},
             "preferredTransport": ["domestic_air"],
             "pace": "relaxed",
@@ -358,15 +370,8 @@ async def test_parse_input_normalizes_empty_senior_card_county_to_none(raw_count
     assert resp.json()["parsed"]["passes"]["seniorCardCounty"] is None
 
 
-@pytest.mark.asyncio
-async def test_parse_input_rejects_impossible_calendar_date_with_502():
+async def post_parse_input(ollama_content: object, text: str = "台北兩個大人去玩三天") -> httpx.Response:
     async def handler(_request: httpx.Request) -> httpx.Response:
-        ollama_content = {
-            "origin": "taipei_keelung",
-            "destination": "penghu",
-            "startDate": "2026-02-30",
-            "days": 3,
-        }
         return httpx.Response(
             200,
             json={"message": {"role": "assistant", "content": json.dumps(ollama_content)}},
@@ -379,11 +384,47 @@ async def test_parse_input_rejects_impossible_calendar_date_with_502():
         transport=httpx.ASGITransport(app=app),
         base_url="http://testserver",
     ) as client:
-        resp = await client.post("/api/parse-input", json={"text": "二月三十日去澎湖"})
+        resp = await client.post("/api/parse-input", json={"text": text})
 
     await mock_client.aclose()
+    return resp
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("bad_fields", "dropped"),
+    [
+        ({"startDate": "2026-02-30"}, ["startDate"]),
+        ({"destination": "kenting", "budgetPerPersonTwd": 5000.5}, ["destination", "budgetPerPersonTwd"]),
+    ],
+)
+async def test_parse_input_drops_invalid_fields_into_missing_fields(bad_fields: dict, dropped: list[str]):
+    resp = await post_parse_input(
+        {"origin": "taipei_keelung", "destination": "penghu", "days": 3, **bad_fields}
+    )
+
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["parsed"]["origin"] == "taipei_keelung"
+    assert data["parsed"]["days"] == 3
+    for name in dropped:
+        assert data["parsed"][name] is None
+        assert name in data["missingFields"]
+
+
+@pytest.mark.asyncio
+async def test_parse_input_non_object_json_returns_502():
+    resp = await post_parse_input(["taipei_keelung", "penghu"])
 
     assert resp.status_code == 502
+
+
+def test_trust_proxy_headers_defaults_to_true(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("TRUST_PROXY_HEADERS", raising=False)
+    assert GatewaySettings().trust_proxy_headers is True
+
+    monkeypatch.setenv("TRUST_PROXY_HEADERS", "false")
+    assert GatewaySettings().trust_proxy_headers is False
 
 
 @pytest.mark.asyncio
@@ -455,3 +496,192 @@ def test_rate_limiter_prunes_expired_ip_deques():
     # After 60s from first IP and 60s from second IP, expired buckets are deleted
     assert limiter.check("198.51.100.3", now=75.0) == (True, 0)
     assert list(limiter._hits.keys()) == ["198.51.100.3"]
+
+
+async def post_summarize(ollama_reply: str) -> httpx.Response:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"message": {"content": ollama_reply}})
+
+    mock_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    app = create_app(settings=GatewaySettings(), http_client=mock_client)
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://testserver",
+    ) as client:
+        resp = await client.post("/api/summarize", json=make_summary_payload())
+
+    await mock_client.aclose()
+    return resp
+
+
+@pytest.mark.asyncio
+async def test_summarize_strips_think_block_and_rejects_invented_numbers():
+    ok = await post_summarize("<think>先算 31900 / 3</think>全團 NT$ 31,900，比原價省 NT$ 4,600。")
+    assert ok.status_code == 200
+    assert ok.json()["summary"] == "全團 NT$ 31,900，比原價省 NT$ 4,600。"
+
+    # NT$ 6,000 never appears in the deterministic input
+    invented = await post_summarize("全團 NT$ 31,900，每人大約 NT$ 6,000。")
+    assert invented.status_code == 502
+
+
+def test_find_ungrounded_numbers_and_clamp_fallback():
+    source = '{"discountedTotalTwd": 31900, "startDate": "2026-12-11", "days": 3}'
+    assert find_ungrounded_numbers("12/11 出發玩 3 天，共 NT$ 31,900。", source) == []
+    assert find_ungrounded_numbers("每人 NT$ 6,000", source) == ["6,000"]
+
+    # No sentence end inside the limit: fall back to a hard cut with an ellipsis
+    assert clamp_summary("好" * 200) == "好" * 149 + "…"
+
+
+@pytest.mark.asyncio
+async def test_queue_wait_deadline_turns_into_queue_full():
+    guard = ConcurrencyGuard(max_concurrent=1, max_waiting=3, max_wait_seconds=0.05)
+
+    async with guard.acquire_slot():
+        with pytest.raises(QueueFullError):
+            async with guard.acquire_slot():
+                pass
+
+    # The timed-out waiter released its queue spot
+    assert guard.in_flight == 0
+
+
+def test_python_enums_match_schema_trip_ts():
+    """The gateway hand-copies the contract enums; fail as soon as schema/trip.ts changes without it."""
+    import re
+    import typing
+
+    import main
+
+    trip_ts = (Path(__file__).resolve().parent.parent / "schema" / "trip.ts").read_text(encoding="utf-8")
+    ts_enums = {
+        name: re.findall(r"'([^']+)'", body)
+        for name, body in re.findall(r"export const (\w+)Schema = z\.enum\(\[(.*?)\]\)", trip_ts, re.DOTALL)
+    }
+
+    for name in ["OriginRegion", "RegionCode", "TransportPreference", "LodgingTier", "IdentityKey"]:
+        assert list(typing.get_args(getattr(main, name))) == ts_enums[name], name
+
+    assert set(main.ParsedIdentityCounts.model_fields) == set(ts_enums["IdentityKey"]) | {"offshoreResidentCount"}
+
+
+RULE_TODAY = date(2026, 12, 6)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "我們4個大人下個月從台北去澎湖玩3天",
+            {"origin": "taipei_keelung", "destination": "penghu", "days": 3, "group": {"adult": 4}},
+        ),
+        (
+            "兩個大人帶一個小孩從高雄出發去小琉球兩天一夜，想悠閒一點",
+            {"origin": "kaohsiung", "destination": "xiaoliuqiu", "days": 2,
+             "group": {"adult": 2, "child3To12": 1}, "pace": "relaxed"},
+        ),
+        (
+            "從新竹搭飛機去金門三天兩夜，2位大人，每人預算1萬5",
+            {"origin": "taoyuan_hsinchu_miaoli", "destination": "kinmen", "days": 3,
+             "group": {"adult": 2}, "preferredTransport": ["domestic_air"], "budgetPerPersonTwd": 15000},
+        ),
+        (
+            "屏東到蘭嶼，6天5夜，4個大人2個小朋友，租機車",
+            {"origin": "pingtung", "destination": "orchid_island", "days": 6,
+             "group": {"adult": 4, "child3To12": 2}, "preferredTransport": ["scooter"]},
+        ),
+        (
+            "宜蘭出發去臺北一日遊，一個大人，行程排滿一點",
+            {"origin": "yilan_hualien_taitung", "destination": "taipei", "days": 1,
+             "group": {"adult": 1}, "pace": "packed"},
+        ),
+    ],
+)
+def test_extract_rule_fields_reads_clear_phrases(text: str, expected: dict):
+    assert extract_rule_fields(text, RULE_TODAY) == expected
+
+
+def test_extract_rule_fields_skips_negated_transport_and_infers_date_year():
+    rules = extract_rule_fields("12月20日從台南去綠島五天，不想坐飛機，想搭船", RULE_TODAY)
+    assert rules["preferredTransport"] == ["ferry"]
+    assert rules["startDate"] == "2026-12-20"
+    # 已經過去的月日 → 明年
+    assert extract_rule_fields("3/1去澎湖", RULE_TODAY)["startDate"] == "2027-03-01"
+    assert extract_rule_fields("2027年2月30日去澎湖", RULE_TODAY).get("startDate") is None
+
+
+def test_extract_rule_fields_leaves_unclear_phrases_to_the_model():
+    # 兩個目的地、「下個月」、沒單位的小數字、「不要太緊湊」
+    rules = extract_rule_fields("下個月去澎湖再到金門，一個人預算3，不要太緊湊", RULE_TODAY)
+    assert "destination" not in rules
+    assert "startDate" not in rules
+    assert "budgetPerPersonTwd" not in rules
+    assert rules["pace"] == "relaxed"
+    # 「去台南到處吃」的台南不是出發地；「3天後」不是天數
+    rules = extract_rule_fields("3天後去台南到處吃", RULE_TODAY)
+    assert "origin" not in rules
+    assert "days" not in rules
+    assert rules["destination"] == "tainan"
+
+
+def test_merge_rule_fields_overrides_model_and_drops_invented_dates():
+    model = {
+        "origin": None,
+        "destination": "green_island",
+        "startDate": "2023-12-20",
+        "group": {"adult": 1, "senior65Plus": 1, "child3To12": None, "infantUnder3": "0"},
+        "lodgingTier": "standard",
+    }
+    rules = {"destination": "orchid_island", "group": {"adult": 4}}
+    merged = merge_rule_fields(model, rules)
+    assert merged["destination"] == "orchid_island"
+    assert merged["startDate"] is None
+    assert merged["group"] == {"adult": 4, "senior65Plus": 1}
+    assert merged["lodgingTier"] == "standard"
+
+
+@pytest.mark.asyncio
+async def test_parse_input_fills_fields_the_model_missed():
+    resp = await post_parse_input({"destination": "penghu", "days": 3, "group": None})
+
+    assert resp.status_code == 200
+    parsed = resp.json()["parsed"]
+    # post_parse_input 的原文是「台北兩個大人去玩三天」
+    assert parsed["group"]["adult"] == 2
+    assert parsed["days"] == 3
+    assert "group" not in resp.json()["missingFields"]
+
+
+HOST_BUG_TEXT = "兩個大人帶一個國小孩子 12月20日從高雄出發去小琉球兩天 每人預算5000 想慢慢玩"
+
+
+def test_extract_rule_fields_reads_child_with_school_modifier():
+    assert extract_rule_fields(HOST_BUG_TEXT, RULE_TODAY)["group"] == {"adult": 2, "child3To12": 1}
+    assert extract_rule_fields("一個國小生跟一個大人", RULE_TODAY)["group"] == {"adult": 1, "child3To12": 1}
+
+
+@pytest.mark.asyncio
+async def test_parse_input_drops_identities_and_rain_flag_not_in_text():
+    # 主機實測：模型把「國小孩子」多算一位大學生，沒提到下雨也填 false
+    resp = await post_parse_input(
+        {"group": {"adult": 2, "collegeStudent": 1, "child3To12": 1}, "avoidRainOutdoor": False},
+        text=HOST_BUG_TEXT,
+    )
+
+    assert resp.status_code == 200
+    parsed = resp.json()["parsed"]
+    assert parsed["group"]["adult"] == 2
+    assert parsed["group"]["child3To12"] == 1
+    assert parsed["group"]["collegeStudent"] == 0
+    assert parsed["avoidRainOutdoor"] is None
+
+    # 原文有提到的身分照收
+    resp = await post_parse_input(
+        {"group": {"adult": 2, "senior65Plus": 1}, "avoidRainOutdoor": True},
+        text="兩個大人帶一位長輩去澎湖，下雨想待室內",
+    )
+    parsed = resp.json()["parsed"]
+    assert parsed["group"]["senior65Plus"] == 1
+    assert parsed["avoidRainOutdoor"] is True

@@ -36,10 +36,12 @@ export const IdentityKeySchema = z.enum([
   'senior65Plus',
   'child3To12',
   'infantUnder3',
-  'disabledWithCompanion',
+  'disabled',
+  'disabledCompanion',
 ]);
 export type IdentityKey = z.infer<typeof IdentityKeySchema>;
 
+// 每個欄位都是「人頭數」：身障者與陪伴者分開算，離島居民可以只有部分團員
 export const IdentityCountsSchema = z
   .object({
     adult: z.number().int().min(0),
@@ -47,32 +49,33 @@ export const IdentityCountsSchema = z
     senior65Plus: z.number().int().min(0),
     child3To12: z.number().int().min(0),
     infantUnder3: z.number().int().min(0),
-    disabledWithCompanion: z.number().int().min(0),
-    offshoreResident: z.boolean(),
+    disabled: z.number().int().min(0),
+    disabledCompanion: z.number().int().min(0),
+    offshoreResidentCount: z.number().int().min(0),
   })
-  .refine(
-    (g) =>
-      g.adult +
-        g.collegeStudent +
-        g.senior65Plus +
-        g.child3To12 +
-        g.infantUnder3 +
-        g.disabledWithCompanion >=
-      1,
-    { message: '同行人數至少需為 1 位旅客' }
-  );
-export type IdentityCounts = Record<IdentityKey, number> & {
-  offshoreResident: boolean;
-};
+  .refine((g) => g.adult + g.collegeStudent + g.senior65Plus + g.disabled >= 1, {
+    message: '至少要有 1 位成人、大專生、長輩或身障旅客，不能只有孩童',
+    path: ['adult'],
+  })
+  .refine((g) => g.disabledCompanion <= g.disabled, {
+    message: '每位身障旅客最多 1 位必要陪伴者',
+    path: ['disabledCompanion'],
+  })
+  .refine((g) => g.offshoreResidentCount <= countTravelers(g), {
+    message: '離島居民人數不能多於同行總人數',
+    path: ['offshoreResidentCount'],
+  });
+export type IdentityCounts = z.infer<typeof IdentityCountsSchema>;
+
+export function countTravelers(g: Record<IdentityKey, number>): number {
+  return IdentityKeySchema.options.reduce((sum, key) => sum + g[key], 0);
+}
 
 export const TravelPassOwnedSchema = z.object({
   seniorCardCounty: z.string().min(1).optional(),
   tpassRegion: z.enum(['north', 'central', 'south', 'east', 'none']).optional(),
 });
-export type TravelPassOwned = {
-  seniorCardCounty?: string;
-  tpassRegion?: 'north' | 'central' | 'south' | 'east' | 'none';
-};
+export type TravelPassOwned = z.infer<typeof TravelPassOwnedSchema>;
 
 export const TransportPreferenceSchema = z.enum([
   'hsr',
@@ -147,12 +150,76 @@ const HttpUrlSchema = z
   .url('須為有效的網址')
   .refine(isHttpOrHttpsUrl, '網址僅允許 http 或 https 協定');
 
+export const SpotTagSchema = z.enum([
+  'seafood',
+  'night_market',
+  'ocean_view',
+  'nature_walk',
+  'culture_history',
+  'paid_experience',
+  'indoor_ac',
+  'easy_walk',
+  'free_spot',
+]);
+export type SpotTag = z.infer<typeof SpotTagSchema>;
+
+export const PriceSourceSchema = z.enum([
+  'curated',
+  'official',
+  'estimated_by_category',
+  'google_price_level',
+  'web_search',
+  'user_input',
+]);
+export type PriceSource = z.infer<typeof PriceSourceSchema>;
+
+// 定義在 TripInputSchema 之前，因為 mustVisit 的外部景點要用它
+export const CuratedSpotSchema = z
+  .object({
+    id: z.string().min(1),
+    region: RegionCodeSchema,
+    name: z.string().min(1),
+    category: z.enum(['sightseeing', 'food', 'indoor_backup', 'lodging']),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    stayMinutes: z.number().int().min(1),
+    closedDays: z.array(z.number().int().min(0).max(6)),
+    isIndoor: z.boolean(),
+    wheelchairAndStrollerFriendly: z.boolean(),
+    estimatedCostTwd: z.number().int().min(0),
+    source: z.enum(['curated', 'tdx_v2', 'gov_open', 'osm', 'google_places', 'web_search', 'user_input']),
+    tips: z.string().min(1).optional(),
+    tags: z.array(SpotTagSchema).optional(),
+    // 沒填視為 'curated'
+    priceSource: PriceSourceSchema.optional(),
+    priceSourceUrl: HttpUrlSchema.optional(),
+    hoursVerified: z.boolean().optional(),
+    // Google 條款：長期只存 place_id，其他欄位不落地
+    googlePlaceId: z.string().min(1).optional(),
+  })
+  .superRefine((s, ctx) => {
+    if ((s.priceSource === 'official' || s.priceSource === 'web_search') && !s.priceSourceUrl) {
+      ctx.addIssue({
+        code: 'custom',
+        message: '價格來自官網或網路搜尋時須附上來源網址',
+        path: ['priceSourceUrl'],
+      });
+    }
+  });
+export type CuratedSpot = z.infer<typeof CuratedSpotSchema>;
+
+export const MustVisitRefSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('library'), spotId: z.string().min(1) }),
+  z.object({ kind: z.literal('external'), spot: CuratedSpotSchema }),
+]);
+export type MustVisitRef = z.infer<typeof MustVisitRefSchema>;
+
 export const TripInputSchema = z.object({
   origin: OriginRegionSchema,
   destination: RegionCodeSchema,
   startDate: calendarDateSchema('出發日期格式須為 YYYY-MM-DD'),
   days: z.number().int().min(1).max(30),
-  budgetPerPersonTwd: z.number().min(0),
+  budgetPerPersonTwd: z.number().int().min(0),
   lodgingTier: LodgingTierSchema,
   roomCount: z.number().int().min(1).optional(),
   group: IdentityCountsSchema,
@@ -160,21 +227,10 @@ export const TripInputSchema = z.object({
   preferredTransport: z.array(TransportPreferenceSchema).min(1),
   pace: z.enum(['relaxed', 'balanced', 'packed']),
   avoidRainOutdoor: z.boolean().optional(),
+  mustVisit: z.array(MustVisitRefSchema).max(3).optional(),
+  preferredTags: z.array(SpotTagSchema).min(1).optional(),
 });
-export type TripInput = {
-  origin: OriginRegion;
-  destination: RegionCode;
-  startDate: string;
-  days: number;
-  budgetPerPersonTwd: number;
-  lodgingTier: LodgingTier;
-  roomCount?: number;
-  group: IdentityCounts;
-  passes: TravelPassOwned;
-  preferredTransport: TransportPreference[];
-  pace: 'relaxed' | 'balanced' | 'packed';
-  avoidRainOutdoor?: boolean;
-};
+export type TripInput = z.infer<typeof TripInputSchema>;
 
 // ============================================================================
 // 2. Output Contract Types & Zod Schemas
@@ -193,59 +249,16 @@ export const TransportLegSchema = z.object({
   mode: TransportPreferenceSchema,
   from: z.string().min(1),
   to: z.string().min(1),
-  departureTime: z.string().min(1).optional(),
-  arrivalTime: z.string().min(1).optional(),
+  departureTime: z.string().regex(TIME_HH_MM_RE, '出發時間格式須為 HH:MM').optional(),
+  arrivalTime: z.string().regex(TIME_HH_MM_RE, '抵達時間格式須為 HH:MM').optional(),
   estimatedMinutes: z.number().int().min(1),
   source: z.enum(['tdx_live', 'tdx_static', 'ferry_fallback', 'distance_estimate']),
   sourceUrl: HttpUrlSchema.optional(),
-  groupTotalFareTwd: z.number().min(0),
+  groupTotalFareTwd: z.number().int().min(0),
   discountNotes: z.array(z.string()),
   seaRisk: SeaRiskInfoSchema.optional(),
 });
-export type TransportLeg = {
-  mode: TransportPreference;
-  from: string;
-  to: string;
-  departureTime?: string;
-  arrivalTime?: string;
-  estimatedMinutes: number;
-  source: 'tdx_live' | 'tdx_static' | 'ferry_fallback' | 'distance_estimate';
-  sourceUrl?: string;
-  groupTotalFareTwd: number;
-  discountNotes: string[];
-  seaRisk?: { level: SeaRiskLevel; waveHeightM?: number; warning?: string };
-};
-
-export const CuratedSpotSchema = z.object({
-  id: z.string().min(1),
-  region: RegionCodeSchema,
-  name: z.string().min(1),
-  category: z.enum(['sightseeing', 'food', 'indoor_backup', 'lodging']),
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-  stayMinutes: z.number().int().min(1),
-  closedDays: z.array(z.number().int().min(0).max(6)),
-  isIndoor: z.boolean(),
-  wheelchairAndStrollerFriendly: z.boolean(),
-  estimatedCostTwd: z.number().min(0),
-  source: z.enum(['curated', 'tdx_v2']),
-  tips: z.string().min(1).optional(),
-});
-export type CuratedSpot = {
-  id: string;
-  region: RegionCode;
-  name: string;
-  category: 'sightseeing' | 'food' | 'indoor_backup' | 'lodging';
-  lat: number;
-  lng: number;
-  stayMinutes: number;
-  closedDays: number[];
-  isIndoor: boolean;
-  wheelchairAndStrollerFriendly: boolean;
-  estimatedCostTwd: number;
-  source: 'curated' | 'tdx_v2';
-  tips?: string;
-};
+export type TransportLeg = z.infer<typeof TransportLegSchema>;
 
 export const DayStopSchema = z.object({
   stopId: z.string().min(1),
@@ -256,15 +269,7 @@ export const DayStopSchema = z.object({
   backupSpot: CuratedSpotSchema.optional(),
   googleMapsUrl: HttpUrlSchema,
 });
-export type DayStop = {
-  stopId: string;
-  spot: CuratedSpot;
-  startTime: string;
-  endTime: string;
-  isUsingBackup?: boolean;
-  backupSpot?: CuratedSpot;
-  googleMapsUrl: string;
-};
+export type DayStop = z.infer<typeof DayStopSchema>;
 
 export const DayPlanSchema = z.object({
   dayIndex: z.number().int().min(1),
@@ -275,69 +280,49 @@ export const DayPlanSchema = z.object({
   legs: z.array(TransportLegSchema),
   stops: z.array(DayStopSchema),
   googleMapsRouteUrl: HttpUrlSchema,
+}).refine((d) => new Date(`${d.date}T00:00:00Z`).getUTCDay() === d.weekday, {
+  message: 'weekday 須與 date 的星期一致（0 = 週日）',
+  path: ['weekday'],
 });
-export type DayPlan = {
-  dayIndex: number;
-  date: string;
-  weekday: number;
-  isHolidayOrWeekend: boolean;
-  seaRisk?: { level: SeaRiskLevel; waveHeightM?: number; warning?: string };
-  legs: TransportLeg[];
-  stops: DayStop[];
-  googleMapsRouteUrl: string;
-};
+export type DayPlan = z.infer<typeof DayPlanSchema>;
 
 export const IdentityCostShareSchema = z.object({
   identity: IdentityKeySchema,
   count: z.number().int().min(1),
-  transportPerPersonTwd: z.number().min(0),
-  lodgingPerPersonTwd: z.number().min(0),
-  activityPerPersonTwd: z.number().min(0),
-  totalPerPersonTwd: z.number().min(0),
+  transportPerPersonTwd: z.number().int().min(0),
+  lodgingPerPersonTwd: z.number().int().min(0),
+  activityPerPersonTwd: z.number().int().min(0),
+  totalPerPersonTwd: z.number().int().min(0),
   appliedDiscounts: z.array(z.string()),
 });
-export type IdentityCostShare = {
-  identity: IdentityKey;
-  count: number;
-  transportPerPersonTwd: number;
-  lodgingPerPersonTwd: number;
-  activityPerPersonTwd: number;
-  totalPerPersonTwd: number;
-  appliedDiscounts: string[];
-};
+export type IdentityCostShare = z.infer<typeof IdentityCostShareSchema>;
 
 export const WeekdayShiftSavingHintSchema = z.object({
   suggestedStartDate: calendarDateSchema('建議日期格式須為 YYYY-MM-DD'),
-  estimatedSaveTwd: z.number().min(0),
+  estimatedSaveTwd: z.number().int().min(0),
   reason: z.string().min(1),
 });
 
 export const BudgetBreakdownSchema = z.object({
-  originalTotalTwd: z.number().min(0),
-  discountedTotalTwd: z.number().min(0),
-  savedTotalTwd: z.number().min(0),
-  transportTwd: z.number().min(0),
-  lodgingTwd: z.number().min(0),
-  activityAndFoodTwd: z.number().min(0),
+  originalTotalTwd: z.number().int().min(0),
+  discountedTotalTwd: z.number().int().min(0),
+  savedTotalTwd: z.number().int().min(0),
+  transportTwd: z.number().int().min(0),
+  lodgingTwd: z.number().int().min(0),
+  activityAndFoodTwd: z.number().int().min(0),
   isOverBudget: z.boolean(),
   weekdayShiftSavingHint: WeekdayShiftSavingHintSchema.optional(),
   perIdentitySplit: z.array(IdentityCostShareSchema).min(1),
-});
-export type BudgetBreakdown = {
-  originalTotalTwd: number;
-  discountedTotalTwd: number;
-  savedTotalTwd: number;
-  transportTwd: number;
-  lodgingTwd: number;
-  activityAndFoodTwd: number;
-  isOverBudget: boolean;
-  weekdayShiftSavingHint?: {
-    suggestedStartDate: string;
-    estimatedSaveTwd: number;
-    reason: string;
-  };
-  perIdentitySplit: IdentityCostShare[];
-};
+  // 尾差 = discountedTotalTwd − Σ(count × totalPerPersonTwd)；整數分帳除不盡時由它補平，可為負
+  roundingRemainderTwd: z.number().int(),
+}).refine(
+  (b) =>
+    b.perIdentitySplit.reduce((sum, s) => sum + s.count * s.totalPerPersonTwd, 0) +
+      b.roundingRemainderTwd ===
+    b.discountedTotalTwd,
+  { message: '各身分分帳加總加上尾差須等於優惠後總額', path: ['roundingRemainderTwd'] }
+);
+export type BudgetBreakdown = z.infer<typeof BudgetBreakdownSchema>;
 
 export const ReviewWarningSchema = z.object({
   severity: z.enum(['red', 'amber', 'info']),
@@ -345,12 +330,7 @@ export const ReviewWarningSchema = z.object({
   message: z.string().min(1),
   dayIndex: z.number().int().min(1).optional(),
 });
-export type ReviewWarning = {
-  severity: 'red' | 'amber' | 'info';
-  code: 'CLOSED_DAY' | 'TIGHT_TRANSFER' | 'OVER_BUDGET' | 'SEA_RISK' | 'HOLIDAY_SURGE';
-  message: string;
-  dayIndex?: number;
-};
+export type ReviewWarning = z.infer<typeof ReviewWarningSchema>;
 
 export const TripPlanResultSchema = z.object({
   input: TripInputSchema,
@@ -364,12 +344,72 @@ export const TripPlanResultSchema = z.object({
     .regex(ISO_DATETIME_RE, '時間戳記須為 ISO-8601 格式')
     .refine(isValidIsoDateTime, '時間戳記須為有效的 ISO-8601 日期時間'),
 });
-export type TripPlanResult = {
-  input: TripInput;
-  days: DayPlan[];
-  budget: BudgetBreakdown;
-  reviewWarnings: ReviewWarning[];
-  aiSummary?: string;
-  modeUsed: 'ai_assisted' | 'rule_only';
-  generatedAt: string;
+export type TripPlanResult = z.infer<typeof TripPlanResultSchema>;
+
+// ============================================================================
+// 3. Progressive Clarification & Budget Tradeoff (v4 plan)
+// ============================================================================
+
+const ClarificationOptionBase = {
+  optionId: z.string().min(1),
+  label: z.string().min(1),
+  description: z.string().min(1).optional(),
 };
+
+// 每個 fieldKey 綁定自己的 value 型別，選項值不會和欄位對不上
+const option = <K extends string, V extends z.ZodType>(fieldKey: K, value: V) =>
+  z.object({ ...ClarificationOptionBase, fieldKey: z.literal(fieldKey), value });
+
+export const ClarificationOptionSchema = z.discriminatedUnion('fieldKey', [
+  option('origin', OriginRegionSchema),
+  option('destination', RegionCodeSchema),
+  option('startDate', calendarDateSchema('出發日期格式須為 YYYY-MM-DD')),
+  option('days', TripInputSchema.shape.days),
+  option('group', IdentityCountsSchema),
+  option('budgetPerPersonTwd', TripInputSchema.shape.budgetPerPersonTwd),
+  option('lodgingTier', LodgingTierSchema),
+  option('preferredTransport', TripInputSchema.shape.preferredTransport),
+  option('pace', TripInputSchema.shape.pace),
+  option('preferredTags', z.array(SpotTagSchema).min(1)),
+  option('spotCost', z.object({ spotId: z.string().min(1), estimatedCostTwd: z.number().int().min(0) })),
+]);
+export type ClarificationOption = z.infer<typeof ClarificationOptionSchema>;
+
+export const ClarificationQuestionSchema = z.object({
+  questionId: z.string().min(1),
+  round: z.number().int().min(1).max(3),
+  kind: z.enum(['missing_core', 'spot_price_tier', 'style_preference']),
+  prompt: z.string().min(1).max(120),
+  multiSelect: z.boolean(),
+  targetSpotId: z.string().min(1).optional(),
+  options: z.array(ClarificationOptionSchema).min(2).max(5),
+});
+export type ClarificationQuestion = z.infer<typeof ClarificationQuestionSchema>;
+
+export const BudgetTradeoffOptionSchema = z.object({
+  optionId: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  projectedTotalTwd: z.number().int().min(0),
+  savedTotalTwd: z.number().int().min(0),
+  projectedPerIdentity: z.array(IdentityCostShareSchema).min(1),
+  fitsBudget: z.boolean(),
+  keptMustVisitIds: z.array(z.string().min(1)),
+  patch: z.object({
+    lodgingTier: LodgingTierSchema.optional(),
+    preferredTransport: TripInputSchema.shape.preferredTransport.optional(),
+    startDate: calendarDateSchema('建議日期格式須為 YYYY-MM-DD').optional(),
+    preferFreeSideSpots: z.boolean().optional(),
+  }),
+});
+export type BudgetTradeoffOption = z.infer<typeof BudgetTradeoffOptionSchema>;
+
+export const BudgetTradeoffProposalSchema = z.object({
+  isOverBudget: z.boolean(),
+  currentProjectedTotalTwd: z.number().int().min(0),
+  budgetTotalTwd: z.number().int().min(0),
+  minimumFeasibleTotalTwd: z.number().int().min(0),
+  belowPhysicalFloor: z.boolean(),
+  options: z.array(BudgetTradeoffOptionSchema).max(3),
+});
+export type BudgetTradeoffProposal = z.infer<typeof BudgetTradeoffProposalSchema>;
