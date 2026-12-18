@@ -14,6 +14,7 @@
     padding: 0;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    letter-spacing: 0.015em;
     font-family:
       -apple-system,
       BlinkMacSystemFont,
@@ -32,7 +33,7 @@
 }
 
 @layer components {
-  /* 8-state tactile control (< 160ms ease-out, 44x44px minimum target) */
+  /* 8 態奶油觸控元件（過渡 180ms 內，最小點擊熱區 44x44px） */
   .tactile-btn {
     min-height: 44px;
     min-width: 44px;
@@ -40,10 +41,11 @@
     user-select: none;
     cursor: pointer;
     transition:
-      background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
-      border-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
-      color 140ms cubic-bezier(0.23, 1, 0.32, 1),
-      transform 80ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
       opacity 140ms ease-out;
   }
 
@@ -63,24 +65,26 @@
   }
 
   .tactile-field {
-    min-height: 44px;
+    min-height: 46px;
     background-color: var(--bg-surface);
     color: var(--text-primary);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-control);
     transition:
-      border-color 140ms ease-out,
-      background-color 140ms ease-out;
+      border-color 160ms ease-out,
+      background-color 160ms ease-out,
+      box-shadow 160ms ease-out;
   }
 
   .tactile-field:hover:not(:disabled) {
-    border-color: var(--border-strong);
+    border-color: var(--accent-oat);
   }
 
   .tactile-field:focus-visible {
-    outline: 2px solid var(--accent-primary);
+    outline: 2px solid var(--accent-soft);
     outline-offset: 1px;
     border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(79, 111, 86, 0.2);
   }
 
   .tactile-field:disabled {
@@ -90,27 +94,58 @@
   }
 
   .field-missing-ring {
-    border-color: var(--status-amber-text);
-    background-color: var(--status-amber-bg);
+    border-color: var(--accent-rose-text);
+    background-color: var(--accent-rose-soft);
   }
 
-  /* 編輯風底線頁籤（絕不換行、零膠囊外框） */
+  /* 韓系純白奶油卡片（柔和擴散陰影＋暖米細框） */
+  .morandi-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-cream);
+  }
+
+  /* 分類／區域選項卡（滑鼠移過微浮起與莫蘭迪邊框變色） */
+  .morandi-card-interactive {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-cream);
+    transition:
+      transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 180ms ease-out,
+      box-shadow 180ms ease-out,
+      background-color 180ms ease-out;
+  }
+
+  .morandi-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-primary);
+    box-shadow: var(--shadow-cream-hover);
+  }
+
+  /* 柔和膠囊分頁切換（絕不換行） */
   .editorial-tab {
     min-height: 44px;
     white-space: nowrap;
-    border-bottom: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
     color: var(--text-secondary);
     font-weight: 500;
     touch-action: manipulation;
     cursor: pointer;
     transition:
-      color 140ms ease-out,
-      border-color 140ms ease-out,
-      transform 80ms ease-out;
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      color 160ms ease-out,
+      box-shadow 160ms ease-out,
+      transform 100ms ease-out;
   }
 
   .editorial-tab:hover {
     color: var(--text-primary);
+    background-color: var(--bg-subtle);
   }
 
   .editorial-tab:focus-visible {
@@ -124,17 +159,18 @@
 
   .editorial-tab[aria-selected="true"],
   .editorial-tab[aria-pressed="true"] {
-    color: var(--text-primary);
-    border-bottom-color: var(--text-primary);
+    background-color: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary-deep);
     font-weight: 600;
   }
 
-  /* 6px 直角矩形加減計數器 */
+  /* 圓潤奶油加減計數器 */
   .editorial-stepper {
     display: inline-flex;
     align-items: center;
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-pill);
     background-color: var(--bg-surface);
     overflow: hidden;
   }
@@ -150,9 +186,9 @@
     cursor: pointer;
     touch-action: manipulation;
     transition:
-      background-color 120ms ease-out,
-      transform 80ms ease-out,
-      opacity 120ms ease-out;
+      background-color 140ms ease-out,
+      transform 100ms ease-out,
+      opacity 140ms ease-out;
   }
 
   .editorial-stepper-btn:hover:not(:disabled) {
@@ -165,7 +201,7 @@
   }
 
   .editorial-stepper-btn:active:not(:disabled) {
-    transform: scale(0.96);
+    transform: scale(0.95);
     background-color: var(--bg-muted);
   }
 
@@ -176,8 +212,11 @@
   }
 }
 
-/* Numbered Leaflet marker (Editorial Ink + Amber active focus) */
+/* 深鼠尾草綠地圖景點圓點標記（外框 44×44px 觸控熱區＋置中編號圓點） */
 .tw-map-pin-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: 0;
 }
@@ -186,36 +225,93 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 9999px;
-  background-color: var(--text-primary);
+  background-color: var(--accent-primary);
   color: #ffffff;
   border: 2px solid #ffffff;
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 8px rgba(26, 25, 24, 0.22);
+  box-shadow: 0 4px 12px rgba(59, 66, 59, 0.22);
   transition:
-    transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 120ms ease-out;
+    transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 140ms ease-out,
+    box-shadow 140ms ease-out;
 }
 
 .tw-map-pin--active {
-  background-color: var(--status-amber-text);
-  transform: scale(1.14);
+  background-color: #2e4634;
+  transform: scale(1.2);
+  box-shadow:
+    0 0 0 6px rgba(79, 111, 86, 0.28),
+    0 6px 16px rgba(59, 66, 59, 0.28);
+}
+
+@keyframes map-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.map-sheet-enter {
+  animation: map-sheet-enter 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes bottom-nav-enter {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bottom-nav-enter {
+  animation: bottom-nav-enter 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes nav-tooltip-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nav-tooltip-enter {
+  animation: nav-tooltip-enter 200ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tactile-btn,
   .tactile-field,
+  .morandi-card-interactive,
   .editorial-tab,
   .editorial-stepper-btn,
   .tw-map-pin {
     transition: none;
   }
 
+  .map-sheet-enter,
+  .bottom-nav-enter,
+  .nav-tooltip-enter {
+    animation: none;
+  }
+
   .tactile-btn:active:not(:disabled):not([aria-disabled="true"]),
+  .morandi-card-interactive:hover,
   .editorial-tab:active,
   .editorial-stepper-btn:active:not(:disabled) {
     transform: none;
@@ -226,7 +322,7 @@
   html,
   body {
     background-color: #ffffff !important;
-    color: #1a1918 !important;
+    color: #3b423b !important;
     font-size: 11pt;
   }
 

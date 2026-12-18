@@ -1,31 +1,53 @@
 :root {
-  /* Anti-Slop Editorial & Refined 色票：暖白紙感 / 純白內容 / 1px 細線 / 純墨黑主鈕 */
-  --bg-canvas: #faf8f5;
+  /* 韓系鼠尾草綠＋奶油白質感色票（全面符合 WCAG AA >= 4.5:1 對比度） */
+  --bg-canvas: #f9f7f2;
   --bg-surface: #ffffff;
-  --bg-subtle: #f5f2ec;
-  --bg-muted: #ebe6dc;
-  --border-subtle: #e5e0d8;
-  --border-strong: #c9c2b6;
+  --bg-subtle: #f3efe7;
+  --bg-muted: #ebe5da;
+  --border-subtle: #eae4d9;
+  --border-strong: #ddd5c7;
 
-  --accent-primary: #1a1918;
-  --accent-primary-hover: #33312e;
-  --accent-soft: #f5f2ec;
-  --accent-text: #1a1918;
+  /* 主強調色：深鼠尾草綠 #4F6F56（白字 5.61:1）、懸停 #3E5944（白字 7.73:1） */
+  --accent-primary: #4f6f56;
+  --accent-primary-hover: #3e5944;
+  --accent-primary-deep: #3d5c44;
+  --accent-sage-decor: #6e9075;
+  --accent-soft: #eef3ef;
 
-  --text-primary: #1a1918;
-  --text-secondary: #5c5852;
-  --text-muted: #66625c;
+  /* 次要點綴色：淺卡其／燕麥沙色（非 active 高亮、小標籤與溫潤點綴） */
+  --accent-rose: #ddd5c7;
+  --accent-rose-soft: #f2ede4;
+  --accent-rose-text: #655948;
 
-  /* 克制狀態色（搭配文字與圖示，全部符合 4.5:1 以上對比） */
-  --status-green-bg: #eef5f0;
-  --status-green-text: #1d5c34;
-  --status-amber-bg: #fbf4ea;
-  --status-amber-text: #8c4200;
-  --status-red-bg: #fdf1f1;
-  --status-red-text: #a8121e;
-  --status-info-bg: #f5f2ec;
-  --status-info-text: #45423d;
+  --accent-oat: #ddd5c7;
+  --accent-oat-soft: #f4efe6;
+  --accent-oat-text: #5b5449;
 
-  --radius-card: 10px;
-  --radius-control: 6px;
+  /* 深森林灰主文字（9.67:1）＋高對比輔助文字 #5D645B（5.70:1 奶油底／6.11:1 白底） */
+  --text-primary: #3b423b;
+  --text-secondary: #5d645b;
+  --text-muted: #5d645b;
+
+  /* 柔和微擴散陰影 */
+  --shadow-cream:
+    0 10px 30px -12px rgba(59, 66, 59, 0.08),
+    0 2px 8px -2px rgba(59, 66, 59, 0.04);
+  --shadow-cream-hover:
+    0 16px 34px -14px rgba(79, 111, 86, 0.24),
+    0 4px 12px -4px rgba(59, 66, 59, 0.06);
+
+  /* 低飽和鼠尾草與奶油語意狀態色（全部 >= 4.5:1） */
+  --status-green-bg: #edf4ee;
+  --status-green-text: #3d5c44;
+  --status-amber-bg: #faf3e6;
+  --status-amber-text: #855a2c;
+  --status-red-bg: #f8ecea;
+  --status-red-text: #8f433e;
+  --status-info-bg: #f3efe7;
+  --status-info-text: #535952;
+
+  /* 偏大圓角層級 */
+  --radius-card: 24px;
+  --radius-control: 16px;
+  --radius-pill: 9999px;
 }
