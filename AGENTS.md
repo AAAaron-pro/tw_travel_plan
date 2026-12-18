@@ -1,7 +1,8 @@
 # 台灣旅遊規劃網頁專案規範
 
 ## 1. 介面美學與觸控品質（對齊 `anti-slop-design` & `tablet-touch-compatibility`）
-- **視覺原型**：採用 `Warm Tactile`（日間暖白 `#f4f4f0`、主強調色暖赭 `#d97706` / 或高對比深海藍）或 `Editorial & Refined` 路線，嚴禁暗底紫藍漸層光暈（AI Dark Mode Blob）與無意義發光動畫。
+- **視覺原型**：配色由介面設計師決定。推薦參考 `Warm Tactile`（日間暖白 `#f4f4f0`、主強調色深赭 `#b45309`，hover `#92400e`），但不是規定；嚴禁暗底紫藍漸層光暈（AI Dark Mode Blob）與無意義發光動畫。
+  - 不論選哪組顏色，都要符合 WCAG AA：按鈕與內文文字對底色至少 4.5:1。例如白字放在 `#b45309` 上 5.02:1 可以；放在亮赭 `#d97706` 上只有 3.19:1，只能用在圖示、細線或 24px 以上大字，不能當按鈕底色。
 - **反 AI Slop 鐵律**：
   - 禁用原始 Emoji（🚀、💡、🔥 等）作為功能按鈕或欄位圖示，一律使用統一筆寬（1.5px / 2px）的向量 SVG（如 Lucide）。
   - 嚴禁 Box-in-Box 巢狀圓角卡片；單一視圖維持 `Zero-Nesting`，區塊內用留白與 1px hairline 格線分隔。
@@ -28,3 +29,9 @@
 - **禁直推 `main`**：倉庫已啟用 `protect-main` 分支保護。任何 AI 收到「儲存／上傳／commit／push」時，**嚴禁**在 `main` 上直接提交、本地 `merge` 或 `git push origin main`，亦禁止 `--force`。若目前位於 `main`，必須先切出 `feat/<角色>-<主題>` 分支後再推送並發起 Pull Request。
 - **依賴鎖定規則**：根目錄 `package.json` 與 `package-lock.json` 已預裝 `leaflet`、`react-leaflet`、`zod`、`lucide-react`、`vite-plugin-pwa`、`jsdom`、`@testing-library/react`、`@testing-library/dom`。非架構師分支禁止執行會改動根目錄依賴檔的套件安裝指令（缺套件由架構師統一更新進 `main`）。
 - **推送前必跑三項檢查**：任何分支推送前必須於本機通過 `npm run typecheck`、`npx vitest run`、`npm run build`，並以 `git diff --stat` 確認未越界改動他人目錄或共用 `schema/`。
+- **PR 互審分工**：每個 PR 開好後，在右側 Reviewers 指定下表的審查人。至少 1 位按 Approve、CI 兩項綠燈後，由架構師合併。
+  - 優惠精算師的 PR → 介面設計師審（引擎函式好不好接、回傳格式有沒有變）
+  - 介面設計師的 PR → 優惠精算師審（介面有沒有自己算金額、有沒有用錯引擎函式）
+  - 路線情報員的 PR → 架構師審（金鑰、CORS、TDX 額度）
+  - 架構師的 PR → 請任一位組員看過；因為改到 CODEOWNERS 保護的檔案，由架構師自行合併
+  - 審查時至少確認三件事：有沒有越界改檔、三項檢查有沒有過、跟自己負責的部分接不接得起來。

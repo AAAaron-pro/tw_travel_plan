@@ -13,6 +13,7 @@
 - [ ] `npx vitest run` 通過（0 失敗）
 - [ ] `npm run build` 通過（0 錯誤）
 - [ ] `git diff --stat` 已確認未跨出自身角色目錄邊界
+- [ ] 已在右側 Reviewers 指定審查人（分工見 `AGENTS.md` 的「PR 互審分工」）
 
 ## 各角色自我檢查清單
 

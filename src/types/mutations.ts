@@ -1,0 +1,93 @@
+import type {
+  IdentityCounts,
+  LodgingTier,
+  OriginRegion,
+  RegionCode,
+  TransportPreference,
+  TravelPassOwned,
+  TripInput,
+  TripPlanResult,
+} from '../../schema/trip';
+
+/**
+ * 預留串接 engine/mutations 的標準回呼介面。
+ * 由 src/lib/engineAdapter.ts 呼叫 engine/ 確定性實作，
+ * 測試時亦可傳入自訂 Spy 或假物件驗證事件流。
+ */
+export interface TripMutationHandlers {
+  generatePlan: (
+    input: TripInput,
+    options?: { modeUsed?: 'ai_assisted' | 'rule_only' }
+  ) => Promise<TripPlanResult> | TripPlanResult;
+  replaceStop: (
+    plan: TripPlanResult,
+    dayIndex: number,
+    stopId: string
+  ) => TripPlanResult;
+  moveStop: (
+    plan: TripPlanResult,
+    dayIndex: number,
+    stopId: string,
+    direction: 'up' | 'down'
+  ) => TripPlanResult;
+  removeStop: (
+    plan: TripPlanResult,
+    dayIndex: number,
+    stopId: string
+  ) => TripPlanResult;
+  toggleStopRainBackup: (
+    plan: TripPlanResult,
+    dayIndex: number,
+    stopId: string
+  ) => TripPlanResult;
+  toggleDayRainBackup: (
+    plan: TripPlanResult,
+    dayIndex: number,
+    enableBackup: boolean
+  ) => TripPlanResult;
+  applyWeekdayShift: (
+    plan: TripPlanResult,
+    suggestedStartDate: string
+  ) => TripPlanResult;
+}
+
+export interface ParsedPartialTripInput {
+  origin?: OriginRegion | null;
+  destination?: RegionCode | null;
+  startDate?: string | null;
+  days?: number | null;
+  budgetPerPersonTwd?: number | null;
+  lodgingTier?: LodgingTier | null;
+  roomCount?: number | null;
+  group?: Partial<IdentityCounts> | null;
+  passes?: Partial<TravelPassOwned> | null;
+  preferredTransport?: TransportPreference[] | null;
+  pace?: TripInput['pace'] | null;
+  avoidRainOutdoor?: boolean | null;
+}
+
+export type GatewayParseResult =
+  | {
+      ok: true;
+      parsed: ParsedPartialTripInput;
+      missingFields: string[];
+    }
+  | {
+      ok: false;
+      degradedReason: 'offline' | 'timeout' | 'queue_full' | 'invalid_response';
+      gentleMessage: string;
+    };
+
+export interface GatewayClient {
+  parseInput: (text: string) => Promise<GatewayParseResult>;
+}
+
+export interface ShareResult {
+  shareUrl: string;
+  storageMode: 'firestore' | 'url_snapshot';
+}
+
+export interface ShareClient {
+  createReadOnlyShare: (plan: TripPlanResult) => Promise<ShareResult>;
+  loadSharedPlan: (locationSearch: string) => Promise<TripPlanResult | null>;
+}
