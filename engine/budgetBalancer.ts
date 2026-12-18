@@ -1,4 +1,4 @@
-﻿import {
+import {
   countTravelers,
   type BudgetTradeoffOption,
   type BudgetTradeoffProposal,
@@ -25,14 +25,14 @@ export function proposeBudgetTradeoffs(
   advanceDays = 7,
 ): BudgetTradeoffProposal {
   const lockedMustVisits = mustVisitSpots.slice(0, 3);
-  const mustVisitCostTwd = lockedMustVisits.reduce(
+  const travelers = Math.max(1, countTravelers(input.group));
+  const mustVisitPerPersonTwd = lockedMustVisits.reduce(
     (sum, spot) => sum + Math.max(0, Math.round(spot.estimatedCostTwd)),
     0,
   );
-
+  const mustVisitCostTwd = mustVisitPerPersonTwd * travelers;
   const baselineBudget = calculateBudgetAndSplits(input, holidays, advanceDays);
   const currentProjectedTotalTwd = baselineBudget.discountedTotalTwd + mustVisitCostTwd;
-  const travelers = Math.max(1, countTravelers(input.group));
   const budgetTotalTwd = input.budgetPerPersonTwd * travelers;
 
   const floorBudget = calculateBudgetAndSplits(

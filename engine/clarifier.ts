@@ -1,4 +1,4 @@
-﻿import {
+import {
   countTravelers,
   type ClarificationOption,
   type ClarificationQuestion,
@@ -36,7 +36,7 @@ export function buildClarificationQuestions(
   unresolvedSpots: UnresolvedSpotCostInput[] = [],
   topTagCandidates: SpotTagCandidate[] = [],
   round: number = 1,
-  baseDateStr: string = '2026-12-15',
+  baseDateStr: string = new Date().toISOString().slice(0, 10),
 ): ClarificationQuestion[] {
   if (round < 1 || round > MAX_ROUNDS) {
     return [];
