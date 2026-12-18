@@ -55,6 +55,18 @@ const REGION_TO_MARINE_AREA: Record<RegionCode, string> = {
   other_tw: '台灣海峽',
 };
 
+class SafeUpstreamError extends Error {
+  readonly stage: string;
+  readonly upstreamStatus?: number;
+
+  constructor(stage: string, upstreamStatus?: number) {
+    super(stage);
+    this.name = 'SafeUpstreamError';
+    this.stage = stage;
+    this.upstreamStatus = upstreamStatus;
+  }
+}
+
 interface CachedTdxTokenRecord {
   accessToken: string;
   expiresAtMs: number;
@@ -119,14 +131,16 @@ export async function getTdxTokenFromKv(
     return cached.accessToken;
   }
 
-  if (!clientId || !clientSecret) {
-    throw new Error('TDX credentials not configured');
+  const cleanClientId = clientId.trim();
+  const cleanClientSecret = clientSecret.trim();
+  if (!cleanClientId || !cleanClientSecret) {
+    throw new SafeUpstreamError('tdx_unconfigured');
   }
 
   const form = new URLSearchParams({
     grant_type: 'client_credentials',
-    client_id: clientId,
-    client_secret: clientSecret,
+    client_id: cleanClientId,
+    client_secret: cleanClientSecret,
   });
 
   const resp = await fetchFn(TDX_TOKEN_ENDPOINT, {
@@ -136,12 +150,12 @@ export async function getTdxTokenFromKv(
   });
 
   if (!resp.ok) {
-    throw new Error(`TDX auth upstream HTTP ${resp.status}`);
+    throw new SafeUpstreamError('tdx_auth', resp.status);
   }
 
   const data = (await resp.json()) as { access_token?: string; expires_in?: number };
   if (!data.access_token || typeof data.access_token !== 'string') {
-    throw new Error('TDX auth payload missing access_token');
+    throw new SafeUpstreamError('tdx_auth_payload');
   }
 
   const ttlSeconds = Math.min(
@@ -185,7 +199,7 @@ async function fetchTdxWithKvToken(
   });
 
   if (!resp.ok) {
-    throw new Error(`TDX upstream HTTP ${resp.status}`);
+    throw new SafeUpstreamError('tdx_upstream', resp.status);
   }
   return resp.json();
 }
@@ -332,7 +346,8 @@ async function handleWeather(
     return jsonResponse({ ...cached, source: 'cache' }, 200, corsHeaders);
   }
 
-  if (!env.CWA_API_KEY) {
+  const cleanCwaKey = env.CWA_API_KEY?.trim() ?? '';
+  if (!cleanCwaKey) {
     return jsonResponse(
       { error: 'upstream_unconfigured', message: '氣象資料服務尚未設定完成' },
       503,
@@ -341,27 +356,30 @@ async function handleWeather(
   }
 
   const county = encodeURIComponent(REGION_TO_CWA_COUNTY[region]);
-  const authParam = encodeURIComponent(env.CWA_API_KEY);
+  const authParam = encodeURIComponent(cleanCwaKey);
 
   const [townshipRes, tideRes, waveRes] = await Promise.all([
     fetchFn(`${CWA_API_BASE}/F-C0032-001?Authorization=${authParam}&locationName=${county}`),
     fetchFn(`${CWA_API_BASE}/F-A0021-001?Authorization=${authParam}`),
-    fetchFn(`${CWA_API_BASE}/F-A0020-001?Authorization=${authParam}`),
+    fetchFn(`${CWA_API_BASE}/F-A0012-001?Authorization=${authParam}`),
   ]);
 
-  if (!townshipRes.ok || !tideRes.ok || !waveRes.ok) {
+  if (!townshipRes.ok) {
     return jsonResponse(
-      { error: 'cwa_upstream_error', message: '中央氣象署資料暫時無法取得，請稍後再試' },
+      {
+        error: 'cwa_upstream_error',
+        stage: 'cwa_township',
+        upstreamStatus: townshipRes.status,
+        message: '中央氣象署資料暫時無法取得，請稍後再試',
+      },
       502,
       corsHeaders
     );
   }
 
-  const [townshipPayload, tidePayload, wavePayload] = await Promise.all([
-    townshipRes.json(),
-    tideRes.json(),
-    waveRes.json(),
-  ]);
+  const townshipPayload = await townshipRes.json();
+  const tidePayload = tideRes.ok ? await tideRes.json().catch(() => ({})) : {};
+  const wavePayload = waveRes.ok ? await waveRes.json().catch(() => ({})) : {};
 
   const payload = extractCwaWeatherFields(
     region,
@@ -474,7 +492,8 @@ export function createWorkerHandler(fetchFn: typeof fetch = fetch) {
             corsHeaders,
             cacheKey: `tdx:marine:${parsedRegion.data}`,
             ttlSeconds: MARINE_KV_TTL_SECONDS,
-            tdxPath: '/basic/v2/Shipping/Schedule/Intercity?$top=50&$format=JSON',
+            tdxPath:
+              '/basic/v3/Marine/ShipLiveBoard/RouteType/OutlyingIslands?$top=50&$format=JSON',
           });
         }
 
@@ -516,8 +535,8 @@ export function createWorkerHandler(fetchFn: typeof fetch = fetch) {
           }
           const tdxPath =
             mode === 'hsr'
-              ? `/basic/v2/Rail/THSR/LiveBoard/Station/${station}?$top=30&$format=JSON`
-              : `/basic/v2/Rail/TRA/LiveBoard/Station/${station}?$top=30&$format=JSON`;
+              ? `/basic/v2/Rail/THSR/AvailableSeatStatusList/${station}?$top=30&$format=JSON`
+              : `/basic/v3/Rail/TRA/StationLiveBoard?$top=30&$format=JSON`;
 
           return await handleTdxCachedProxy({
             env,
@@ -534,10 +553,20 @@ export function createWorkerHandler(fetchFn: typeof fetch = fetch) {
           404,
           corsHeaders
         );
-      } catch {
+      } catch (err) {
+        const safeDiag =
+          err instanceof SafeUpstreamError
+            ? {
+                stage: err.stage,
+                ...(err.upstreamStatus !== undefined
+                  ? { upstreamStatus: err.upstreamStatus }
+                  : {}),
+              }
+            : {};
         return jsonResponse(
           {
             error: 'upstream_unavailable',
+            ...safeDiag,
             message: '外部交通或氣象服務暫時異常，請改用靜態備援資料',
           },
           502,

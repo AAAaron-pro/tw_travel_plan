@@ -66,7 +66,7 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
           { status: 200 }
         );
       }
-      if (url.includes('/Shipping/')) {
+      if (url.includes('/Marine/')) {
         marineCalls += 1;
         return new Response(JSON.stringify([{ RouteName: '東港-小琉球' }]), {
           status: 200,
@@ -184,7 +184,7 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
           { status: 200 }
         );
       }
-      if (url.includes('F-A0020-001')) {
+      if (url.includes('F-A0012-001')) {
         return new Response(
           JSON.stringify({
             records: {
