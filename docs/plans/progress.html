@@ -319,7 +319,8 @@
 <ul>
 <li><strong>已完成</strong>：資料合約（含 v4 Task 1）、CI 分支與目錄規則、主機（gateway）程式、計畫書網站。</li>
 <li><strong>已完成</strong>：配色定案為深赭 <code>#b45309</code>（#20）；引擎問題開成問題單 #21–#26。</li>
-<li><strong>待決定</strong>：問句潤飾是否先不做；必去點查詢是否先不用 Google（不用就免綁卡，第七節第 2、3 項也不必決定）；#6 是否關閉、只把 <code>routes.json</code> 交給優惠精算師。</li>
+<li><strong>已決定（12/18）</strong>：問句潤飾先不做（規則版反問卡就能用）；必去點查詢先不用 Google（不綁卡，查不到的景點由反問卡請旅客選價位）；即時資料 Worker 維持在路線情報員的 Cloudflare 帳號（金鑰也是他申請的），請他在 README 補部署步驟備用。</li>
+<li><strong>#6 收尾</strong>：檔案多已被 #13、#14 取代；只有 <code>data/static/routes.json</code>（各路線票價）要由優惠精算師搬到 <code>data/curated/</code>，跟 #26 一起做；搬完即可關閉 #6。</li>
 </ul>
 
 <h3>優惠精算師</h3>
@@ -342,6 +343,7 @@
 <li><strong>已部署</strong>：即時資料 Worker 已上線（個人 Cloudflare 帳號），天氣、航班、高鐵即時座位可用；海象端點目前回 502。前端尚未接上。</li>
 <li><strong>#13 合併前要修</strong>：補 PR 說明、機場與車站代碼加白名單、海象 API 要吃地區參數並在查不到時回靜態備援；README 補部署步驟。</li>
 <li><strong>未開始</strong>：v4 Task 2 靜態資料池（OSM 與政府開放資料）。</li>
+<li><strong>待回覆時程</strong>：#13 的 3 項必修預計什麼時候改完？Task 2 打算什麼時候開始？如果時間排不開，要不要先把 Task 2 分給其他人？</li>
 </ul>
 
 <h2>三、v4 任務狀態</h2>
@@ -357,14 +359,14 @@
 <h2>四、目前卡關的地方</h2>
 <ol>
 <li><strong>#16 是關鍵路徑</strong>：合併後介面才能做 Task 5。請先修 2 項必修，並合併最新 <code>main</code>。</li>
-<li><strong>路線資料線</strong>：#13 與 Task 2 都還沒進 <code>main</code>，需要確認時程，必要時重新分配。</li>
-<li><strong>#6 剩餘部分</strong>：多數已被其他 PR 取代，待架構師決定是否關閉。</li>
+<li><strong>路線資料線</strong>：#13 與 Task 2 都還沒進 <code>main</code>，已請路線情報員回覆時程（見上方），必要時重新分配。</li>
+<li><strong>#6 剩餘部分</strong>：只剩 <code>routes.json</code> 要搬（併入 #26），搬完關閉。</li>
 <li><strong>#17 色票</strong>：配色已定案（#20），等介面設計師改 <code>src/styles/tokens.css</code>。</li>
 </ol>
 
 <h2>五、更新紀錄</h2>
 <ul>
-<li><strong>2026-12-18 晚上</strong>：配色定案為深赭（#20）；引擎問題開成問題單 #21–#26；新增 PR 互審分工。</li>
+<li><strong>2026-12-18 晚上</strong>：配色定案為深赭（#20）；引擎問題開成問題單 #21–#26；新增 PR 互審分工；決定問句潤飾先不做、先不用 Google、Worker 維持現狀。</li>
 <li><strong>2026-12-18 下午</strong>：即時資料 Worker 已部署並實測（海象端點待修）；#17 審查完成，待確認配色；路線情報員完成度 20% → 30%、外部服務 10% → 20%。</li>
 <li><strong>2026-12-18</strong>：建立進度頁。</li>
 </ul>
