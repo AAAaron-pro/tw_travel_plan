@@ -297,22 +297,22 @@
 
     <main class="doc-surface">
       <h1>團隊進度與完成度</h1>
-      <p>更新日期：2026-12-18。完成度是架構師依 v4 計畫書任務估的，不是精確量測；之後每次合併 PR 再更新。</p>
+      <p>更新日期：2026-12-18（下午）。完成度是架構師依 v4 計畫書任務估的，不是精確量測；之後每次合併 PR 再更新。</p>
       <p>試用網址：<a href="https://aaaaron-pro.github.io/tw_travel_plan/">aaaaron-pro.github.io/tw_travel_plan</a>（目前是純規則引擎模式，主機尚未架設）。</p>
 
 <h2>一、整體完成度：約 45%</h2>
 <div class="table-scroll"><table><thead><tr><th>部分</th><th>完成度</th><th>說明</th></tr></thead><tbody>
 <tr><td><strong>基本版</strong>（填表→排行程→算價→地圖→匯出）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 85%</td><td>已上線可試用，剩下列引擎小問題</td></tr>
 <tr><td><strong>v4 漸進式功能</strong>（Task 0–5）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 35%</td><td>Task 1 完成；Task 0、Task 4 大半；Task 3 未合併；Task 2、Task 5 未開始</td></tr>
-<tr><td><strong>外部服務</strong>（主機、即時資料、Google）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 10%</td><td>部分程式已寫，都還沒架設</td></tr>
+<tr><td><strong>外部服務</strong>（主機、即時資料、Google）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 20%</td><td>即時資料 Worker 已部署（天氣、航班、高鐵可用，海象壞掉）；主機與 Google 尚未架設</td></tr>
 </tbody></table></div>
 
 <h2>二、每個角色的進度</h2>
 <div class="table-scroll"><table><thead><tr><th>角色</th><th>已合併</th><th>進行中</th><th>完成度</th></tr></thead><tbody>
 <tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12</td><td>無</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 80%</td></tr>
 <tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料</td><td>#16（待修 2 項）、#6（剩一半待分配）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 65%</td></tr>
-<tr><td><strong>介面設計師</strong></td><td>#14 完整介面</td><td>#17 手機優先改版（審查中）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 55%</td></tr>
-<tr><td><strong>路線情報員</strong></td><td>尚無</td><td>#13（待修 3 項）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 20%</td></tr>
+<tr><td><strong>介面設計師</strong></td><td>#14 完整介面</td><td>#17 手機優先改版（已審，待確認配色）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 55%</td></tr>
+<tr><td><strong>路線情報員</strong></td><td>尚無</td><td>#13（待修 3 項）、Worker 已部署</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 30%</td></tr>
 </tbody></table></div>
 
 <h3>架構師</h3>
@@ -332,13 +332,14 @@
 <h3>介面設計師</h3>
 <ul>
 <li><strong>已完成</strong>：三步驟表單、結果頁、時間軸微調、國土測繪地圖、匯出與分享，金額全部由 <code>engine/</code> 計算。</li>
-<li><strong>進行中</strong>：#17 手機優先改版（Editorial &amp; Refined 配色），待架構師確認視覺規範。</li>
+<li><strong>進行中</strong>：#17 手機優先改版已審，檢查全過；主色從暖赭改為墨黑（Editorial &amp; Refined），待架構師確認視覺規範。</li>
 <li><strong>未開始</strong>：v4 Task 5 反問選項卡與預算方案卡（等 #16 合併）。</li>
 </ul>
 
 <h3>路線情報員</h3>
 <ul>
-<li><strong>進行中</strong>：#13（TDX 同步、KV 代理、海象 API），合併前要補 PR 說明、加代碼白名單、海象 API 要吃地區參數。</li>
+<li><strong>已部署</strong>：即時資料 Worker 已上線（個人 Cloudflare 帳號），天氣、航班、高鐵即時座位可用；海象端點目前回 502。前端尚未接上。</li>
+<li><strong>#13 合併前要修</strong>：補 PR 說明、機場與車站代碼加白名單、海象 API 要吃地區參數並在查不到時回靜態備援；README 補部署步驟。</li>
 <li><strong>未開始</strong>：v4 Task 2 靜態資料池（OSM 與政府開放資料）。</li>
 </ul>
 
@@ -347,7 +348,7 @@
 <tr><td>Task 0 拆分 #6</td><td>優惠精算師</td><td>景點資料已合併（#15）；<code>data/static</code>、<code>services/</code>、兩個介面元件待分配</td></tr>
 <tr><td>Task 1 合約擴充</td><td>架構師</td><td>已完成（#12）</td></tr>
 <tr><td>Task 2 靜態資料池</td><td>路線情報員</td><td>未開始</td></tr>
-<tr><td>Task 3 Worker 查點服務</td><td>路線情報員</td><td>#13 待修</td></tr>
+<tr><td>Task 3 Worker 查點服務</td><td>路線情報員</td><td>Worker 已部署（3／4 端點可用）；#13 待修</td></tr>
 <tr><td>Task 4 必去點、出題器、預算配平</td><td>優惠精算師</td><td>#16 待修</td></tr>
 <tr><td>Task 5 反問選項卡與方案卡</td><td>介面設計師</td><td>未開始，等 #16</td></tr>
 </tbody></table></div>
@@ -357,7 +358,14 @@
 <li><strong>#16 是關鍵路徑</strong>：合併後介面才能做 Task 5。請先修 2 項必修，並合併最新 <code>main</code>。</li>
 <li><strong>路線資料線</strong>：#13 與 Task 2 都還沒進 <code>main</code>，需要確認時程，必要時重新分配。</li>
 <li><strong>#6 剩餘部分</strong>：<code>data/static</code>、<code>services/</code> 與兩個介面元件還沒有人接手。</li>
+<li><strong>#17 配色</strong>：要由架構師決定是否改用 Editorial &amp; Refined，並同步更新 <code>CLAUDE.md</code>、合約技能檔與 PR 範本。</li>
 </ol>
+
+<h2>五、更新紀錄</h2>
+<ul>
+<li><strong>2026-12-18 下午</strong>：即時資料 Worker 已部署並實測（海象端點待修）；#17 審查完成，待確認配色；路線情報員完成度 20% → 30%、外部服務 10% → 20%。</li>
+<li><strong>2026-12-18</strong>：建立進度頁。</li>
+</ul>
     </main>
   </div>
 </body>
