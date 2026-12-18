@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "source": "tdx_static",
+  "hsrLegs": [
+    {
+      "mode": "hsr",
+      "from": "高鐵南港站",
+      "to": "高鐵左營站",
+      "departureTime": "07:00",
+      "arrivalTime": "09:15",
+      "estimatedMinutes": 135,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 1530,
+      "discountNotes": ["高鐵車次 0803（靜態班表骨架）"]
+    },
+    {
+      "mode": "hsr",
+      "from": "高鐵台北站",
+      "to": "高鐵台中站",
+      "departureTime": "08:00",
+      "arrivalTime": "08:47",
+      "estimatedMinutes": 47,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 700,
+      "discountNotes": ["高鐵車次 0113（靜態班表骨架）"]
+    },
+    {
+      "mode": "hsr",
+      "from": "高鐵台中站",
+      "to": "高鐵台南站",
+      "departureTime": "08:25",
+      "arrivalTime": "09:07",
+      "estimatedMinutes": 42,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 650,
+      "discountNotes": ["高鐵車次 0609（靜態班表骨架）"]
+    },
+    {
+      "mode": "hsr",
+      "from": "高鐵台北站",
+      "to": "高鐵左營站",
+      "departureTime": "09:31",
+      "arrivalTime": "11:05",
+      "estimatedMinutes": 94,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 1490,
+      "discountNotes": ["高鐵車次 0117（靜態班表骨架）"]
+    }
+  ],
+  "traLegs": [
+    {
+      "mode": "tra",
+      "from": "台鐵台北站",
+      "to": "台鐵花蓮站",
+      "departureTime": "07:36",
+      "arrivalTime": "09:50",
+      "estimatedMinutes": 134,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 440,
+      "discountNotes": ["太魯閣號 408（靜態班表骨架）"]
+    },
+    {
+      "mode": "tra",
+      "from": "台鐵台北站",
+      "to": "台鐵台東站",
+      "departureTime": "08:00",
+      "arrivalTime": "11:45",
+      "estimatedMinutes": 225,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 783,
+      "discountNotes": ["自強(3000) 410（靜態班表骨架）"]
+    },
+    {
+      "mode": "tra",
+      "from": "台鐵沙崙站",
+      "to": "台鐵台南站",
+      "departureTime": "09:20",
+      "arrivalTime": "09:44",
+      "estimatedMinutes": 24,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 25,
+      "discountNotes": ["區間車 3718 沙崙支線（靜態班表骨架）"]
+    },
+    {
+      "mode": "tra",
+      "from": "台鐵高雄站",
+      "to": "台鐵東港／潮州轉乘站",
+      "departureTime": "08:15",
+      "arrivalTime": "08:52",
+      "estimatedMinutes": 37,
+      "source": "tdx_static",
+      "groupTotalFareTwd": 49,
+      "discountNotes": ["區間快 3005（靜態班表骨架）"]
+    }
+  ]
+}
