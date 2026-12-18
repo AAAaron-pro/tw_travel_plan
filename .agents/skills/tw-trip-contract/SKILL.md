@@ -47,7 +47,7 @@ description: 台灣國內與離島旅遊規劃網頁專案的團隊共用合約�
 
 ## 5. 前端互動、地圖與外帶標準
 
-- 嚴守專案美學與文案基線（Warm Tactile 暖紙白 `#f4f4f0`／暖赭 `#d97706`、零巢狀卡片、無 Emoji 改用 `lucide-react` 1.5px SVG、數字啟用 `tabular-nums`、台灣白話口語）。
+- 嚴守專案美學與文案基線（Warm Tactile 暖紙白 `#f4f4f0`／深赭 `#b45309`（亮赭 `#d97706` 對比不足，不能當按鈕底色）、零巢狀卡片、無 Emoji 改用 `lucide-react` 1.5px SVG、數字啟用 `tabular-nums`、台灣白話口語）。
 - 地圖採用 **內政部國土測繪中心 WMTS（`EMAP`）＋ `Leaflet`**（動態載入）。
 - 行程微調一律採用 **`44px × 44px` 以上按鈕**（換順路點／上下調序／刪除／切雨備），不做易與手機捲動衝突的手指跨天拖拉。
 - 必須保留 **免登入外帶包**（PWA `localStorage` 離線、每日 Google Maps 路線連結、`.ics` 行事曆匯出、`@media print` 列印及 Firestore 免登入唯讀分享＋複製副本）。
