@@ -65,28 +65,6 @@
     "hoursVerified": true
   },
   {
-    "id": "osm-node-9008001",
-    "region": "green_island",
-    "name": "綠島小長城海景步道",
-    "category": "sightseeing",
-    "lat": 22.6433,
-    "lng": 121.5048,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "ocean_view",
-      "nature_walk",
-      "culture_history"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
     "id": "gov-exp-hualien-whale",
     "region": "hualien_taitung",
     "name": "花蓮港賞鯨豚生態航程",
@@ -119,13 +97,13 @@
     "wheelchairAndStrollerFriendly": true,
     "estimatedCostTwd": 40,
     "source": "gov_open",
-    "tips": "鄰近鯉魚潭，平日全票 40 元、假日 50 元，室內林業館可當雨備。",
+    "tips": "鄰近鯉魚潭，非假日全票 40 元、假日 50 元，室內林業館可當雨備。",
     "tags": [
       "nature_walk",
       "easy_walk"
     ],
     "priceSource": "official",
-    "priceSourceUrl": "https://recreation.forest.gov.tw/",
+    "priceSourceUrl": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0800002",
     "hoursVerified": true
   },
   {
@@ -141,13 +119,13 @@
     "wheelchairAndStrollerFriendly": true,
     "estimatedCostTwd": 80,
     "source": "gov_open",
-    "tips": "平日全票 80 元、假日 100 元，設有溫泉泡腳池與室內遊客中心。",
+    "tips": "非假日全票 80 元、假日 100 元，設有溫泉泡腳池與室內遊客中心。",
     "tags": [
       "nature_walk",
       "easy_walk"
     ],
     "priceSource": "official",
-    "priceSourceUrl": "https://recreation.forest.gov.tw/",
+    "priceSourceUrl": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0700001",
     "hoursVerified": true
   },
   {
@@ -336,50 +314,6 @@
     "tips": "傍晚熱氣球燈海市集，鄰近轉運站與藍曬圖，週邊餐飲豐富。"
   },
   {
-    "id": "osm-node-9005001",
-    "region": "hualien_taitung",
-    "name": "三仙台跨海步橋海岸步道",
-    "category": "sightseeing",
-    "lat": 23.1246,
-    "lng": 121.4092,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "ocean_view",
-      "nature_walk",
-      "culture_history"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
-    "id": "osm-node-9005002",
-    "region": "hualien_taitung",
-    "name": "七星潭礫石海灘自行車道",
-    "category": "sightseeing",
-    "lat": 24.0281,
-    "lng": 121.6288,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": true,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "ocean_view",
-      "nature_walk",
-      "easy_walk"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
     "id": "km-guningtou-museum",
     "region": "kinmen",
     "name": "古寧頭戰史館",
@@ -440,27 +374,6 @@
     "tips": "閩南古厝與洋樓群，有室內僑鄉文化展示館可避暑避雨。"
   },
   {
-    "id": "osm-node-9006001",
-    "region": "kinmen",
-    "name": "金城模範街老街古蹟",
-    "category": "sightseeing",
-    "lat": 24.4328,
-    "lng": 118.3182,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": true,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "culture_history",
-      "easy_walk"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
     "id": "gov-museum-matsu-folklore",
     "region": "matsu",
     "name": "馬祖民俗文物館",
@@ -473,16 +386,15 @@
     ],
     "isIndoor": true,
     "wheelchairAndStrollerFriendly": true,
-    "estimatedCostTwd": 40,
+    "estimatedCostTwd": 150,
     "source": "gov_open",
-    "tips": "週一休館；濃霧或風浪偏大無法出海時很適合安排。",
+    "tips": "週一休館；濃霧或風浪偏大無法出海時很適合安排，實際票價請查館方公告。",
     "tags": [
       "indoor_ac",
       "culture_history",
       "easy_walk"
     ],
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.matsucc.gov.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
@@ -529,28 +441,6 @@
     "estimatedCostTwd": 250,
     "source": "curated",
     "tips": "繼光餅、鼎邊糊、紅糟炒飯與老酒麵線，早上 6–9 點市場最道地。"
-  },
-  {
-    "id": "osm-node-9007001",
-    "region": "matsu",
-    "name": "北竿芹壁聚落看海步道",
-    "category": "sightseeing",
-    "lat": 26.2248,
-    "lng": 119.9985,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "ocean_view",
-      "nature_walk",
-      "culture_history"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
   },
   {
     "id": "gov-exp-orchid-diving",
@@ -635,26 +525,6 @@
     "tips": "中橫最高點 360 度俯瞰東清灣與八代灣，上山坡陡建議步行或低速檔上山。"
   },
   {
-    "id": "osm-node-9009001",
-    "region": "orchid_island",
-    "name": "蘭嶼東清灣海岸觀景",
-    "category": "sightseeing",
-    "lat": 22.0789,
-    "lng": 121.5597,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "ocean_view"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
     "id": "gov-forest-alishan",
     "region": "other_tw",
     "name": "阿里山國家森林遊樂區",
@@ -667,13 +537,13 @@
     "wheelchairAndStrollerFriendly": true,
     "estimatedCostTwd": 200,
     "source": "gov_open",
-    "tips": "本國籍持身分證全票 200 元，園區內有電動遊園車接駁。",
+    "tips": "本國籍持身分證優惠全票 200 元（一般全票 300 元），園區內有電動遊園車接駁。",
     "tags": [
       "nature_walk",
       "easy_walk"
     ],
     "priceSource": "official",
-    "priceSourceUrl": "https://recreation.forest.gov.tw/",
+    "priceSourceUrl": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001",
     "hoursVerified": true
   },
   {
@@ -689,13 +559,13 @@
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 100,
     "source": "gov_open",
-    "tips": "平日全票 100 元、假日 150 元，觀海樓室內可遠眺三面海域。",
+    "tips": "非假日全票 100 元、假日 150 元，觀海樓室內可遠眺三面海域。",
     "tags": [
       "ocean_view",
       "nature_walk"
     ],
     "priceSource": "official",
-    "priceSourceUrl": "https://recreation.forest.gov.tw/",
+    "priceSourceUrl": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0600002",
     "hoursVerified": true
   },
   {
@@ -711,12 +581,12 @@
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 150,
     "source": "gov_open",
-    "tips": "平日全票 150 元、假日 200 元；見晴懷古步道午後常起霧。",
+    "tips": "非假日全票 150 元、假日 200 元；見晴懷古步道午後常起霧。",
     "tags": [
       "nature_walk"
     ],
     "priceSource": "official",
-    "priceSourceUrl": "https://recreation.forest.gov.tw/",
+    "priceSourceUrl": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0100001",
     "hoursVerified": true
   },
   {
@@ -743,7 +613,7 @@
   {
     "id": "gov-museum-penghu-living",
     "region": "penghu",
-    "name": "澎湖生活博物館（政府開放資料）",
+    "name": "澎湖生活博物館（政府公開資訊整理）",
     "category": "indoor_backup",
     "lat": 23.5653,
     "lng": 119.5802,
@@ -753,56 +623,14 @@
     ],
     "isIndoor": true,
     "wheelchairAndStrollerFriendly": true,
-    "estimatedCostTwd": 80,
+    "estimatedCostTwd": 150,
     "source": "gov_open",
-    "tips": "週四休館；全票 80 元，東北季風或停航時最佳室內備案。",
+    "tips": "週四休館；全票估計約 80 元，東北季風或停航時最佳室內備案。",
     "tags": [
       "indoor_ac",
       "nature_walk",
       "culture_history",
       "easy_walk"
-    ],
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.phlm.nat.gov.tw/",
-    "hoursVerified": true
-  },
-  {
-    "id": "osm-node-9001001",
-    "region": "penghu",
-    "name": "隘門沙灘",
-    "category": "sightseeing",
-    "lat": 23.5608,
-    "lng": 119.6311,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": true,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "ocean_view",
-      "nature_walk",
-      "easy_walk"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
-    "id": "osm-node-9001002",
-    "region": "penghu",
-    "name": "馬公北辰市場周邊海鮮小吃",
-    "category": "food",
-    "lat": 23.5648,
-    "lng": 119.5661,
-    "stayMinutes": 60,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 250,
-    "source": "osm",
-    "tags": [
-      "seafood"
     ],
     "priceSource": "estimated_by_category",
     "hoursVerified": true
@@ -959,16 +787,15 @@
     ],
     "isIndoor": true,
     "wheelchairAndStrollerFriendly": true,
-    "estimatedCostTwd": 100,
+    "estimatedCostTwd": 150,
     "source": "gov_open",
-    "tips": "週一休館；全票 100 元，兒童廳適合親子放電。",
+    "tips": "週一休館；一般全票估計約 100 元，兒童廳適合親子放電。",
     "tags": [
       "indoor_ac",
       "culture_history",
       "easy_walk"
     ],
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.nmth.gov.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
@@ -984,16 +811,15 @@
     ],
     "isIndoor": true,
     "wheelchairAndStrollerFriendly": true,
-    "estimatedCostTwd": 200,
+    "estimatedCostTwd": 150,
     "source": "gov_open",
-    "tips": "週一休館；全館無障礙動線完整，午後避暑與雨天首選。",
+    "tips": "週一休館；普通票估計約 150 元，全館無障礙動線完整，午後避暑與雨天首選。",
     "tags": [
       "indoor_ac",
       "culture_history",
       "easy_walk"
     ],
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.tnam.museum/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
@@ -1021,48 +847,6 @@
     ],
     "priceSource": "estimated_by_category",
     "hoursVerified": true
-  },
-  {
-    "id": "osm-node-9004001",
-    "region": "tainan",
-    "name": "保安路溫體牛肉湯小吃",
-    "category": "food",
-    "lat": 22.9905,
-    "lng": 120.1942,
-    "stayMinutes": 60,
-    "closedDays": [
-      2
-    ],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 200,
-    "source": "osm",
-    "tags": [
-      "night_market"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": true
-  },
-  {
-    "id": "osm-node-9004002",
-    "region": "tainan",
-    "name": "漁光島月牙灣沙灘步道",
-    "category": "sightseeing",
-    "lat": 22.9825,
-    "lng": 120.156,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "ocean_view",
-      "nature_walk"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
   },
   {
     "id": "tn-anping-fort",
@@ -1225,14 +1009,13 @@
     "wheelchairAndStrollerFriendly": true,
     "estimatedCostTwd": 150,
     "source": "gov_open",
-    "tips": "週一休館；國人憑證 150 元，學生與 65 歲以上長輩平日免費。",
+    "tips": "週一休館；普通參觀券約 350 元，國人憑身分證優惠票約 150 元，出發前請查官網最新票價。",
     "tags": [
       "indoor_ac",
       "culture_history",
       "easy_walk"
     ],
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.npm.gov.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
@@ -1248,16 +1031,15 @@
     ],
     "isIndoor": true,
     "wheelchairAndStrollerFriendly": true,
-    "estimatedCostTwd": 30,
+    "estimatedCostTwd": 150,
     "source": "gov_open",
-    "tips": "週一休館；全票 30 元可同時參觀對面土銀古生物展示館。",
+    "tips": "週一休館；本館與古生物館聯票估計約 30 元，實際票價請以館方公告為準。",
     "tags": [
       "indoor_ac",
       "culture_history",
       "easy_walk"
     ],
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.ntm.gov.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
@@ -1299,47 +1081,6 @@
       "night_market",
       "nature_walk",
       "easy_walk"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": true
-  },
-  {
-    "id": "osm-node-9003001",
-    "region": "taipei",
-    "name": "象山親山步道觀景台",
-    "category": "sightseeing",
-    "lat": 25.0273,
-    "lng": 121.5761,
-    "stayMinutes": 90,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "osm",
-    "tags": [
-      "free_spot",
-      "nature_walk"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
-    "id": "osm-node-9003002",
-    "region": "taipei",
-    "name": "迪化街古早味杏仁豆花冰店",
-    "category": "food",
-    "lat": 25.0562,
-    "lng": 121.5096,
-    "stayMinutes": 60,
-    "closedDays": [
-      1
-    ],
-    "isIndoor": true,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 100,
-    "source": "osm",
-    "tags": [
-      "night_market"
     ],
     "priceSource": "estimated_by_category",
     "hoursVerified": true
@@ -1471,27 +1212,6 @@
     "tips": "禁止觸摸海龜並建議使用海洋友善防曬乳。",
     "tags": [
       "paid_experience"
-    ],
-    "priceSource": "estimated_by_category",
-    "hoursVerified": true
-  },
-  {
-    "id": "osm-node-9002002",
-    "region": "xiaoliuqiu",
-    "name": "白沙尾港海味海鮮熱炒",
-    "category": "food",
-    "lat": 22.3526,
-    "lng": 120.3802,
-    "stayMinutes": 60,
-    "closedDays": [
-      3
-    ],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 450,
-    "source": "osm",
-    "tags": [
-      "seafood"
     ],
     "priceSource": "estimated_by_category",
     "hoursVerified": true

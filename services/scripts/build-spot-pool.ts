@@ -12,7 +12,6 @@ import {
 } from '../../schema/trip';
 
 export const MIN_TDX_INTERVAL_MS = 15_000;
-export const OVERPASS_API_URL = 'https://overpass-api.de/api/interpreter';
 const TDX_TOKEN_URL =
   'https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token';
 const TDX_API_BASE = 'https://tdx.transportdata.tw/api';
@@ -536,7 +535,7 @@ export async function fetchTdxTourismBatch(options: {
 // ============================================================================
 
 export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
-  // 國家森林遊樂區（農業部林業及自然保育署官方票價）
+  // 國家森林遊樂區（農業部林業及自然保育署「台灣山林悠遊網」各園區官方票價頁）
   {
     id: 'gov-forest-alishan',
     name: '阿里山國家森林遊樂區',
@@ -546,10 +545,10 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     description: '國家森林遊樂區步道神木觀日出門票',
     closedDays: [],
     officialPriceTwd: 200,
-    officialUrl: 'https://recreation.forest.gov.tw/',
+    officialUrl: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 240,
-    tips: '本國籍持身分證全票 200 元，園區內有電動遊園車接駁。',
+    tips: '本國籍持身分證優惠全票 200 元（一般全票 300 元），園區內有電動遊園車接駁。',
   },
   {
     id: 'gov-forest-taipingshan',
@@ -560,10 +559,10 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     description: '國家森林遊樂區蹦蹦車步道門票',
     closedDays: [],
     officialPriceTwd: 150,
-    officialUrl: 'https://recreation.forest.gov.tw/',
+    officialUrl: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0100001',
     wheelchairAndStrollerFriendly: false,
     stayMinutes: 240,
-    tips: '平日全票 150 元、假日 200 元；見晴懷古步道午後常起霧。',
+    tips: '非假日全票 150 元、假日 200 元；見晴懷古步道午後常起霧。',
   },
   {
     id: 'gov-forest-chihnan',
@@ -574,10 +573,10 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     description: '花蓮國家森林遊樂區林業陳列館步道門票',
     closedDays: [],
     officialPriceTwd: 40,
-    officialUrl: 'https://recreation.forest.gov.tw/',
+    officialUrl: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0800002',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 120,
-    tips: '鄰近鯉魚潭，平日全票 40 元、假日 50 元，室內林業館可當雨備。',
+    tips: '鄰近鯉魚潭，非假日全票 40 元、假日 50 元，室內林業館可當雨備。',
   },
   {
     id: 'gov-forest-zhiben',
@@ -588,10 +587,10 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     description: '台東國家森林遊樂區好漢坡步道溫泉泡腳池門票',
     closedDays: [],
     officialPriceTwd: 80,
-    officialUrl: 'https://recreation.forest.gov.tw/',
+    officialUrl: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0700001',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 150,
-    tips: '平日全票 80 元、假日 100 元，設有溫泉泡腳池與室內遊客中心。',
+    tips: '非假日全票 80 元、假日 100 元，設有溫泉泡腳池與室內遊客中心。',
   },
   {
     id: 'gov-forest-kenting',
@@ -602,12 +601,12 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     description: '高位珊瑚礁熱帶林步道觀海樓門票',
     closedDays: [],
     officialPriceTwd: 100,
-    officialUrl: 'https://recreation.forest.gov.tw/',
+    officialUrl: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0600002',
     wheelchairAndStrollerFriendly: false,
     stayMinutes: 150,
-    tips: '平日全票 100 元、假日 150 元，觀海樓室內可遠眺三面海域。',
+    tips: '非假日全票 100 元、假日 150 元，觀海樓室內可遠眺三面海域。',
   },
-  // 公立博物館與室內館舍（官方公告休館日與票價）
+  // 公立博物館與室內館舍（未附官方票價頁深層連結，統一標記 estimated_by_category）
   {
     id: 'gov-museum-npm',
     name: '國立故宮博物院北部院區',
@@ -617,11 +616,9 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     categoryHint: 'indoor_backup',
     description: '公立博物館室內展館歷史文物門票',
     closedDays: [1],
-    officialPriceTwd: 150,
-    officialUrl: 'https://www.npm.gov.tw/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 150,
-    tips: '週一休館；國人憑證 150 元，學生與 65 歲以上長輩平日免費。',
+    tips: '週一休館；普通參觀券約 350 元，國人憑身分證優惠票約 150 元，出發前請查官網最新票價。',
   },
   {
     id: 'gov-museum-ntm',
@@ -632,11 +629,9 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     categoryHint: 'indoor_backup',
     description: '博物館室內展館歷史建築門票',
     closedDays: [1],
-    officialPriceTwd: 30,
-    officialUrl: 'https://www.ntm.gov.tw/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 90,
-    tips: '週一休館；全票 30 元可同時參觀對面土銀古生物展示館。',
+    tips: '週一休館；本館與古生物館聯票估計約 30 元，實際票價請以館方公告為準。',
   },
   {
     id: 'gov-museum-tmm',
@@ -647,11 +642,9 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     categoryHint: 'indoor_backup',
     description: '美術館室內展館空調門票',
     closedDays: [1],
-    officialPriceTwd: 200,
-    officialUrl: 'https://www.tnam.museum/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 110,
-    tips: '週一休館；全館無障礙動線完整，午後避暑與雨天首選。',
+    tips: '週一休館；普通票估計約 150 元，全館無障礙動線完整，午後避暑與雨天首選。',
   },
   {
     id: 'gov-museum-nmth',
@@ -662,26 +655,22 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     categoryHint: 'indoor_backup',
     description: '博物館室內展館歷史常設展門票',
     closedDays: [1],
-    officialPriceTwd: 100,
-    officialUrl: 'https://www.nmth.gov.tw/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 120,
-    tips: '週一休館；全票 100 元，兒童廳適合親子放電。',
+    tips: '週一休館；一般全票估計約 100 元，兒童廳適合親子放電。',
   },
   {
     id: 'gov-museum-penghu-living',
-    name: '澎湖生活博物館（政府開放資料）',
+    name: '澎湖生活博物館（政府公開資訊整理）',
     region: 'penghu',
     lat: 23.5653,
     lng: 119.5802,
     categoryHint: 'indoor_backup',
     description: '澎湖博物館室內展館海洋文化門票',
     closedDays: [4],
-    officialPriceTwd: 80,
-    officialUrl: 'https://www.phlm.nat.gov.tw/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 90,
-    tips: '週四休館；全票 80 元，東北季風或停航時最佳室內備案。',
+    tips: '週四休館；全票估計約 80 元，東北季風或停航時最佳室內備案。',
   },
   {
     id: 'gov-museum-nmp-taitung',
@@ -692,11 +681,9 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     categoryHint: 'indoor_backup',
     description: '台東博物館室內展館考古文化門票',
     closedDays: [1],
-    officialPriceTwd: 100,
-    officialUrl: 'https://www.nmp.gov.tw/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 120,
-    tips: '週一休館；鄰近康樂車站，全館冷氣無障礙設施齊全。',
+    tips: '週一休館；本館展示廳全票估計約 80 元，全館冷氣無障礙設施齊全。',
   },
   {
     id: 'gov-museum-kinmen-guningtou',
@@ -707,11 +694,9 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     categoryHint: 'indoor_backup',
     description: '金門國家公園室內展館歷史文化',
     closedDays: [],
-    officialPriceTwd: 0,
-    officialUrl: 'https://www.kmnp.gov.tw/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 75,
-    tips: '免門票室內展館，介紹古寧頭戰役歷史與大型油畫。',
+    tips: '金門國家公園轄管免門票室內展館，介紹古寧頭戰役歷史與大型油畫。',
   },
   {
     id: 'gov-museum-matsu-folklore',
@@ -722,11 +707,9 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     categoryHint: 'indoor_backup',
     description: '南竿博物館室內展館閩東文化門票',
     closedDays: [1],
-    officialPriceTwd: 40,
-    officialUrl: 'https://www.matsucc.gov.tw/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 75,
-    tips: '週一休館；濃霧或風浪偏大無法出海時很適合安排。',
+    tips: '週一休館；濃霧或風浪偏大無法出海時很適合安排，實際票價請查館方公告。',
   },
   {
     id: 'gov-museum-green-island-park',
@@ -737,11 +720,9 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
     categoryHint: 'indoor_backup',
     description: '綠島室內展館歷史文化人權博物館',
     closedDays: [],
-    officialPriceTwd: 0,
-    officialUrl: 'https://www.nhrm.gov.tw/',
     wheelchairAndStrollerFriendly: true,
     stayMinutes: 90,
-    tips: '免門票，展間有空調且動線平緩，可作綠島室內雨備。',
+    tips: '國家人權博物館轄管免門票園區，展間有空調且動線平緩，可作綠島室內雨備。',
   },
   // 全台觀光夜市清單（政府開放資料，價位依類別推估標記 estimated_by_category）
   {
@@ -872,167 +853,8 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
   },
 ];
 
-export const OSM_SEED_ELEMENTS: OsmOverpassElement[] = [
-  {
-    type: 'node',
-    id: 9001001,
-    lat: 23.5608,
-    lon: 119.6311,
-    tags: {
-      name: '隘門沙灘',
-      natural: 'beach',
-      wheelchair: 'yes',
-      description: '澎湖湖西海灘看海',
-    },
-  },
-  {
-    type: 'node',
-    id: 9001002,
-    lat: 23.5648,
-    lon: 119.5661,
-    tags: {
-      name: '馬公北辰市場周邊海鮮小吃',
-      amenity: 'restaurant',
-      cuisine: 'seafood',
-      opening_hours: 'Mo-Su 07:00-14:00',
-    },
-  },
-  {
-    type: 'node',
-    id: 9002001,
-    lat: 22.3382,
-    lon: 120.3629,
-    tags: {
-      name: '蛤板灣威尼斯沙灘',
-      natural: 'beach',
-      description: '小琉球貝殼沙灘夕陽海岸',
-    },
-  },
-  {
-    type: 'node',
-    id: 9002002,
-    lat: 22.3526,
-    lon: 120.3802,
-    tags: {
-      name: '白沙尾港海味海鮮熱炒',
-      amenity: 'restaurant',
-      cuisine: 'seafood',
-      opening_hours: 'We off; Th-Tu 11:00-20:30',
-    },
-  },
-  {
-    type: 'node',
-    id: 9003001,
-    lat: 25.0273,
-    lon: 121.5761,
-    tags: {
-      name: '象山親山步道觀景台',
-      tourism: 'viewpoint',
-      description: '台北免費步道觀景台遠眺市景',
-    },
-  },
-  {
-    type: 'node',
-    id: 9003002,
-    lat: 25.0562,
-    lon: 121.5096,
-    tags: {
-      name: '迪化街古早味杏仁豆花冰店',
-      amenity: 'cafe',
-      opening_hours: 'Mo off; Tu-Su 10:30-18:30',
-    },
-  },
-  {
-    type: 'node',
-    id: 9004001,
-    lat: 22.9905,
-    lon: 120.1942,
-    tags: {
-      name: '保安路溫體牛肉湯小吃',
-      amenity: 'restaurant',
-      opening_hours: 'Tu off; We-Mo 06:00-14:00',
-    },
-  },
-  {
-    type: 'node',
-    id: 9004002,
-    lat: 22.9825,
-    lon: 120.156,
-    tags: {
-      name: '漁光島月牙灣沙灘步道',
-      natural: 'beach',
-      description: '台南安平看海夕陽海灘',
-    },
-  },
-  {
-    type: 'node',
-    id: 9005001,
-    lat: 23.1246,
-    lon: 121.4092,
-    tags: {
-      name: '三仙台跨海步橋海岸步道',
-      tourism: 'attraction',
-      description: '台東成功看海燈塔海岸步道',
-    },
-  },
-  {
-    type: 'node',
-    id: 9005002,
-    lat: 24.0281,
-    lon: 121.6288,
-    tags: {
-      name: '七星潭礫石海灘自行車道',
-      natural: 'beach',
-      wheelchair: 'yes',
-      description: '花蓮看海公園自行車道',
-    },
-  },
-  {
-    type: 'node',
-    id: 9006001,
-    lat: 24.4328,
-    lon: 118.3182,
-    tags: {
-      name: '金城模範街老街古蹟',
-      tourism: 'attraction',
-      wheelchair: 'yes',
-      description: '金門歷史老街建築',
-    },
-  },
-  {
-    type: 'node',
-    id: 9007001,
-    lat: 26.2248,
-    lon: 119.9985,
-    tags: {
-      name: '北竿芹壁聚落看海步道',
-      tourism: 'attraction',
-      description: '馬祖閩東老街海岸觀景',
-    },
-  },
-  {
-    type: 'node',
-    id: 9008001,
-    lat: 22.6433,
-    lon: 121.5048,
-    tags: {
-      name: '綠島小長城海景步道',
-      tourism: 'viewpoint',
-      description: '綠島免費看海步道觀景台',
-    },
-  },
-  {
-    type: 'node',
-    id: 9009001,
-    lat: 22.0789,
-    lon: 121.5597,
-    tags: {
-      name: '蘭嶼東清灣海岸觀景',
-      natural: 'beach',
-      description: '蘭嶼日出海灘免費看海',
-    },
-  },
-];
+// NOTE: 尚未透過 Overpass API 實抓前，不寫死虛構的 OSM 節點資料；
+// normalizeOsmElement 與 parseOsmClosedDays 保留供後續實接 Overpass 時呼叫。
 
 // ============================================================================
 // 6. Pool Builder & Deduplication
@@ -1060,7 +882,7 @@ export function buildSpotPool(options?: {
 }): CuratedSpot[] {
   const curated = options?.curatedSpots ?? CURATED_SPOTS;
   const govInputs = options?.govOpenSpots ?? GOV_OPEN_SEED_SPOTS;
-  const osmInputs = options?.osmElements ?? OSM_SEED_ELEMENTS;
+  const osmInputs = options?.osmElements ?? [];
   const tdxInputs = options?.tdxSpots ?? [];
 
   const allCandidates: CuratedSpot[] = [

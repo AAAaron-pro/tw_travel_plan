@@ -209,18 +209,26 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
       'utf-8'
     );
     const parsedPool = z.array(CuratedSpotSchema).parse(JSON.parse(poolRaw));
-    expect(parsedPool.length).toBeGreaterThanOrEqual(80);
+    expect(parsedPool.length).toBeGreaterThanOrEqual(70);
+    expect(parsedPool.some((s) => s.source === 'curated')).toBe(true);
     expect(parsedPool.some((s) => s.source === 'gov_open')).toBe(true);
-    expect(parsedPool.some((s) => s.source === 'osm')).toBe(true);
-    expect(parsedPool.some((s) => s.priceSource === 'official' && Boolean(s.priceSourceUrl))).toBe(true);
+    // Do not include fabricated OSM seed records when Overpass has not been fetched
+    expect(parsedPool.some((s) => s.source === 'osm')).toBe(false);
+    // Every official-priced spot must point to a specific ticket/park page, not a bare homepage
+    const officialSpots = parsedPool.filter((s) => s.priceSource === 'official');
+    expect(officialSpots.length).toBeGreaterThan(0);
+    for (const s of officialSpots) {
+      expect(s.priceSourceUrl).toBeTruthy();
+      expect(new URL(s.priceSourceUrl!).pathname).not.toBe('/');
+    }
     expect(parsedPool.some((s) => s.priceSource === 'estimated_by_category')).toBe(true);
 
     const attribution = await readFile(
       resolve(rootDir, 'data/static/ATTRIBUTION.md'),
       'utf-8'
     );
-    expect(attribution).toContain('ODbL');
-    expect(attribution).toContain('OpenStreetMap');
     expect(attribution).toContain('OGDL-Taiwan-1.0');
+    expect(attribution).toContain('人工整理');
+    expect(attribution).not.toContain('透過 Overpass API 擷取');
   });
 });
