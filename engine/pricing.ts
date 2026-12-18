@@ -1,4 +1,4 @@
-﻿import {
+import {
   countTravelers,
   type BudgetBreakdown,
   type IdentityCostShare,
@@ -224,6 +224,42 @@ export function calculateLodgingCost(
   };
 }
 
+import curatedRoutes from '../data/curated/routes.json';
+
+type RouteFareTable = Record<string, Record<string, number | undefined> | undefined>;
+
+function resolveCuratedRoundTripTransportBase(
+  origin: string,
+  destination: string,
+  preferredTransport: readonly string[],
+  fallbackBase: number,
+): number {
+  const airTable = curatedRoutes.domesticAirOneWayFullFareTwd as RouteFareTable;
+  const originHubs = curatedRoutes.originHubs as Record<string, { airport?: string } | undefined>;
+  const hsrTable = curatedRoutes.hsrOneWayFullFareTwd as RouteFareTable;
+  const traTable = curatedRoutes.traOneWayFullFareTwd as RouteFareTable;
+
+  for (const mode of preferredTransport) {
+    if (mode === 'domestic_air') {
+      const airport = originHubs[origin]?.airport;
+      const oneWay =
+        (airport ? airTable[destination]?.[airport] : undefined) ??
+        airTable[origin]?.[destination];
+      if (typeof oneWay === 'number' && oneWay > 0) return oneWay * 2;
+    }
+    if (mode === 'hsr') {
+      const oneWay = hsrTable[origin]?.[destination];
+      if (typeof oneWay === 'number' && oneWay > 0) return oneWay * 2;
+    }
+    if (mode === 'tra') {
+      const oneWay = traTable[origin]?.[destination];
+      if (typeof oneWay === 'number' && oneWay > 0) return oneWay * 2;
+    }
+  }
+  return fallbackBase;
+}
+
+
 export function calculateBudgetAndSplits(
   input: TripInput,
   holidays?: HolidayMap,
@@ -240,7 +276,7 @@ export function calculateBudgetAndSplits(
     input.destination === 'green_island' ||
     input.destination === 'orchid_island';
 
-  const baseTransportPerPerson = isOffshore ? 2400 : 1200;
+  const baseTransportPerPerson = resolveCuratedRoundTripTransportBase(input.origin, input.destination, input.preferredTransport, isOffshore ? 2400 : 1200);
   const canApplyHsrEarlyBird =
     !isOffshore && input.preferredTransport.includes('hsr');
   const earlyBirdFactor = canApplyHsrEarlyBird
