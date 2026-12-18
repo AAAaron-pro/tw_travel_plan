@@ -2,22 +2,40 @@ import {
   countTravelers,
   type BudgetTradeoffOption,
   type BudgetTradeoffProposal,
-  type CuratedSpot,
-  type LodgingTier,
-  type TransportPreference,
-  type TripInput,
+  type CuratedSpot,  type TripInput,
 } from '../schema/trip';
 import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
 
 export type { BudgetTradeoffOption, BudgetTradeoffProposal };
 
-export type TradeoffPatch = {
-  lodgingTier?: LodgingTier;
-  preferredTransport?: TransportPreference[];
-  startDate?: string;
-  preferFreeSideSpots?: boolean;
+function countPayingTravelers(group: TripInput["group"]): number {
+  const total = Math.max(1, countTravelers(group));
+  const g = group as Record<string, unknown>;
+  const infants = Math.max(0, Number(g?.infantUnder3 ?? g?.infants ?? 0));
+  return Math.max(1, total - infants);
+}
+
+type IdentityShareItem = {
+  identity: string;
+  count: number;
+  transportPerPersonTwd: number;
+  lodgingPerPersonTwd: number;
+  activityPerPersonTwd: number;
+  totalPerPersonTwd: number;
+  appliedDiscounts: string[];
 };
 
+function addMustVisitToSplit<T extends IdentityShareItem[]>(split: T, perPersonAdd: number): T {
+  if (perPersonAdd <= 0) return split;
+  return split.map((item) => {
+    if (item.identity === "infantUnder3") return item;
+    return {
+      ...item,
+      activityPerPersonTwd: item.activityPerPersonTwd + perPersonAdd,
+      totalPerPersonTwd: item.totalPerPersonTwd + perPersonAdd,
+    };
+  }) as T;
+}
 export function proposeBudgetTradeoffs(
   input: TripInput,
   mustVisitSpots: CuratedSpot[] = [],
@@ -30,7 +48,8 @@ export function proposeBudgetTradeoffs(
     (sum, spot) => sum + Math.max(0, Math.round(spot.estimatedCostTwd)),
     0,
   );
-  const mustVisitCostTwd = mustVisitPerPersonTwd * travelers;
+  const payingTravelers = countPayingTravelers(input.group);
+  const mustVisitCostTwd = mustVisitPerPersonTwd * payingTravelers;
   const baselineBudget = calculateBudgetAndSplits(input, holidays, advanceDays);
   const currentProjectedTotalTwd = baselineBudget.discountedTotalTwd + mustVisitCostTwd;
   const budgetTotalTwd = input.budgetPerPersonTwd * travelers;
@@ -80,7 +99,7 @@ export function proposeBudgetTradeoffs(
         summary: `保留 ${keptMustVisitIds.length} 個必去點，住宿改平價並搭免費或銅板點，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: budgetLodgingCalc.perIdentitySplit,
+        projectedPerIdentity: addMustVisitToSplit(budgetLodgingCalc.perIdentitySplit, mustVisitPerPersonTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
@@ -110,7 +129,7 @@ export function proposeBudgetTradeoffs(
         summary: `維持原住宿等級與必去點，改搭較平價運具，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: trainCalc.perIdentitySplit,
+        projectedPerIdentity: addMustVisitToSplit(trainCalc.perIdentitySplit, mustVisitPerPersonTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
@@ -143,7 +162,7 @@ export function proposeBudgetTradeoffs(
         summary: `${hint.reason}，保住所有必去點，預估總計 NT$${projectedTotalTwd.toLocaleString()}`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: shiftedCalc.perIdentitySplit,
+        projectedPerIdentity: addMustVisitToSplit(shiftedCalc.perIdentitySplit, mustVisitPerPersonTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {

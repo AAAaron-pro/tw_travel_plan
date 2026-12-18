@@ -22,6 +22,29 @@ export type SpotTagCandidate = {
 const MAX_QUESTIONS_PER_ROUND = 3;
 const MAX_ROUNDS = 3;
 
+function getTaipeiTodayStr(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const y = parts.find((x) => x.type === "year")?.value ?? "2026";
+  const m = parts.find((x) => x.type === "month")?.value ?? "01";
+  const d = parts.find((x) => x.type === "day")?.value ?? "01";
+  return `${y}-${m}-${d}`;
+}
+
+function findNextDateByPredicate(baseDateStr: string, predicate: (dow: number) => boolean, minOffset = 1): string {
+  for (let offset = minOffset; offset <= 14; offset++) {
+    const candidate = addDaysUtc(baseDateStr, offset);
+    const [y, m, d] = candidate.split("-").map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (predicate(dow)) return candidate;
+  }
+  return addDaysUtc(baseDateStr, minOffset);
+}
+
 function addDaysUtc(baseDateStr: string, offsetDays: number): string {
   const [y, m, d] = baseDateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
@@ -36,7 +59,7 @@ export function buildClarificationQuestions(
   unresolvedSpots: UnresolvedSpotCostInput[] = [],
   topTagCandidates: SpotTagCandidate[] = [],
   round: number = 1,
-  baseDateStr: string = new Date().toISOString().slice(0, 10),
+  baseDateStr: string = getTaipeiTodayStr(),
 ): ClarificationQuestion[] {
   if (round < 1 || round > MAX_ROUNDS) {
     return [];
@@ -111,9 +134,9 @@ export function buildClarificationQuestions(
       prompt: '預計哪一天出發？（平日住宿通常比週末省）',
       multiSelect: false,
       options: [
-        { optionId: 'date-opt-1', label: '近期平日出發', fieldKey: 'startDate', value: addDaysUtc(baseDateStr, 2) },
-        { optionId: 'date-opt-2', label: '近期週末出發', fieldKey: 'startDate', value: addDaysUtc(baseDateStr, 5) },
-        { optionId: 'date-opt-3', label: '下週一出發', fieldKey: 'startDate', value: addDaysUtc(baseDateStr, 7) },
+        { optionId: 'date-opt-1', label: '近期平日出發', fieldKey: 'startDate', value: findNextDateByPredicate(baseDateStr, (d) => d >= 1 && d <= 5, 1) },
+        { optionId: 'date-opt-2', label: '近期週末出發', fieldKey: 'startDate', value: findNextDateByPredicate(baseDateStr, (d) => d === 0 || d === 6, 1) },
+        { optionId: 'date-opt-3', label: '下週一出發', fieldKey: 'startDate', value: findNextDateByPredicate(baseDateStr, (d) => d === 1, 7) },
       ],
     });
   }
