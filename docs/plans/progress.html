@@ -310,7 +310,7 @@
 <h2>二、每個角色的進度</h2>
 <div class="table-scroll"><table><thead><tr><th>角色</th><th>已合併</th><th>進行中</th><th>完成度</th></tr></thead><tbody>
 <tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20</td><td>PR 互審規則</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 80%</td></tr>
-<tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料</td><td>#16（待修 2 項）、問題單 #21–#26</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 65%</td></tr>
+<tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料</td><td>#16（待修 2 項）、#32 去回程與路線票價（待修 4 項）、問題單 #21–#25</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 65%</td></tr>
 <tr><td><strong>介面設計師</strong></td><td>#14 完整介面</td><td>#17 手機優先改版（已審，配色由介面設計師自訂）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 55%</td></tr>
 <tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker</td><td>#29 靜態資料池（待修 3 項）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 55%</td></tr>
 </tbody></table></div>
@@ -328,7 +328,8 @@
 <li><strong>已完成</strong>：票價、身分折扣、AA 分帳、排程、雨備、匯出（#11）；57 筆精選景點（#15）。</li>
 <li><strong>#16 合併前要修</strong>：必去點費用要乘上人數並算進分帳；反問的日期選項不要寫死。</li>
 <li><strong>介面回報的引擎缺口</strong>：缺單點刪除函式（#21）；<code>toggleRainBackup</code> 切到雨備後切不回原點（#22）；<code>replaceStopWithNearbyBackup</code> 可能換回原景點（#23）。</li>
-<li><strong>試用時看到的問題</strong>：島內移動被標成「國內線航班」且 NT$ 0（#24）；同一景點連續兩天重複（#25）；沒有去回程交通段（#26）。</li>
+<li><strong>試用時看到的問題</strong>：島內移動被標成「國內線航班」且 NT$ 0（#24）；同一景點連續兩天重複（#25）；沒有去回程交通段（#26，已送 #32）。</li>
+<li><strong>#32 合併前要修</strong>（#26，取代已關閉的 #30）：重排或換景點後去回程段會消失，要在 <code>engine/</code> 裡修；去回程段備註變成亂碼「??????」；機票查表方向寫反，離島一律退回 2,400 元；補 #26 驗收測試。<code>routes.json</code> 已搬到 <code>data/curated/</code>，高鐵、台鐵依路線計價是對的。</li>
 </ul>
 
 <h3>介面設計師</h3>
@@ -346,7 +347,7 @@
 
 <h2>三、v4 任務狀態</h2>
 <div class="table-scroll"><table><thead><tr><th>任務</th><th>負責</th><th>狀態</th></tr></thead><tbody>
-<tr><td>Task 0 拆分 #6</td><td>優惠精算師</td><td>已結案：景點資料已合併（#15），#6 已關閉；<code>routes.json</code> 併入 #26</td></tr>
+<tr><td>Task 0 拆分 #6</td><td>優惠精算師</td><td>已結案：景點資料已合併（#15），#6 已關閉；<code>routes.json</code> 已在 #32 搬到 <code>data/curated/</code></td></tr>
 <tr><td>Task 1 合約擴充</td><td>架構師</td><td>已完成（#12）</td></tr>
 <tr><td>Task 2 靜態資料池</td><td>路線情報員</td><td>#29 審查中（待修 3 項）</td></tr>
 <tr><td>Task 3 Worker 查點服務</td><td>路線情報員</td><td>已合併（#13），Worker 已部署</td></tr>
@@ -358,14 +359,14 @@
 <ol>
 <li><strong>#16 是關鍵路徑</strong>：合併後介面才能做 Task 5。請先修 2 項必修，並合併最新 <code>main</code>。</li>
 <li><strong>路線資料線</strong>：#13 已合併；Task 2（#29）要先修正資料來源標示才能合併。</li>
-<li><strong>#6 剩餘部分</strong>：#6 已關閉，只剩 <code>routes.json</code> 要搬（併入 #26）。</li>
+<li><strong>去回程交通段</strong>：#32 已審，待修 4 項；#30 因分支名稱不符與改到 <code>src/</code> 已關閉、改開 #32。</li>
 <li><strong>#17 配色</strong>：由介面設計師自己決定配色，確認按鈕與內文對比度達標後即可合併。</li>
 </ol>
 
 <h2>五、提醒</h2>
 <ul>
 <li><strong>所有人</strong>：開 PR 時在右側 Reviewers 指定審查人（分工見 <code>AGENTS.md</code> 的「PR 互審分工」），至少 1 人 Approve、CI 綠燈後由架構師合併。</li>
-<li><strong>優惠精算師</strong>：問題單 #21–#26 已指派；做 #26 時順便把 #6 分支的 <code>data/static/routes.json</code> 搬到 <code>data/curated/</code>。#16 要先合併最新 <code>main</code>。</li>
+<li><strong>優惠精算師</strong>：問題單 #21–#25 已指派；#32（#26）請照審查意見修 4 項，修重排問題時只改 <code>engine/</code>，不要動 <code>src/</code>。分支一律用 <code>feat/fare-engine-</code> 開頭。#16 要先合併最新 <code>main</code>。本機 typecheck 缺套件時，在專案根目錄跑一次 <code>npm ci</code> 就好。</li>
 <li><strong>介面設計師</strong>：#17 的配色請自己想、自己決定；可以參考推薦的暖紙白 <code>#f4f4f0</code>＋深赭 <code>#b45309</code>（hover <code>#92400e</code>），也可以用自己的方案。唯一硬規定是按鈕與內文文字對底色至少 4.5:1（例如亮赭 <code>#d97706</code> 配白字只有 3.19:1，不能當按鈕底色），並在 PR 說明寫出選色理由。#13 已合併，之後可以接上 Worker 的天氣與海象燈號（<code>/api/weather</code>、<code>/api/marine</code>）。</li>
 <li><strong>路線情報員</strong>：#29 的 3 項必修（OSM 資料來源、官方票價核對、PR 說明）；開 PR 時「變更說明」一定要寫。#13 可以順手改：程式內預設網域清單還留著舊的 <code>taiwan-trip-planner.github.io</code>；海象即時資料比對不到船班，目前一律回靜態備援。</li>
 <li><strong>Worker 免費額度</strong>：每天約 10 萬次請求，專題用不完；KV 寫入每天約 1,000 次比較容易先碰到，快取不要每次查詢都寫。用完只是快取失效，不會壞（數字以 Cloudflare 官方說明為準）。</li>
@@ -374,6 +375,7 @@
 
 <h2>六、更新紀錄</h2>
 <ul>
+<li><strong>2026-12-19（二）</strong>：#30 去回程交通段因分支名稱不符與改到 <code>src/</code> 關閉，改開 #32；#32 已審，待修 4 項（重排後去回程段消失、備註亂碼、機票查不到、補測試）。</li>
 <li><strong>2026-12-19</strong>：合併 #13 即時資料 Worker（白名單、海象備援、部署說明都已補）；#29 靜態資料池已審，待修 3 項；路線情報員 30% → 55%、外部服務 20% → 30%、v4 35% → 45%、整體 45% → 50%。</li>
 <li><strong>2026-12-18 深夜</strong>：配色改為推薦、不強制，由介面設計師自己決定，規範只保留對比度 4.5:1 底線。</li>
 <li><strong>2026-12-18 晚上</strong>：配色定案為深赭（#20）；引擎問題開成問題單 #21–#26；新增 PR 互審分工；決定問句潤飾先不做、先不用 Google、Worker 維持現狀；關閉 #6；新增「提醒」區。</li>
