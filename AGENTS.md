@@ -1,7 +1,8 @@
 # 台灣旅遊規劃網頁專案規範
 
 ## 1. 介面美學與觸控品質（對齊 `anti-slop-design` & `tablet-touch-compatibility`）
-- **視覺原型**：採用 `Warm Tactile`（日間暖白 `#f4f4f0`、主強調色暖赭 `#d97706` / 或高對比深海藍）或 `Editorial & Refined` 路線，嚴禁暗底紫藍漸層光暈（AI Dark Mode Blob）與無意義發光動畫。
+- **視覺原型**：採用 `Warm Tactile`（日間暖白 `#f4f4f0`、主強調色深赭 `#b45309`，hover `#92400e`），嚴禁暗底紫藍漸層光暈（AI Dark Mode Blob）與無意義發光動畫。
+  - 白字放在 `#b45309` 上對比 5.02:1，符合 WCAG AA；舊的亮赭 `#d97706` 白字對比只有 3.19:1，只能用在圖示、細線或 24px 以上大字，不能當按鈕底色。
 - **反 AI Slop 鐵律**：
   - 禁用原始 Emoji（🚀、💡、🔥 等）作為功能按鈕或欄位圖示，一律使用統一筆寬（1.5px / 2px）的向量 SVG（如 Lucide）。
   - 嚴禁 Box-in-Box 巢狀圓角卡片；單一視圖維持 `Zero-Nesting`，區塊內用留白與 1px hairline 格線分隔。
