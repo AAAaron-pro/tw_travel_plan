@@ -20,6 +20,27 @@ import type { TripMutationHandlers } from '../types/mutations';
 /**
  * 計算出發日期距離今天的天數，供高鐵早鳥窗判斷使用
  */
+function preserveRoundTripLegs(
+  day: { dayIndex: number; legs: Array<{ discountNotes?: string[]; from: string; to: string }> },
+  totalDays: number,
+  nextLegs: Array<{ discountNotes?: string[]; from: string; to: string }>,
+) {
+  const first = day.legs[0];
+  const last = day.legs[day.legs.length - 1];
+  const hasOut = first?.discountNotes?.some((n) => n.includes("??"));
+  const hasBack = last?.discountNotes?.some((n) => n.includes("??"));
+  let merged = [...nextLegs];
+  if (day.dayIndex === 0 && hasOut && first) {
+    const dup = merged[0] && merged[0].from === first.from && merged[0].to === first.to;
+    if (!dup) merged = [first, ...merged];
+  }
+  if (day.dayIndex === totalDays - 1 && hasBack && last) {
+    const tail = merged[merged.length - 1];
+    const dup = tail && tail.from === last.from && tail.to === last.to;
+    if (!dup) merged = [...merged, last];
+  }
+  return merged;
+}
 export function computeAdvanceDays(startDate: string, now = new Date()): number {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return 0;
   const [y, m, d] = startDate.split('-').map(Number);
@@ -146,7 +167,7 @@ export const engineMutations = {
       return {
         ...d,
         stops: scheduled.stops,
-        legs: scheduled.legs,
+        legs: preserveRoundTripLegs(d, plan.days.length, scheduled.legs) as typeof scheduled.legs,
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
@@ -196,7 +217,7 @@ export const engineMutations = {
       return {
         ...d,
         stops: scheduled.stops,
-        legs: scheduled.legs,
+        legs: preserveRoundTripLegs(d, plan.days.length, scheduled.legs) as typeof scheduled.legs,
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
