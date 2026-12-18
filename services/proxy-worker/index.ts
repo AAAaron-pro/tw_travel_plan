@@ -1,3 +1,4 @@
+import ferryFallbackData from '../../data/ferry-fallback.json';
 import { RegionCodeSchema, type RegionCode } from '../../schema/trip';
 import {
   evaluateSeaRiskLevel,
@@ -40,6 +41,83 @@ const REGION_TO_CWA_COUNTY: Record<RegionCode, string> = {
   green_island: '臺東縣',
   orchid_island: '臺東縣',
   other_tw: '臺北市',
+};
+
+export const ALLOWED_DOMESTIC_AIRPORTS = new Set([
+  'TSA', // 台北松山
+  'RMQ', // 台中清泉崗
+  'CYI', // 嘉義水上
+  'TNN', // 台南
+  'KHH', // 高雄小港
+  'MZG', // 澎湖馬公
+  'KNH', // 金門尚義
+  'LZN', // 馬祖南竿
+  'MFK', // 馬祖北竿
+  'HUN', // 花蓮
+  'TTT', // 台東豐年
+  'GNI', // 綠島
+  'KYD', // 蘭嶼
+  'CMJ', // 七美
+  'WOT', // 望安
+  'HCN', // 恆春
+]);
+
+export const ALLOWED_HSR_STATIONS = new Set([
+  '0990', // 南港
+  '1000', // 台北
+  '1010', // 板橋
+  '1020', // 桃園
+  '1030', // 新竹
+  '1035', // 苗栗
+  '1040', // 台中
+  '1043', // 彰化
+  '1047', // 雲林
+  '1050', // 嘉義
+  '1060', // 台南
+  '1070', // 左營
+]);
+
+export const ALLOWED_TRA_STATIONS = new Set([
+  '0900', // 基隆
+  '0980', // 南港
+  '0990', // 松山
+  '1000', // 台北
+  '1020', // 板橋
+  '1080', // 桃園
+  '1100', // 中壢
+  '1210', // 新竹
+  '3160', // 苗栗
+  '3300', // 台中
+  '3360', // 彰化
+  '3470', // 斗六
+  '4080', // 嘉義
+  '4220', // 台南
+  '4272', // 沙崙
+  '4340', // 新左營
+  '4400', // 高雄
+  '5000', // 屏東
+  '5050', // 潮州
+  '5120', // 枋寮
+  '6000', // 台東
+  '6150', // 池上
+  '6200', // 玉里
+  '7000', // 花蓮
+  '7160', // 羅東
+  '7190', // 宜蘭
+  '7360', // 瑞芳
+]);
+
+const REGION_MARINE_KEYWORDS: Record<RegionCode, string[]> = {
+  penghu: ['澎湖', '馬公', '布袋', '七美', '望安', '南海'],
+  xiaoliuqiu: ['琉球', '東港', '白沙尾', '鹽埔', '大福'],
+  green_island: ['綠島', '南寮', '富岡'],
+  orchid_island: ['蘭嶼', '開元', '後壁湖', '富岡'],
+  matsu: ['馬祖', '南竿', '北竿', '東引', '福澳', '基隆'],
+  kinmen: ['金門', '水頭', '烈嶼', '九宮'],
+  taipei: ['淡水', '八里', '基隆'],
+  tainan: ['安平', '將軍'],
+  hualien_taitung: ['花蓮', '台東', '富岡'],
+  other_tw: ['台灣', '臺灣'],
 };
 
 const REGION_TO_MARINE_AREA: Record<RegionCode, string> = {
@@ -395,6 +473,107 @@ async function handleWeather(
   return jsonResponse(payload, 200, corsHeaders);
 }
 
+function filterMarineRecordsByRegion(
+  rawData: unknown,
+  region: RegionCode
+): unknown[] {
+  const list: unknown[] = Array.isArray(rawData)
+    ? rawData
+    : typeof rawData === 'object' &&
+        rawData !== null &&
+        'ShipLiveBoards' in rawData &&
+        Array.isArray((rawData as { ShipLiveBoards?: unknown }).ShipLiveBoards)
+      ? (rawData as { ShipLiveBoards: unknown[] }).ShipLiveBoards
+      : [];
+
+  const keywords = REGION_MARINE_KEYWORDS[region] ?? [];
+  if (keywords.length === 0) return list;
+
+  return list.filter((item) => {
+    const text = JSON.stringify(item);
+    return keywords.some((kw) => text.includes(kw));
+  });
+}
+
+async function handleMarine(
+  url: URL,
+  env: ProxyWorkerEnv,
+  fetchFn: typeof fetch,
+  corsHeaders: Headers
+): Promise<Response> {
+  const regionRaw = url.searchParams.get('region') ?? 'penghu';
+  const parsedRegion = RegionCodeSchema.safeParse(regionRaw);
+  if (!parsedRegion.success) {
+    return jsonResponse(
+      { error: 'invalid_region', message: '不支援的離島地區代碼' },
+      400,
+      corsHeaders
+    );
+  }
+  const region = parsedRegion.data;
+  const cacheKey = `tdx:marine:${region}`;
+
+  const cached = await env.CACHE_KV.get<{
+    source: string;
+    region: RegionCode;
+    ttlSeconds: number;
+    updatedAt?: string;
+    disclaimer?: string;
+    data: unknown[];
+  }>(cacheKey, 'json');
+  if (cached !== null) {
+    return jsonResponse(
+      {
+        ...cached,
+        source: 'cache',
+      },
+      200,
+      corsHeaders
+    );
+  }
+
+  const fallbackRoutes = ferryFallbackData.routes.filter(
+    (route) => route.region === region
+  );
+
+  try {
+    const upstreamData = await fetchTdxWithKvToken(
+      env,
+      '/basic/v3/Marine/ShipLiveBoard/RouteType/OutlyingIslands?$top=50&$format=JSON',
+      fetchFn
+    );
+    const matchedLive = filterMarineRecordsByRegion(upstreamData, region);
+    if (matchedLive.length > 0) {
+      const liveEnvelope = {
+        region,
+        source: 'tdx_live',
+        ttlSeconds: MARINE_KV_TTL_SECONDS,
+        updatedAt: new Date().toISOString(),
+        data: matchedLive,
+      };
+      await env.CACHE_KV.put(cacheKey, JSON.stringify(liveEnvelope), {
+        expirationTtl: MARINE_KV_TTL_SECONDS,
+      });
+      return jsonResponse(liveEnvelope, 200, corsHeaders);
+    }
+  } catch {
+    // Fall through to static ferry-fallback.json so offshore routes stay available
+  }
+
+  const fallbackEnvelope = {
+    region,
+    source: 'ferry_fallback',
+    ttlSeconds: MARINE_KV_TTL_SECONDS,
+    updatedAt: ferryFallbackData.updatedAt,
+    disclaimer: ferryFallbackData.disclaimer,
+    data: fallbackRoutes,
+  };
+  await env.CACHE_KV.put(cacheKey, JSON.stringify(fallbackEnvelope), {
+    expirationTtl: MARINE_KV_TTL_SECONDS,
+  });
+  return jsonResponse(fallbackEnvelope, 200, corsHeaders);
+}
+
 async function handleTdxCachedProxy(options: {
   env: ProxyWorkerEnv;
   fetchFn: typeof fetch;
@@ -477,31 +656,19 @@ export function createWorkerHandler(fetchFn: typeof fetch = fetch) {
         }
 
         if (url.pathname === '/api/marine') {
-          const regionRaw = url.searchParams.get('region') ?? 'penghu';
-          const parsedRegion = RegionCodeSchema.safeParse(regionRaw);
-          if (!parsedRegion.success) {
-            return jsonResponse(
-              { error: 'invalid_region', message: '不支援的離島地區代碼' },
-              400,
-              corsHeaders
-            );
-          }
-          return await handleTdxCachedProxy({
-            env,
-            fetchFn,
-            corsHeaders,
-            cacheKey: `tdx:marine:${parsedRegion.data}`,
-            ttlSeconds: MARINE_KV_TTL_SECONDS,
-            tdxPath:
-              '/basic/v3/Marine/ShipLiveBoard/RouteType/OutlyingIslands?$top=50&$format=JSON',
-          });
+          return await handleMarine(url, env, fetchFn, corsHeaders);
         }
 
         if (url.pathname === '/api/air') {
-          const airport = (url.searchParams.get('airport') ?? 'MZG').toUpperCase();
-          if (!/^[A-Z]{3}$/.test(airport)) {
+          const airport = (url.searchParams.get('airport') ?? 'MZG')
+            .trim()
+            .toUpperCase();
+          if (!ALLOWED_DOMESTIC_AIRPORTS.has(airport)) {
             return jsonResponse(
-              { error: 'invalid_airport', message: '機場代碼須為 3 碼英文字母' },
+              {
+                error: 'invalid_airport',
+                message: '不支援的國內線機場代碼，請使用台灣國內機場白名單代碼（如 TSA、MZG、KNH、LZN）',
+              },
               400,
               corsHeaders
             );
@@ -525,10 +692,15 @@ export function createWorkerHandler(fetchFn: typeof fetch = fetch) {
               corsHeaders
             );
           }
-          const station = url.searchParams.get('station') ?? '1000';
-          if (!/^[A-Za-z0-9_-]{1,16}$/.test(station)) {
+          const station = (url.searchParams.get('station') ?? '1000').trim();
+          const allowedStations =
+            mode === 'hsr' ? ALLOWED_HSR_STATIONS : ALLOWED_TRA_STATIONS;
+          if (!allowedStations.has(station)) {
             return jsonResponse(
-              { error: 'invalid_station', message: '車站代碼格式不正確' },
+              {
+                error: 'invalid_station',
+                message: `不支援的 ${mode.toUpperCase()} 車站代碼，請使用白名單車站代碼`,
+              },
               400,
               corsHeaders
             );

@@ -295,7 +295,7 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
 
     // Upstream failure must not leak secret keys
     const errRes = await worker.fetch(
-      new Request('https://worker.example/api/marine?region=penghu', {
+      new Request('https://worker.example/api/air?airport=MZG', {
         headers: { Origin: 'https://taiwan-trip-planner.github.io' },
       }),
       env
@@ -304,5 +304,72 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
     const errText = await errRes.text();
     expect(errText).not.toContain(env.TDX_CLIENT_SECRET);
     expect(errText).not.toContain(env.CWA_API_KEY);
+  });
+
+  it('rejects non-whitelisted airport and rail station codes with HTTP 400', async () => {
+    const { kv } = createMockKv();
+    const env = createTestEnv(kv);
+    const mockFetch = vi.fn(async () => new Response('[]', { status: 200 }));
+    const worker = createWorkerHandler(mockFetch as unknown as typeof fetch);
+
+    const badAirport = await worker.fetch(
+      new Request('https://worker.example/api/air?airport=NRT', {
+        headers: { Origin: 'https://aaaaron-pro.github.io' },
+      }),
+      env
+    );
+    expect(badAirport.status).toBe(400);
+
+    const badHsrStation = await worker.fetch(
+      new Request('https://worker.example/api/rail-live?mode=hsr&station=9999', {
+        headers: { Origin: 'https://aaaaron-pro.github.io' },
+      }),
+      env
+    );
+    expect(badHsrStation.status).toBe(400);
+
+    const badTraStation = await worker.fetch(
+      new Request('https://worker.example/api/rail-live?mode=tra&station=9999', {
+        headers: { Origin: 'https://aaaaron-pro.github.io' },
+      }),
+      env
+    );
+    expect(badTraStation.status).toBe(400);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('returns region-filtered static ferry-fallback when /api/marine cannot find live TDX data', async () => {
+    const { kv } = createMockKv();
+    const env = createTestEnv(kv);
+
+    const failingMarineFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/openid-connect/token')) {
+        return new Response(
+          JSON.stringify({ access_token: 'tok-marine', expires_in: 14400 }),
+          { status: 200 }
+        );
+      }
+      return new Response('not found', { status: 404 });
+    });
+
+    const worker = createWorkerHandler(failingMarineFetch as unknown as typeof fetch);
+    const res = await worker.fetch(
+      new Request('https://worker.example/api/marine?region=xiaoliuqiu', {
+        headers: { Origin: 'https://aaaaron-pro.github.io' },
+      }),
+      env
+    );
+    expect(res.status).toBe(200);
+    const payload = (await res.json()) as {
+      region: string;
+      source: string;
+      data: Array<{ region: string; sourceUrl: string }>;
+    };
+    expect(payload.region).toBe('xiaoliuqiu');
+    expect(payload.source).toBe('ferry_fallback');
+    expect(payload.data.length).toBeGreaterThan(0);
+    expect(payload.data.every((r) => r.region === 'xiaoliuqiu')).toBe(true);
+    expect(payload.data.every((r) => r.sourceUrl.startsWith('https://'))).toBe(true);
   });
 });
