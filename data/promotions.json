@@ -124,12 +124,18 @@
       "ferryInsuranceFlatTwd": 60,
       "notes": "未滿 3 歲嬰兒不佔位雙鐵與國內線免費，離島客輪僅收保險清潔費。"
     },
-    "disabledWithCompanion": {
+    "disabled": {
       "railRate": 0.5,
       "domesticAirRate": 0.5,
       "ferryRate": 0.5,
-      "companionCount": 1,
-      "notes": "身心障礙者及必要陪伴者 1 人同享雙鐵、國內線與船班半價。"
+      "notes": "身心障礙者本人享雙鐵、國內線與船班半價。"
+    },
+    "disabledCompanion": {
+      "railRate": 0.5,
+      "domesticAirRate": 0.5,
+      "ferryRate": 0.5,
+      "maxPerDisabled": 1,
+      "notes": "每位身心障礙者最多 1 位必要陪伴者同享雙鐵、國內線與船班半價。"
     }
   }
 }

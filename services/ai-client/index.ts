@@ -16,8 +16,9 @@ export const ParsedIdentityCountsSchema = z.object({
   senior65Plus: z.number().int().min(0).default(0),
   child3To12: z.number().int().min(0).default(0),
   infantUnder3: z.number().int().min(0).default(0),
-  disabledWithCompanion: z.number().int().min(0).default(0),
-  offshoreResident: z.boolean().default(false),
+  disabled: z.number().int().min(0).default(0),
+  disabledCompanion: z.number().int().min(0).default(0),
+  offshoreResidentCount: z.number().int().min(0).default(0),
 });
 
 export const ParsedTravelPassOwnedSchema = z.object({
