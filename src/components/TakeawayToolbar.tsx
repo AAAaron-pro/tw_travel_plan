@@ -1,23 +1,22 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   Bookmark,
   CalendarPlus,
   Check,
+  ChevronRight,
   Copy,
-  FolderOpen,
   Navigation,
   Printer,
   Share2,
-  Trash2,
+  X,
 } from 'lucide-react';
 import type { DayPlan, TripPlanResult } from '../../schema/trip';
 import {
-  deleteSavedPlan,
-  loadSavedPlans,
   savePlanToOfflineList,
   triggerIcsDownload,
   type SavedTripEntry,
 } from '../lib/takeaway';
+import { useModalA11y } from '../lib/useModalA11y';
 import type { ShareClient } from '../types/mutations';
 
 interface TakeawayToolbarProps {
@@ -25,7 +24,7 @@ interface TakeawayToolbarProps {
   activeDay: DayPlan;
   shareClient: ShareClient;
   isReadOnlyShare?: boolean;
-  onLoadSavedPlan: (plan: TripPlanResult) => void;
+  onSavedTripsChange?: (entries: SavedTripEntry[]) => void;
   onCopySharedToLocal?: () => void;
 }
 
@@ -34,21 +33,25 @@ export function TakeawayToolbar({
   activeDay,
   shareClient,
   isReadOnlyShare = false,
-  onLoadSavedPlan,
+  onSavedTripsChange,
   onCopySharedToLocal,
 }: TakeawayToolbarProps) {
-  const [savedEntries, setSavedEntries] = useState<SavedTripEntry[]>(() =>
-    loadSavedPlans()
-  );
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [isSharing, setIsSharing] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const exportDialogRef = useRef<HTMLDivElement>(null);
+
+  const handleCloseExport = useCallback(() => {
+    setIsExportOpen(false);
+  }, []);
+
+  useModalA11y(isExportOpen, exportDialogRef, handleCloseExport);
 
   const handleSaveOffline = () => {
     const next = savePlanToOfflineList(plan);
-    setSavedEntries(next);
-    setStatusNotice('已存入手機／瀏覽器離線清單，海邊沒訊號也能隨時打開查看！');
+    onSavedTripsChange?.(next);
+    setStatusNotice('已加入我的收藏，沒訊號也能從右上角「收藏」打開！');
   };
 
   const handleShare = async () => {
@@ -84,14 +87,11 @@ export function TakeawayToolbar({
   };
 
   return (
-    <section
-      aria-label="免登入外帶與分享工具列"
-      className="no-print rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-    >
-      {/* 唯讀分享模式提示橫條（旅伴一鍵複製副本微調） */}
+    <div aria-label="行程結果外帶與收藏操作列" className="no-print">
+      {/* 唯讀分享模式提示橫條 */}
       {isReadOnlyShare && (
-        <div className="flex flex-col justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--status-amber-bg)] px-4 py-3.5 sm:flex-row sm:items-center sm:px-6">
-          <div className="text-sm text-[var(--status-amber-text)]">
+        <div className="mb-3 flex flex-col justify-between gap-3 rounded-[18px] bg-[var(--accent-soft)] px-4 py-3 sm:flex-row sm:items-center">
+          <div className="text-sm text-[var(--accent-primary-deep)]">
             <strong className="font-semibold">旅伴唯讀分享模式：</strong>
             <span>目前檢視的是旅伴排好的行程，不會改動到對方的原稿。</span>
           </div>
@@ -99,7 +99,7 @@ export function TakeawayToolbar({
             <button
               type="button"
               onClick={onCopySharedToLocal}
-              className="tactile-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--accent-primary)] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+              className="tactile-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
             >
               <Copy size={15} strokeWidth={1.5} aria-hidden="true" />
               <span>複製到我的裝置微調</span>
@@ -108,154 +108,201 @@ export function TakeawayToolbar({
         </div>
       )}
 
-      {/* 五大外帶動作列（最小熱區 44px、間距 >= 8px） */}
-      <div className="flex flex-wrap items-center gap-2.5 px-4 py-3.5 sm:px-6">
+      {/* 結果頁三合一操作列：Google 路線 ＋ 加入收藏 ＋ 匯出與分享 */}
+      <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
         <a
           href={activeDay.googleMapsRouteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="tactile-btn inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--accent-primary)] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] sm:text-sm"
+          className="tactile-btn col-span-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[var(--accent-primary-hover)] sm:col-auto sm:px-5"
         >
           <Navigation size={16} strokeWidth={1.5} aria-hidden="true" />
-          <span className="tabular-nums">第 {activeDay.dayIndex} 天 Google 多點路線</span>
+          <span className="tabular-nums">第 {activeDay.dayIndex} 天 Google 路線</span>
         </a>
 
         <button
           type="button"
-          onClick={() => {
-            triggerIcsDownload(plan);
-            setStatusNotice('已下載 .ics 行事曆檔，可直接匯入 Apple／Google 行事曆！');
-          }}
-          className="tactile-btn inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:text-sm"
-        >
-          <CalendarPlus size={16} strokeWidth={1.5} className="text-[var(--accent-primary)]" aria-hidden="true" />
-          <span>下載 .ics 行事曆</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="tactile-btn inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:text-sm"
-        >
-          <Printer size={16} strokeWidth={1.5} className="text-[var(--accent-primary)]" aria-hidden="true" />
-          <span>列印行程單</span>
-        </button>
-
-        <button
-          type="button"
           onClick={handleSaveOffline}
-          className="tactile-btn inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:text-sm"
+          className="tactile-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[#EDF2EE] px-3.5 py-2.5 text-sm font-semibold text-[#4E6B54] hover:border-[var(--accent-primary)] sm:px-4"
         >
-          <Bookmark size={16} strokeWidth={1.5} className="text-[var(--accent-primary)]" aria-hidden="true" />
-          <span>離線收藏</span>
+          <Bookmark size={16} strokeWidth={1.5} aria-hidden="true" />
+          <span>加入收藏</span>
         </button>
 
         <button
           type="button"
-          disabled={isSharing}
-          aria-busy={isSharing}
-          onClick={handleShare}
-          className="tactile-btn inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:text-sm"
+          aria-expanded={isExportOpen}
+          aria-haspopup="dialog"
+          onClick={() => setIsExportOpen(true)}
+          className="tactile-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-subtle)] sm:px-4"
         >
-          <Share2 size={16} strokeWidth={1.5} className="text-[var(--accent-primary)]" aria-hidden="true" />
-          <span>{isSharing ? '產生連結中…' : '分享給旅伴'}</span>
-        </button>
-
-        <button
-          type="button"
-          aria-expanded={isDrawerOpen}
-          onClick={() => {
-            setSavedEntries(loadSavedPlans());
-            setIsDrawerOpen((prev) => !prev);
-          }}
-          className="tactile-btn tabular-nums ml-auto inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-        >
-          <FolderOpen size={15} strokeWidth={1.5} aria-hidden="true" />
-          <span>離線行程夾（{savedEntries.length}）</span>
+          <Share2 size={16} strokeWidth={1.5} aria-hidden="true" />
+          <span>匯出與分享</span>
         </button>
       </div>
 
-      {/* 狀態與分享短連結列 */}
-      {(statusNotice || shareUrl) && (
+      {statusNotice && !isExportOpen && (
         <div
           role="status"
           aria-live="polite"
-          className="flex flex-col gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--text-primary)] sm:flex-row sm:items-center sm:justify-between sm:px-6"
+          className="mt-2.5 flex items-center gap-1.5 text-xs text-[var(--status-green-text)]"
         >
-          <span className="inline-flex items-center gap-1.5">
-            <Check size={15} strokeWidth={1.5} className="shrink-0 text-[var(--status-green-text)]" aria-hidden="true" />
-            <span>{statusNotice}</span>
-          </span>
+          <Check size={14} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
+          <span>{statusNotice}</span>
+        </div>
+      )}
 
-          {shareUrl && (
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                readOnly
-                aria-label="唯讀分享連結"
-                value={shareUrl}
-                className="tactile-field max-w-[240px] px-2.5 py-1.5 text-xs"
-              />
+      {/* 純粹的「匯出與分享」彈窗：僅含下載 .ics、列印行程單與分享給旅伴 */}
+      {isExportOpen && (
+        <div
+          className="fixed inset-0 z-[1300] flex items-end justify-center bg-[#3b423b]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onClick={() => setIsExportOpen(false)}
+        >
+          <div
+            ref={exportDialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="匯出與分享選單"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-xl focus:outline-none sm:rounded-[28px]"
+            style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4">
+              <div>
+                <h2 className="text-[17px] font-semibold text-[var(--text-primary)]">
+                  匯出與分享
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  免登入即可匯出行事曆、列印紙本或傳給旅伴
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={handleCopyShareUrl}
-                className="tactile-btn inline-flex items-center gap-1 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--accent-soft)]"
+                aria-label="關閉匯出與分享選單"
+                onClick={() => setIsExportOpen(false)}
+                className="tactile-btn inline-flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-subtle)]"
               >
-                <Copy size={14} strokeWidth={1.5} aria-hidden="true" />
-                <span>複製網址</span>
+                <X size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
-          )}
-        </div>
-      )}
 
-      {/* 已收藏的離線行程抽屜 */}
-      {isDrawerOpen && (
-        <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
-          {savedEntries.length === 0 ? (
-            <p className="px-4 py-4 text-xs text-[var(--text-secondary)] sm:px-6">
-              目前還沒有收藏離線行程。點一下上方「離線收藏」，就算在離島海邊沒網路也能隨時打開看！
-            </p>
-          ) : (
-            savedEntries.map((entry) => (
-              <div
-                key={entry.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6"
-              >
-                <div>
-                  <div className="tabular-nums text-sm font-medium text-[var(--text-primary)]">
-                    {entry.label}
-                  </div>
-                  <div className="tabular-nums text-xs text-[var(--text-secondary)]">
-                    全團 NT$ {entry.plan.budget.discountedTotalTwd.toLocaleString('zh-TW')}
-                  </div>
-                </div>
+            <div className="space-y-5 p-5 sm:p-6">
+              <div className="morandi-card overflow-hidden divide-y divide-[var(--border-subtle)]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerIcsDownload(plan);
+                    setStatusNotice(
+                      '已下載 .ics 行事曆檔，可直接匯入 Apple／Google 行事曆！'
+                    );
+                  }}
+                  className="tactile-btn flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[var(--bg-subtle)]"
+                >
+                  <span className="flex items-center gap-3 text-[15px] font-medium text-[var(--text-primary)]">
+                    <CalendarPlus
+                      size={18}
+                      strokeWidth={1.5}
+                      className="text-[var(--accent-primary-deep)]"
+                      aria-hidden="true"
+                    />
+                    <span>下載 .ics 行事曆</span>
+                  </span>
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
+                </button>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onLoadSavedPlan(entry.plan);
-                      setIsDrawerOpen(false);
-                    }}
-                    className="tactile-btn rounded-[var(--radius-control)] border border-[var(--accent-primary)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-text)]"
-                  >
-                    打開行程
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`刪除離線行程 ${entry.label}`}
-                    onClick={() => setSavedEntries(deleteSavedPlan(entry.id))}
-                    className="tactile-btn inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[var(--status-red-text)] hover:bg-[var(--status-red-bg)]"
-                  >
-                    <Trash2 size={15} strokeWidth={1.5} aria-hidden="true" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsExportOpen(false);
+                    window.print();
+                  }}
+                  className="tactile-btn flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[var(--bg-subtle)]"
+                >
+                  <span className="flex items-center gap-3 text-[15px] font-medium text-[var(--text-primary)]">
+                    <Printer
+                      size={18}
+                      strokeWidth={1.5}
+                      className="text-[var(--accent-primary-deep)]"
+                      aria-hidden="true"
+                    />
+                    <span>列印行程單</span>
+                  </span>
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isSharing}
+                  aria-busy={isSharing}
+                  onClick={handleShare}
+                  className="tactile-btn flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[var(--bg-subtle)]"
+                >
+                  <span className="flex items-center gap-3 text-[15px] font-medium text-[var(--text-primary)]">
+                    <Share2
+                      size={18}
+                      strokeWidth={1.5}
+                      className="text-[var(--accent-primary-deep)]"
+                      aria-hidden="true"
+                    />
+                    <span>{isSharing ? '產生分享連結中…' : '分享給旅伴'}</span>
+                  </span>
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
+                </button>
               </div>
-            ))
-          )}
+
+              {(statusNotice || shareUrl) && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-[20px] border border-[#cfe0d3] bg-[var(--status-green-bg)] px-4 py-3.5 text-xs text-[var(--status-green-text)]"
+                >
+                  {statusNotice && (
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <Check size={15} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
+                      <span>{statusNotice}</span>
+                    </div>
+                  )}
+                  {shareUrl && (
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <input
+                        type="text"
+                        readOnly
+                        aria-label="唯讀分享連結"
+                        value={shareUrl}
+                        className="tactile-field flex-1 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleCopyShareUrl}
+                        className="tactile-btn inline-flex items-center gap-1 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-white"
+                      >
+                        <Copy size={14} strokeWidth={1.5} aria-hidden="true" />
+                        <span>複製網址</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

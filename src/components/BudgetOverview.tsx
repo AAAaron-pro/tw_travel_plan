@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import {
-  AlertTriangle,
   CalendarCheck2,
   ChevronDown,
   ChevronUp,
-  Sparkles,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -22,7 +20,8 @@ export function BudgetOverview({
   isReadOnlyShare = false,
   onApplyWeekdayShift,
 }: BudgetOverviewProps) {
-  const [isSplitExpanded, setIsSplitExpanded] = useState(false);
+  // 分帳頁預設展開 AA 明細表，方便與旅伴直接核對票價與優惠
+  const [isSplitExpanded, setIsSplitExpanded] = useState(true);
 
   const { budget } = plan;
   const totalPeople = countTravelers(plan.input.group);
@@ -34,115 +33,81 @@ export function BudgetOverview({
   return (
     <section
       aria-label="預算總覽與分帳明細"
-      className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+      className="morandi-card p-6 sm:p-8"
     >
-      {/* (a) 選配的 150 字主機白話導讀（僅在 aiSummary 存在時顯示） */}
-      {plan.aiSummary && (
-        <div className="flex items-start gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3.5 sm:px-6">
-          <Sparkles
-            size={18}
-            strokeWidth={1.5}
-            className="mt-0.5 shrink-0 text-[var(--accent-primary)]"
-            aria-hidden="true"
-          />
-          <div>
-            <div className="text-xs font-semibold text-[var(--accent-text)]">
-              主機白話導讀
-            </div>
-            <p className="tabular-nums mt-0.5 text-sm leading-relaxed text-[var(--text-primary)]">
-              {plan.aiSummary}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* (b) 預算總覽主指標列（單層平鋪、1px 細線分隔，零巢狀卡片） */}
-      <div className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Wallet
-              size={16}
-              strokeWidth={1.5}
-              className="text-[var(--accent-primary)]"
-              aria-hidden="true"
-            />
-            <span>優惠後全團總價</span>
-          </div>
-          <div className="tabular-nums mt-1 flex flex-wrap items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              NT$ {budget.discountedTotalTwd.toLocaleString('zh-TW')}
+      {/* 預算卡片頂部：路線標籤、總金額與優惠省下金額 */}
+      <div>
+        <div className="tabular-nums flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[18px] font-semibold tracking-wide text-[var(--text-primary)] sm:text-[20px]">
+            預算總覽與分帳明細
+          </h2>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-oat-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-oat-text)]">
+            <span>
+              {ORIGIN_LABELS[plan.input.origin]} → {REGION_LABELS[plan.input.destination]}
             </span>
-            {budget.savedTotalTwd > 0 && (
-              <span className="text-xs text-[var(--text-muted)] line-through">
-                原價 NT$ {budget.originalTotalTwd.toLocaleString('zh-TW')}
-              </span>
-            )}
-          </div>
-          <p className="tabular-nums mt-1 text-xs font-semibold text-[var(--accent-text)]">
-            {budget.savedTotalTwd > 0
-              ? `套用身分與套票優惠共省下 NT$ ${budget.savedTotalTwd.toLocaleString('zh-TW')}`
-              : '已依目前人數與班表精算'}
-          </p>
+            <span>·</span>
+            <Users size={12} strokeWidth={1.5} aria-hidden="true" />
+            <span>共 {totalPeople} 人</span>
+          </span>
         </div>
 
-        <div className="px-4 py-4 sm:px-6">
-          <div className="text-xs text-[var(--text-secondary)]">三大花費結構</div>
-          <dl className="tabular-nums mt-1.5 space-y-1 text-xs">
-            <div className="flex items-center justify-between">
-              <dt className="text-[var(--text-secondary)]">交通船機票</dt>
-              <dd className="font-medium text-[var(--text-primary)]">
-                NT$ {budget.transportTwd.toLocaleString('zh-TW')}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-[var(--text-secondary)]">旅宿房費</dt>
-              <dd className="font-medium text-[var(--text-primary)]">
-                NT$ {budget.lodgingTwd.toLocaleString('zh-TW')}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-[var(--text-secondary)]">門票與餐飲估算</dt>
-              <dd className="font-medium text-[var(--text-primary)]">
-                NT$ {budget.activityAndFoodTwd.toLocaleString('zh-TW')}
-              </dd>
-            </div>
-          </dl>
+        <div className="tabular-nums mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2">
+          <span className="inline-flex items-center gap-2.5 text-[30px] font-bold leading-none tracking-tight text-[var(--text-primary)] sm:text-[36px]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary-deep)]">
+              <Wallet size={20} strokeWidth={1.5} aria-hidden="true" />
+            </span>
+            <span>NT$ {budget.discountedTotalTwd.toLocaleString('zh-TW')}</span>
+          </span>
+          {budget.savedTotalTwd > 0 && (
+            <span className="text-sm text-[var(--text-muted)] line-through">
+              原價 NT$ {budget.originalTotalTwd.toLocaleString('zh-TW')}
+            </span>
+          )}
+          {budget.savedTotalTwd > 0 && (
+            <span className="inline-flex items-center rounded-full bg-[var(--status-green-bg)] px-3 py-1 text-xs font-semibold text-[var(--status-green-text)]">
+              套用優惠省下 NT$ {budget.savedTotalTwd.toLocaleString('zh-TW')}
+            </span>
+          )}
         </div>
 
-        <div className="px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Users
-              size={16}
-              strokeWidth={1.5}
-              className="text-[var(--accent-primary)]"
-              aria-hidden="true"
-            />
-            <span>路線與同行規模</span>
+        {/* 三大類花費統計（交通／住宿／門票餐飲） */}
+        <dl className="tabular-nums mt-5 grid grid-cols-3 gap-3 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
+            <dt className="text-xs text-[var(--text-secondary)] sm:text-sm">交通船機票</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              NT$ {budget.transportTwd.toLocaleString('zh-TW')}
+            </dd>
           </div>
-          <div className="tabular-nums mt-1 text-base font-semibold text-[var(--text-primary)]">
-            {ORIGIN_LABELS[plan.input.origin]} → {REGION_LABELS[plan.input.destination]} ·{' '}
-            {plan.input.days} 天
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2 sm:border-l sm:border-[var(--border-subtle)] sm:pl-6">
+            <dt className="text-xs text-[var(--text-secondary)] sm:text-sm">旅宿房費</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              NT$ {budget.lodgingTwd.toLocaleString('zh-TW')}
+            </dd>
           </div>
-          <p className="tabular-nums mt-1 text-xs text-[var(--text-secondary)]">
-            共 {totalPeople} 人 · {plan.input.startDate} 出發（
-            {plan.modeUsed === 'ai_assisted' ? '主機導讀輔助' : '純規則引擎排程'}）
-          </p>
-        </div>
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2 sm:border-l sm:border-[var(--border-subtle)] sm:pl-6">
+            <dt className="text-xs text-[var(--text-secondary)] sm:text-sm">門票與餐飲估算</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              NT$ {budget.activityAndFoodTwd.toLocaleString('zh-TW')}
+            </dd>
+          </div>
+        </dl>
       </div>
 
-      {/* 改平日省更多提示條 */}
+      {/* 改平日省更多提示 */}
       {budget.weekdayShiftSavingHint && (
-        <div className="flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--status-amber-bg)] px-4 py-3.5 sm:flex-row sm:items-center sm:px-6">
+        <div className="mt-6 flex flex-col justify-between gap-3 rounded-[18px] bg-[var(--status-amber-bg)] px-4 py-3.5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-2.5 text-sm text-[var(--status-amber-text)]">
             <CalendarCheck2
               size={18}
               strokeWidth={1.5}
-              className="mt-0.5 shrink-0 text-[var(--accent-primary)]"
+              className="mt-0.5 shrink-0"
               aria-hidden="true"
             />
             <div>
               <span className="font-semibold">改平日出發省更多：</span>
-              <span className="tabular-nums">{budget.weekdayShiftSavingHint.reason}</span>
+              <span className="tabular-nums">
+                {budget.weekdayShiftSavingHint.reason}
+              </span>
             </div>
           </div>
 
@@ -150,61 +115,40 @@ export function BudgetOverview({
             <button
               type="button"
               onClick={() =>
-                onApplyWeekdayShift(budget.weekdayShiftSavingHint!.suggestedStartDate)
+                onApplyWeekdayShift(
+                  budget.weekdayShiftSavingHint!.suggestedStartDate
+                )
               }
-              className="tactile-btn tabular-nums inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--accent-primary)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--accent-soft)]"
+              className="tactile-btn tabular-nums inline-flex shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--status-amber-text)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--status-amber-text)] hover:bg-[var(--bg-subtle)]"
             >
               改 {budget.weekdayShiftSavingHint.suggestedStartDate} 出發（省 NT${' '}
-              {budget.weekdayShiftSavingHint.estimatedSaveTwd.toLocaleString('zh-TW')}）
+              {budget.weekdayShiftSavingHint.estimatedSaveTwd.toLocaleString(
+                'zh-TW'
+              )}
+              ）
             </button>
           )}
         </div>
       )}
 
-      {/* 行程檢查提醒列 */}
-      {plan.reviewWarnings.length > 0 && (
-        <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
-          {plan.reviewWarnings.map((warning, idx) => (
-            <div
-              key={`${warning.code}-${idx}`}
-              className={`flex items-start gap-2.5 px-4 py-3 text-xs sm:px-6 sm:text-sm ${
-                warning.severity === 'red'
-                  ? 'bg-[var(--status-red-bg)] text-[var(--status-red-text)]'
-                  : warning.severity === 'amber'
-                    ? 'bg-[var(--status-amber-bg)] text-[var(--status-amber-text)]'
-                    : 'bg-[var(--status-info-bg)] text-[var(--status-info-text)]'
-              }`}
-            >
-              <AlertTriangle
-                size={17}
-                strokeWidth={1.5}
-                className="mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <span className="tabular-nums">{warning.message}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* 可展開的「各身分每人 AA 分帳明細表」抽屜按鈕 */}
-      <div className="border-t border-[var(--border-subtle)]">
+      {/* 各身分每人 AA 分帳明細表（預設展開） */}
+      <div className="mt-6 border-t border-[var(--border-subtle)] pt-3">
         <button
           type="button"
           aria-expanded={isSplitExpanded}
           aria-controls="aa-split-drawer"
           onClick={() => setIsSplitExpanded((prev) => !prev)}
-          className="tactile-btn flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:px-6"
+          className="tactile-btn flex w-full items-center justify-between gap-3 py-2 text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary-deep)]"
         >
           <span className="tabular-nums">
             各身分每人 AA 分帳明細表（共 {budget.perIdentitySplit.length} 種票種身分）
           </span>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary-deep)]">
             <span>{isSplitExpanded ? '收合明細' : '展開明細'}</span>
             {isSplitExpanded ? (
-              <ChevronUp size={17} strokeWidth={1.5} aria-hidden="true" />
+              <ChevronUp size={15} strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <ChevronDown size={17} strokeWidth={1.5} aria-hidden="true" />
+              <ChevronDown size={15} strokeWidth={1.5} aria-hidden="true" />
             )}
           </span>
         </button>
@@ -212,58 +156,77 @@ export function BudgetOverview({
         {isSplitExpanded && (
           <div
             id="aa-split-drawer"
-            className="border-t border-[var(--border-subtle)]"
+            className="tabular-nums mt-3 border-t border-[var(--border-subtle)]"
           >
-            <div className="overflow-x-auto">
-              <table className="tabular-nums w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs text-[var(--text-secondary)]">
-                    <th className="px-4 py-2.5 font-semibold sm:px-6">同行身分與人數</th>
-                    <th className="px-3 py-2.5 font-semibold">交通／人</th>
-                    <th className="px-3 py-2.5 font-semibold">住宿／人</th>
-                    <th className="px-3 py-2.5 font-semibold">門票餐飲／人</th>
-                    <th className="px-4 py-2.5 text-right font-semibold sm:px-6">
-                      每人應分攤
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {budget.perIdentitySplit.map((share) => (
-                    <tr key={share.identity}>
-                      <td className="px-4 py-3 align-top sm:px-6">
-                        <div className="font-medium text-[var(--text-primary)]">
-                          {IDENTITY_LABELS[share.identity]} × {share.count} 人
-                        </div>
-                        {share.appliedDiscounts.length > 0 && (
-                          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                            套用優惠：{share.appliedDiscounts.join('、')}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-3 py-3 align-top text-[var(--text-secondary)]">
-                        NT$ {share.transportPerPersonTwd.toLocaleString('zh-TW')}
-                      </td>
-                      <td className="px-3 py-3 align-top text-[var(--text-secondary)]">
-                        NT$ {share.lodgingPerPersonTwd.toLocaleString('zh-TW')}
-                      </td>
-                      <td className="px-3 py-3 align-top text-[var(--text-secondary)]">
-                        NT$ {share.activityPerPersonTwd.toLocaleString('zh-TW')}
-                      </td>
-                      <td className="px-4 py-3 text-right align-top font-semibold text-[var(--text-primary)] sm:px-6">
-                        NT$ {share.totalPerPersonTwd.toLocaleString('zh-TW')}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="hidden bg-[var(--bg-subtle)] px-4 py-3 text-xs font-semibold text-[var(--text-secondary)] sm:grid sm:grid-cols-12 sm:gap-3">
+              <div className="sm:col-span-4">同行身分與人數</div>
+              <div className="sm:col-span-2">交通／人</div>
+              <div className="sm:col-span-2">住宿／人</div>
+              <div className="sm:col-span-2">門票餐飲／人</div>
+              <div className="text-right sm:col-span-2">每人應分攤</div>
             </div>
 
-            {/* 分帳尾差核對列（確保 Σ(count × totalPerPersonTwd) + roundingRemainderTwd === discountedTotalTwd） */}
-            <div className="tabular-nums flex flex-col justify-between gap-1 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:px-6">
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {budget.perIdentitySplit.map((share) => (
+                <div
+                  key={share.identity}
+                  className="grid grid-cols-3 gap-x-3 gap-y-2.5 py-3.5 text-sm sm:grid-cols-12 sm:items-center sm:gap-3 sm:px-4"
+                >
+                  <div className="col-span-2 sm:col-span-4">
+                    <div className="font-medium text-[var(--text-primary)]">
+                      {IDENTITY_LABELS[share.identity]} × {share.count} 人
+                    </div>
+                    {share.appliedDiscounts.length > 0 && (
+                      <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        套用優惠：{share.appliedDiscounts.join('、')}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="col-span-1 text-right sm:order-last sm:col-span-2">
+                    <div className="text-[11px] font-medium text-[var(--text-muted)] sm:hidden">
+                      每人應分攤
+                    </div>
+                    <div className="font-semibold text-[var(--text-primary)]">
+                      NT$ {share.totalPerPersonTwd.toLocaleString('zh-TW')}
+                    </div>
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <div className="text-[11px] text-[var(--text-muted)] sm:hidden">
+                      交通／人
+                    </div>
+                    <div className="text-[var(--text-secondary)]">
+                      NT$ {share.transportPerPersonTwd.toLocaleString('zh-TW')}
+                    </div>
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <div className="text-[11px] text-[var(--text-muted)] sm:hidden">
+                      住宿／人
+                    </div>
+                    <div className="text-[var(--text-secondary)]">
+                      NT$ {share.lodgingPerPersonTwd.toLocaleString('zh-TW')}
+                    </div>
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <div className="text-[11px] text-[var(--text-muted)] sm:hidden">
+                      門票餐飲／人
+                    </div>
+                    <div className="text-[var(--text-secondary)]">
+                      NT$ {share.activityPerPersonTwd.toLocaleString('zh-TW')}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="tabular-nums flex flex-col justify-between gap-1 rounded-2xl bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center">
               <span>
                 各身分小計 NT$ {splitSum.toLocaleString('zh-TW')}
                 {budget.roundingRemainderTwd !== 0 && (
-                  <strong className="ml-1.5 font-semibold text-[var(--accent-text)]">
+                  <strong className="ml-1.5 font-semibold text-[var(--text-primary)]">
                     · 整數分帳尾差{' '}
                     {budget.roundingRemainderTwd > 0
                       ? `+NT$ ${budget.roundingRemainderTwd}`

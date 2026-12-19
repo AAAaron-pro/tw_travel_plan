@@ -29,6 +29,16 @@ export function computeAdvanceDays(startDate: string, now = new Date()): number 
 }
 
 /**
+ * 使用瀏覽器本地時區組成今日 YYYY-MM-DD（避免 toISOString 產生 UTC 時差偏移）
+ */
+export function getLocalTodayDateString(now = new Date()): string {
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
  * 產生從今天往後推算的預設出發日（YYYY-MM-DD），避免打開表單就跳過期提醒
  */
 export function getDefaultFutureStartDate(daysAhead = 7, now = new Date()): string {
