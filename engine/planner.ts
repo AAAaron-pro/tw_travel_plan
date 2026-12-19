@@ -1,4 +1,5 @@
-﻿import {
+import curatedRoutes from '../data/curated/routes.json';
+import {
   type CuratedSpot,
   type DayPlan,
   type DayStop,
@@ -124,6 +125,15 @@ export function recalculateDaySchedule(
     legs,
     googleMapsRouteUrl: buildGoogleMapsRouteUrl(updatedStops),
   };
+}
+
+function shiftHhMm(hhmm: string | undefined, deltaMinutes: number, fallback: string): string {
+  const base = hhmm && /^\d{2}:\d{2}$/.test(hhmm) ? hhmm : fallback;
+  const [h, m] = base.split(":").map(Number);
+  const total = Math.max(0, Math.min(23 * 60 + 59, h * 60 + m + deltaMinutes));
+  const nh = String(Math.floor(total / 60)).padStart(2, "0");
+  const nm = String(total % 60).padStart(2, "0");
+  return `${nh}:${nm}`;
 }
 
 function resolveMustVisitSpots(
@@ -335,7 +345,41 @@ export function buildDayPlans(
       weekday: meta.weekday,
       isHolidayOrWeekend: meta.isHolidayOrWeekend,
       seaRisk: seaCondition,
-      legs: scheduled.legs,
+      legs: ((dayIdx) => {
+        const hub = (curatedRoutes.originHubs as Record<string, { label?: string; airport?: string } | undefined>)[input.origin];
+        const hubLabel = hub?.label || input.origin;
+        const outMode = scheduled.legs[0]?.mode ?? input.preferredTransport.find((m) => m !== "scooter") ?? "tra";
+        const firstStopStart = scheduled.stops[0]?.startTime;
+          const outArrival = shiftHhMm(firstStopStart, -15, "09:30");
+          const outDeparture = shiftHhMm(outArrival, -(outMode === "domestic_air" ? 90 : 120), "07:30");
+          const outLeg: TransportLeg = {
+            mode: outMode,
+            from: hubLabel,
+            to: scheduled.stops[0]?.spot.name || input.destination,
+            departureTime: outDeparture,
+            arrivalTime: outArrival,
+          estimatedMinutes: outMode === "domestic_air" ? 90 : 120,
+          source: "tdx_static",
+          groupTotalFareTwd: 0,
+          discountNotes: ["roundtrip_leg"],
+        };
+        const lastStopEnd = scheduled.stops[scheduled.stops.length - 1]?.endTime;
+          const backDeparture = shiftHhMm(lastStopEnd, 15, "17:30");
+          const backArrival = shiftHhMm(backDeparture, outMode === "domestic_air" ? 90 : 120, "19:30");
+          const backLeg: TransportLeg = {
+            mode: outMode,
+            from: scheduled.stops[scheduled.stops.length - 1]?.spot.name || input.destination,
+            to: hubLabel,
+            departureTime: backDeparture,
+            arrivalTime: backArrival,
+          estimatedMinutes: outMode === "domestic_air" ? 90 : 120,
+          source: "tdx_static",
+          groupTotalFareTwd: 0,
+          discountNotes: ["roundtrip_leg"],
+        };
+        const withOut = dayIdx === 0 ? [outLeg, ...scheduled.legs] : scheduled.legs;
+        return dayIdx === input.days - 1 ? [...withOut, backLeg] : withOut;
+      })(meta.dayIdx),
       stops: scheduled.stops,
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };

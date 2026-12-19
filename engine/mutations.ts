@@ -1,7 +1,39 @@
-﻿import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
+import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
 import { recalculateDaySchedule } from './planner';
 import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { reviewTripPlan } from './reviewer';
+
+function mergePreservingRoundtripLegs(
+  day: TripPlanResult['days'][number],
+  dayIdx: number,
+  totalDays: number,
+  nextLegs: TripPlanResult['days'][number]['legs'],
+): TripPlanResult['days'][number]['legs'] {
+  const firstStopName = day.stops[0]?.spot.name;
+  const lastStopName = day.stops[day.stops.length - 1]?.spot.name;
+  const firstLeg = day.legs[0];
+  const lastLeg = day.legs[day.legs.length - 1];
+
+  const hasLeading =
+    dayIdx === 0 &&
+    Boolean(firstLeg && firstStopName) &&
+    firstLeg.to === firstStopName &&
+    firstLeg.from !== firstStopName &&
+    !day.stops.some((s) => s.spot.name === firstLeg.from);
+
+  const hasTrailing =
+    dayIdx === totalDays - 1 &&
+    Boolean(lastLeg && lastStopName) &&
+    lastLeg.from === lastStopName &&
+    lastLeg.to !== lastStopName &&
+    !day.stops.some((s) => s.spot.name === lastLeg.to);
+
+  return [
+    ...(hasLeading ? [firstLeg] : []),
+    ...nextLegs,
+    ...(hasTrailing ? [lastLeg] : []),
+  ];
+}
 
 function finalizePlan(plan: TripPlanResult, holidays?: HolidayMap): TripPlanResult {
   const budget = calculateBudgetAndSplits(plan.input, holidays);
@@ -19,7 +51,7 @@ export function toggleRainBackup(
   enableBackup: boolean,
   holidays?: HolidayMap,
 ): TripPlanResult {
-  const days = plan.days.map((d) => {
+  const days = plan.days.map((d, dayIdx) => {
     if (d.dayIndex !== dayNumber) return d;
     const updatedStops = d.stops.map((stop) => {
       const backup =
@@ -53,7 +85,7 @@ export function toggleRainBackup(
     return {
       ...d,
       stops: scheduled.stops,
-      legs: scheduled.legs,
+      legs: mergePreservingRoundtripLegs(d, dayIdx, plan.days.length, scheduled.legs),
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
@@ -68,7 +100,7 @@ export function replaceStopWithNearbyBackup(
   spots: CuratedSpot[],
   holidays?: HolidayMap,
 ): TripPlanResult {
-  const days = plan.days.map((d) => {
+  const days = plan.days.map((d, dayIdx) => {
     if (d.dayIndex !== dayNumber) return d;
     const usedIds = new Set(d.stops.map((s) => s.spot.id));
 
@@ -103,7 +135,7 @@ export function replaceStopWithNearbyBackup(
     return {
       ...d,
       stops: scheduled.stops,
-      legs: scheduled.legs,
+      legs: mergePreservingRoundtripLegs(d, dayIdx, plan.days.length, scheduled.legs),
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
@@ -118,7 +150,7 @@ export function reorderDayStops(
   toIndex: number,
   holidays?: HolidayMap,
 ): TripPlanResult {
-  const days = plan.days.map((d) => {
+  const days = plan.days.map((d, dayIdx) => {
     if (d.dayIndex !== dayNumber) return d;
     const next = [...d.stops];
     if (
@@ -142,7 +174,7 @@ export function reorderDayStops(
     return {
       ...d,
       stops: scheduled.stops,
-      legs: scheduled.legs,
+      legs: mergePreservingRoundtripLegs(d, dayIdx, plan.days.length, scheduled.legs),
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });

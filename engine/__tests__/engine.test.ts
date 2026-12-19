@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   TripPlanResultSchema,
   type CuratedSpot,
@@ -447,4 +447,50 @@ describe('架構師審查邊界情境驗證', () => {
     );
     expect(allDiscounts.some((d) => d.includes('高鐵早鳥'))).toBe(false);
   });
+});
+
+describe('PR #32 澎湖去回程、機票查表與重排保留驗證', () => {
+it('澎湖範例首日去程、末日回程與重排後去回程段保留', () => {
+const plan = generateCompleteTripPlan(
+  {
+    origin: 'taipei_keelung',
+    destination: 'penghu',
+    days: 3,
+    startDate: '2026-07-10',
+    budgetPerPersonTwd: 15000,
+    lodgingTier: 'standard',
+    pace: 'balanced',
+    group: {
+      adult: 2,
+      senior65Plus: 0,
+      collegeStudent: 0,
+      child3To12: 0,
+      infantUnder3: 0,
+      disabled: 0,
+      disabledCompanion: 0,
+      offshoreResidentCount: 0,
+    },
+    passes: {
+      hsrEarlyBird: false,
+      trPass: false,
+      islandPass: false,
+    },
+    preferredTransport: ['domestic_air', 'scooter'],
+  } as never,
+  curatedSpots,
+);
+
+const day1 = plan.days[0];
+const lastDay = plan.days[plan.days.length - 1];
+expect(day1.legs[0]?.from).toBeTruthy();
+expect(day1.legs[0]?.to).toBe(day1.stops[0]?.spot.name);
+expect(lastDay.legs[lastDay.legs.length - 1]?.to).toBe(day1.legs[0]?.from);
+expect(plan.budget.transportTwd).toBeGreaterThan(0);
+
+const reordered = reorderDayStops(plan, 1, 0, 1);
+const reorderedDay1 = reordered.days[0];
+    expect(reorderedDay1.legs[0]?.from).toBe(day1.legs[0]?.from);
+    expect(reorderedDay1.legs[0]?.to).toBeTruthy();
+    expect(reorderedDay1.legs.length).toBeGreaterThanOrEqual(2);
+});
 });

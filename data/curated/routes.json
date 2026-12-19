@@ -1,0 +1,87 @@
+{
+  "originHubs": {
+    "taipei_keelung": {
+      "label": "北北基",
+      "hsrStation": "高鐵台北站",
+      "traStation": "台鐵台北車站",
+      "airport": "台北松山機場 (TSA)",
+      "harbor": "基隆港"
+    },
+    "taoyuan_hsinchu_miaoli": {
+      "label": "桃竹苗",
+      "hsrStation": "高鐵桃園／新竹站",
+      "traStation": "台鐵新竹車站",
+      "airport": "台北松山機場 (TSA)",
+      "harbor": "基隆港／布袋港接駁"
+    },
+    "taichung_changhua_nantou": {
+      "label": "中彰投",
+      "hsrStation": "高鐵台中站",
+      "traStation": "台鐵台中車站",
+      "airport": "台中清泉崗機場 (RMQ)",
+      "harbor": "嘉義布袋港接駁"
+    },
+    "chiayi_yunlin": {
+      "label": "雲嘉",
+      "hsrStation": "高鐵嘉義站",
+      "traStation": "台鐵嘉義車站",
+      "airport": "嘉義水上機場 (CYI)",
+      "harbor": "嘉義布袋港"
+    },
+    "tainan": {
+      "label": "台南",
+      "hsrStation": "高鐵台南站",
+      "traStation": "台鐵台南車站",
+      "airport": "高雄小港機場 (KHH)",
+      "harbor": "嘉義布袋港／東港接駁"
+    },
+    "kaohsiung": {
+      "label": "高雄",
+      "hsrStation": "高鐵左營站",
+      "traStation": "台鐵高雄車站",
+      "airport": "高雄小港機場 (KHH)",
+      "harbor": "高雄港／屏東東港碼頭"
+    },
+    "pingtung": {
+      "label": "屏東",
+      "hsrStation": "高鐵左營站",
+      "traStation": "台鐵屏東／潮州車站",
+      "airport": "高雄小港機場 (KHH)",
+      "harbor": "屏東東港／後壁湖碼頭"
+    },
+    "yilan_hualien_taitung": {
+      "label": "宜花東",
+      "hsrStation": "高鐵南港站（經台鐵接駁）",
+      "traStation": "台鐵花蓮／台東車站",
+      "airport": "台東豐年機場 (TTT)",
+      "harbor": "台東富岡漁港"
+    }
+  },
+  "hsrOneWayFullFareTwd": {
+    "taipei_keelung": { "taipei": 0, "tainan": 1350, "kaohsiung": 1490, "chiayi": 1080, "taichung": 700 },
+    "taoyuan_hsinchu_miaoli": { "taipei": 290, "tainan": 1190, "kaohsiung": 1330, "chiayi": 920, "taichung": 540 },
+    "taichung_changhua_nantou": { "taipei": 700, "tainan": 650, "kaohsiung": 790, "chiayi": 380, "taichung": 0 },
+    "chiayi_yunlin": { "taipei": 1080, "tainan": 280, "kaohsiung": 410, "chiayi": 0, "taichung": 380 },
+    "tainan": { "taipei": 1350, "tainan": 0, "kaohsiung": 140, "chiayi": 280, "taichung": 650 },
+    "kaohsiung": { "taipei": 1490, "tainan": 140, "kaohsiung": 0, "chiayi": 410, "taichung": 790 },
+    "pingtung": { "taipei": 1490, "tainan": 140, "kaohsiung": 0, "chiayi": 410, "taichung": 790 },
+    "yilan_hualien_taitung": { "taipei": 0, "tainan": 1350, "kaohsiung": 1490, "chiayi": 1080, "taichung": 700 }
+  },
+  "traOneWayFullFareTwd": {
+    "taipei_keelung": { "hualien_taitung": 783, "taipei": 0, "tainan": 738, "kaohsiung": 843 },
+    "taoyuan_hsinchu_miaoli": { "hualien_taitung": 860, "taipei": 177, "tainan": 620, "kaohsiung": 720 },
+    "taichung_changhua_nantou": { "hualien_taitung": 815, "taipei": 375, "tainan": 363, "kaohsiung": 469 },
+    "chiayi_yunlin": { "hualien_taitung": 790, "taipei": 598, "tainan": 139, "kaohsiung": 245 },
+    "tainan": { "hualien_taitung": 740, "taipei": 738, "tainan": 0, "kaohsiung": 106 },
+    "kaohsiung": { "hualien_taitung": 680, "taipei": 843, "tainan": 106, "kaohsiung": 0 },
+    "pingtung": { "hualien_taitung": 620, "taipei": 890, "tainan": 145, "kaohsiung": 50 },
+    "yilan_hualien_taitung": { "hualien_taitung": 220, "taipei": 440, "tainan": 740, "kaohsiung": 680 }
+  },
+  "domesticAirOneWayFullFareTwd": {
+    "penghu": { "TSA": 2260, "RMQ": 1790, "KHH": 1820, "TTT": 2400 },
+    "kinmen": { "TSA": 2450, "RMQ": 2180, "KHH": 2190, "TTT": 2500 },
+    "matsu": { "TSA": 2490, "RMQ": 2650, "KHH": 2800, "TTT": 2800 },
+    "green_island": { "TTT": 1150 },
+    "orchid_island": { "TTT": 1520 }
+  }
+}
