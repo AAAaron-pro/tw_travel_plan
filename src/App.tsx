@@ -840,11 +840,11 @@ export function App({
             className="nav-tooltip-enter no-print fixed right-3 z-[1210] lg:hidden"
             style={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }}
           >
-            <div className="relative flex items-center gap-1 rounded-full bg-[#2E4634] py-1 pl-3.5 pr-1.5 text-xs font-medium text-white shadow-[0_8px_24px_rgba(46,70,52,0.28)]">
+            <div className="relative flex items-center gap-2 rounded-full bg-[#2E4634] pl-4 pr-0 text-xs font-medium text-white shadow-[0_8px_24px_rgba(46,70,52,0.28)]">
               <button
                 type="button"
                 onClick={dismissNavHint}
-                className="min-h-[36px] cursor-pointer py-1 text-left"
+                className="tactile-btn inline-flex min-h-[44px] items-center py-2 text-left"
               >
                 點這裡切換分帳與地圖
               </button>
@@ -852,7 +852,7 @@ export function App({
                 type="button"
                 aria-label="關閉導覽提示"
                 onClick={dismissNavHint}
-                className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white"
+                className="tactile-btn inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white"
               >
                 <X size={14} strokeWidth={1.75} aria-hidden="true" />
               </button>

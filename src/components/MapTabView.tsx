@@ -125,7 +125,7 @@ export function MapTabView({
           <div
             role="tablist"
             aria-label="桌機地圖切換天數"
-            className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5"
+            className="mt-3 flex gap-2 overflow-x-auto pb-0.5"
           >
             {days.map((day) => {
               const isSelected = day.dayIndex === activeDay.dayIndex;
@@ -136,7 +136,7 @@ export function MapTabView({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectDay(day.dayIndex)}
-                  className={`tactile-btn tabular-nums inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${
+                  className={`tactile-btn tabular-nums inline-flex shrink-0 items-center gap-1 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
                     isSelected
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white shadow-2xs'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE]'
