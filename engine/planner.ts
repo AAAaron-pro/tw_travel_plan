@@ -3,7 +3,9 @@ import curatedRoutes from '../data/curated/routes.json';
   type CuratedSpot,
   type DayPlan,
   type DayStop,
+  type MustVisitRef,
   type SeaRiskLevel,
+  type SpotTag,
   type TransportLeg,
   type TransportPreference,
   type TripInput,
@@ -14,6 +16,14 @@ export type SeaRiskInput = {
   level: SeaRiskLevel;
   waveHeightM?: number;
   warning?: string;
+};
+
+export type MustVisitInput = MustVisitRef | CuratedSpot | string;
+
+export type PlanScheduleOptions = {
+  mustVisit?: MustVisitInput[];
+  preferredTags?: SpotTag[];
+  preferFreeSideSpots?: boolean;
 };
 
 const MAX_DAY_MINUTES = 23 * 60 + 59;
@@ -117,6 +127,7 @@ export function recalculateDaySchedule(
   };
 }
 
+<<<<<<< HEAD
 function shiftHhMm(hhmm: string | undefined, deltaMinutes: number, fallback: string): string {
   const base = hhmm && /^\d{2}:\d{2}$/.test(hhmm) ? hhmm : fallback;
   const [h, m] = base.split(":").map(Number);
@@ -124,6 +135,74 @@ function shiftHhMm(hhmm: string | undefined, deltaMinutes: number, fallback: str
   const nh = String(Math.floor(total / 60)).padStart(2, "0");
   const nm = String(total % 60).padStart(2, "0");
   return `${nh}:${nm}`;
+=======
+function resolveMustVisitSpots(
+  rawMustVisit: MustVisitInput[] | undefined,
+  allSpots: CuratedSpot[],
+  destination: TripInput['destination'],
+): CuratedSpot[] {
+  if (!rawMustVisit || rawMustVisit.length === 0) return [];
+
+  const byId = new Map<string, CuratedSpot>();
+  for (const s of allSpots) {
+    if (s.region === destination && !byId.has(s.id)) {
+      byId.set(s.id, s);
+    }
+  }
+
+  const result: CuratedSpot[] = [];
+  for (const item of rawMustVisit) {
+    if (result.length >= 3) break;
+
+    if (typeof item === 'string') {
+      const found = byId.get(item);
+      if (found && !result.some((r) => r.id === found.id)) {
+        result.push(found);
+      }
+      continue;
+    }
+
+    if ('kind' in item) {
+      if (item.kind === 'library') {
+        const found = byId.get(item.spotId);
+        if (found && !result.some((r) => r.id === found.id)) {
+          result.push(found);
+        }
+      } else if (
+        item.kind === 'external' &&
+        item.spot.region === destination &&
+        !result.some((r) => r.id === item.spot.id)
+      ) {
+        result.push(item.spot);
+      }
+      continue;
+    }
+
+    if (item.region === destination && !result.some((r) => r.id === item.id)) {
+      result.push(item);
+    }
+  }
+
+  return result;
+}
+
+function scoreSpotForFill(
+  spot: CuratedSpot,
+  preferredTags: SpotTag[],
+  preferFreeSideSpots: boolean,
+): number {
+  let score = 0;
+  const tags = (spot as CuratedSpot & { tags?: SpotTag[] }).tags ?? [];
+  for (const tag of preferredTags) {
+    if (tags.includes(tag)) score += 10;
+  }
+  if (preferFreeSideSpots) {
+    if (spot.estimatedCostTwd === 0) score += 8;
+    else if (spot.estimatedCostTwd <= 150) score += 5;
+    else score -= 4;
+  }
+  return score;
+>>>>>>> origin/main
 }
 
 export function buildDayPlans(
@@ -131,6 +210,7 @@ export function buildDayPlans(
   spots: CuratedSpot[],
   seaCondition?: SeaRiskInput,
   holidays?: HolidayMap,
+  options: PlanScheduleOptions = {},
 ): DayPlan[] {
   const hasVulnerableTraveler =
     input.group.senior65Plus > 0 ||
@@ -148,11 +228,19 @@ export function buildDayPlans(
   const regionSpots = spots.filter((s) => s.region === input.destination);
   const basePool = regionSpots;
 
-  const plans: DayPlan[] = [];
-  const baseDate = toUtcDate(input.startDate);
+  const mustVisitInput = options.mustVisit ?? input.mustVisit;
+  const preferredTags = options.preferredTags ?? input.preferredTags ?? [];
+  const preferFreeSideSpots = options.preferFreeSideSpots ?? false;
 
-  for (let dayIdx = 0; dayIdx < input.days; dayIdx++) {
-    const curDate = new Date(baseDate.getTime() + dayIdx * 86400000);
+  const lockedMustVisits = resolveMustVisitSpots(
+    mustVisitInput,
+    spots,
+    input.destination,
+  );
+  const lockedIds = new Set(lockedMustVisits.map((s) => s.id));
+
+  const dayMeta = Array.from({ length: input.days }, (_, dayIdx) => {
+    const curDate = toUtcDate(addDaysIsoSafe(input.startDate, dayIdx));
     const dateStr = formatUtcDate(curDate);
     const weekday = curDate.getUTCDay();
     const holidayInfo = holidays?.[dateStr];
@@ -162,22 +250,73 @@ export function buildDayPlans(
         weekday === 0 ||
         weekday === 6,
     );
+    return { dayIdx, dateStr, weekday, isHolidayOrWeekend };
+  });
+
+  const dayBuckets: CuratedSpot[][] = Array.from({ length: input.days }, () => []);
+
+  // 1. 先分配鎖定的必去點到不同天（優先避開當日 closedDays，仍不剔除）
+  lockedMustVisits.forEach((spot, idx) => {
+    let chosenDay = idx % input.days;
+    for (let offset = 0; offset < input.days; offset++) {
+      const candidate = (idx + offset) % input.days;
+      if (!spot.closedDays.includes(dayMeta[candidate].weekday)) {
+        chosenDay = candidate;
+        break;
+      }
+    }
+    dayBuckets[chosenDay].push(spot);
+  });
+
+  // 2. 各日剩餘空檔依當日營業狀態、雨備／海象與 preferredTags 排序補齊
+  for (const meta of dayMeta) {
+    const { dayIdx, weekday } = meta;
+    const targetCount = Math.min(maxStopsPerDay, basePool.length);
+    if (targetCount === 0) continue;
 
     const openSpots = basePool.filter((s) => !s.closedDays.includes(weekday));
-    const candidatePool = openSpots.length > 0 ? openSpots : basePool;
+    const unlockedOpen = openSpots.filter((s) => !lockedIds.has(s.id));
+    const unlockedAll = basePool.filter((s) => !lockedIds.has(s.id));
+    const candidatePool =
+      unlockedOpen.length > 0
+        ? unlockedOpen
+        : unlockedAll.length > 0
+          ? unlockedAll
+          : openSpots.length > 0
+            ? openSpots
+            : basePool;
 
-    const orderedPool =
-      input.avoidRainOutdoor || seaCondition?.level === 'red'
-        ? [...candidatePool].sort((a, b) => Number(b.isIndoor) - Number(a.isIndoor))
-        : candidatePool;
+    const orderedPool = [...candidatePool].sort((a, b) => {
+      if (input.avoidRainOutdoor || seaCondition?.level === 'red') {
+        const indoorDiff = Number(b.isIndoor) - Number(a.isIndoor);
+        if (indoorDiff !== 0) return indoorDiff;
+      }
+      const scoreDiff =
+        scoreSpotForFill(b, preferredTags, preferFreeSideSpots) -
+        scoreSpotForFill(a, preferredTags, preferFreeSideSpots);
+      if (scoreDiff !== 0) return scoreDiff;
+      return a.id.localeCompare(b.id);
+    });
 
-    const selectedSpots: CuratedSpot[] = [];
-    for (let i = 0; i < Math.min(maxStopsPerDay, orderedPool.length); i++) {
-      selectedSpots.push(orderedPool[(dayIdx + i) % orderedPool.length]);
+    let cursor = dayIdx;
+    let safety = 0;
+    while (dayBuckets[dayIdx].length < targetCount && safety < orderedPool.length * 4) {
+      const candidate = orderedPool[cursor % orderedPool.length];
+      cursor += 1;
+      safety += 1;
+
+      // 非必去點避免同一天重複放入；若候選池不夠才允許循環
+      const alreadyInDay = dayBuckets[dayIdx].some((s) => s.id === candidate.id);
+      if (!alreadyInDay || safety >= orderedPool.length * 2) {
+        dayBuckets[dayIdx].push(candidate);
+      }
     }
+  }
 
-    const rawStops: DayStop[] = selectedSpots.map((spot, sIdx) => ({
-      stopId: `d${dayIdx + 1}-s${sIdx + 1}-${spot.id}`,
+  return dayMeta.map((meta) => {
+    const bucket = dayBuckets[meta.dayIdx];
+    const rawStops: DayStop[] = bucket.map((spot, sIdx) => ({
+      stopId: `d${meta.dayIdx + 1}-s${sIdx + 1}-${spot.id}`,
       spot,
       startTime: '09:00',
       endTime: '10:00',
@@ -192,11 +331,11 @@ export function buildDayPlans(
       seaCondition,
     );
 
-    plans.push({
-      dayIndex: dayIdx + 1,
-      date: dateStr,
-      weekday,
-      isHolidayOrWeekend,
+    return {
+      dayIndex: meta.dayIdx + 1,
+      date: meta.dateStr,
+      weekday: meta.weekday,
+      isHolidayOrWeekend: meta.isHolidayOrWeekend,
       seaRisk: seaCondition,
       legs: (() => {
         const hub = (curatedRoutes.originHubs as Record<string, { label?: string; airport?: string } | undefined>)[input.origin];
@@ -235,9 +374,13 @@ export function buildDayPlans(
       })(),
       stops: scheduled.stops,
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
-    });
-  }
+    };
+  });
+}
 
-  return plans;
+function addDaysIsoSafe(dateStr: string, offsetDays: number): string {
+  const dt = toUtcDate(dateStr);
+  dt.setUTCDate(dt.getUTCDate() + offsetDays);
+  return formatUtcDate(dt);
 }
 

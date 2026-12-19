@@ -1,0 +1,56 @@
+{
+  "region": "penghu",
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "reviewChecklist": [
+    "確認 closedDays（0=週日 .. 6=週六）是否正確",
+    "確認 isIndoor（純室內雨備改為 true）與無障礙友善度 wheelchairAndStrollerFriendly",
+    "將 tips 改為自然台灣繁體中文避雷提醒（例如停車、潮汐或排隊建議）"
+  ],
+  "spots": [
+    {
+      "id": "tdx-scenic-ph-001",
+      "region": "penghu",
+      "name": "奎壁山摩西分海",
+      "category": "sightseeing",
+      "lat": 23.5973,
+      "lng": 119.6716,
+      "stayMinutes": 90,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": false,
+      "estimatedCostTwd": 0,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    },
+    {
+      "id": "tdx-scenic-ph-002",
+      "region": "penghu",
+      "name": "澎湖跨海大橋",
+      "category": "sightseeing",
+      "lat": 23.6494,
+      "lng": 119.5467,
+      "stayMinutes": 60,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": true,
+      "estimatedCostTwd": 0,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    },
+    {
+      "id": "tdx-hotel-ph-001",
+      "region": "penghu",
+      "name": "馬公港灣合法旅館示範點",
+      "category": "lodging",
+      "lat": 23.5658,
+      "lng": 119.5665,
+      "stayMinutes": 60,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": true,
+      "estimatedCostTwd": 3200,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    }
+  ]
+}

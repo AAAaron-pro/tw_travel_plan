@@ -1,0 +1,41 @@
+{
+  "region": "xiaoliuqiu",
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "reviewChecklist": [
+    "確認 closedDays（0=週日 .. 6=週六）是否正確",
+    "確認 isIndoor（純室內雨備改為 true）與無障礙友善度 wheelchairAndStrollerFriendly",
+    "將 tips 改為自然台灣繁體中文避雷提醒（例如停車、潮汐或排隊建議）"
+  ],
+  "spots": [
+    {
+      "id": "tdx-scenic-xlq-001",
+      "region": "xiaoliuqiu",
+      "name": "花瓶岩海岸步道",
+      "category": "sightseeing",
+      "lat": 22.3563,
+      "lng": 120.3814,
+      "stayMinutes": 60,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": false,
+      "estimatedCostTwd": 0,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    },
+    {
+      "id": "tdx-scenic-xlq-002",
+      "region": "xiaoliuqiu",
+      "name": "美人洞風景區",
+      "category": "sightseeing",
+      "lat": 22.3547,
+      "lng": 120.3694,
+      "stayMinutes": 90,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": false,
+      "estimatedCostTwd": 120,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    }
+  ]
+}
