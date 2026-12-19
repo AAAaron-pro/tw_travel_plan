@@ -1,0 +1,15 @@
+name = "tw-trip-proxy-worker"
+main = "index.ts"
+compatibility_date = "2025-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://aaaaron-pro.github.io,https://taiwan-trip-plans.pages.dev"
+
+[[kv_namespaces]]
+binding = "CACHE_KV"
+id = "6efeb6aa70214f6dbf78d0c04196e9d9"
+
+# Secrets (set via `wrangler secret put`, never commit values here):
+# - TDX_CLIENT_ID
+# - TDX_CLIENT_SECRET
+# - CWA_API_KEY

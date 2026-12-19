@@ -1,0 +1,41 @@
+{
+  "region": "tainan",
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "reviewChecklist": [
+    "確認 closedDays（0=週日 .. 6=週六）是否正確",
+    "確認 isIndoor（純室內雨備改為 true）與無障礙友善度 wheelchairAndStrollerFriendly",
+    "將 tips 改為自然台灣繁體中文避雷提醒（例如停車、潮汐或排隊建議）"
+  ],
+  "spots": [
+    {
+      "id": "tdx-scenic-tn-001",
+      "region": "tainan",
+      "name": "安平古堡",
+      "category": "sightseeing",
+      "lat": 23.0016,
+      "lng": 120.1606,
+      "stayMinutes": 90,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": true,
+      "estimatedCostTwd": 70,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    },
+    {
+      "id": "tdx-scenic-tn-002",
+      "region": "tainan",
+      "name": "赤崁樓",
+      "category": "sightseeing",
+      "lat": 22.9975,
+      "lng": 120.2025,
+      "stayMinutes": 75,
+      "closedDays": [],
+      "isIndoor": false,
+      "wheelchairAndStrollerFriendly": true,
+      "estimatedCostTwd": 70,
+      "source": "tdx_v2",
+      "tips": "待團隊校對補充"
+    }
+  ]
+}
