@@ -194,7 +194,7 @@ export function DayTimeline({
                   </div>
                   {leg.discountNotes.length > 0 && (
                     <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      {leg.discountNotes.map((n) => (n === 'roundtrip_leg' ? '去回程（時間為估計）' : n)).join(' · ')}
+                      {leg.discountNotes.join(' · ')}
                     </p>
                   )}
                   {leg.seaRisk?.warning && (
