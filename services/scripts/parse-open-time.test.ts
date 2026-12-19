@@ -340,3 +340,35 @@ describe('parseClosedDays 補充案例', () => {
     expect(parseClosedDays('週二至週日 09:00-17:00，每月最後一個週一休館')).toEqual({ closedDays: [1], confident: false });
   });
 });
+
+describe('parseClosedDays PR #36 抽查修正案例', () => {
+  it('「休／固定休」寫在星期前面：「11:30-20:00(固定休星期五)」→ [5]', () => {
+    expect(parseClosedDays('11:30-20:00(固定休星期五)')).toEqual({ closedDays: [5], confident: true });
+  });
+
+  it('全形斜線列舉分隔：「週三～週日 9：00～17：00【週一／週二休館，國定假日連休、春節期間另行公告】」→ [1,2]', () => {
+    expect(
+      parseClosedDays('週三～週日 9：00～17：00【週一／週二休館，國定假日連休、春節期間另行公告】')
+    ).toEqual({ closedDays: [1, 2], confident: true });
+  });
+
+  it('括號內單日特別時段不算開放日限制：「08:30–19:00（週三 10:00–18:00）」→ []', () => {
+    expect(parseClosedDays('08:30–19:00（週三 10:00–18:00）')).toEqual({ closedDays: [], confident: false });
+  });
+
+  it('假日有營業算週六日開放：「週一至週五 09:00~17:00假日及特定假日09:00~17:00」→ []', () => {
+    expect(parseClosedDays('週一至週五 09:00~17:00假日及特定假日09:00~17:00')).toEqual({
+      closedDays: [],
+      confident: true,
+    });
+  });
+
+  it('例假日與週末公休 → [0, 6]', () => {
+    expect(parseClosedDays('例假日休館')).toEqual({ closedDays: [0, 6], confident: true });
+    expect(parseClosedDays('週末休')).toEqual({ closedDays: [0, 6], confident: true });
+    expect(parseClosedDays('週一至週五09:00 - 12:00 ＆ 13:30 - 16:30，例假日休館。(※採預約制)')).toEqual({
+      closedDays: [0, 6],
+      confident: true,
+    });
+  });
+});

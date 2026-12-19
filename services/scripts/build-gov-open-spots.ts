@@ -37,7 +37,7 @@ const DEFAULT_RAW_DIR = path.join(
 const OUTPUT_FILE = path.resolve(process.cwd(), 'data/curated/gov_open.ts');
 
 const INDOOR_KEYWORDS = ['博物館', '美術館', '展覽館', '文化館', '紀念館', '遊客中心', '文物館'];
-const EXCLUDED_KEYWORDS = ['公廁', '廁所', '停車場', '服務區', '加油站', '（暫停開放）', '暫停開放', '已歇業', '歇業'];
+const EXCLUDED_KEYWORDS = ['公廁', '廁所', '停車場', '服務區', '加油站', '（暫停開放）', '暫停開放', '暫時關閉', '已歇業', '歇業'];
 
 const WEEKDAY_EN_MAP: Record<string, number> = {
   Sunday: 0,
@@ -126,7 +126,7 @@ export function mapRegion(city: string | null | undefined, town: string | null |
 
   if (c === '澎湖縣') return 'penghu';
   if (c === '屏東縣' && t === '琉球鄉') return 'xiaoliuqiu';
-  if (c === '台北市' || c === '新北市' || c === '基隆市') return 'taipei';
+  if (c === '台北市') return 'taipei';
   if (c === '台南市') return 'tainan';
   if (c === '台東縣' && t === '綠島鄉') return 'green_island';
   if (c === '台東縣' && t === '蘭嶼鄉') return 'orchid_island';
@@ -276,52 +276,59 @@ export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: 
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function normalizeSpotName(name: string): string {
+export function stripSpotNamePrefix(name: string): string {
   return normalizeText(name)
+    .replace(/【[^】]*】/g, '')
+    .replace(/^(?:[\u4e00-\u9fff]{2,5}(?:縣|市|鄉|鎮|區)?)\s*[:：]\s*/, '')
+    .trim();
+}
+
+function normalizeSpotName(name: string): string {
+  return stripSpotNamePrefix(name)
     .toLowerCase()
     .replace(/[\s\-_・·•()（）[\]【】「」『』、,，。.!！?？/／:：~～&＆+＋]/g, '');
 }
 
-function diceSimilarity(a: string, b: string): number {
-  if (!a || !b) return 0;
-  if (a === b) return 1;
-  if (a.length < 2 || b.length < 2) return 0;
-  const bigramsA = new Map<string, number>();
-  for (let i = 0; i < a.length - 1; i += 1) {
-    const bg = a.slice(i, i + 2);
-    bigramsA.set(bg, (bigramsA.get(bg) ?? 0) + 1);
-  }
-  let hits = 0;
-  for (let i = 0; i < b.length - 1; i += 1) {
-    const bg = b.slice(i, i + 2);
-    const cnt = bigramsA.get(bg) ?? 0;
-    if (cnt > 0) {
-      hits += 1;
-      bigramsA.set(bg, cnt - 1);
-    }
-  }
-  return (2 * hits) / (a.length - 1 + (b.length - 1));
-}
-
-export function areSimilarSpotNames(nameA: string, nameB: string): boolean {
-  const a = normalizeSpotName(nameA);
-  const b = normalizeSpotName(nameB);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  if (Math.min(a.length, b.length) >= 2 && (a.includes(b) || b.includes(a))) return true;
-  return diceSimilarity(a, b) >= 0.7;
+function extractCompoundParts(name: string): string[] {
+  return stripSpotNamePrefix(name)
+    .split(/[、與及／/]/)
+    .map((part) => normalizeSpotName(part))
+    .filter((part) => part.length >= 3);
 }
 
 export function isDuplicateSpot(
   candidate: Pick<CuratedSpot, 'region' | 'name' | 'lat' | 'lng'>,
   existing: Pick<CuratedSpot, 'region' | 'name' | 'lat' | 'lng'>,
-  maxDistanceMeters = 200
+  maxDistanceMeters = 150
 ): boolean {
   if (candidate.region !== existing.region) return false;
   const dist = haversineMeters(candidate.lat, candidate.lng, existing.lat, existing.lng);
-  if (dist > maxDistanceMeters) return false;
-  return areSimilarSpotNames(candidate.name, existing.name);
+  if (dist < maxDistanceMeters) return true;
+
+  const cleanA = normalizeSpotName(candidate.name);
+  const cleanB = normalizeSpotName(existing.name);
+  if (!cleanA || !cleanB) return false;
+  if (Math.min(cleanA.length, cleanB.length) >= 2 && (cleanA.includes(cleanB) || cleanB.includes(cleanA))) {
+    return true;
+  }
+
+  const partsA = extractCompoundParts(candidate.name);
+  const partsB = extractCompoundParts(existing.name);
+  if (partsA.some((p) => cleanB.includes(p)) || partsB.some((p) => cleanA.includes(p))) {
+    return true;
+  }
+  return false;
 }
+
+export type DuplicateRecord = {
+  kind: 'existing' | 'within_raw';
+  region: RegionCode;
+  droppedId: string;
+  droppedName: string;
+  matchedId: string;
+  matchedName: string;
+  distanceMeters: number;
+};
 
 type CandidateEntry = {
   spot: CuratedSpot;
@@ -361,7 +368,11 @@ function scoreCandidate(
   return score;
 }
 
-function selectBalancedForRegion(entries: CandidateEntry[], targetTotal = 20): CuratedSpot[] {
+function selectBalancedForRegion(
+  entries: CandidateEntry[],
+  targetTotal = 20,
+  duplicatesOut: DuplicateRecord[] = []
+): { selected: CuratedSpot[]; duplicateDropped: number } {
   const buckets: Record<'sightseeing' | 'food' | 'indoor_backup', CandidateEntry[]> = {
     sightseeing: [],
     food: [],
@@ -388,9 +399,38 @@ function selectBalancedForRegion(entries: CandidateEntry[], targetTotal = 20): C
   };
 
   const picked = new Map<string, CandidateEntry>();
+  const droppedIds = new Set<string>();
+  let duplicateDropped = 0;
+
+  const tryPick = (item: CandidateEntry): boolean => {
+    if (picked.has(item.spot.id) || droppedIds.has(item.spot.id)) return false;
+    for (const existing of picked.values()) {
+      if (isDuplicateSpot(item.spot, existing.spot)) {
+        droppedIds.add(item.spot.id);
+        duplicateDropped += 1;
+        duplicatesOut.push({
+          kind: 'within_raw',
+          region: item.spot.region,
+          droppedId: item.spot.id,
+          droppedName: item.spot.name,
+          matchedId: existing.spot.id,
+          matchedName: existing.spot.name,
+          distanceMeters: Math.round(
+            haversineMeters(item.spot.lat, item.spot.lng, existing.spot.lat, existing.spot.lng)
+          ),
+        });
+        return false;
+      }
+    }
+    picked.set(item.spot.id, item);
+    return true;
+  };
+
   for (const key of ['sightseeing', 'food', 'indoor_backup'] as const) {
-    for (const item of buckets[key].slice(0, quotas[key])) {
-      picked.set(item.spot.id, item);
+    let addedForBucket = 0;
+    for (const item of buckets[key]) {
+      if (addedForBucket >= quotas[key]) break;
+      if (tryPick(item)) addedForBucket += 1;
     }
   }
 
@@ -402,17 +442,30 @@ function selectBalancedForRegion(entries: CandidateEntry[], targetTotal = 20): C
 
     for (const item of leftovers) {
       if (picked.size >= targetTotal) break;
-      picked.set(item.spot.id, item);
+      tryPick(item);
     }
   }
 
-  return Array.from(picked.values())
-    .map((e) => e.spot)
-    .sort((a, b) => a.category.localeCompare(b.category) || a.id.localeCompare(b.id));
+  return {
+    selected: Array.from(picked.values())
+      .map((e) => e.spot)
+      .sort((a, b) => a.category.localeCompare(b.category) || a.id.localeCompare(b.id)),
+    duplicateDropped,
+  };
 }
 
-function buildGovOpenSpots(rawDir: string): {
+export function buildGovOpenSpots(rawDir: string): {
   spots: CuratedSpot[];
+  duplicates: DuplicateRecord[];
+  closedDayChecks: Array<{
+    id: string;
+    region: RegionCode;
+    name: string;
+    closedDays: number[];
+    hoursVerified: boolean;
+    rawServiceTimeInfo: string;
+    rawStructuredTimes: string;
+  }>;
   stats: {
     rawAttractions: number;
     rawRestaurants: number;
@@ -502,6 +555,8 @@ function buildGovOpenSpots(rawDir: string): {
   for (const r of TARGET_REGIONS) candidatesByRegion.set(r, []);
 
   const usedIds = new Set<string>(existingSpots.map((s) => s.id));
+  const duplicates: DuplicateRecord[] = [];
+  const rawTimeInfoMap = new Map<string, { rawServiceTimeInfo: string; rawStructuredTimes: string }>();
   let totalTargetEligibleBeforeSelect = 0;
 
   const tryAddCandidate = (
@@ -512,21 +567,20 @@ function buildGovOpenSpots(rawDir: string): {
     hasStructuredTime: boolean
   ) => {
     const regionExisting = existingByRegion.get(region) ?? [];
-    if (regionExisting.some((ex) => isDuplicateSpot(spot, ex))) {
+    const matchedExisting = regionExisting.find((ex) => isDuplicateSpot(spot, ex));
+    if (matchedExisting) {
       exclusions.duplicateExisting += 1;
-      return;
-    }
-
-    const regionCandidates = candidatesByRegion.get(region)!;
-    const score = scoreCandidate(spot, hasWebsite, descLen, hasStructuredTime);
-    const dupIdx = regionCandidates.findIndex((c) => isDuplicateSpot(spot, c.spot));
-    if (dupIdx >= 0) {
-      exclusions.duplicateWithinRaw += 1;
-      if (score > regionCandidates[dupIdx].qualityScore) {
-        usedIds.delete(regionCandidates[dupIdx].spot.id);
-        usedIds.add(spot.id);
-        regionCandidates[dupIdx] = { spot, qualityScore: score };
-      }
+      duplicates.push({
+        kind: 'existing',
+        region,
+        droppedId: spot.id,
+        droppedName: spot.name,
+        matchedId: matchedExisting.id,
+        matchedName: matchedExisting.name,
+        distanceMeters: Math.round(
+          haversineMeters(spot.lat, spot.lng, matchedExisting.lat, matchedExisting.lng)
+        ),
+      });
       return;
     }
 
@@ -535,6 +589,8 @@ function buildGovOpenSpots(rawDir: string): {
       return;
     }
 
+    const regionCandidates = candidatesByRegion.get(region)!;
+    const score = scoreCandidate(spot, hasWebsite, descLen, hasStructuredTime);
     usedIds.add(spot.id);
     regionCandidates.push({ spot, qualityScore: score });
     totalTargetEligibleBeforeSelect += 1;
@@ -600,6 +656,10 @@ function buildGovOpenSpots(rawDir: string): {
     };
 
     const validated = CuratedSpotSchema.parse(candidateObj);
+    rawTimeInfoMap.set(validated.id, {
+      rawServiceTimeInfo: (raw.ServiceTimeInfo ?? '').trim(),
+      rawStructuredTimes: structuredTimes ? JSON.stringify(structuredTimes) : '',
+    });
     tryAddCandidate(
       region,
       validated,
@@ -659,6 +719,10 @@ function buildGovOpenSpots(rawDir: string): {
     };
 
     const validated = CuratedSpotSchema.parse(candidateObj);
+    rawTimeInfoMap.set(validated.id, {
+      rawServiceTimeInfo: (raw.ServiceTimeInfo ?? '').trim(),
+      rawStructuredTimes: structuredTimes ? JSON.stringify(structuredTimes) : '',
+    });
     tryAddCandidate(
       region,
       validated,
@@ -683,8 +747,9 @@ function buildGovOpenSpots(rawDir: string): {
 
   for (const region of TARGET_REGIONS) {
     const entries = candidatesByRegion.get(region) ?? [];
-    const selected = selectBalancedForRegion(entries, 20);
-    exclusions.notSelectedQuota += Math.max(0, entries.length - selected.length);
+    const { selected, duplicateDropped } = selectBalancedForRegion(entries, 20, duplicates);
+    exclusions.duplicateWithinRaw += duplicateDropped;
+    exclusions.notSelectedQuota += Math.max(0, entries.length - selected.length - duplicateDropped);
     finalSpots.push(...selected);
 
     const existingCount = (existingByRegion.get(region) ?? []).length;
@@ -700,9 +765,21 @@ function buildGovOpenSpots(rawDir: string): {
 
   const hoursVerifiedCount = finalSpots.filter((s) => s.hoursVerified === true).length;
   const nonEmptyClosedDaysCount = finalSpots.filter((s) => s.closedDays.length > 0).length;
+  const closedDayChecks = finalSpots
+    .filter((s) => s.closedDays.length > 0)
+    .map((s) => ({
+      id: s.id,
+      region: s.region,
+      name: s.name,
+      closedDays: s.closedDays,
+      hoursVerified: Boolean(s.hoursVerified),
+      ...(rawTimeInfoMap.get(s.id) ?? { rawServiceTimeInfo: '', rawStructuredTimes: '' }),
+    }));
 
   return {
     spots: finalSpots,
+    duplicates,
+    closedDayChecks,
     stats: {
       rawAttractions: attractionsData.Attractions.length,
       rawRestaurants: restaurantsData.Restaurants.length,
@@ -736,7 +813,7 @@ function main() {
     throw new Error(`找不到原始 JSON 資料夾：${rawDir}`);
   }
 
-  const { spots, stats } = buildGovOpenSpots(rawDir);
+  const { spots, duplicates, closedDayChecks, stats } = buildGovOpenSpots(rawDir);
   fs.writeFileSync(OUTPUT_FILE, formatGovOpenTs(spots), 'utf8');
 
   const verifiedPct = spots.length > 0 ? ((stats.hoursVerifiedCount / spots.length) * 100).toFixed(1) : '0.0';
@@ -744,7 +821,7 @@ function main() {
 
   console.log('=== 政府開放資料轉換統計 ===');
   console.log(`原始資料：景點 ${stats.rawAttractions} 筆、餐飲 ${stats.rawRestaurants} 筆`);
-  console.log(`候選合規（去重後）：${stats.totalTargetEligibleBeforeSelect} 筆`);
+  console.log(`候選合規（去重前）：${stats.totalTargetEligibleBeforeSelect} 筆`);
   console.log(`輸出 GOV_OPEN_SPOTS：${spots.length} 筆`);
   console.log(`hoursVerified=true：${stats.hoursVerifiedCount}/${spots.length} (${verifiedPct}%)`);
   console.log(`非空 closedDays：${stats.nonEmptyClosedDaysCount}/${spots.length} (${nonEmptyPct}%)`);
@@ -752,6 +829,14 @@ function main() {
   console.table(stats.perRegion);
   console.log('排除原因統計：');
   console.table(stats.exclusions);
+  console.log(`\n移除的重複景點（共 ${duplicates.length} 筆）：`);
+  for (const d of duplicates) {
+    console.log(`[${d.kind}] ${d.region}: 跳過「${d.droppedName}」(${d.droppedId}) ← 撞到「${d.matchedName}」(${d.matchedId}) ${d.distanceMeters}m`);
+  }
+  console.log(`\n非空 closedDays 對照（共 ${closedDayChecks.length} 筆）：`);
+  for (const c of closedDayChecks) {
+    console.log(JSON.stringify(c));
+  }
 }
 
 const isDirectRun =

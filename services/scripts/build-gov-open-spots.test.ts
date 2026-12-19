@@ -1,7 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CuratedSpotSchema, type RegionCode } from '../../schema/trip';
 import { CURATED_SPOTS } from '../../data/curated/index';
 import { GOV_OPEN_SPOTS } from '../../data/curated/gov_open';
+import { PENGHU_SPOTS } from '../../data/curated/penghu';
+import { XIAOLIUQIU_SPOTS } from '../../data/curated/xiaoliuqiu';
+import { TAINAN_SPOTS } from '../../data/curated/tainan';
+import { HUALIEN_TAITUNG_SPOTS } from '../../data/curated/hualien_taitung';
+import { TAIPEI_SPOTS } from '../../data/curated/taipei';
+import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
 import {
   extractTipSentence,
   isDuplicateSpot,
@@ -10,6 +18,7 @@ import {
   parseClosedDays,
   resolveAttractionPrice,
   resolveClosedDays,
+  stripSpotNamePrefix,
 } from './build-gov-open-spots';
 
 const NINE_REGIONS: RegionCode[] = [
@@ -91,6 +100,13 @@ describe('mapRegion', () => {
     expect(mapRegion('屏東縣', '恆春鎮')).toBeNull();
     expect(mapRegion('台中市', '西屯區')).toBeNull();
   });
+
+  it('taipei 僅限定臺北市，不收錄新北市與基隆市', () => {
+    expect(mapRegion('臺北市', '信義區')).toBe('taipei');
+    expect(mapRegion('台北市', '大安區')).toBe('taipei');
+    expect(mapRegion('新北市', '板橋區')).toBeNull();
+    expect(mapRegion('基隆市', '仁愛區')).toBeNull();
+  });
 });
 
 describe('resolveAttractionPrice & helpers', () => {
@@ -128,20 +144,142 @@ describe('resolveAttractionPrice & helpers', () => {
     expect(tip!.length).toBeLessThanOrEqual(60);
   });
 
-  it('200 公尺內相似名稱視為重複，超過 200 公尺保留', () => {
-    const base = { region: 'penghu' as const, name: '澎湖生活博物館', lat: 23.567, lng: 119.575 };
-    expect(isDuplicateSpot({ ...base, lat: 23.5675, name: '澎湖生活博物館（本館）' }, base)).toBe(true);
-    expect(isDuplicateSpot({ ...base, lat: 23.571 }, base)).toBe(false);
+  it('去重 (a)：去掉【…】與「縣市：」前綴後互相包含（含複合景點），即使超過 150m 仍判重複', () => {
+    expect(stripSpotNamePrefix('【澎湖】二崁聚落')).toBe('二崁聚落');
+    expect(stripSpotNamePrefix('臺南市：奇美博物館')).toBe('奇美博物館');
+
+    // 與現有精選名稱重疊
+    expect(
+      isDuplicateSpot(
+        { region: 'penghu', name: '澎湖生活博物館', lat: 23.5669, lng: 119.5794 },
+        { region: 'penghu', name: '澎湖生活博物館', lat: 23.5653, lng: 119.5802 }
+      )
+    ).toBe(true);
+    expect(
+      isDuplicateSpot(
+        { region: 'xiaoliuqiu', name: '美人洞', lat: 22.3538, lng: 120.3732 },
+        { region: 'xiaoliuqiu', name: '美人洞風景區與望海亭', lat: 22.348, lng: 120.37 }
+      )
+    ).toBe(true);
+    expect(
+      isDuplicateSpot(
+        { region: 'xiaoliuqiu', name: '山豬溝', lat: 22.3385, lng: 120.3625 },
+        { region: 'xiaoliuqiu', name: '山豬溝生態步道', lat: 22.335, lng: 120.36 }
+      )
+    ).toBe(true);
+    expect(
+      isDuplicateSpot(
+        { region: 'orchid_island', name: '青青草原', lat: 22.0041, lng: 121.571 },
+        { region: 'orchid_island', name: '蘭嶼青青草原日落步道', lat: 22.0085, lng: 121.5632 }
+      )
+    ).toBe(true);
+    expect(
+      isDuplicateSpot(
+        { region: 'penghu', name: '【澎湖】二崁聚落', lat: 23.62, lng: 119.53 },
+        { region: 'penghu', name: '二崁聚落保存區', lat: 23.6053, lng: 119.5186 }
+      )
+    ).toBe(true);
+    expect(
+      isDuplicateSpot(
+        { region: 'tainan', name: '臺南市：奇美博物館', lat: 22.94, lng: 120.23 },
+        { region: 'tainan', name: '奇美博物館', lat: 22.9347, lng: 120.226 }
+      )
+    ).toBe(true);
+
+    // 開放資料彼此重複（綠島）
+    expect(
+      isDuplicateSpot(
+        { region: 'green_island', name: '睡美人岩', lat: 22.654, lng: 121.50717 },
+        { region: 'green_island', name: '哈巴狗與睡美人岩', lat: 22.65502, lng: 121.50952 }
+      )
+    ).toBe(true);
+    expect(
+      isDuplicateSpot(
+        { region: 'green_island', name: '哈巴狗岩', lat: 22.65437, lng: 121.50962 },
+        { region: 'green_island', name: '哈巴狗與睡美人岩', lat: 22.65502, lng: 121.50952 }
+      )
+    ).toBe(true);
+    expect(
+      isDuplicateSpot(
+        { region: 'green_island', name: '綠島樓門岩', lat: 22.68105, lng: 121.51353 },
+        { region: 'green_island', name: '牛頭山、樓門岩', lat: 22.67675, lng: 121.50767 }
+      )
+    ).toBe(true);
+  });
+
+  it('去重 (b)：不同名稱距離 < 150 公尺視為重複，>= 150 公尺保留', () => {
+    const base = { region: 'penghu' as const, name: '甲景點', lat: 23.567, lng: 119.575 };
+    // 約 111 公尺
+    expect(isDuplicateSpot({ ...base, name: '完全不同名稱', lat: 23.568 }, base)).toBe(true);
+    // 約 222 公尺
+    expect(isDuplicateSpot({ ...base, name: '完全不同名稱', lat: 23.569 }, base)).toBe(false);
   });
 });
 
 describe('GOV_OPEN_SPOTS & CURATED_SPOTS integrity', () => {
+  const existingSpots = [
+    ...PENGHU_SPOTS,
+    ...XIAOLIUQIU_SPOTS,
+    ...TAINAN_SPOTS,
+    ...HUALIEN_TAITUNG_SPOTS,
+    ...TAIPEI_SPOTS,
+    ...OTHER_ISLANDS_SPOTS,
+  ];
+
   it('新產生的每一筆 GOV_OPEN_SPOTS 皆通過 CuratedSpotSchema.parse()', () => {
     expect(GOV_OPEN_SPOTS.length).toBeGreaterThan(0);
     for (const spot of GOV_OPEN_SPOTS) {
       expect(() => CuratedSpotSchema.parse(spot)).not.toThrow();
       expect(spot.source).toBe('gov_open');
       expect(spot.id.startsWith('gov-')).toBe(true);
+    }
+  });
+
+  it('所有 region 為 taipei 的開放資料景點皆來自臺北市（不含基隆市、新北市）', () => {
+    const taipeiGovSpots = GOV_OPEN_SPOTS.filter((s) => s.region === 'taipei');
+    expect(taipeiGovSpots.length).toBeGreaterThan(0);
+    for (const s of taipeiGovSpots) {
+      expect(s.name).not.toMatch(/基隆|新北[:：]/);
+    }
+
+    const rawDir = path.join(process.env.LOCALAPPDATA ?? '', 'Temp', 'tw-gov-open-spots', 'extracted');
+    const attrFile = path.join(rawDir, 'AttractionList.json');
+    const restFile = path.join(rawDir, 'RestaurantList.json');
+    if (fs.existsSync(attrFile) && fs.existsSync(restFile)) {
+      const attrs = JSON.parse(fs.readFileSync(attrFile, 'utf8').replace(/^\uFEFF/, '')).Attractions as Array<{
+        AttractionID: string;
+        PostalAddress?: { City?: string };
+      }>;
+      const rests = JSON.parse(fs.readFileSync(restFile, 'utf8').replace(/^\uFEFF/, '')).Restaurants as Array<{
+        RestaurantID: string;
+        PostalAddress?: { City?: string };
+      }>;
+      const cityById = new Map<string, string | undefined>();
+      for (const a of attrs) cityById.set(`gov-${a.AttractionID.trim()}`, a.PostalAddress?.City);
+      for (const r of rests) cityById.set(`gov-${r.RestaurantID.trim()}`, r.PostalAddress?.City);
+
+      for (const s of taipeiGovSpots) {
+        expect(cityById.get(s.id), `${s.id} ${s.name} should be in 臺北市`).toBe('臺北市');
+      }
+    }
+  });
+
+  it('GOV_OPEN_SPOTS 與現有精選及彼此之間同地區無重複景點', () => {
+    for (const spot of GOV_OPEN_SPOTS) {
+      for (const ex of existingSpots) {
+        expect(
+          isDuplicateSpot(spot, ex),
+          `open spot ${spot.name} (${spot.id}) duplicates existing ${ex.name} (${ex.id})`
+        ).toBe(false);
+      }
+    }
+    for (let i = 0; i < GOV_OPEN_SPOTS.length; i += 1) {
+      for (let j = i + 1; j < GOV_OPEN_SPOTS.length; j += 1) {
+        expect(
+          isDuplicateSpot(GOV_OPEN_SPOTS[i], GOV_OPEN_SPOTS[j]),
+          `open spots duplicate: ${GOV_OPEN_SPOTS[i].name} vs ${GOV_OPEN_SPOTS[j].name}`
+        ).toBe(false);
+      }
     }
   });
 
