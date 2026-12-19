@@ -327,7 +327,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "明末，先民為了生活與生存，開始離開中國東南向海外尋找新的出路，大海茫茫，在航行的過程中，途經一座前所未知的島嶼，從海上…",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A25000000E_000094",
@@ -463,7 +463,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "小琉球潮間帶是當地相當受歡迎的生態LIVE秀，白天夜晚所演出的節目五花八門，一個月有幾天退潮時間落在晚上，漆黑夜，挨著…",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A15010400H_000467",
@@ -638,25 +638,6 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": false
   },
   {
-    "id": "gov-Restaurant_376570000A_000077",
-    "region": "taipei",
-    "name": "基隆廟口金興蔴粩",
-    "category": "food",
-    "lat": 25.12857313476501,
-    "lng": 121.74324739473005,
-    "stayMinutes": 60,
-    "closedDays": [
-      2
-    ],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 250,
-    "source": "gov_open",
-    "tips": "傳統手工零食",
-    "priceSource": "estimated_by_category",
-    "hoursVerified": true
-  },
-  {
     "id": "gov-Restaurant_376570000A_000082",
     "region": "taipei",
     "name": "漁品軒海鮮木桶魚餐廳",
@@ -707,6 +688,30 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "estimatedCostTwd": 250,
     "source": "gov_open",
     "tips": "我們是位在台灣北海岸金山中角灣的海邊小店，其實也是我們開始新生活的地方。",
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-Restaurant_A15011000H_000242",
+    "region": "taipei",
+    "name": "巴基斯坦廚房（真愛咖哩）",
+    "category": "food",
+    "lat": 25.13281,
+    "lng": 121.7452,
+    "stayMinutes": 60,
+    "closedDays": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 250,
+    "source": "gov_open",
+    "tips": "基隆市第一家也是唯一的清真認證餐廳，由來自巴基斯坦的阿里和台灣姑娘霈華倆夫妻努力經營，每日使用大量洋蔥、蕃茄蔬果甜+百…",
     "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
@@ -786,7 +791,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "tips": "【評鑑有效期間：2023/05/19~2026/05/18】【優良有效期間：2012/10/17~2015/10/16…",
     "priceSource": "official",
     "priceSourceUrl": "https://www.3ssf.com.tw/",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_345040000G_000002",
@@ -868,9 +873,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "lat": 25.1536944,
     "lng": 121.77166,
     "stayMinutes": 75,
-    "closedDays": [
-      1
-    ],
+    "closedDays": [],
     "isIndoor": false,
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 0,
@@ -938,42 +941,6 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": true
   },
   {
-    "id": "gov-Attraction_376570000A_000148",
-    "region": "taipei",
-    "name": "一太e衛浴觀光工廠",
-    "category": "sightseeing",
-    "lat": 25.147482640263984,
-    "lng": 121.69965499657926,
-    "stayMinutes": 75,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "gov_open",
-    "tips": "-景點簡介-站在一太e衛浴觀光工廠外，目光立刻被童趣的壁畫及高高在上的雄偉雕像吸引，邀請你走進衛浴世界中，開啟一場融合…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://data.gov.tw/dataset/7777",
-    "hoursVerified": true
-  },
-  {
-    "id": "gov-Attraction_376570000A_000153",
-    "region": "taipei",
-    "name": "中法戰役陣亡戰士紀念碑",
-    "category": "sightseeing",
-    "lat": 25.142952624894008,
-    "lng": 121.74554281828932,
-    "stayMinutes": 75,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "gov_open",
-    "tips": "-景點簡介-走進太白街一隅，石碑靜靜矗立，風拂過碑身，訴說著百年前清法戰爭的傷痛與忠勇，中法戰役中英勇犧牲的戰士將永留…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://data.gov.tw/dataset/7777",
-    "hoursVerified": true
-  },
-  {
     "id": "gov-Attraction_376570000A_000174",
     "region": "taipei",
     "name": "暖暖親水公園",
@@ -989,6 +956,42 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "tips": "-景點簡介-充滿自然好風光的暖暖，於雙龍橋與水源橋之間，座落著一座親水公園，透過生態工法改善支流護岸，讓溪畔風光與當地…",
     "priceSource": "official",
     "priceSourceUrl": "https://www.klnn.klcg.gov.tw/",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-Attraction_A13020000G_000064",
+    "region": "taipei",
+    "name": "新北：吳福洋襪子故事館",
+    "category": "sightseeing",
+    "lat": 25.075814,
+    "lng": 121.401296,
+    "stayMinutes": 75,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "gov_open",
+    "tips": "【評鑑有效期間：2023/05/29~2026/05/28】【優良有效期間：2020/08/24~2023/08/23…",
+    "priceSource": "official",
+    "priceSourceUrl": "http://www.socksmuseum.com/index2.php",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-Attraction_A13020000G_000115",
+    "region": "taipei",
+    "name": "基隆：一太e衛浴觀光工廠",
+    "category": "sightseeing",
+    "lat": 25.147263,
+    "lng": 121.699609,
+    "stayMinutes": 75,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "gov_open",
+    "tips": "【評鑑有效期間：2023/10/04~2026/10/03】一太e衛廚觀光工廠為國內首家衛浴觀光工廠，展示東西方衛浴文…",
+    "priceSource": "official",
+    "priceSourceUrl": "https://www.itai.com.tw/stores/%e5%9f%ba%e9%9a%86%e7%b8%bd%e5%85%ac%e5%8f%b8/",
     "hoursVerified": true
   },
   {
@@ -1140,7 +1143,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "lng": 120.184633,
     "stayMinutes": 70,
     "closedDays": [
-      0
+      1
     ],
     "isIndoor": true,
     "wheelchairAndStrollerFriendly": false,
@@ -1150,24 +1153,6 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "priceSource": "official",
     "priceSourceUrl": "https://www.blackbridge.com.tw/things/64",
     "hoursVerified": true
-  },
-  {
-    "id": "gov-Attraction_A13020000G_000017",
-    "region": "tainan",
-    "name": "台南：港香蘭綠色健康知識館",
-    "category": "sightseeing",
-    "lat": 23.093272,
-    "lng": 120.284575,
-    "stayMinutes": 75,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "gov_open",
-    "tips": "【評鑑有效期間：2025/03/11~2028/03/10】【優良有效期間：2010/11/17~2013/11/16…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.biotanico.com.tw/",
-    "hoursVerified": false
   },
   {
     "id": "gov-Attraction_A13020000G_000021",
@@ -1190,6 +1175,62 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": true
   },
   {
+    "id": "gov-Attraction_A13020000G_000025",
+    "region": "tainan",
+    "name": "台南：TJCOS台鉅美妝觀光工廠",
+    "category": "sightseeing",
+    "lat": 22.98859,
+    "lng": 120.257096,
+    "stayMinutes": 75,
+    "closedDays": [
+      0,
+      6
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 100,
+    "source": "gov_open",
+    "tips": "【評鑑有效期間：2023/05/30~2026/05/29】【優良有效期間：2016/08/03~2019/08/02…",
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-Attraction_A13020000G_000076",
+    "region": "tainan",
+    "name": "台南：美雅家具觀光工廠",
+    "category": "sightseeing",
+    "lat": 23.382586,
+    "lng": 120.433107,
+    "stayMinutes": 75,
+    "closedDays": [
+      2
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 100,
+    "source": "gov_open",
+    "tips": "【評鑑有效期間：2025/12/26~2028/12/25】【優良有效期間：2016/08/03~2019/08/03…",
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-Attraction_A13020000G_000094",
+    "region": "tainan",
+    "name": "台南：虹泰水凝膠世界",
+    "category": "sightseeing",
+    "lat": 22.974768,
+    "lng": 120.253053,
+    "stayMinutes": 75,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 100,
+    "source": "gov_open",
+    "tips": "【評鑑有效期間：2024/05/17~2027/05/16】【優良有效期間：2015/08/03~2018/08/02…",
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
     "id": "gov-Attraction_A13020000G_000106",
     "region": "tainan",
     "name": "台南：紅崴觀光工廠(腳的眼鏡足部科學體驗中心)",
@@ -1198,7 +1239,8 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "lng": 120.15398,
     "stayMinutes": 75,
     "closedDays": [
-      0
+      0,
+      6
     ],
     "isIndoor": false,
     "wheelchairAndStrollerFriendly": false,
@@ -1216,7 +1258,10 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "lat": 23.027205,
     "lng": 120.306934,
     "stayMinutes": 75,
-    "closedDays": [],
+    "closedDays": [
+      0,
+      6
+    ],
     "isIndoor": false,
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 0,
@@ -1224,7 +1269,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "tips": "【評鑑有效期間：2025/03/11~2028/03/10】 瓜瓜園地瓜生態故事館位於好山好水的新化區，在故事館內可以…",
     "priceSource": "official",
     "priceSourceUrl": "https://www.kky.com.tw/",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000123",
@@ -1234,7 +1279,10 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "lat": 23.359434,
     "lng": 120.358808,
     "stayMinutes": 75,
-    "closedDays": [],
+    "closedDays": [
+      1,
+      2
+    ],
     "isIndoor": false,
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 0,
@@ -1242,7 +1290,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "tips": "【評鑑有效期間：2023/11/20~2026/11/19】【優良有效期間：2020/08/24~2023/08/23…",
     "priceSource": "official",
     "priceSourceUrl": "https://www.facebook.com/cadozea.food/",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000124",
@@ -1301,25 +1349,6 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": true
   },
   {
-    "id": "gov-Attraction_A13020000G_000154",
-    "region": "tainan",
-    "name": "台南：奇美食品幸福工廠",
-    "category": "sightseeing",
-    "lat": 22.94875,
-    "lng": 120.217,
-    "stayMinutes": 75,
-    "closedDays": [
-      1
-    ],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 100,
-    "source": "gov_open",
-    "tips": "【評鑑有效期間：2024/05/14~2027/05/13】【優良有效期間：2017/09/22~2020/09/21…",
-    "priceSource": "estimated_by_category",
-    "hoursVerified": true
-  },
-  {
     "id": "gov-Attraction_A13020000G_000162",
     "region": "tainan",
     "name": "台南：彼緹娃藝術蛋糕觀光工廠",
@@ -1355,45 +1384,22 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "tips": "【評鑑有效期間：2025/05/08~2028/05/07】【優良有效期間：2021/09/16~2024/09/15…",
     "priceSource": "official",
     "priceSourceUrl": "https://eminent-tw.com/index.php",
-    "hoursVerified": false
-  },
-  {
-    "id": "gov-Attraction_A25000000E_000039",
-    "region": "tainan",
-    "name": "台灣基督長老教會歷史檔案館",
-    "category": "sightseeing",
-    "lat": 22.98967,
-    "lng": 120.21389,
-    "stayMinutes": 75,
-    "closedDays": [
-      0
-    ],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 0,
-    "source": "gov_open",
-    "tips": "自荷蘭時期就能在台灣看見外國宣教師的足跡，不僅傳揚基督教信仰，更引進語言與文字作為書寫及記錄，成為後續研究原住民族語、…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://data.gov.tw/dataset/7777",
     "hoursVerified": true
   },
   {
-    "id": "gov-Restaurant_A55000000A_003856",
+    "id": "gov-Restaurant_A55000000A_003862",
     "region": "hualien_taitung",
-    "name": "舞鶴茶園公主咖啡",
+    "name": "來唄·來杯 Give me a cup-東華店",
     "category": "food",
-    "lat": 23.4479,
-    "lng": 121.3515,
+    "lat": 23.90485,
+    "lng": 121.5339,
     "stayMinutes": 60,
-    "closedDays": [
-      3,
-      4
-    ],
+    "closedDays": [],
     "isIndoor": false,
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 250,
     "source": "gov_open",
-    "tips": "這是一款來自花東縱谷的咖啡。",
+    "tips": "「 全家人一起，安心喝手搖 」-來唄．來杯帶著這份理念，研發出全臺獨家-海燕窩系列飲品。",
     "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
@@ -1440,22 +1446,19 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": true
   },
   {
-    "id": "gov-Restaurant_A55000000A_004022",
+    "id": "gov-Restaurant_A55000000A_004077",
     "region": "hualien_taitung",
-    "name": "農郁NonreGift",
+    "name": "鐵掌櫃茶舍民宿-料理餐廳",
     "category": "food",
-    "lat": 23.97959,
-    "lng": 121.5993,
+    "lat": 23.22165,
+    "lng": 121.3092,
     "stayMinutes": 60,
-    "closedDays": [
-      0,
-      6
-    ],
+    "closedDays": [],
     "isIndoor": false,
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 250,
     "source": "gov_open",
-    "tips": "座落於花蓮市區的「農郁NonreGift」，深耕稻米文化，致力於在傳統米食與創意設計間取得平衡。",
+    "tips": "徜徉於花東縱谷的金色花海，「鐵掌櫃茶舍」以古樸純真的姿態，守候在六十石山的邊坡上。",
     "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
@@ -1596,23 +1599,6 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": true
   },
   {
-    "id": "gov-Attraction_345040000G_020022",
-    "region": "hualien_taitung",
-    "name": "大農大富平地森林園區",
-    "category": "sightseeing",
-    "lat": 23.615172797937035,
-    "lng": 121.41462151600496,
-    "stayMinutes": 75,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 100,
-    "source": "gov_open",
-    "tips": "「大農大富平地森林園區」位於花蓮縣光復鄉，地處花東縱谷，兩側是中央山脈與海岸山脈。",
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
     "id": "gov-Attraction_345040000G_030026",
     "region": "hualien_taitung",
     "name": "池南自然教育中心",
@@ -1692,6 +1678,26 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": true
   },
   {
+    "id": "gov-Attraction_A13020000G_000040",
+    "region": "hualien_taitung",
+    "name": "花蓮：香又香便當調查局",
+    "category": "sightseeing",
+    "lat": 24.014188,
+    "lng": 121.632084,
+    "stayMinutes": 75,
+    "closedDays": [
+      0,
+      6
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 100,
+    "source": "gov_open",
+    "tips": "【評鑑有效期間：2025/07/03~2028/07/02】香又香餐盒食品有限公司，創建於民國七十三年，前身為「香又香…",
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
     "id": "gov-Attraction_A13020000G_000041",
     "region": "hualien_taitung",
     "name": "花蓮：台灣菸酒(股)公司花蓮觀光酒廠",
@@ -1725,7 +1731,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "tips": "【評鑑有效期間：2023/11/09-2026/11/08】 從日據時代開始，池上鄉就因生產「貢米」而出名。",
     "priceSource": "official",
     "priceSourceUrl": "http://www.csfa.org.tw/",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000186",
@@ -1743,7 +1749,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "tips": "【評鑑有效期間：2023/09/26~2026/09/25】台泥是循環經濟的信仰者， 也是循環經濟的執行者。",
     "priceSource": "official",
     "priceSourceUrl": "http://tccdaka.com/tw",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_371020000A_000539",
@@ -2086,40 +2092,26 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": false
   },
   {
-    "id": "gov-Restaurant_A15010500H_002820",
+    "id": "gov-Restaurant_A15010500H_003083",
     "region": "matsu",
-    "name": "馬港香林小館",
+    "name": "一起@驛站",
     "category": "food",
-    "lat": 26.15974,
-    "lng": 119.91891,
+    "lat": 25.96207,
+    "lng": 119.98571,
     "stayMinutes": 60,
     "closedDays": [
-      1
+      0,
+      1,
+      2,
+      4,
+      5,
+      6
     ],
     "isIndoor": false,
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 250,
     "source": "gov_open",
-    "tips": "服務項目：手工自製魚麵、手工魚丸、精製黃金地瓜餃、酒糟雞",
-    "priceSource": "estimated_by_category",
-    "hoursVerified": true
-  },
-  {
-    "id": "gov-Restaurant_A15010500H_003137",
-    "region": "matsu",
-    "name": "蝦寮食堂",
-    "category": "food",
-    "lat": 26.1645594,
-    "lng": 119.9581538,
-    "stayMinutes": 60,
-    "closedDays": [
-      2
-    ],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 250,
-    "source": "gov_open",
-    "tips": "位於馬祖南竿東北端牛角聚落的熱門餐廳，以海鮮、紅糟、老酒蒸料理聞名，需提前預約。",
+    "tips": "一起@驛站 位於莒光遊客中心旁，用餐環境可以一覽海灘、聚落以及東莒燈塔的絶色美景，有著最美咖啡廳的美稱。",
     "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
@@ -2144,21 +2136,43 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "hoursVerified": true
   },
   {
-    "id": "gov-Restaurant_A15010500H_003172",
+    "id": "gov-Restaurant_A15010500H_003165",
     "region": "matsu",
-    "name": "坂里早餐店",
+    "name": "西尾半島物產店",
     "category": "food",
-    "lat": 26.2174103,
-    "lng": 119.9726081,
+    "lat": 26.1704534,
+    "lng": 119.9205653,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 250,
+    "source": "gov_open",
+    "tips": "位於南竿島最西端芙蓉澳的老屋物產店，除了販售在地物產，也提供風味餐點與展覽空間，串聯海島生活與文化。",
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-Restaurant_A15010500H_003186",
+    "region": "matsu",
+    "name": "金魚水手作坊",
+    "category": "food",
+    "lat": 26.2245753,
+    "lng": 119.9982607,
     "stayMinutes": 60,
     "closedDays": [
-      2
+      0,
+      1,
+      2,
+      4,
+      5,
+      6
     ],
     "isIndoor": false,
     "wheelchairAndStrollerFriendly": false,
     "estimatedCostTwd": 250,
     "source": "gov_open",
-    "tips": "位於連江縣北竿鄉坂里村27之1號。",
+    "tips": "金魚水手作坊經營理念是以馬祖在地元素出發，手工製作馬祖在地料理如：馬祖魚餃、馬祖手工魚丸、馬祖魚麵、潤飯米時、苞當米時…",
     "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
@@ -2266,7 +2280,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "螺山自然步道位於北竿島西北側，因山形外觀層層堆疊、線條環繞，外貌宛如螺紋而得名。",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A15010500H_002725",
@@ -2283,7 +2297,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "戈待旦紀念公園位於南竿島馬港至復興一帶高地，是馬祖最具代表性的戰地精神象徵。",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A15010500H_002726",
@@ -2300,7 +2314,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "福清自行車道位於南竿島北側，是一條兼具海景、聚落與自然風光的休閒車道路線。",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A15010500H_002730",
@@ -2317,7 +2331,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "馬祖境天后宮位於南竿馬港村，是全馬祖地區最具代表性的媽祖信仰中心，亦為島上最重要的精神象徵之一。",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A15010500H_002732",
@@ -2334,7 +2348,41 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "白馬文武大王廟位於南竿復興村，是當地重要的守護神祠之一，供奉文武大王，象徵庇佑海疆平安、風調雨順與村落和諧。",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-Attraction_A15010500H_002737",
+    "region": "matsu",
+    "name": "津仁與馬港步道",
+    "category": "sightseeing",
+    "lat": 26.142063,
+    "lng": 119.91794,
+    "stayMinutes": 75,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 100,
+    "source": "gov_open",
+    "tips": "津仁與馬港步道位於南竿島中部，是連結津沙聚落、仁愛村（鐵板）與馬港的重要行走路線。",
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-Attraction_A15010500H_002739",
+    "region": "matsu",
+    "name": "仁愛村(鐵板)",
+    "category": "sightseeing",
+    "lat": 26.1450617,
+    "lng": 119.9263488,
+    "stayMinutes": 75,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 100,
+    "source": "gov_open",
+    "tips": "仁愛村位於南竿島中部，又稱「鐵板」，是南竿人口集中、機能發展最完善的生活區之一。",
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A15010500H_002751",
@@ -2351,7 +2399,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "東犬燈塔位於莒光鄉東莒島的最北端，是台閩地區最重要的導航燈塔之一。",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A15010500H_002769",
@@ -2387,7 +2435,7 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "source": "gov_open",
     "tips": "東湧燈塔位於東引島最東端的世尾山區，是台灣極具代表性的國境燈塔之一。",
     "priceSource": "estimated_by_category",
-    "hoursVerified": false
+    "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A15010500H_002786",
@@ -2403,44 +2451,6 @@ export const GOV_OPEN_SPOTS: CuratedSpot[] = [
     "estimatedCostTwd": 100,
     "source": "gov_open",
     "tips": "官帽山位於北竿島東北側，是馬祖獨具特色的重要地質景觀，以形似官帽的特殊山形而得名。",
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
-    "id": "gov-Attraction_A15010500H_002791",
-    "region": "matsu",
-    "name": "勝利山莊",
-    "category": "sightseeing",
-    "lat": 26.153306,
-    "lng": 119.934706,
-    "stayMinutes": 75,
-    "closedDays": [
-      4
-    ],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 100,
-    "source": "gov_open",
-    "tips": "勝利山莊位於南竿復興村山腰，是早年軍旅時期的軍官招待所，周邊被茂密山林與海岸景觀環繞，環境清幽而具歷史意義。",
-    "priceSource": "estimated_by_category",
-    "hoursVerified": true
-  },
-  {
-    "id": "gov-Attraction_A25000000E_000024",
-    "region": "matsu",
-    "name": "東引中路客廳",
-    "category": "sightseeing",
-    "lat": 26.36726,
-    "lng": 120.48754,
-    "stayMinutes": 75,
-    "closedDays": [
-      2
-    ],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 100,
-    "source": "gov_open",
-    "tips": "東引是一座相距中國僅有18.5浬的小島，它不僅是我們的國之北疆，也是與緊張關係的最前線。",
     "priceSource": "estimated_by_category",
     "hoursVerified": true
   },

@@ -5,9 +5,11 @@ import { GOV_OPEN_SPOTS } from '../../data/curated/gov_open';
 import {
   extractTipSentence,
   isDuplicateSpot,
+  isFreeTicket,
   mapRegion,
   parseClosedDays,
   resolveAttractionPrice,
+  resolveClosedDays,
 } from './build-gov-open-spots';
 
 const NINE_REGIONS: RegionCode[] = [
@@ -22,48 +24,58 @@ const NINE_REGIONS: RegionCode[] = [
   'orchid_island',
 ];
 
-describe('parseClosedDays', () => {
+describe('parseClosedDays / resolveClosedDays (reusing parse-open-time.ts)', () => {
   it('解析明確單日休館：「週一休館」→ [1]', () => {
     expect(parseClosedDays('週一休館')).toEqual({
+      closedDays: [1],
+      confident: true,
+    });
+    expect(resolveClosedDays('週一休館')).toEqual({
       closedDays: [1],
       hoursVerified: true,
     });
   });
 
   it('解析多日公休：「每週一、二公休」→ [1, 2]', () => {
-    expect(parseClosedDays('每週一、二公休')).toEqual({
+    expect(resolveClosedDays('每週一、二公休')).toEqual({
       closedDays: [1, 2],
       hoursVerified: true,
     });
   });
 
   it('不明確文字：「依現場公告」→ [] 且 hoursVerified 為 false', () => {
-    expect(parseClosedDays('依現場公告')).toEqual({
+    expect(resolveClosedDays('依現場公告')).toEqual({
       closedDays: [],
       hoursVerified: false,
     });
   });
 
   it('不定休或空值不猜測，維持未確認', () => {
-    expect(parseClosedDays('不定休')).toEqual({
+    expect(resolveClosedDays('不定休')).toEqual({
       closedDays: [],
       hoursVerified: false,
     });
-    expect(parseClosedDays('')).toEqual({
+    expect(resolveClosedDays('')).toEqual({
       closedDays: [],
       hoursVerified: false,
     });
   });
 
   it('支援「週一：公休」「週二：公休」與全年無休', () => {
-    expect(parseClosedDays('週一：公休 週二：公休 週三：13:00~18:00')).toEqual({
+    expect(resolveClosedDays('週一：公休 週二：公休 週三：13:00~18:00')).toEqual({
       closedDays: [1, 2],
       hoursVerified: true,
     });
-    expect(parseClosedDays('全年無休')).toEqual({
+    expect(resolveClosedDays('全年無休')).toEqual({
       closedDays: [],
       hoursVerified: true,
     });
+  });
+
+  it('isFreeTicket 與 resolveAttractionPrice 共用免費判斷邏輯', () => {
+    expect(isFreeTicket('免費參觀')).toBe(true);
+    expect(isFreeTicket('全票：80元；免費身分：65歲以上')).toBe(false);
+    expect(isFreeTicket('')).toBeNull();
   });
 });
 

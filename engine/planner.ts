@@ -285,6 +285,9 @@ export function buildDayPlans(
         scoreSpotForFill(b, preferredTags, preferFreeSideSpots) -
         scoreSpotForFill(a, preferredTags, preferFreeSideSpots);
       if (scoreDiff !== 0) return scoreDiff;
+      // 同分時精選景點（curated）優先於其他來源，避免 id 字典序（如 gov- < tn-）擠掉手工精選
+      const sourceDiff = Number(b.source === 'curated') - Number(a.source === 'curated');
+      if (sourceDiff !== 0) return sourceDiff;
       return a.id.localeCompare(b.id);
     });
 

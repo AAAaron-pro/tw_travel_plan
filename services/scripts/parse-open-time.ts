@@ -8,8 +8,8 @@ const LIST_SEP = '[、,，及和]';
 const ITEM = `${P}?${D}(?:${RANGE_SEP}${P}?${D})?`;
 // 一段星期描述：第一個必須有「週」等前綴，後面可接區間或列舉（例：週一至週五、週六日、週一、週二）
 const DAY_EXPR = new RegExp(`${P}${D}(?:${RANGE_SEP}${P}?${D})?(?:${LIST_SEP}?${ITEM})*`, 'g');
-const CLOSED_AFTER = /^(?:固定)?(?:公休|休館|休息|休園|閉館|休|不開放)/;
-const CLOSED_BEFORE = /(?:公休|休館|休息|休園|閉館)日?[:：]?$/;
+const CLOSED_AFTER = /^[:：]?(?:固定)?(?:公休|休館|休息|休園|閉館|休|不開放)/;
+const CLOSED_BEFORE = /(?:公休|休館|休息|休園|閉館)日?[:：]$/;
 const ALWAYS_OPEN = /全年無休|全天開放|全日開放|24小時|24小时/;
 const IRREGULAR_CLAUSE = new RegExp(`每個?月[^，,。；;()（）]*?${P}${D}[^，,。；;()（）]*`, 'g');
 const IRREGULAR_WORD = /除夕|春節|農曆新年|颱風|不定期|視情況|另行公告/;

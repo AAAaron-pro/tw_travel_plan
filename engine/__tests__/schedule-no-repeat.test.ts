@@ -26,4 +26,75 @@ describe('排程跨天不重複（#25）', () => {
     expect(perDay[2].length).toBeGreaterThan(0);
     expect(perDay[2].some((id) => perDay[1].includes(id))).toBe(false);
   });
+
+  it('同地區同時有 curated 與 gov_open 且無偏好標籤時，第 1 天優先排 curated（不受 id 字典序影響）', () => {
+    const sample: CuratedSpot[] = [
+      {
+        id: 'gov-001',
+        region: 'tainan',
+        name: '開放資料景點甲',
+        category: 'sightseeing',
+        lat: 22.99,
+        lng: 120.2,
+        stayMinutes: 75,
+        closedDays: [],
+        isIndoor: false,
+        wheelchairAndStrollerFriendly: false,
+        estimatedCostTwd: 100,
+        source: 'gov_open',
+      },
+      {
+        id: 'gov-002',
+        region: 'tainan',
+        name: '開放資料景點乙',
+        category: 'sightseeing',
+        lat: 22.995,
+        lng: 120.205,
+        stayMinutes: 75,
+        closedDays: [],
+        isIndoor: false,
+        wheelchairAndStrollerFriendly: false,
+        estimatedCostTwd: 100,
+        source: 'gov_open',
+      },
+      {
+        id: 'tn-curated-1',
+        region: 'tainan',
+        name: '精選景點一',
+        category: 'sightseeing',
+        lat: 22.9347,
+        lng: 120.2261,
+        stayMinutes: 90,
+        closedDays: [],
+        isIndoor: true,
+        wheelchairAndStrollerFriendly: true,
+        estimatedCostTwd: 200,
+        source: 'curated',
+      },
+      {
+        id: 'tn-curated-2',
+        region: 'tainan',
+        name: '精選景點二',
+        category: 'sightseeing',
+        lat: 23.0016,
+        lng: 120.1606,
+        stayMinutes: 75,
+        closedDays: [],
+        isIndoor: false,
+        wheelchairAndStrollerFriendly: true,
+        estimatedCostTwd: 70,
+        source: 'curated',
+      },
+    ];
+    const tainanInput: TripInput = {
+      ...base,
+      destination: 'tainan',
+      days: 2,
+      pace: 'relaxed',
+      preferredTags: undefined,
+      mustVisit: undefined,
+    };
+    const perDay = idsOf(buildDayPlans(tainanInput, sample));
+    expect(perDay[0].slice(0, 2)).toEqual(['tn-curated-1', 'tn-curated-2']);
+  });
 });

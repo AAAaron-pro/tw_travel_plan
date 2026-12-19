@@ -8,6 +8,9 @@ import { TAINAN_SPOTS } from '../../data/curated/tainan';
 import { HUALIEN_TAITUNG_SPOTS } from '../../data/curated/hualien_taitung';
 import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
+import { isFreeTicket, parseClosedDays } from './parse-open-time';
+
+export { isFreeTicket, parseClosedDays };
 
 export const ATTRACTION_DATASET_URL = 'https://data.gov.tw/dataset/7777';
 export const RESTAURANT_DATASET_URL = 'https://data.gov.tw/dataset/7779';
@@ -35,17 +38,6 @@ const OUTPUT_FILE = path.resolve(process.cwd(), 'data/curated/gov_open.ts');
 
 const INDOOR_KEYWORDS = ['博物館', '美術館', '展覽館', '文化館', '紀念館', '遊客中心', '文物館'];
 const EXCLUDED_KEYWORDS = ['公廁', '廁所', '停車場', '服務區', '加油站', '（暫停開放）', '暫停開放', '已歇業', '歇業'];
-
-const WEEKDAY_MAP: Record<string, number> = {
-  日: 0,
-  天: 0,
-  一: 1,
-  二: 2,
-  三: 3,
-  四: 4,
-  五: 5,
-  六: 6,
-};
 
 const WEEKDAY_EN_MAP: Record<string, number> = {
   Sunday: 0,
@@ -152,105 +144,9 @@ export function isValidTaiwanCoord(lat: unknown, lng: unknown): lat is number {
   return lat >= 21.7 && lat <= 26.5 && lng >= 118.0 && lng <= 122.2;
 }
 
-function expandWeekdayToken(text: string): number[] {
-  const days = new Set<number>();
-  const normalized = text.replace(/周/g, '週').replace(/星期/g, '週');
-
-  // 處理「週一至週二」「週一~三」等連續區間
-  const rangeRe = /週([一二三四五六日天])\s*[至到~～\-－]\s*(?:週)?([一二三四五六日天])/g;
-  for (const m of normalized.matchAll(rangeRe)) {
-    const start = WEEKDAY_MAP[m[1]];
-    const end = WEEKDAY_MAP[m[2]];
-    if (start === undefined || end === undefined) continue;
-    let cur = start;
-    for (let step = 0; step < 7; step += 1) {
-      days.add(cur);
-      if (cur === end) break;
-      cur = (cur + 1) % 7;
-    }
-  }
-
-  // 處理列表「週一、二、五」「週一及週三」等單日
-  const strippedRanges = normalized.replace(rangeRe, ' ');
-  const singleRe = /([一二三四五六日天])/g;
-  for (const m of strippedRanges.matchAll(singleRe)) {
-    const day = WEEKDAY_MAP[m[1]];
-    if (day !== undefined) days.add(day);
-  }
-
-  return Array.from(days).sort((a, b) => a - b);
-}
-
-/**
- * 僅解析明確寫出的固定每週休館／公休日。
- * 遇「依公告」「不定休」「每月第 N 週」等不明確文字，保守回傳 { closedDays: [], hoursVerified: false }。
- */
-export function parseClosedDays(rawServiceTime: string | null | undefined): ClosedDaysResult {
-  const text = (rawServiceTime ?? '')
-    .replace(/\u3000/g, ' ')
-    .replace(/周/g, '週')
-    .trim();
-
-  if (!text) {
-    return { closedDays: [], hoursVerified: false };
-  }
-
-  // 若出現不固定或每月第 N 週等複雜規則，避免猜成固定每週休
-  if (/不定休|不固定公休|另行公告|每月第[一二三四五1-5]/.test(text)) {
-    return { closedDays: [], hoursVerified: false };
-  }
-
-  const closedSet = new Set<number>();
-
-  // 句型 1：「每週一、二公休」「週一休館」「星期二固定公休」「週一及國定假日休館」
-  const dayToken = '(?:每)?(?:週|星期)?[一二三四五六日天]';
-  const dayList = `${dayToken}(?:\\s*[、,，/／及與和至到~～\\-－]\\s*${dayToken})*`;
-  const beforeCloseRe = new RegExp(
-    `(${dayList})(?:\\s*(?:[、,，/／及與和])\\s*(?:國定)?(?:例)?假日)?\\s*(?:固定)?(?:休館|公休|休園|休息|休假|暫停開放|不開放)`,
-    'g'
-  );
-  for (const m of text.matchAll(beforeCloseRe)) {
-    for (const d of expandWeekdayToken(m[1])) {
-      closedSet.add(d);
-    }
-  }
-
-  // 句型 2：「週一：公休」「週二: 休館」
-  const colonCloseRe = /(?:每)?(?:週|星期)([一二三四五六日天])\s*[:：]\s*(?:固定)?(?:公休|休館|休園|休息|休假)/g;
-  for (const m of text.matchAll(colonCloseRe)) {
-    const d = WEEKDAY_MAP[m[1]];
-    if (d !== undefined) closedSet.add(d);
-  }
-
-  // 句型 3：「公休日：週一、週二」「休館日：每週一」
-  const labelCloseRe = new RegExp(
-    `(?:公休日?|休館日?|休園日?)\\s*[:：]\\s*(${dayList})`,
-    'g'
-  );
-  for (const m of text.matchAll(labelCloseRe)) {
-    for (const d of expandWeekdayToken(m[1])) {
-      closedSet.add(d);
-    }
-  }
-
-  if (closedSet.size > 0) {
-    return {
-      closedDays: Array.from(closedSet).sort((a, b) => a - b),
-      hoursVerified: true,
-    };
-  }
-
-  // 排除僅寫「依現場公告」「依公告」「預約」卻無明確休館日的文字
-  if (/依.{0,6}公告|現場公告|官網公告|預約|請洽|電話確認/.test(text)) {
-    return { closedDays: [], hoursVerified: false };
-  }
-
-  // 明確寫「全年無休」或「無公休」且無其他每週休館條件
-  if (/全年無休|無公休|無休館/.test(text) && !/休館|公休|休息/.test(text.replace(/全年無休|無公休|無休館/g, ''))) {
-    return { closedDays: [], hoursVerified: true };
-  }
-
-  return { closedDays: [], hoursVerified: false };
+export function resolveClosedDays(rawServiceTime: string | null | undefined): ClosedDaysResult {
+  const parsed = parseClosedDays(rawServiceTime);
+  return { closedDays: parsed.closedDays, hoursVerified: parsed.confident };
 }
 
 function parseStructuredServiceTimes(entries: RawServiceTimeEntry[] | null | undefined): ClosedDaysResult {
@@ -324,17 +220,10 @@ export function resolveAttractionPrice(
   category: CuratedSpot['category']
 ): Pick<CuratedSpot, 'estimatedCostTwd' | 'priceSource' | 'priceSourceUrl'> {
   const feeText = (feeInfo ?? '').trim();
-  const hasFeeKeywordFree =
-    /(?:^|[^\p{L}])(?:免費|免費入場|免費參觀|免費入園|免門票|無門票|免收費)(?:$|[^\p{L}])/u.test(feeText) ||
-    /^(?:自行參觀)?(?:免門票|無門票|免費(?:參觀|入園|入場|開放)?)[。！!.\s]*$/.test(feeText);
-  const hasPaidClue =
-    /全票|半票|優待票|團體票|學生票|門票\s*[:：]?\s*\d|入場費|入場券|清潔費|\d+\s*元|NT\s*[\$.]?\s*\d|免費票|免費身分|未滿\s*\d|以下免|以上免|材料費|抵用券|抵用卷/i.test(
-      feeText
-    );
+  const freeResult = isFreeTicket(feeText);
+  let explicitlyFree = freeResult === true;
 
-  let explicitlyFree = hasFeeKeywordFree && !hasPaidClue;
-
-  if (!explicitlyFree && !feeText && structuredFees && structuredFees.length > 0) {
+  if (!explicitlyFree && freeResult === null && !feeText && structuredFees && structuredFees.length > 0) {
     const allZeroFree = structuredFees.every(
       (f) => f.Price === 0 && (f.Name ?? '').includes('免費')
     );
@@ -677,7 +566,7 @@ function buildGovOpenSpots(rawDir: string): {
     const category: CuratedSpot['category'] = isIndoor ? 'indoor_backup' : 'sightseeing';
     const stayMinutes = isIndoor ? 70 : 75;
 
-    let closedResult = parseClosedDays(raw.ServiceTimeInfo);
+    let closedResult = resolveClosedDays(raw.ServiceTimeInfo);
     const structuredTimes = attrServiceTimeMap.get(raw.AttractionID);
     if (!closedResult.hoursVerified && structuredTimes) {
       closedResult = parseStructuredServiceTimes(structuredTimes);
@@ -743,7 +632,7 @@ function buildGovOpenSpots(rawDir: string): {
     const lat = raw.PositionLat;
     const lng = raw.PositionLon as number;
 
-    let closedResult = parseClosedDays(raw.ServiceTimeInfo);
+    let closedResult = resolveClosedDays(raw.ServiceTimeInfo);
     const structuredTimes = restServiceTimeMap.get(raw.RestaurantID);
     if (!closedResult.hoursVerified && structuredTimes) {
       closedResult = parseStructuredServiceTimes(structuredTimes);
