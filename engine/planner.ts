@@ -1,9 +1,3 @@
-function extractAirportCode(raw: string | undefined): string | undefined {
-  if (!raw) return undefined;
-  const m = raw.match(/\(([A-Z]{3})\)/);
-  return m ? m[1] : raw.trim();
-}
-
 import curatedRoutes from '../data/curated/routes.json';
 import {
   type CuratedSpot,
@@ -140,6 +134,7 @@ function shiftHhMm(hhmm: string | undefined, deltaMinutes: number, fallback: str
   const nh = String(Math.floor(total / 60)).padStart(2, "0");
   const nm = String(total % 60).padStart(2, "0");
   return `${nh}:${nm}`;
+}
 
 function resolveMustVisitSpots(
   rawMustVisit: MustVisitInput[] | undefined,
@@ -341,7 +336,7 @@ export function buildDayPlans(
       weekday: meta.weekday,
       isHolidayOrWeekend: meta.isHolidayOrWeekend,
       seaRisk: seaCondition,
-      legs: (() => {
+      legs: ((dayIdx) => {
         const hub = (curatedRoutes.originHubs as Record<string, { label?: string; airport?: string } | undefined>)[input.origin];
         const hubLabel = hub?.label || input.origin;
         const outMode = scheduled.legs[0]?.mode ?? input.preferredTransport.find((m) => m !== "scooter") ?? "tra";
@@ -375,7 +370,7 @@ export function buildDayPlans(
         };
         const withOut = dayIdx === 0 ? [outLeg, ...scheduled.legs] : scheduled.legs;
         return dayIdx === input.days - 1 ? [...withOut, backLeg] : withOut;
-      })(),
+      })(meta.dayIdx),
       stops: scheduled.stops,
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };

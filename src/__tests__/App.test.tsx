@@ -454,16 +454,16 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     );
 
     expect(viaAdapter.budget).toEqual(viaEngineDirect.budget);
-    expect(viaAdapter.budget.transportTwd).toBe(7200);
+    expect(viaAdapter.budget.transportTwd).toBe(13560);
     expect(viaAdapter.budget.lodgingTwd).toBe(12800);
     expect(viaAdapter.budget.activityAndFoodTwd).toBe(10260);
     expect(
       viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'adult')
         ?.totalPerPersonTwd
-    ).toBe(8165);
+    ).toBe(10285);
     expect(
       viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'child3To12')
         ?.totalPerPersonTwd
-    ).toBe(6965);
+    ).toBe(8025);
   });
 });
