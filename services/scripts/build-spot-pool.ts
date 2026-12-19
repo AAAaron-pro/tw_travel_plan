@@ -12,6 +12,10 @@ import {
 } from '../../schema/trip';
 
 export const MIN_TDX_INTERVAL_MS = 15_000;
+export const OVERPASS_API_URL = 'https://overpass-api.de/api/interpreter';
+export const MIN_OVERPASS_INTERVAL_MS = 2_500;
+export const OVERPASS_USER_AGENT =
+  'tw-trip-planner/1.0 (+https://github.com/AAAaron-pro/tw_travel_plan)';
 const TDX_TOKEN_URL =
   'https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token';
 const TDX_API_BASE = 'https://tdx.transportdata.tw/api';
@@ -531,6 +535,123 @@ export async function fetchTdxTourismBatch(options: {
 }
 
 // ============================================================================
+// 4b. Rate-Limited OpenStreetMap Overpass Fetcher (with User-Agent)
+// ============================================================================
+
+export interface OsmRegionBbox {
+  region: RegionCode;
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+  limit: number;
+}
+
+export const OSM_TAIWAN_REGION_BBOXES: OsmRegionBbox[] = [
+  { region: 'penghu', south: 23.18, west: 119.38, north: 23.75, east: 119.72, limit: 80 },
+  { region: 'xiaoliuqiu', south: 22.31, west: 120.34, north: 22.37, east: 120.41, limit: 60 },
+  { region: 'taipei', south: 24.98, west: 121.48, north: 25.15, east: 121.62, limit: 120 },
+  { region: 'tainan', south: 22.92, west: 120.13, north: 23.06, east: 120.26, limit: 120 },
+  { region: 'hualien_taitung', south: 22.72, west: 121.08, north: 24.06, east: 121.66, limit: 120 },
+  { region: 'kinmen', south: 24.39, west: 118.22, north: 24.53, east: 118.48, limit: 60 },
+  { region: 'matsu', south: 26.13, west: 119.90, north: 26.25, east: 120.04, limit: 50 },
+  { region: 'green_island', south: 22.63, west: 121.46, north: 22.69, east: 121.52, limit: 50 },
+  { region: 'orchid_island', south: 22.00, west: 121.50, north: 22.09, east: 121.60, limit: 50 },
+];
+
+export function buildOverpassQueryForBbox(box: OsmRegionBbox): string {
+  const bbox = `${box.south},${box.west},${box.north},${box.east}`;
+  return [
+    '[out:json][timeout:25];',
+    '(',
+    `  node["name"]["amenity"~"^(restaurant|cafe|marketplace)$"]["opening_hours"](${bbox});`,
+    `  node["name"]["natural"="beach"](${bbox});`,
+    `  way["name"]["natural"="beach"](${bbox});`,
+    `  node["name"]["tourism"~"^(museum|viewpoint|attraction)$"](${bbox});`,
+    `  way["name"]["tourism"~"^(museum|viewpoint|attraction)$"](${bbox});`,
+    ');',
+    `out center ${box.limit};`,
+  ].join('\n');
+}
+
+export async function fetchOsmOverpassSpots(options?: {
+  bboxes?: OsmRegionBbox[];
+  endpoint?: string;
+  minIntervalMs?: number;
+  maxRetries?: number;
+  fetchFn?: typeof fetch;
+  sleepFn?: (ms: number) => Promise<void>;
+  nowFn?: () => number;
+  onLog?: (msg: string) => void;
+}): Promise<OsmOverpassElement[]> {
+  const bboxes = options?.bboxes ?? OSM_TAIWAN_REGION_BBOXES;
+  const endpoint = options?.endpoint ?? OVERPASS_API_URL;
+  const minIntervalMs = Math.max(
+    MIN_OVERPASS_INTERVAL_MS,
+    options?.minIntervalMs ?? MIN_OVERPASS_INTERVAL_MS
+  );
+  const maxRetries = options?.maxRetries ?? 2;
+  const fetchFn = options?.fetchFn ?? fetch;
+  const sleepFn =
+    options?.sleepFn ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+  const nowFn = options?.nowFn ?? (() => Date.now());
+
+  const collected: OsmOverpassElement[] = [];
+  let lastRequestAt: number | null = null;
+
+  for (const box of bboxes) {
+    const query = buildOverpassQueryForBbox(box);
+
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      if (lastRequestAt !== null) {
+        const remaining = minIntervalMs - (nowFn() - lastRequestAt);
+        if (remaining > 0) {
+          await sleepFn(remaining);
+        }
+      }
+
+      lastRequestAt = nowFn();
+      const resp = await fetchFn(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'User-Agent': OVERPASS_USER_AGENT,
+          Accept: 'application/json',
+        },
+        body: new URLSearchParams({ data: query }).toString(),
+      });
+
+      if ((resp.status === 429 || resp.status === 504) && attempt < maxRetries) {
+        const backoffMs = minIntervalMs * Math.pow(2, attempt + 1);
+        options?.onLog?.(
+          `[overpass] ${box.region} 回傳 HTTP ${resp.status}，等待 ${backoffMs}ms 後重試`
+        );
+        await sleepFn(backoffMs);
+        continue;
+      }
+
+      if (!resp.ok) {
+        options?.onLog?.(
+          `[overpass] ${box.region} 查詢失敗 (HTTP ${resp.status})，略過本區`
+        );
+        break;
+      }
+
+      const body = (await resp.json()) as { elements?: OsmOverpassElement[] };
+      if (Array.isArray(body.elements)) {
+        collected.push(...body.elements);
+        options?.onLog?.(
+          `[overpass] ${box.region} 取得 ${body.elements.length} 筆原始 OSM 節點`
+        );
+      }
+      break;
+    }
+  }
+
+  return collected;
+}
+
+// ============================================================================
 // 5. Built-in Government Open Data & OSM Taiwan Multi-Region Seed Dataset
 // ============================================================================
 
@@ -946,6 +1067,7 @@ const isCliEntry =
 if (isCliEntry) {
   (async () => {
     let tdxSpots: TdxTourismSpotInput[] = [];
+    let osmElements: OsmOverpassElement[] = [];
     const clientId = process.env.TDX_CLIENT_ID?.trim();
     const clientSecret = process.env.TDX_CLIENT_SECRET?.trim();
 
@@ -954,7 +1076,14 @@ if (isCliEntry) {
       tdxSpots = await fetchTdxTourismBatch({ clientId, clientSecret });
     }
 
-    const spots = await writeSpotPoolFile({ tdxSpots });
+    if (process.argv.includes('--live-osm')) {
+      console.log('[spot-pool] 開始以限速與 User-Agent 查詢 OSM Overpass...');
+      osmElements = await fetchOsmOverpassSpots({
+        onLog: (msg) => console.log(msg),
+      });
+    }
+
+    const spots = await writeSpotPoolFile({ tdxSpots, osmElements });
     console.log(
       `[spot-pool] 已驗證並輸出 ${spots.length} 筆靜態資料池景點至 data/static/spots-pool.json`
     );

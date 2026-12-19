@@ -6,10 +6,13 @@ import { CuratedSpotSchema } from '../../schema/trip';
 import {
   buildSpotPool,
   classifySpotDeterministic,
+  fetchOsmOverpassSpots,
   fetchTdxTourismBatch,
+  MIN_OVERPASS_INTERVAL_MS,
   MIN_TDX_INTERVAL_MS,
   normalizeGovOpenSpot,
   normalizeOsmElement,
+  OVERPASS_USER_AGENT,
   parseOsmClosedDays,
 } from './build-spot-pool';
 
@@ -179,6 +182,52 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
     expect(sleeps.every((ms) => ms >= MIN_TDX_INTERVAL_MS)).toBe(true);
   });
 
+  it('sends User-Agent, enforces rate limit, and retries 429/504 in fetchOsmOverpassSpots', async () => {
+    let fakeNowMs = 2_000_000;
+    const sleeps: number[] = [];
+    const seenHeaders: Array<Record<string, string>> = [];
+    let attempt = 0;
+
+    const mockFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      seenHeaders.push((init?.headers ?? {}) as Record<string, string>);
+      attempt += 1;
+      if (attempt === 1) {
+        return new Response('busy', { status: 429 });
+      }
+      return new Response(
+        JSON.stringify({
+          elements: [
+            {
+              type: 'node',
+              id: 123456789,
+              lat: 22.3563,
+              lon: 120.3814,
+              tags: { name: '花瓶岩海灘', natural: 'beach' },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    });
+
+    const elements = await fetchOsmOverpassSpots({
+      bboxes: [
+        { region: 'xiaoliuqiu', south: 22.31, west: 120.34, north: 22.37, east: 120.41, limit: 10 },
+      ],
+      fetchFn: mockFetch as unknown as typeof fetch,
+      nowFn: () => fakeNowMs,
+      sleepFn: async (ms) => {
+        sleeps.push(ms);
+        fakeNowMs += ms;
+      },
+    });
+
+    expect(elements).toHaveLength(1);
+    expect(elements[0].id).toBe(123456789);
+    expect(seenHeaders[0]['User-Agent']).toBe(OVERPASS_USER_AGENT);
+    expect(sleeps.some((ms) => ms >= MIN_OVERPASS_INTERVAL_MS)).toBe(true);
+  });
+
   it('deduplicates spots across sources and validates data/static/spots-pool.json and ATTRIBUTION.md', async () => {
     const govSpot = normalizeGovOpenSpot({
       id: 'gov-test-1',
@@ -209,11 +258,13 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
       'utf-8'
     );
     const parsedPool = z.array(CuratedSpotSchema).parse(JSON.parse(poolRaw));
-    expect(parsedPool.length).toBeGreaterThanOrEqual(70);
+    expect(parsedPool.length).toBeGreaterThanOrEqual(400);
     expect(parsedPool.some((s) => s.source === 'curated')).toBe(true);
     expect(parsedPool.some((s) => s.source === 'gov_open')).toBe(true);
-    // Do not include fabricated OSM seed records when Overpass has not been fetched
-    expect(parsedPool.some((s) => s.source === 'osm')).toBe(false);
+    const osmSpots = parsedPool.filter((s) => s.source === 'osm');
+    expect(osmSpots.length).toBeGreaterThanOrEqual(300);
+    // Real Overpass IDs only (no synthetic 9001001 sequential placeholders)
+    expect(osmSpots.every((s) => !s.id.startsWith('osm-node-900'))).toBe(true);
     // Every official-priced spot must point to a specific ticket/park page, not a bare homepage
     const officialSpots = parsedPool.filter((s) => s.priceSource === 'official');
     expect(officialSpots.length).toBeGreaterThan(0);
@@ -227,8 +278,9 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
       resolve(rootDir, 'data/static/ATTRIBUTION.md'),
       'utf-8'
     );
+    expect(attribution).toContain('ODbL');
+    expect(attribution).toContain('© OpenStreetMap contributors');
     expect(attribution).toContain('OGDL-Taiwan-1.0');
     expect(attribution).toContain('人工整理');
-    expect(attribution).not.toContain('透過 Overpass API 擷取');
   });
 });

@@ -65,6 +65,541 @@
     "hoursVerified": true
   },
   {
+    "id": "osm-node-10065608209",
+    "region": "green_island",
+    "name": "綠島派吃所",
+    "category": "food",
+    "lat": 22.665502,
+    "lng": 121.470796,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-10065665422",
+    "region": "green_island",
+    "name": "創意廚房早午餐",
+    "category": "food",
+    "lat": 22.666039,
+    "lng": 121.47017,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-11766513204",
+    "region": "green_island",
+    "name": "渼食小吃部",
+    "category": "food",
+    "lat": 22.674284,
+    "lng": 121.471516,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-12033883529",
+    "region": "green_island",
+    "name": "仙人疊石",
+    "category": "sightseeing",
+    "lat": 22.659071,
+    "lng": 121.507576,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-14289187619",
+    "region": "green_island",
+    "name": "象鼻岩",
+    "category": "sightseeing",
+    "lat": 22.675466,
+    "lng": 121.496404,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3776472922",
+    "region": "green_island",
+    "name": "小長城",
+    "category": "sightseeing",
+    "lat": 22.660764,
+    "lng": 121.507212,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4295593671",
+    "region": "green_island",
+    "name": "石朗潛水區",
+    "category": "sightseeing",
+    "lat": 22.654946,
+    "lng": 121.474051,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 2500,
+    "source": "osm",
+    "tags": [
+      "paid_experience"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4295605207",
+    "region": "green_island",
+    "name": "龜灣鼻",
+    "category": "sightseeing",
+    "lat": 22.646665,
+    "lng": 121.47335,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4295605208",
+    "region": "green_island",
+    "name": "龜灣",
+    "category": "sightseeing",
+    "lat": 22.644658,
+    "lng": 121.483075,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4295605210",
+    "region": "green_island",
+    "name": "龍蝦洞",
+    "category": "food",
+    "lat": 22.641328,
+    "lng": 121.490243,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 450,
+    "source": "osm",
+    "tags": [
+      "seafood"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4295605211",
+    "region": "green_island",
+    "name": "水底教堂",
+    "category": "sightseeing",
+    "lat": 22.639004,
+    "lng": 121.490003,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4296528416",
+    "region": "green_island",
+    "name": "柴口",
+    "category": "sightseeing",
+    "lat": 22.676524,
+    "lng": 121.482887,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4296619813",
+    "region": "green_island",
+    "name": "孔子岩",
+    "category": "sightseeing",
+    "lat": 22.652026,
+    "lng": 121.504925,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4298612046",
+    "region": "green_island",
+    "name": "酬勤水庫",
+    "category": "sightseeing",
+    "lat": 22.672737,
+    "lng": 121.501024,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4298799624",
+    "region": "green_island",
+    "name": "哈巴狗岩",
+    "category": "sightseeing",
+    "lat": 22.655316,
+    "lng": 121.509655,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4298799625",
+    "region": "green_island",
+    "name": "美人岩",
+    "category": "sightseeing",
+    "lat": 22.654558,
+    "lng": 121.507449,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-5430816674",
+    "region": "green_island",
+    "name": "觀景平台 (已無視野)",
+    "category": "sightseeing",
+    "lat": 22.645551,
+    "lng": 121.492673,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-6052178586",
+    "region": "green_island",
+    "name": "綠島藍洞",
+    "category": "sightseeing",
+    "lat": 22.660541,
+    "lng": 121.508392,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-7700131404",
+    "region": "green_island",
+    "name": "綠島豆丁海馬海底郵筒",
+    "category": "sightseeing",
+    "lat": 22.6552,
+    "lng": 121.473153,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-940950153",
+    "region": "green_island",
+    "name": "綠島朝日溫泉",
+    "category": "sightseeing",
+    "lat": 22.636906,
+    "lng": 121.50407,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-940950176",
+    "region": "green_island",
+    "name": "彎弓洞",
+    "category": "sightseeing",
+    "lat": 22.669269,
+    "lng": 121.509594,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-940950223",
+    "region": "green_island",
+    "name": "帆船鼻",
+    "category": "sightseeing",
+    "lat": 22.63616,
+    "lng": 121.504485,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-940951342",
+    "region": "green_island",
+    "name": "綠島梅花鹿生態文創園區",
+    "category": "sightseeing",
+    "lat": 22.671638,
+    "lng": 121.494158,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-9828353145",
+    "region": "green_island",
+    "name": "樓門岩",
+    "category": "sightseeing",
+    "lat": 22.680479,
+    "lng": 121.511734,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-1266821111",
+    "region": "green_island",
+    "name": "阿眉山景觀台",
+    "category": "sightseeing",
+    "lat": 22.658249,
+    "lng": 121.492662,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-374283591",
+    "region": "green_island",
+    "name": "大白沙",
+    "category": "sightseeing",
+    "lat": 22.637973,
+    "lng": 121.493744,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-416842200",
+    "region": "green_island",
+    "name": "沙灘",
+    "category": "sightseeing",
+    "lat": 22.639189,
+    "lng": 121.503717,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-430280354",
+    "region": "green_island",
+    "name": "石朗",
+    "category": "sightseeing",
+    "lat": 22.655176,
+    "lng": 121.474728,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
     "id": "gov-exp-hualien-whale",
     "region": "hualien_taitung",
     "name": "花蓮港賞鯨豚生態航程",
@@ -314,6 +849,2197 @@
     "tips": "傍晚熱氣球燈海市集，鄰近轉運站與藍曬圖，週邊餐飲豐富。"
   },
   {
+    "id": "osm-node-1271039314",
+    "region": "hualien_taitung",
+    "name": "花蓮港紅燈塔",
+    "category": "sightseeing",
+    "lat": 23.969635,
+    "lng": 121.628006,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-1762782473",
+    "region": "hualien_taitung",
+    "name": "立川漁場",
+    "category": "sightseeing",
+    "lat": 23.864508,
+    "lng": 121.522106,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-1762782476",
+    "region": "hualien_taitung",
+    "name": "雲山水",
+    "category": "sightseeing",
+    "lat": 23.827714,
+    "lng": 121.513646,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-1836080226",
+    "region": "hualien_taitung",
+    "name": "奧萬大森林遊樂區",
+    "category": "sightseeing",
+    "lat": 23.953432,
+    "lng": 121.177524,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2054488899",
+    "region": "hualien_taitung",
+    "name": "麥味登",
+    "category": "food",
+    "lat": 23.904849,
+    "lng": 121.535673,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2059800923",
+    "region": "hualien_taitung",
+    "name": "魚包蛋",
+    "category": "food",
+    "lat": 23.906834,
+    "lng": 121.530656,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2059829224",
+    "region": "hualien_taitung",
+    "name": "學生食堂",
+    "category": "food",
+    "lat": 23.90656,
+    "lng": 121.531162,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2081317660",
+    "region": "hualien_taitung",
+    "name": "豐春冰菓店",
+    "category": "food",
+    "lat": 23.869557,
+    "lng": 121.510276,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2124910159",
+    "region": "hualien_taitung",
+    "name": "大農大富平地森林園區",
+    "category": "sightseeing",
+    "lat": 23.622394,
+    "lng": 121.401501,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2125115335",
+    "region": "hualien_taitung",
+    "name": "阿漾咕咕",
+    "category": "sightseeing",
+    "lat": 23.658448,
+    "lng": 121.43882,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2383229216",
+    "region": "hualien_taitung",
+    "name": "普悠瑪祭台",
+    "category": "sightseeing",
+    "lat": 22.886803,
+    "lng": 121.18092,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2389083014",
+    "region": "hualien_taitung",
+    "name": "85度C",
+    "category": "food",
+    "lat": 22.753538,
+    "lng": 121.152656,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2484567643",
+    "region": "hualien_taitung",
+    "name": "花糖文物館",
+    "category": "indoor_backup",
+    "lat": 23.658986,
+    "lng": 121.421677,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2484633966",
+    "region": "hualien_taitung",
+    "name": "芭崎瞭望台",
+    "category": "sightseeing",
+    "lat": 23.731109,
+    "lng": 121.558561,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2536108158",
+    "region": "hualien_taitung",
+    "name": "陽光電城咖啡館",
+    "category": "food",
+    "lat": 23.972806,
+    "lng": 121.610798,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2536133461",
+    "region": "hualien_taitung",
+    "name": "驚奇咖啡館",
+    "category": "food",
+    "lat": 23.974511,
+    "lng": 121.611268,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2536136424",
+    "region": "hualien_taitung",
+    "name": "秋朝咖啡館",
+    "category": "food",
+    "lat": 23.974612,
+    "lng": 121.612076,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2592792622",
+    "region": "hualien_taitung",
+    "name": "東糖文物館",
+    "category": "indoor_backup",
+    "lat": 22.767547,
+    "lng": 121.127932,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2600867283",
+    "region": "hualien_taitung",
+    "name": "紙箱王創意園區-清境小瑞士店",
+    "category": "sightseeing",
+    "lat": 24.044008,
+    "lng": 121.156341,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2605855881",
+    "region": "hualien_taitung",
+    "name": "加路蘭",
+    "category": "sightseeing",
+    "lat": 22.807313,
+    "lng": 121.197189,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2978969923",
+    "region": "hualien_taitung",
+    "name": "金城武樹",
+    "category": "sightseeing",
+    "lat": 23.097353,
+    "lng": 121.204443,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3049976826",
+    "region": "hualien_taitung",
+    "name": "小丑魚主題館",
+    "category": "indoor_backup",
+    "lat": 23.098358,
+    "lng": 121.380896,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3049976901",
+    "region": "hualien_taitung",
+    "name": "皇家山東牛肉麵",
+    "category": "food",
+    "lat": 23.102573,
+    "lng": 121.374938,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3059666705",
+    "region": "hualien_taitung",
+    "name": "福原豆腐店",
+    "category": "food",
+    "lat": 23.126142,
+    "lng": 121.21501,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3066653848",
+    "region": "hualien_taitung",
+    "name": "食驛",
+    "category": "food",
+    "lat": 23.977441,
+    "lng": 121.602634,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3166998764",
+    "region": "hualien_taitung",
+    "name": "水往上流",
+    "category": "sightseeing",
+    "lat": 22.868267,
+    "lng": 121.218426,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3194136113",
+    "region": "hualien_taitung",
+    "name": "三仙台遊憩區",
+    "category": "sightseeing",
+    "lat": 23.122156,
+    "lng": 121.407536,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3204143689",
+    "region": "hualien_taitung",
+    "name": "1200觀景台",
+    "category": "sightseeing",
+    "lat": 23.797651,
+    "lng": 121.529673,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3204143957",
+    "region": "hualien_taitung",
+    "name": "2100觀景台",
+    "category": "sightseeing",
+    "lat": 23.798289,
+    "lng": 121.534717,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3204143958",
+    "region": "hualien_taitung",
+    "name": "400觀景台",
+    "category": "sightseeing",
+    "lat": 23.79958,
+    "lng": 121.526598,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3205648569",
+    "region": "hualien_taitung",
+    "name": "玉山國家公園南安遊客中心",
+    "category": "sightseeing",
+    "lat": 23.302461,
+    "lng": 121.258438,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3212758954",
+    "region": "hualien_taitung",
+    "name": "小野柳",
+    "category": "sightseeing",
+    "lat": 22.796766,
+    "lng": 121.196334,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3227509100",
+    "region": "hualien_taitung",
+    "name": "鯉魚潭",
+    "category": "sightseeing",
+    "lat": 23.934905,
+    "lng": 121.507544,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3264590638",
+    "region": "hualien_taitung",
+    "name": "奇美原住民文物館",
+    "category": "indoor_backup",
+    "lat": 23.49196,
+    "lng": 121.446236,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3287967387",
+    "region": "hualien_taitung",
+    "name": "雙叟歐法咖啡館",
+    "category": "food",
+    "lat": 23.985456,
+    "lng": 121.593614,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3300653576",
+    "region": "hualien_taitung",
+    "name": "曙光橋",
+    "category": "sightseeing",
+    "lat": 23.979491,
+    "lng": 121.618212,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3324727785",
+    "region": "hualien_taitung",
+    "name": "賞鳥平台",
+    "category": "sightseeing",
+    "lat": 23.945343,
+    "lng": 121.187783,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3371399893",
+    "region": "hualien_taitung",
+    "name": "涼亭",
+    "category": "sightseeing",
+    "lat": 23.977147,
+    "lng": 121.61807,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3439583967",
+    "region": "hualien_taitung",
+    "name": "極鮮坊",
+    "category": "food",
+    "lat": 23.90613,
+    "lng": 121.53242,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3533809429",
+    "region": "hualien_taitung",
+    "name": "夢谷瀑布",
+    "category": "sightseeing",
+    "lat": 24.021776,
+    "lng": 121.086367,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3653925807",
+    "region": "hualien_taitung",
+    "name": "東河包子",
+    "category": "food",
+    "lat": 22.968523,
+    "lng": 121.304317,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3656286367",
+    "region": "hualien_taitung",
+    "name": "玉里社殘蹟",
+    "category": "sightseeing",
+    "lat": 23.333811,
+    "lng": 121.307334,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3745514669",
+    "region": "hualien_taitung",
+    "name": "池上鄉九號咖啡館 NO.9",
+    "category": "food",
+    "lat": 23.125133,
+    "lng": 121.222928,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3755918935",
+    "region": "hualien_taitung",
+    "name": "四八高地",
+    "category": "sightseeing",
+    "lat": 24.022292,
+    "lng": 121.63489,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3757606328",
+    "region": "hualien_taitung",
+    "name": "花蓮公正包子店",
+    "category": "food",
+    "lat": 23.977184,
+    "lng": 121.609105,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3787318548",
+    "region": "hualien_taitung",
+    "name": "鳳鳴197",
+    "category": "food",
+    "lat": 23.094384,
+    "lng": 121.234664,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3787338062",
+    "region": "hualien_taitung",
+    "name": "怪豆咖啡 ODDO COFFEE",
+    "category": "food",
+    "lat": 22.763598,
+    "lng": 121.140918,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3787338063",
+    "region": "hualien_taitung",
+    "name": "193咖啡館",
+    "category": "food",
+    "lat": 22.760777,
+    "lng": 121.142362,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3800295393",
+    "region": "hualien_taitung",
+    "name": "六十石山風景區",
+    "category": "sightseeing",
+    "lat": 23.221378,
+    "lng": 121.316174,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3808071711",
+    "region": "hualien_taitung",
+    "name": "墾墨咖啡",
+    "category": "food",
+    "lat": 22.775768,
+    "lng": 121.12847,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3832125332",
+    "region": "hualien_taitung",
+    "name": "鍋神日式涮涮鍋",
+    "category": "food",
+    "lat": 23.990442,
+    "lng": 121.605429,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3835143757",
+    "region": "hualien_taitung",
+    "name": "移民村警察廳",
+    "category": "sightseeing",
+    "lat": 23.752422,
+    "lng": 121.467692,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3835148582",
+    "region": "hualien_taitung",
+    "name": "富貴小火鍋",
+    "category": "food",
+    "lat": 23.98289,
+    "lng": 121.589282,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3835148764",
+    "region": "hualien_taitung",
+    "name": "廖快菸樓",
+    "category": "sightseeing",
+    "lat": 23.753422,
+    "lng": 121.468237,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3835167857",
+    "region": "hualien_taitung",
+    "name": "校長夢工廠",
+    "category": "sightseeing",
+    "lat": 23.747588,
+    "lng": 121.450234,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3835179857",
+    "region": "hualien_taitung",
+    "name": "鳳凰瀑布風景區",
+    "category": "sightseeing",
+    "lat": 23.756719,
+    "lng": 121.426126,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3835190258",
+    "region": "hualien_taitung",
+    "name": "阿姑的店",
+    "category": "food",
+    "lat": 23.977237,
+    "lng": 121.572116,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3836773178",
+    "region": "hualien_taitung",
+    "name": "一家餐廳",
+    "category": "food",
+    "lat": 22.761369,
+    "lng": 121.143493,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3837315660",
+    "region": "hualien_taitung",
+    "name": "鯉魚潭環潭步道",
+    "category": "sightseeing",
+    "lat": 23.929384,
+    "lng": 121.505997,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3837347910",
+    "region": "hualien_taitung",
+    "name": "海祭廣場-步道舖面",
+    "category": "sightseeing",
+    "lat": 23.9455,
+    "lng": 121.606599,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3837462557",
+    "region": "hualien_taitung",
+    "name": "舊鐵道行人徒步區",
+    "category": "sightseeing",
+    "lat": 23.978029,
+    "lng": 121.606463,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3865043097",
+    "region": "hualien_taitung",
+    "name": "多那之新生門市",
+    "category": "food",
+    "lat": 22.751611,
+    "lng": 121.149475,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3865043100",
+    "region": "hualien_taitung",
+    "name": "鐵花小路美食堂",
+    "category": "food",
+    "lat": 22.751025,
+    "lng": 121.149178,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3872475360",
+    "region": "hualien_taitung",
+    "name": "大灣休憩區",
+    "category": "sightseeing",
+    "lat": 23.532306,
+    "lng": 121.507081,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3878115679",
+    "region": "hualien_taitung",
+    "name": "海礦探索館",
+    "category": "sightseeing",
+    "lat": 24.006593,
+    "lng": 121.642696,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3878449940",
+    "region": "hualien_taitung",
+    "name": "好漢坡觀景台",
+    "category": "sightseeing",
+    "lat": 23.952442,
+    "lng": 121.181758,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3896470460",
+    "region": "hualien_taitung",
+    "name": "ㄚ媽呷飯ㄚ公夯肉",
+    "category": "food",
+    "lat": 23.975084,
+    "lng": 121.608787,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3904005745",
+    "region": "hualien_taitung",
+    "name": "杉原海岸",
+    "category": "sightseeing",
+    "lat": 22.832871,
+    "lng": 121.185766,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3905840149",
+    "region": "hualien_taitung",
+    "name": "渚橋",
+    "category": "sightseeing",
+    "lat": 22.860963,
+    "lng": 121.203558,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3905851461",
+    "region": "hualien_taitung",
+    "name": "郡界",
+    "category": "sightseeing",
+    "lat": 22.857163,
+    "lng": 121.19874,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3905851462",
+    "region": "hualien_taitung",
+    "name": "加母子灣",
+    "category": "sightseeing",
+    "lat": 22.863462,
+    "lng": 121.206383,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3905950599",
+    "region": "hualien_taitung",
+    "name": "金樽",
+    "category": "sightseeing",
+    "lat": 22.945338,
+    "lng": 121.280171,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3905950654",
+    "region": "hualien_taitung",
+    "name": "金樽陸連島",
+    "category": "sightseeing",
+    "lat": 22.95016,
+    "lng": 121.286517,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3913954516",
+    "region": "hualien_taitung",
+    "name": "樂世焗",
+    "category": "food",
+    "lat": 23.979258,
+    "lng": 121.60674,
+    "stayMinutes": 60,
+    "closedDays": [
+      4
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3913959416",
+    "region": "hualien_taitung",
+    "name": "新橋",
+    "category": "sightseeing",
+    "lat": 22.865843,
+    "lng": 121.214762,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3913959604",
+    "region": "hualien_taitung",
+    "name": "舊東河橋",
+    "category": "sightseeing",
+    "lat": 22.976064,
+    "lng": 121.304954,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3913973057",
+    "region": "hualien_taitung",
+    "name": "泰源幽谷",
+    "category": "sightseeing",
+    "lat": 22.98957,
+    "lng": 121.296085,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3919864822",
+    "region": "hualien_taitung",
+    "name": "石雨傘觀景點",
+    "category": "sightseeing",
+    "lat": 23.175468,
+    "lng": 121.401551,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3919867024",
+    "region": "hualien_taitung",
+    "name": "齒草橋",
+    "category": "sightseeing",
+    "lat": 23.295676,
+    "lng": 121.436344,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3919868520",
+    "region": "hualien_taitung",
+    "name": "梯田大道(金剛大道)",
+    "category": "sightseeing",
+    "lat": 23.330668,
+    "lng": 121.45603,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3928118637",
+    "region": "hualien_taitung",
+    "name": "南安瀑布",
+    "category": "sightseeing",
+    "lat": 23.312075,
+    "lng": 121.247582,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4090058671",
+    "region": "hualien_taitung",
+    "name": "龍洞",
+    "category": "sightseeing",
+    "lat": 22.999106,
+    "lng": 121.313931,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4090193852",
+    "region": "hualien_taitung",
+    "name": "馬太林池",
+    "category": "sightseeing",
+    "lat": 23.409447,
+    "lng": 121.414728,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4092473080",
+    "region": "hualien_taitung",
+    "name": "溫媽媽火山豆腐",
+    "category": "food",
+    "lat": 23.186718,
+    "lng": 121.289666,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4102367789",
+    "region": "hualien_taitung",
+    "name": "武陵綠色隧道",
+    "category": "sightseeing",
+    "lat": 22.960033,
+    "lng": 121.124774,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4102367790",
+    "region": "hualien_taitung",
+    "name": "大坡池風景區",
+    "category": "sightseeing",
+    "lat": 23.120738,
+    "lng": 121.223249,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4102373492",
+    "region": "hualien_taitung",
+    "name": "花蓮翱翔季",
+    "category": "sightseeing",
+    "lat": 23.673899,
+    "lng": 121.450576,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4102392289",
+    "region": "hualien_taitung",
+    "name": "六十石山金針花海",
+    "category": "sightseeing",
+    "lat": 23.218939,
+    "lng": 121.305356,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4102392291",
+    "region": "hualien_taitung",
+    "name": "馬太鞍濕地",
+    "category": "sightseeing",
+    "lat": 23.65836,
+    "lng": 121.409279,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4118294190",
+    "region": "hualien_taitung",
+    "name": "京郁",
+    "category": "food",
+    "lat": 23.993597,
+    "lng": 121.573203,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4121246026",
+    "region": "hualien_taitung",
+    "name": "同心餃子館",
+    "category": "food",
+    "lat": 23.047144,
+    "lng": 121.163097,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4135024392",
+    "region": "hualien_taitung",
+    "name": "炸彈蔥油餅",
+    "category": "food",
+    "lat": 23.98272,
+    "lng": 121.605684,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4204144895",
+    "region": "hualien_taitung",
+    "name": "全美行池上鐵路月台便當",
+    "category": "food",
+    "lat": 23.125731,
+    "lng": 121.219716,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4204251297",
+    "region": "hualien_taitung",
+    "name": "多力米故事館",
+    "category": "indoor_backup",
+    "lat": 23.123977,
+    "lng": 121.217487,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [
+      "indoor_ac",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4211127605",
+    "region": "hualien_taitung",
+    "name": "玉里橋頭臭豆腐",
+    "category": "food",
+    "lat": 23.334666,
+    "lng": 121.3171,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4221372891",
+    "region": "hualien_taitung",
+    "name": "都蘭鼻",
+    "category": "sightseeing",
+    "lat": 22.865536,
+    "lng": 121.231521,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4235224589",
+    "region": "hualien_taitung",
+    "name": "班鳩冰品",
+    "category": "food",
+    "lat": 22.836514,
+    "lng": 121.081254,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4235225093",
+    "region": "hualien_taitung",
+    "name": "美而美早餐店",
+    "category": "food",
+    "lat": 22.756679,
+    "lng": 121.140171,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4251884389",
+    "region": "hualien_taitung",
+    "name": "佳味早餐店",
+    "category": "food",
+    "lat": 23.969584,
+    "lng": 121.560812,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4264443511",
+    "region": "hualien_taitung",
+    "name": "鯨世界賞鯨",
+    "category": "sightseeing",
+    "lat": 23.999267,
+    "lng": 121.632561,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 900,
+    "source": "osm",
+    "tags": [
+      "paid_experience"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4268543477",
+    "region": "hualien_taitung",
+    "name": "蝴蝶谷",
+    "category": "sightseeing",
+    "lat": 22.915078,
+    "lng": 121.083773,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4273213892",
+    "region": "hualien_taitung",
+    "name": "艾迪生",
+    "category": "food",
+    "lat": 23.974882,
+    "lng": 121.611771,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4288760888",
+    "region": "hualien_taitung",
+    "name": "親水活動廣場",
+    "category": "sightseeing",
+    "lat": 22.762019,
+    "lng": 121.168907,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4288761589",
+    "region": "hualien_taitung",
+    "name": "林務監工房",
+    "category": "sightseeing",
+    "lat": 22.764238,
+    "lng": 121.16645,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4288761594",
+    "region": "hualien_taitung",
+    "name": "花架隧道",
+    "category": "sightseeing",
+    "lat": 22.763451,
+    "lng": 121.162215,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4288761599",
+    "region": "hualien_taitung",
+    "name": "觀景區",
+    "category": "sightseeing",
+    "lat": 22.7756,
+    "lng": 121.148062,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4288761600",
+    "region": "hualien_taitung",
+    "name": "鷺鷥橋",
+    "category": "sightseeing",
+    "lat": 22.77627,
+    "lng": 121.147653,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4288761601",
+    "region": "hualien_taitung",
+    "name": "苗圃區",
+    "category": "sightseeing",
+    "lat": 22.777105,
+    "lng": 121.146671,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4288761606",
+    "region": "hualien_taitung",
+    "name": "賞湖區橋",
+    "category": "sightseeing",
+    "lat": 22.778392,
+    "lng": 121.146721,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4288761631",
+    "region": "hualien_taitung",
+    "name": "海洋劇場",
+    "category": "sightseeing",
+    "lat": 22.755467,
+    "lng": 121.168981,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-601583772",
+    "region": "hualien_taitung",
+    "name": "瑞穗溫泉",
+    "category": "sightseeing",
+    "lat": 23.496522,
+    "lng": 121.343288,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-934799266",
+    "region": "hualien_taitung",
+    "name": "觀景台",
+    "category": "sightseeing",
+    "lat": 22.754486,
+    "lng": 121.143994,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-995092654",
+    "region": "hualien_taitung",
+    "name": "小野柳 -東部海岸富岡地質公園",
+    "category": "sightseeing",
+    "lat": 22.794142,
+    "lng": 121.197676,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-995092692",
+    "region": "hualien_taitung",
+    "name": "原生植物園",
+    "category": "indoor_backup",
+    "lat": 22.853141,
+    "lng": 121.103883,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
     "id": "km-guningtou-museum",
     "region": "kinmen",
     "name": "古寧頭戰史館",
@@ -372,6 +3098,1147 @@
     "estimatedCostTwd": 0,
     "source": "curated",
     "tips": "閩南古厝與洋樓群，有室內僑鄉文化展示館可避暑避雨。"
+  },
+  {
+    "id": "osm-node-2356917788",
+    "region": "kinmen",
+    "name": "國姓井",
+    "category": "sightseeing",
+    "lat": 24.438474,
+    "lng": 118.235178,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2356918101",
+    "region": "kinmen",
+    "name": "貓公石觀景台",
+    "category": "sightseeing",
+    "lat": 24.452663,
+    "lng": 118.248602,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2357167458",
+    "region": "kinmen",
+    "name": "得月樓",
+    "category": "sightseeing",
+    "lat": 24.409683,
+    "lng": 118.298465,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2357167467",
+    "region": "kinmen",
+    "name": "文臺寶塔",
+    "category": "sightseeing",
+    "lat": 24.398777,
+    "lng": 118.306048,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2357167478",
+    "region": "kinmen",
+    "name": "欽旌節牌坊",
+    "category": "sightseeing",
+    "lat": 24.459886,
+    "lng": 118.382201,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2357168206",
+    "region": "kinmen",
+    "name": "金門城北門",
+    "category": "sightseeing",
+    "lat": 24.403446,
+    "lng": 118.308053,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2357168208",
+    "region": "kinmen",
+    "name": "金門城南門",
+    "category": "sightseeing",
+    "lat": 24.399421,
+    "lng": 118.304833,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2357168209",
+    "region": "kinmen",
+    "name": "金門城東門",
+    "category": "sightseeing",
+    "lat": 24.400163,
+    "lng": 118.309224,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2357168210",
+    "region": "kinmen",
+    "name": "金門城西門",
+    "category": "sightseeing",
+    "lat": 24.402589,
+    "lng": 118.304159,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2837221727",
+    "region": "kinmen",
+    "name": "成功海灘",
+    "category": "sightseeing",
+    "lat": 24.435357,
+    "lng": 118.38672,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2845258114",
+    "region": "kinmen",
+    "name": "瓊林地下坑道",
+    "category": "sightseeing",
+    "lat": 24.45687,
+    "lng": 118.374248,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2850684187",
+    "region": "kinmen",
+    "name": "雄獅堡",
+    "category": "sightseeing",
+    "lat": 24.431408,
+    "lng": 118.310058,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2855470992",
+    "region": "kinmen",
+    "name": "迎賓館",
+    "category": "sightseeing",
+    "lat": 24.447841,
+    "lng": 118.417931,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2868229320",
+    "region": "kinmen",
+    "name": "金山找咖啡",
+    "category": "food",
+    "lat": 24.429405,
+    "lng": 118.321847,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2894792617",
+    "region": "kinmen",
+    "name": "料羅灣龍堡三營區 / 82據點",
+    "category": "sightseeing",
+    "lat": 24.424963,
+    "lng": 118.427792,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3055203895",
+    "region": "kinmen",
+    "name": "翟山坑道",
+    "category": "sightseeing",
+    "lat": 24.390104,
+    "lng": 118.319257,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3055206263",
+    "region": "kinmen",
+    "name": "燕南山書院",
+    "category": "sightseeing",
+    "lat": 24.406656,
+    "lng": 118.313791,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3205650190",
+    "region": "kinmen",
+    "name": "榕園",
+    "category": "sightseeing",
+    "lat": 24.443106,
+    "lng": 118.432298,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3257508368",
+    "region": "kinmen",
+    "name": "聯成廣東粥",
+    "category": "food",
+    "lat": 24.435544,
+    "lng": 118.318892,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3376517321",
+    "region": "kinmen",
+    "name": "同安渡頭",
+    "category": "sightseeing",
+    "lat": 24.437505,
+    "lng": 118.309383,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3376517322",
+    "region": "kinmen",
+    "name": "金城民防坑道（出口）",
+    "category": "sightseeing",
+    "lat": 24.437173,
+    "lng": 118.312301,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3376533791",
+    "region": "kinmen",
+    "name": "金門柳營步兵軍事體驗園區",
+    "category": "sightseeing",
+    "lat": 24.438713,
+    "lng": 118.379781,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3495445018",
+    "region": "kinmen",
+    "name": "馬山觀測所",
+    "category": "sightseeing",
+    "lat": 24.529142,
+    "lng": 118.408721,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3497035870",
+    "region": "kinmen",
+    "name": "獅山砲陣地",
+    "category": "sightseeing",
+    "lat": 24.504472,
+    "lng": 118.436433,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3498642907",
+    "region": "kinmen",
+    "name": "僑鄉文化展示館",
+    "category": "indoor_backup",
+    "lat": 24.409685,
+    "lng": 118.298695,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3676439416",
+    "region": "kinmen",
+    "name": "三犬西餐廳",
+    "category": "food",
+    "lat": 24.430082,
+    "lng": 118.320616,
+    "stayMinutes": 60,
+    "closedDays": [
+      2
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3743676091",
+    "region": "kinmen",
+    "name": "土司森林",
+    "category": "food",
+    "lat": 24.435506,
+    "lng": 118.318846,
+    "stayMinutes": 60,
+    "closedDays": [
+      2
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3798979414",
+    "region": "kinmen",
+    "name": "北山海堤",
+    "category": "sightseeing",
+    "lat": 24.483302,
+    "lng": 118.301999,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4041952192",
+    "region": "kinmen",
+    "name": "蚵嗲之家",
+    "category": "food",
+    "lat": 24.431385,
+    "lng": 118.318459,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4109104489",
+    "region": "kinmen",
+    "name": "本町咖啡輕食",
+    "category": "food",
+    "lat": 24.430227,
+    "lng": 118.317727,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4113230089",
+    "region": "kinmen",
+    "name": "十分飽",
+    "category": "food",
+    "lat": 24.439308,
+    "lng": 118.317358,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4114085189",
+    "region": "kinmen",
+    "name": "吉祥餐飲",
+    "category": "food",
+    "lat": 24.433792,
+    "lng": 118.318589,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4115553989",
+    "region": "kinmen",
+    "name": "四海遊龍",
+    "category": "food",
+    "lat": 24.434237,
+    "lng": 118.31871,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4115555789",
+    "region": "kinmen",
+    "name": "大鍋湯",
+    "category": "food",
+    "lat": 24.43431,
+    "lng": 118.31871,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4185279437",
+    "region": "kinmen",
+    "name": "冬暖夏涼",
+    "category": "food",
+    "lat": 24.432633,
+    "lng": 118.31702,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4201900094",
+    "region": "kinmen",
+    "name": "楓香林",
+    "category": "sightseeing",
+    "lat": 24.490382,
+    "lng": 118.443299,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4201906096",
+    "region": "kinmen",
+    "name": "鴻美餐飲百貨",
+    "category": "food",
+    "lat": 24.446289,
+    "lng": 118.431382,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "indoor_ac",
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4201912493",
+    "region": "kinmen",
+    "name": "湖下ㄧ營區",
+    "category": "sightseeing",
+    "lat": 24.472737,
+    "lng": 118.291205,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4201921391",
+    "region": "kinmen",
+    "name": "千楓園",
+    "category": "sightseeing",
+    "lat": 24.491099,
+    "lng": 118.443218,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4201921789",
+    "region": "kinmen",
+    "name": "沙美老街",
+    "category": "sightseeing",
+    "lat": 24.489813,
+    "lng": 118.413187,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4212151121",
+    "region": "kinmen",
+    "name": "85度C",
+    "category": "food",
+    "lat": 24.430398,
+    "lng": 118.315457,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4298578494",
+    "region": "kinmen",
+    "name": "金泰棧",
+    "category": "food",
+    "lat": 24.448329,
+    "lng": 118.339195,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4302433386",
+    "region": "kinmen",
+    "name": "甘泉魚麵",
+    "category": "food",
+    "lat": 24.430099,
+    "lng": 118.320972,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4302433387",
+    "region": "kinmen",
+    "name": "Mimo自烘咖啡鬆餅屋",
+    "category": "food",
+    "lat": 24.429948,
+    "lng": 118.32087,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4309218272",
+    "region": "kinmen",
+    "name": "野宴日式炭火燒肉",
+    "category": "food",
+    "lat": 24.435593,
+    "lng": 118.31556,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4309218281",
+    "region": "kinmen",
+    "name": "老先覺麻辣窯燒鍋",
+    "category": "food",
+    "lat": 24.436028,
+    "lng": 118.317741,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4382158410",
+    "region": "kinmen",
+    "name": "九宮坑道",
+    "category": "sightseeing",
+    "lat": 24.423873,
+    "lng": 118.262463,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4382158411",
+    "region": "kinmen",
+    "name": "勝利門",
+    "category": "sightseeing",
+    "lat": 24.427022,
+    "lng": 118.258652,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4426315166",
+    "region": "kinmen",
+    "name": "永春廣東粥",
+    "category": "food",
+    "lat": 24.433816,
+    "lng": 118.316192,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4504037691",
+    "region": "kinmen",
+    "name": "蝸居",
+    "category": "food",
+    "lat": 24.435931,
+    "lng": 118.31638,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4532154189",
+    "region": "kinmen",
+    "name": "黑屋手作廚房",
+    "category": "food",
+    "lat": 24.434391,
+    "lng": 118.404884,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4587300794",
+    "region": "kinmen",
+    "name": "大漿 宵夜早餐",
+    "category": "food",
+    "lat": 24.439232,
+    "lng": 118.317272,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4593844489",
+    "region": "kinmen",
+    "name": "談天樓",
+    "category": "food",
+    "lat": 24.440764,
+    "lng": 118.416883,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4593944140",
+    "region": "kinmen",
+    "name": "火鍋世家",
+    "category": "food",
+    "lat": 24.434347,
+    "lng": 118.31611,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4597428090",
+    "region": "kinmen",
+    "name": "標記小吃店",
+    "category": "food",
+    "lat": 24.429917,
+    "lng": 118.319473,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4597685190",
+    "region": "kinmen",
+    "name": "科記廣東粥花生湯",
+    "category": "food",
+    "lat": 24.431301,
+    "lng": 118.318546,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4662638991",
+    "region": "kinmen",
+    "name": "舊門廊",
+    "category": "sightseeing",
+    "lat": 24.431042,
+    "lng": 118.316608,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4686957755",
+    "region": "kinmen",
+    "name": "立鼎鐵板燒",
+    "category": "food",
+    "lat": 24.432661,
+    "lng": 118.315828,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4687105701",
+    "region": "kinmen",
+    "name": "北山蚵田",
+    "category": "sightseeing",
+    "lat": 24.485963,
+    "lng": 118.304355,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
   },
   {
     "id": "gov-museum-matsu-folklore",
@@ -441,6 +4308,963 @@
     "estimatedCostTwd": 250,
     "source": "curated",
     "tips": "繼光餅、鼎邊糊、紅糟炒飯與老酒麵線，早上 6–9 點市場最道地。"
+  },
+  {
+    "id": "osm-node-10081057617",
+    "region": "matsu",
+    "name": "蛤蠣島",
+    "category": "sightseeing",
+    "lat": 26.195022,
+    "lng": 119.972698,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10201933163",
+    "region": "matsu",
+    "name": "藍眼淚生態館",
+    "category": "indoor_backup",
+    "lat": 26.167876,
+    "lng": 119.919233,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10201933172",
+    "region": "matsu",
+    "name": "勝利山莊",
+    "category": "sightseeing",
+    "lat": 26.153104,
+    "lng": 119.935178,
+    "stayMinutes": 90,
+    "closedDays": [
+      4
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-10201933177",
+    "region": "matsu",
+    "name": "雲台山軍情館",
+    "category": "indoor_backup",
+    "lat": 26.15039,
+    "lng": 119.922877,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10578016041",
+    "region": "matsu",
+    "name": "阿妹的店",
+    "category": "food",
+    "lat": 26.155524,
+    "lng": 119.951407,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-10583792605",
+    "region": "matsu",
+    "name": "馬祖劍碑",
+    "category": "sightseeing",
+    "lat": 26.158831,
+    "lng": 119.918631,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10607880104",
+    "region": "matsu",
+    "name": "官帽山步道",
+    "category": "sightseeing",
+    "lat": 26.140401,
+    "lng": 119.924265,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10608000722",
+    "region": "matsu",
+    "name": "綠色隧道",
+    "category": "sightseeing",
+    "lat": 26.139693,
+    "lng": 119.926643,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10608000735",
+    "region": "matsu",
+    "name": "銅門據點石碑",
+    "category": "sightseeing",
+    "lat": 26.139067,
+    "lng": 119.924574,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10608000747",
+    "region": "matsu",
+    "name": "青蛙石 (俯看)",
+    "category": "sightseeing",
+    "lat": 26.139653,
+    "lng": 119.926284,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10608000748",
+    "region": "matsu",
+    "name": "馬祖地質公園展示館",
+    "category": "sightseeing",
+    "lat": 26.141191,
+    "lng": 119.927548,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-10699121305",
+    "region": "matsu",
+    "name": "南萌咖啡廳",
+    "category": "food",
+    "lat": 26.142175,
+    "lng": 119.924325,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-10956404877",
+    "region": "matsu",
+    "name": "白石嶺烽火台",
+    "category": "sightseeing",
+    "lat": 26.246315,
+    "lng": 120.001595,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-12320220598",
+    "region": "matsu",
+    "name": "醉仙樓",
+    "category": "food",
+    "lat": 26.155389,
+    "lng": 119.95141,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-13288064905",
+    "region": "matsu",
+    "name": "八吋砲陣地",
+    "category": "sightseeing",
+    "lat": 26.220227,
+    "lng": 119.99575,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-13288064987",
+    "region": "matsu",
+    "name": "短坡山觀景臺",
+    "category": "sightseeing",
+    "lat": 26.220437,
+    "lng": 119.996285,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-13463740384",
+    "region": "matsu",
+    "name": "腰山遊憩區（規劃中）",
+    "category": "sightseeing",
+    "lat": 26.148752,
+    "lng": 119.932868,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-13710647976",
+    "region": "matsu",
+    "name": "海天之丘",
+    "category": "sightseeing",
+    "lat": 26.151352,
+    "lng": 119.954907,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-1952647596",
+    "region": "matsu",
+    "name": "秋桂亭",
+    "category": "sightseeing",
+    "lat": 26.167683,
+    "lng": 119.925393,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-1952682995",
+    "region": "matsu",
+    "name": "北海坑道",
+    "category": "sightseeing",
+    "lat": 26.142497,
+    "lng": 119.929021,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2342030439",
+    "region": "matsu",
+    "name": "一柱擎天碑",
+    "category": "sightseeing",
+    "lat": 26.226678,
+    "lng": 119.997159,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2342030441",
+    "region": "matsu",
+    "name": "壁山觀景台",
+    "category": "sightseeing",
+    "lat": 26.225188,
+    "lng": 119.992612,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2451212562",
+    "region": "matsu",
+    "name": "午沙北海坑道",
+    "category": "sightseeing",
+    "lat": 26.216153,
+    "lng": 119.97847,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2463913412",
+    "region": "matsu",
+    "name": "碧園",
+    "category": "sightseeing",
+    "lat": 26.220324,
+    "lng": 119.988288,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2463941408",
+    "region": "matsu",
+    "name": "馬鼻灣",
+    "category": "sightseeing",
+    "lat": 26.221847,
+    "lng": 120.0005,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2463960484",
+    "region": "matsu",
+    "name": "06據點",
+    "category": "sightseeing",
+    "lat": 26.228,
+    "lng": 120.014159,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2463980776",
+    "region": "matsu",
+    "name": "莒光堡",
+    "category": "sightseeing",
+    "lat": 26.23035,
+    "lng": 119.99498,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2463980807",
+    "region": "matsu",
+    "name": "橋仔漁村展示館",
+    "category": "indoor_backup",
+    "lat": 26.235009,
+    "lng": 119.993559,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3291847985",
+    "region": "matsu",
+    "name": "鐵堡",
+    "category": "sightseeing",
+    "lat": 26.141866,
+    "lng": 119.920917,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4195531759",
+    "region": "matsu",
+    "name": "馬祖播音站",
+    "category": "sightseeing",
+    "lat": 26.225023,
+    "lng": 119.979084,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4720530110",
+    "region": "matsu",
+    "name": "大漢據點",
+    "category": "sightseeing",
+    "lat": 26.140831,
+    "lng": 119.92887,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4722106545",
+    "region": "matsu",
+    "name": "牛角聚落",
+    "category": "sightseeing",
+    "lat": 26.16376,
+    "lng": 119.952751,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-5566659158",
+    "region": "matsu",
+    "name": "觀夕平台",
+    "category": "sightseeing",
+    "lat": 26.160595,
+    "lng": 119.914553,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-5566659159",
+    "region": "matsu",
+    "name": "雲台山觀景點",
+    "category": "sightseeing",
+    "lat": 26.150606,
+    "lng": 119.923057,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-6052525690",
+    "region": "matsu",
+    "name": "假日小館",
+    "category": "food",
+    "lat": 26.223076,
+    "lng": 119.997933,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-6687931037",
+    "region": "matsu",
+    "name": "芹壁食屋",
+    "category": "food",
+    "lat": 26.224353,
+    "lng": 119.981926,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091382496",
+    "region": "matsu",
+    "name": "鏡沃小吃",
+    "category": "food",
+    "lat": 26.2242,
+    "lng": 119.981879,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091524765",
+    "region": "matsu",
+    "name": "忠漁原味海鮮碳烤",
+    "category": "food",
+    "lat": 26.22569,
+    "lng": 119.999208,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 450,
+    "source": "osm",
+    "tags": [
+      "seafood"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091524767",
+    "region": "matsu",
+    "name": "橋仔漁村小吃",
+    "category": "food",
+    "lat": 26.234707,
+    "lng": 119.993977,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091524768",
+    "region": "matsu",
+    "name": "海龍客棧",
+    "category": "food",
+    "lat": 26.235306,
+    "lng": 119.995067,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091524769",
+    "region": "matsu",
+    "name": "九榕閣",
+    "category": "food",
+    "lat": 26.158067,
+    "lng": 119.944989,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091576809",
+    "region": "matsu",
+    "name": "蝦寮食堂",
+    "category": "food",
+    "lat": 26.163209,
+    "lng": 119.952451,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091576813",
+    "region": "matsu",
+    "name": "第一餐廳",
+    "category": "food",
+    "lat": 26.156478,
+    "lng": 119.951013,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091576815",
+    "region": "matsu",
+    "name": "坊廂玉餐廳",
+    "category": "food",
+    "lat": 26.156583,
+    "lng": 119.952462,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091576819",
+    "region": "matsu",
+    "name": "好口味風味小吃",
+    "category": "food",
+    "lat": 26.223104,
+    "lng": 119.997551,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091576820",
+    "region": "matsu",
+    "name": "金魚水手作坊",
+    "category": "food",
+    "lat": 26.22312,
+    "lng": 119.997085,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091576822",
+    "region": "matsu",
+    "name": "龍和閩東風味館",
+    "category": "food",
+    "lat": 26.223804,
+    "lng": 119.997855,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-7091576825",
+    "region": "matsu",
+    "name": "依嬤小吃店",
+    "category": "food",
+    "lat": 26.224088,
+    "lng": 119.998162,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-8783921763",
+    "region": "matsu",
+    "name": "大胆據點",
+    "category": "sightseeing",
+    "lat": 26.221206,
+    "lng": 120.008835,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-9201675818",
+    "region": "matsu",
+    "name": "大坵堡",
+    "category": "sightseeing",
+    "lat": 26.244671,
+    "lng": 119.997872,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
   },
   {
     "id": "gov-exp-orchid-diving",
@@ -523,6 +5347,288 @@
     "estimatedCostTwd": 0,
     "source": "curated",
     "tips": "中橫最高點 360 度俯瞰東清灣與八代灣，上山坡陡建議步行或低速檔上山。"
+  },
+  {
+    "id": "osm-node-14301372429",
+    "region": "orchid_island",
+    "name": "鱷魚岩",
+    "category": "sightseeing",
+    "lat": 22.084169,
+    "lng": 121.502507,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2079970001",
+    "region": "orchid_island",
+    "name": "情人洞",
+    "category": "sightseeing",
+    "lat": 22.061979,
+    "lng": 121.573514,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2383293669",
+    "region": "orchid_island",
+    "name": "坦克岩",
+    "category": "sightseeing",
+    "lat": 22.08538,
+    "lng": 121.505137,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2383293672",
+    "region": "orchid_island",
+    "name": "玉女岩",
+    "category": "sightseeing",
+    "lat": 22.080287,
+    "lng": 121.517387,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2383293863",
+    "region": "orchid_island",
+    "name": "雙獅岩",
+    "category": "sightseeing",
+    "lat": 22.08552,
+    "lng": 121.567287,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-4256001320",
+    "region": "orchid_island",
+    "name": "Yaken茶坊",
+    "category": "food",
+    "lat": 22.025347,
+    "lng": 121.554339,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-5621613921",
+    "region": "orchid_island",
+    "name": "貝殼砂",
+    "category": "sightseeing",
+    "lat": 22.075312,
+    "lng": 121.567651,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-5621614321",
+    "region": "orchid_island",
+    "name": "八代灣",
+    "category": "sightseeing",
+    "lat": 22.024753,
+    "lng": 121.553437,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-6632664985",
+    "region": "orchid_island",
+    "name": "漂流木餐廳",
+    "category": "food",
+    "lat": 22.026545,
+    "lng": 121.542192,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-6802550386",
+    "region": "orchid_island",
+    "name": "咖希部灣",
+    "category": "indoor_backup",
+    "lat": 22.036826,
+    "lng": 121.570771,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-9132213409",
+    "region": "orchid_island",
+    "name": "蘭嶼聖地",
+    "category": "sightseeing",
+    "lat": 22.079569,
+    "lng": 121.5124,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-517137829",
+    "region": "orchid_island",
+    "name": "蘭嶼文物館",
+    "category": "indoor_backup",
+    "lat": 22.025632,
+    "lng": 121.539339,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-618008722",
+    "region": "orchid_island",
+    "name": "傳統地下屋",
+    "category": "sightseeing",
+    "lat": 22.078669,
+    "lng": 121.528368,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-737171846",
+    "region": "orchid_island",
+    "name": "朗島灣沙灘",
+    "category": "sightseeing",
+    "lat": 22.078714,
+    "lng": 121.53074,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-758750059",
+    "region": "orchid_island",
+    "name": "青青草原",
+    "category": "sightseeing",
+    "lat": 22.005673,
+    "lng": 121.573151,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
   },
   {
     "id": "gov-forest-alishan",
@@ -841,6 +5947,2053 @@
     "estimatedCostTwd": 100,
     "source": "gov_open",
     "tips": "每週四、六、日營業，其餘天數休市。",
+    "tags": [
+      "night_market",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1703989659",
+    "region": "tainan",
+    "name": "得正",
+    "category": "food",
+    "lat": 23.022277,
+    "lng": 120.191848,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1709943485",
+    "region": "tainan",
+    "name": "蜷尾家散步甜食",
+    "category": "food",
+    "lat": 22.994307,
+    "lng": 120.19709,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1710193289",
+    "region": "tainan",
+    "name": "山根壽司",
+    "category": "food",
+    "lat": 22.996894,
+    "lng": 120.20204,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1710193292",
+    "region": "tainan",
+    "name": "度小月擔仔麵",
+    "category": "food",
+    "lat": 22.997188,
+    "lng": 120.202029,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1710193301",
+    "region": "tainan",
+    "name": "石精臼牛肉湯",
+    "category": "food",
+    "lat": 22.997372,
+    "lng": 120.20137,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1737165122",
+    "region": "tainan",
+    "name": "Dori 烘培坊",
+    "category": "food",
+    "lat": 22.989098,
+    "lng": 120.184801,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1737165174",
+    "region": "tainan",
+    "name": "原燒原味燒肉",
+    "category": "food",
+    "lat": 22.989156,
+    "lng": 120.183813,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1739996869",
+    "region": "tainan",
+    "name": "星巴克",
+    "category": "food",
+    "lat": 22.988362,
+    "lng": 120.18723,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-1901285427",
+    "region": "tainan",
+    "name": "山記魚仔店",
+    "category": "food",
+    "lat": 22.98908,
+    "lng": 120.207965,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2106746155",
+    "region": "tainan",
+    "name": "沙淘宮菜粽",
+    "category": "food",
+    "lat": 22.993095,
+    "lng": 120.199001,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2139745634",
+    "region": "tainan",
+    "name": "茶的魔手",
+    "category": "food",
+    "lat": 22.981579,
+    "lng": 120.197986,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2140013894",
+    "region": "tainan",
+    "name": "阿堂鹹粥",
+    "category": "food",
+    "lat": 22.989936,
+    "lng": 120.197952,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2140939271",
+    "region": "tainan",
+    "name": "湯婆婆日式拉麵",
+    "category": "food",
+    "lat": 22.992778,
+    "lng": 120.210793,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2142180484",
+    "region": "tainan",
+    "name": "𡘙師傅便當",
+    "category": "food",
+    "lat": 22.988464,
+    "lng": 120.191113,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2142180535",
+    "region": "tainan",
+    "name": "麻古茶坊",
+    "category": "food",
+    "lat": 22.988486,
+    "lng": 120.190973,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2142180536",
+    "region": "tainan",
+    "name": "永華自助餐",
+    "category": "food",
+    "lat": 22.987797,
+    "lng": 120.194553,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2173108946",
+    "region": "tainan",
+    "name": "Loft13咖啡閣樓",
+    "category": "food",
+    "lat": 22.996487,
+    "lng": 120.206278,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2183270695",
+    "region": "tainan",
+    "name": "永樂燒肉飯",
+    "category": "food",
+    "lat": 22.997844,
+    "lng": 120.199186,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2221896056",
+    "region": "tainan",
+    "name": "郭柏川紀念館",
+    "category": "indoor_backup",
+    "lat": 23.003685,
+    "lng": 120.208313,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 150,
+    "source": "osm",
+    "tags": [],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2255272735",
+    "region": "tainan",
+    "name": "劍獅",
+    "category": "sightseeing",
+    "lat": 23.002256,
+    "lng": 120.1617,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2266577694",
+    "region": "tainan",
+    "name": "樹屋咖啡館",
+    "category": "food",
+    "lat": 23.003665,
+    "lng": 120.160012,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2284278876",
+    "region": "tainan",
+    "name": "張合豐排骨飯",
+    "category": "food",
+    "lat": 22.997829,
+    "lng": 120.199234,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2284278877",
+    "region": "tainan",
+    "name": "富盛號碗粿",
+    "category": "food",
+    "lat": 22.997509,
+    "lng": 120.199007,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2284278879",
+    "region": "tainan",
+    "name": "武廟愛玉",
+    "category": "food",
+    "lat": 22.996226,
+    "lng": 120.201977,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2284278881",
+    "region": "tainan",
+    "name": "金得春捲",
+    "category": "food",
+    "lat": 22.997623,
+    "lng": 120.199065,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2284278882",
+    "region": "tainan",
+    "name": "阿嬤碳烤三明治",
+    "category": "food",
+    "lat": 22.996254,
+    "lng": 120.201954,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2586402348",
+    "region": "tainan",
+    "name": "放下麵子",
+    "category": "food",
+    "lat": 22.990831,
+    "lng": 120.217835,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2586403147",
+    "region": "tainan",
+    "name": "食方味會館",
+    "category": "food",
+    "lat": 22.995948,
+    "lng": 120.217112,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2586403689",
+    "region": "tainan",
+    "name": "來碗拉麵",
+    "category": "food",
+    "lat": 22.995605,
+    "lng": 120.21574,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2589310974",
+    "region": "tainan",
+    "name": "豪功夫湯煮餐",
+    "category": "food",
+    "lat": 22.995054,
+    "lng": 120.208079,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2589311031",
+    "region": "tainan",
+    "name": "劉家粽子 西門店",
+    "category": "food",
+    "lat": 22.999596,
+    "lng": 120.201064,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2610556241",
+    "region": "tainan",
+    "name": "呱之灶",
+    "category": "food",
+    "lat": 22.995311,
+    "lng": 120.217962,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2610557902",
+    "region": "tainan",
+    "name": "紅樓小館",
+    "category": "food",
+    "lat": 22.995817,
+    "lng": 120.217105,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2610563912",
+    "region": "tainan",
+    "name": "米楠印度料理",
+    "category": "food",
+    "lat": 22.995513,
+    "lng": 120.216488,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2610824997",
+    "region": "tainan",
+    "name": "吐司吐司早餐專賣店",
+    "category": "food",
+    "lat": 22.981533,
+    "lng": 120.199855,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2613076839",
+    "region": "tainan",
+    "name": "小時厚牛排",
+    "category": "food",
+    "lat": 22.974043,
+    "lng": 120.223005,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2616338090",
+    "region": "tainan",
+    "name": "楊哥楊嫂肉粽",
+    "category": "food",
+    "lat": 22.98426,
+    "lng": 120.205461,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2616390966",
+    "region": "tainan",
+    "name": "旅人關東煮",
+    "category": "food",
+    "lat": 22.988898,
+    "lng": 120.208399,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2722873849",
+    "region": "tainan",
+    "name": "全臺吳姓大宗祠",
+    "category": "sightseeing",
+    "lat": 22.996461,
+    "lng": 120.205779,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2722873852",
+    "region": "tainan",
+    "name": "紅太陽",
+    "category": "food",
+    "lat": 22.99644,
+    "lng": 120.204037,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2782656675",
+    "region": "tainan",
+    "name": "小赤佬干鍋",
+    "category": "food",
+    "lat": 22.994694,
+    "lng": 120.203385,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2782965086",
+    "region": "tainan",
+    "name": "安平港國家歷史風景區",
+    "category": "sightseeing",
+    "lat": 22.99877,
+    "lng": 120.168465,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2787576062",
+    "region": "tainan",
+    "name": "新藍晒圖",
+    "category": "sightseeing",
+    "lat": 22.987051,
+    "lng": 120.197366,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2811299665",
+    "region": "tainan",
+    "name": "清祺素食點心部",
+    "category": "food",
+    "lat": 22.991963,
+    "lng": 120.209222,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2811299700",
+    "region": "tainan",
+    "name": "活力麵館",
+    "category": "food",
+    "lat": 22.994549,
+    "lng": 120.207868,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2826055897",
+    "region": "tainan",
+    "name": "秋收燒烤",
+    "category": "food",
+    "lat": 22.988864,
+    "lng": 120.20931,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2828795783",
+    "region": "tainan",
+    "name": "一沐日",
+    "category": "food",
+    "lat": 22.99161,
+    "lng": 120.210719,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2828801556",
+    "region": "tainan",
+    "name": "榮盛米糕",
+    "category": "food",
+    "lat": 22.992506,
+    "lng": 120.19645,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2828801565",
+    "region": "tainan",
+    "name": "阿財(詹)點心",
+    "category": "food",
+    "lat": 22.992481,
+    "lng": 120.196445,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2832986988",
+    "region": "tainan",
+    "name": "黃家羊肉",
+    "category": "food",
+    "lat": 22.99217,
+    "lng": 120.218865,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2832986989",
+    "region": "tainan",
+    "name": "得意屋",
+    "category": "food",
+    "lat": 22.991973,
+    "lng": 120.219343,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2832987068",
+    "region": "tainan",
+    "name": "張好紀水餃專賣店",
+    "category": "food",
+    "lat": 22.971381,
+    "lng": 120.227657,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833001546",
+    "region": "tainan",
+    "name": "阿舟海產粥",
+    "category": "food",
+    "lat": 22.995677,
+    "lng": 120.206396,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 450,
+    "source": "osm",
+    "tags": [
+      "seafood"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833007805",
+    "region": "tainan",
+    "name": "老樣子法式薄餅",
+    "category": "food",
+    "lat": 22.995804,
+    "lng": 120.206467,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833007807",
+    "region": "tainan",
+    "name": "Funking桌遊店",
+    "category": "food",
+    "lat": 22.99117,
+    "lng": 120.21568,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833018928",
+    "region": "tainan",
+    "name": "50嵐",
+    "category": "food",
+    "lat": 22.991784,
+    "lng": 120.209301,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833018963",
+    "region": "tainan",
+    "name": "黑工號嫩仙草",
+    "category": "food",
+    "lat": 22.993835,
+    "lng": 120.214754,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 100,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833028194",
+    "region": "tainan",
+    "name": "圓環頂肉／菜粽專家",
+    "category": "food",
+    "lat": 22.989051,
+    "lng": 120.210004,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833035380",
+    "region": "tainan",
+    "name": "紙上城市",
+    "category": "food",
+    "lat": 22.991458,
+    "lng": 120.214184,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "culture_history"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833041672",
+    "region": "tainan",
+    "name": "陳記紅燒土魠",
+    "category": "food",
+    "lat": 22.99457,
+    "lng": 120.210817,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833047923",
+    "region": "tainan",
+    "name": "養聖齋．素．養生蔬食 (民權店)",
+    "category": "food",
+    "lat": 22.993881,
+    "lng": 120.206255,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833053102",
+    "region": "tainan",
+    "name": "潘奇堡",
+    "category": "food",
+    "lat": 22.981699,
+    "lng": 120.206624,
+    "stayMinutes": 60,
+    "closedDays": [
+      0
+    ],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833054312",
+    "region": "tainan",
+    "name": "老唐牛肉麵",
+    "category": "food",
+    "lat": 22.992721,
+    "lng": 120.211496,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833055635",
+    "region": "tainan",
+    "name": "第三代虱目魚丸",
+    "category": "food",
+    "lat": 22.989173,
+    "lng": 120.20509,
+    "stayMinutes": 60,
+    "closedDays": [
+      0
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833060802",
+    "region": "tainan",
+    "name": "原米",
+    "category": "food",
+    "lat": 22.989338,
+    "lng": 120.223523,
+    "stayMinutes": 60,
+    "closedDays": [
+      0
+    ],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833117546",
+    "region": "tainan",
+    "name": "義豐阿川冬瓜茶",
+    "category": "food",
+    "lat": 22.995965,
+    "lng": 120.202137,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833119145",
+    "region": "tainan",
+    "name": "一樂町拉麵",
+    "category": "food",
+    "lat": 22.996249,
+    "lng": 120.198371,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833128650",
+    "region": "tainan",
+    "name": "joker巧克餐廳",
+    "category": "food",
+    "lat": 22.993615,
+    "lng": 120.223009,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833128651",
+    "region": "tainan",
+    "name": "IN'S 飲食坊",
+    "category": "food",
+    "lat": 22.993642,
+    "lng": 120.222819,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833612192",
+    "region": "tainan",
+    "name": "赤峰鐵板燒",
+    "category": "food",
+    "lat": 22.992674,
+    "lng": 120.182609,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833646744",
+    "region": "tainan",
+    "name": "永林 巷道林",
+    "category": "food",
+    "lat": 22.993553,
+    "lng": 120.223164,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833657631",
+    "region": "tainan",
+    "name": "木桶騷鐵板料理",
+    "category": "food",
+    "lat": 22.990594,
+    "lng": 120.220712,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2833657643",
+    "region": "tainan",
+    "name": "維宣素食",
+    "category": "food",
+    "lat": 22.991398,
+    "lng": 120.221358,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2850063009",
+    "region": "tainan",
+    "name": "寶哥黑輪",
+    "category": "food",
+    "lat": 22.989978,
+    "lng": 120.20509,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2850072041",
+    "region": "tainan",
+    "name": "再發號",
+    "category": "food",
+    "lat": 22.994371,
+    "lng": 120.204806,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2898774436",
+    "region": "tainan",
+    "name": "大茗本位製茶堂",
+    "category": "food",
+    "lat": 23.013735,
+    "lng": 120.230356,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2899234303",
+    "region": "tainan",
+    "name": "卓家汕頭魚麵",
+    "category": "food",
+    "lat": 22.994247,
+    "lng": 120.200349,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2926150620",
+    "region": "tainan",
+    "name": "上海好味道小籠湯包",
+    "category": "food",
+    "lat": 22.991508,
+    "lng": 120.226353,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2931039553",
+    "region": "tainan",
+    "name": "冰鄉",
+    "category": "food",
+    "lat": 22.994264,
+    "lng": 120.200299,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2986020098",
+    "region": "tainan",
+    "name": "八曜和茶",
+    "category": "food",
+    "lat": 22.988329,
+    "lng": 120.1901,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3057252822",
+    "region": "tainan",
+    "name": "阿鳳浮水魚羹",
+    "category": "food",
+    "lat": 22.990265,
+    "lng": 120.196286,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3120103088",
+    "region": "tainan",
+    "name": "檨仔林阿全碗粿",
+    "category": "food",
+    "lat": 22.991144,
+    "lng": 120.201501,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3187962016",
+    "region": "tainan",
+    "name": "茶湯會",
+    "category": "food",
+    "lat": 22.979789,
+    "lng": 120.212973,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3190088304",
+    "region": "tainan",
+    "name": "伊都日本料理",
+    "category": "food",
+    "lat": 22.990642,
+    "lng": 120.228798,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3190088580",
+    "region": "tainan",
+    "name": "富士達人日本拉麵",
+    "category": "food",
+    "lat": 22.989145,
+    "lng": 120.230521,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232593478",
+    "region": "tainan",
+    "name": "澄花日式壽喜燒火鍋",
+    "category": "food",
+    "lat": 22.998569,
+    "lng": 120.225819,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232711602",
+    "region": "tainan",
+    "name": "華齊堂真燕窩",
+    "category": "food",
+    "lat": 22.990911,
+    "lng": 120.224684,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232711608",
+    "region": "tainan",
+    "name": "明君越南料理",
+    "category": "food",
+    "lat": 22.99026,
+    "lng": 120.226933,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232711610",
+    "region": "tainan",
+    "name": "青山",
+    "category": "food",
+    "lat": 22.989726,
+    "lng": 120.228531,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232711611",
+    "region": "tainan",
+    "name": "台西鵝肉",
+    "category": "food",
+    "lat": 22.989605,
+    "lng": 120.228848,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232711623",
+    "region": "tainan",
+    "name": "奇香蚌麵",
+    "category": "food",
+    "lat": 22.989657,
+    "lng": 120.228704,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232711627",
+    "region": "tainan",
+    "name": "永棋蝦仁肉圓",
+    "category": "food",
+    "lat": 22.989995,
+    "lng": 120.227761,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232711629",
+    "region": "tainan",
+    "name": "鮮茶道",
+    "category": "food",
+    "lat": 22.98549,
+    "lng": 120.235685,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232711631",
+    "region": "tainan",
+    "name": "小棠簡餐",
+    "category": "food",
+    "lat": 22.990183,
+    "lng": 120.227171,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232727810",
+    "region": "tainan",
+    "name": "上味麵食館",
+    "category": "food",
+    "lat": 22.988627,
+    "lng": 120.234943,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3232729607",
+    "region": "tainan",
+    "name": "後甲黃昏市場",
+    "category": "food",
+    "lat": 22.994914,
+    "lng": 120.231206,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3285365175",
+    "region": "tainan",
+    "name": "周氏蝦捲",
+    "category": "food",
+    "lat": 22.999822,
+    "lng": 120.16319,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3287418896",
+    "region": "tainan",
+    "name": "赤崁樓浮水花枝羹",
+    "category": "food",
+    "lat": 22.997271,
+    "lng": 120.202049,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3287419818",
+    "region": "tainan",
+    "name": "串亦燒",
+    "category": "food",
+    "lat": 22.993701,
+    "lng": 120.195956,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3287525218",
+    "region": "tainan",
+    "name": "無名豆花",
+    "category": "food",
+    "lat": 22.995733,
+    "lng": 120.202012,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 100,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3287525223",
+    "region": "tainan",
+    "name": "呷霸白北浮水魚羹",
+    "category": "food",
+    "lat": 22.996711,
+    "lng": 120.202518,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3287525229",
+    "region": "tainan",
+    "name": "宇樂居食屋",
+    "category": "food",
+    "lat": 22.998467,
+    "lng": 120.202469,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3289223673",
+    "region": "tainan",
+    "name": "日鏟鐵板燒炒飯",
+    "category": "food",
+    "lat": 22.989782,
+    "lng": 120.194976,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3289223675",
+    "region": "tainan",
+    "name": "集品蝦仁飯",
+    "category": "food",
+    "lat": 22.990067,
+    "lng": 120.195026,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3289223678",
+    "region": "tainan",
+    "name": "全生",
+    "category": "food",
+    "lat": 22.989849,
+    "lng": 120.195382,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3289223679",
+    "region": "tainan",
+    "name": "蔡家",
+    "category": "food",
+    "lat": 22.989987,
+    "lng": 120.195456,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market",
+      "easy_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-3289223685",
+    "region": "tainan",
+    "name": "愛夏子",
+    "category": "food",
+    "lat": 22.992595,
+    "lng": 120.196117,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 200,
+    "source": "osm",
     "tags": [
       "night_market",
       "easy_walk"
@@ -1215,6 +8368,734 @@
     ],
     "priceSource": "estimated_by_category",
     "hoursVerified": true
+  },
+  {
+    "id": "osm-node-11027074038",
+    "region": "xiaoliuqiu",
+    "name": "鱷魚岩",
+    "category": "sightseeing",
+    "lat": 22.331353,
+    "lng": 120.371161,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-11027925690",
+    "region": "xiaoliuqiu",
+    "name": "龍目水",
+    "category": "sightseeing",
+    "lat": 22.337952,
+    "lng": 120.37026,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-11028044488",
+    "region": "xiaoliuqiu",
+    "name": "海龜石",
+    "category": "sightseeing",
+    "lat": 22.350536,
+    "lng": 120.365995,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-11222862415",
+    "region": "xiaoliuqiu",
+    "name": "肚仔坪潮間帶管制站",
+    "category": "sightseeing",
+    "lat": 22.349421,
+    "lng": 120.365334,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-11783421176",
+    "region": "xiaoliuqiu",
+    "name": "琉行之道 - (8)摃海湧",
+    "category": "sightseeing",
+    "lat": 22.331804,
+    "lng": 120.356878,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-11783421195",
+    "region": "xiaoliuqiu",
+    "name": "琉行之道 - 喜宴的炒米粉",
+    "category": "sightseeing",
+    "lat": 22.332168,
+    "lng": 120.357731,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-11783421224",
+    "region": "xiaoliuqiu",
+    "name": "琉行之道 - (7) 八福獸",
+    "category": "sightseeing",
+    "lat": 22.332608,
+    "lng": 120.358367,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-11783421244",
+    "region": "xiaoliuqiu",
+    "name": "琉行之道 - 擔水的日子",
+    "category": "sightseeing",
+    "lat": 22.333242,
+    "lng": 120.359081,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-12198922345",
+    "region": "xiaoliuqiu",
+    "name": "旺來在地食堂",
+    "category": "food",
+    "lat": 22.35061,
+    "lng": 120.384861,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-14169253351",
+    "region": "xiaoliuqiu",
+    "name": "小琉球諾亞餐酒館",
+    "category": "food",
+    "lat": 22.348901,
+    "lng": 120.368433,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-2406618897",
+    "region": "xiaoliuqiu",
+    "name": "龍蝦洞",
+    "category": "food",
+    "lat": 22.34498,
+    "lng": 120.388293,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 450,
+    "source": "osm",
+    "tags": [
+      "seafood"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406735953",
+    "region": "xiaoliuqiu",
+    "name": "美人洞",
+    "category": "sightseeing",
+    "lat": 22.35305,
+    "lng": 120.372724,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406736027",
+    "region": "xiaoliuqiu",
+    "name": "望海亭",
+    "category": "sightseeing",
+    "lat": 22.353416,
+    "lng": 120.37307,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406736189",
+    "region": "xiaoliuqiu",
+    "name": "烏鬼洞",
+    "category": "sightseeing",
+    "lat": 22.3297,
+    "lng": 120.355197,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406736284",
+    "region": "xiaoliuqiu",
+    "name": "蛤板灣",
+    "category": "sightseeing",
+    "lat": 22.335848,
+    "lng": 120.361596,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406736306",
+    "region": "xiaoliuqiu",
+    "name": "杉福生態廊道",
+    "category": "sightseeing",
+    "lat": 22.344337,
+    "lng": 120.362377,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406822526",
+    "region": "xiaoliuqiu",
+    "name": "竹林生態濕地公園",
+    "category": "sightseeing",
+    "lat": 22.337665,
+    "lng": 120.370322,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406822529",
+    "region": "xiaoliuqiu",
+    "name": "厚石裙礁",
+    "category": "sightseeing",
+    "lat": 22.325272,
+    "lng": 120.36598,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406822543",
+    "region": "xiaoliuqiu",
+    "name": "老鼠石",
+    "category": "sightseeing",
+    "lat": 22.322564,
+    "lng": 120.361029,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406822547",
+    "region": "xiaoliuqiu",
+    "name": "紅蕃石",
+    "category": "sightseeing",
+    "lat": 22.322885,
+    "lng": 120.361154,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406833102",
+    "region": "xiaoliuqiu",
+    "name": "肚仔坪",
+    "category": "sightseeing",
+    "lat": 22.349733,
+    "lng": 120.365242,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2406833105",
+    "region": "xiaoliuqiu",
+    "name": "山豬溝",
+    "category": "sightseeing",
+    "lat": 22.337766,
+    "lng": 120.361969,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "nature_walk"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-2973001540",
+    "region": "xiaoliuqiu",
+    "name": "花瓶岩",
+    "category": "sightseeing",
+    "lat": 22.355659,
+    "lng": 120.380736,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3762409084",
+    "region": "xiaoliuqiu",
+    "name": "落日亭",
+    "category": "sightseeing",
+    "lat": 22.324366,
+    "lng": 120.353485,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-3938771517",
+    "region": "xiaoliuqiu",
+    "name": "晴石嶼",
+    "category": "food",
+    "lat": 22.35072,
+    "lng": 120.384561,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": true,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-4362231890",
+    "region": "xiaoliuqiu",
+    "name": "洪媽媽早餐店",
+    "category": "food",
+    "lat": 22.33536,
+    "lng": 120.371457,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-5954863464",
+    "region": "xiaoliuqiu",
+    "name": "觀景點",
+    "category": "sightseeing",
+    "lat": 22.327147,
+    "lng": 120.365144,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-6315733076",
+    "region": "xiaoliuqiu",
+    "name": "藍鯨號-觀光船",
+    "category": "sightseeing",
+    "lat": 22.351611,
+    "lng": 120.385086,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-6315733079",
+    "region": "xiaoliuqiu",
+    "name": "探索拉美-玻璃船",
+    "category": "sightseeing",
+    "lat": 22.351586,
+    "lng": 120.385125,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-6908801863",
+    "region": "xiaoliuqiu",
+    "name": "筑安心",
+    "category": "food",
+    "lat": 22.344939,
+    "lng": 120.376155,
+    "stayMinutes": 60,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 200,
+    "source": "osm",
+    "tags": [
+      "night_market"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "osm-node-6910859756",
+    "region": "xiaoliuqiu",
+    "name": "杉福潮間帶",
+    "category": "sightseeing",
+    "lat": 22.341988,
+    "lng": 120.362848,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-7669834585",
+    "region": "xiaoliuqiu",
+    "name": "漂流浮木",
+    "category": "sightseeing",
+    "lat": 22.339086,
+    "lng": 120.381004,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-8069064486",
+    "region": "xiaoliuqiu",
+    "name": "浮潛",
+    "category": "sightseeing",
+    "lat": 22.352566,
+    "lng": 120.371129,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 600,
+    "source": "osm",
+    "tags": [
+      "paid_experience"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-node-8069071185",
+    "region": "xiaoliuqiu",
+    "name": "海邊",
+    "category": "sightseeing",
+    "lat": 22.349413,
+    "lng": 120.365149,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-1299511340",
+    "region": "xiaoliuqiu",
+    "name": "厚石魚澳",
+    "category": "sightseeing",
+    "lat": 22.325699,
+    "lng": 120.366056,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-1550412716",
+    "region": "xiaoliuqiu",
+    "name": "美人沙灘",
+    "category": "sightseeing",
+    "lat": 22.352715,
+    "lng": 120.371162,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-232304093",
+    "region": "xiaoliuqiu",
+    "name": "沙瑪基度假區",
+    "category": "sightseeing",
+    "lat": 22.351511,
+    "lng": 120.369101,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
+  },
+  {
+    "id": "osm-way-372689680",
+    "region": "xiaoliuqiu",
+    "name": "中澳沙灘",
+    "category": "sightseeing",
+    "lat": 22.349984,
+    "lng": 120.387839,
+    "stayMinutes": 90,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": false,
+    "estimatedCostTwd": 0,
+    "source": "osm",
+    "tags": [
+      "free_spot",
+      "ocean_view"
+    ],
+    "priceSource": "estimated_by_category",
+    "hoursVerified": false
   },
   {
     "id": "xlq-beauty-cave",
