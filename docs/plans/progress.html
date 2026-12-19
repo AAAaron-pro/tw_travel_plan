@@ -311,7 +311,7 @@
 <div class="table-scroll"><table><thead><tr><th>角色</th><th>已合併</th><th>進行中</th><th>完成度</th></tr></thead><tbody>
 <tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20、#36</td><td>審查 #37、#32、#29、#35</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td></tr>
 <tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料、#16 必去點與預算方案</td><td>#37 待審、#32 待修（越界改到 <code>src/</code> 致 CI 紅燈）、問題單 #21–#24（#25 已由 #36 修好）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 75%</td></tr>
-<tr><td><strong>介面設計師</strong></td><td>#14 完整介面</td><td>#35 已送審查意見（待修 2 處 44px 熱區）、#17 待確認與 #35 關係</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 60%</td></tr>
+<tr><td><strong>介面設計師</strong></td><td>#14 完整介面</td><td>#35 已送審查意見（待修 2 處 44px 熱區）、#17 保留不同用途暫不處理</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 60%</td></tr>
 <tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker</td><td>#29 靜態資料池（已補真實 411 筆 OSM、待複審核准）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 65%</td></tr>
 </tbody></table></div>
 
@@ -330,14 +330,14 @@
 <li><strong>#16 已合併</strong>：反問出題器、預算配平方案、必去點排程（v4 Task 4）；必去點費用乘上付費人數並算進分帳，日期選項依台灣當天推算。</li>
 <li><strong>介面回報的引擎缺口</strong>：缺單點刪除函式（#21）；<code>toggleRainBackup</code> 切到雨備後切不回原點（#22）；<code>replaceStopWithNearbyBackup</code> 可能換回原景點（#23）。</li>
 <li><strong>#37 待審</strong>（<code>feat/fare-engine-pr16-followups</code>，#16 後續小修）：日期標籤「一週後的週一出發」正確；但 <code>addMustVisitToSplit</code> 在多人非整除尾差下會把餘數乘上人數（反例 <code>2A+0C+1I</code> 差 <code>-1</code> 元），建議修正後再合併。</li>
-<li><strong>試用時看到的問題</strong>：島內移動被標成「國內線航班」且 NT$ 0（#24）；同一景點連續兩天重複（#25，已由架構師於 #36 修好，待確認關閉）；沒有去回程交通段（#26，已送 #32）。</li>
+<li><strong>試用時看到的問題</strong>：島內移動被標成「國內線航班」且 NT$ 0（#24）；同一景點連續兩天重複（#25，已由架構師於 #36 修好並關閉）；沒有去回程交通段（#26，已送 #32）。</li>
 <li><strong>#32 合併前要修</strong>（#26，取代已關閉的 #30）：機票查表已修好（台北→澎湖每人 4,520 元），且疊最新 <code>main</code> 無衝突；但重排 1 次後去程終點錯位、第 2 次重排去程段消失；越界改動 <code>src/</code>（<code>DayTimeline.tsx</code>、<code>App.test.tsx</code>）致 CI 紅燈；測試斷言偏弱；並與 #37 重疊改動 <code>engine/clarifier.ts</code>。</li>
 </ul>
 
 <h3>介面設計師</h3>
 <ul>
 <li><strong>已完成</strong>：三步驟表單、結果頁、時間軸微調、國土測繪地圖、匯出與分享，金額全部由 <code>engine/</code> 計算。</li>
-<li><strong>進行中</strong>：#35 奶油鼠尾草綠改版已送出審查意見（只留言未核准），對比度、無 UI 算錢與三項檢查皆過，待修 2 處小於 44px 的觸控熱區（<code>MapTabView.tsx</code> 與 <code>App.tsx</code>）。舊改版 #17 待確認與 #35 的關係。</li>
+<li><strong>進行中</strong>：#35 奶油鼠尾草綠改版已送出審查意見（只留言未核准），對比度、無 UI 算錢與三項檢查皆過，待修 2 處小於 44px 的觸控熱區（<code>MapTabView.tsx</code> 與 <code>App.tsx</code>）。#17 與 #35 保留不同用途，先不處理 #17。</li>
 <li><strong>未開始</strong>：v4 Task 5 反問選項卡與預算方案卡（#16 已合併，可以開工）。</li>
 </ul>
 
@@ -361,7 +361,7 @@
 <ol>
 <li><strong>#37 小修待補</strong>：<code>addMustVisitToSplit</code> 餘數會乘上人數，需先修正並補回歸測試再合併。</li>
 <li><strong>去回程交通段（#32）</strong>：疊最新 <code>main</code>（含 #36）已無衝突，但越界改到 <code>src/</code> 致 CI 紅燈，且第 2 次重排去程段仍會消失，需退回 <code>src/</code> 與 <code>engine/clarifier.ts</code> 修改並補具體測試。</li>
-<li><strong>介面改版（#35／#17）</strong>：#35 需修 2 處小於 44px 的觸控熱區；#17 與 #35 的取代關係待確認。</li>
+<li><strong>介面改版（#35／#17）</strong>：#35 需修 2 處小於 44px 的觸控熱區；#17 與 #35 保留不同用途，先不處理 #17。</li>
 <li><strong>路線資料線（#29）</strong>：原本 3 項必修已補齊、CI 綠燈，待確認核准合併；合併後可再重跑一次併入 #36 新增的 166 筆開放資料景點。</li>
 <li><strong>Task 5 可以開工</strong>：#16 已合併，介面設計師可以接 <code>buildClarificationQuestions</code>、<code>proposeBudgetTradeoffs</code> 做反問選項卡與方案卡。</li>
 </ol>
@@ -369,8 +369,8 @@
 <h2>五、提醒</h2>
 <ul>
 <li><strong>所有人</strong>：開 PR 時在右側 Reviewers 指定審查人（分工見 <code>AGENTS.md</code> 的「PR 互審分工」），至少 1 人 Approve、CI 綠燈後由架構師合併。</li>
-<li><strong>優惠精算師</strong>：問題單 #21–#24 已指派（#25 已由架構師於 #36 修好，待確認關閉）；景點資料已達 223 筆（澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）。<strong>#32</strong> 請退回 <code>src/</code> 與 <code>engine/clarifier.ts</code> 修改，修好重排對齊、英文標記與具體測試；<strong>#37</strong> 請修好非整除餘數乘倍 bug。之後修改請加新的 commit，不要 <code>--amend</code> 或強制推送。分支一律用 <code>feat/fare-engine-</code> 開頭。</li>
-<li><strong>介面設計師</strong>：<strong>#35</strong> 已送審查意見，請補回 2 處小於 44px 的觸控熱區（<code>src/components/MapTabView.tsx</code> 第 139 行與 <code>src/App.tsx</code> 第 847、855 行）；也請確認 #35 是否取代 #17。硬規定是按鈕與內文對比度至少 4.5:1。#13 與 #16 都已合併，之後可接天氣／海象燈號與做 Task 5。</li>
+<li><strong>優惠精算師</strong>：問題單 #21–#24 已指派（#25 已由架構師於 #36 修好並關閉）；景點資料已達 223 筆（澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）。<strong>#32</strong> 請退回 <code>src/</code> 與 <code>engine/clarifier.ts</code> 修改，修好重排對齊、英文標記與具體測試；<strong>#37</strong> 請修好非整除餘數乘倍 bug。之後修改請加新的 commit，不要 <code>--amend</code> 或強制推送。分支一律用 <code>feat/fare-engine-</code> 開頭。</li>
+<li><strong>介面設計師</strong>：<strong>#35</strong> 已送審查意見，請補回 2 處小於 44px 的觸控熱區（<code>src/components/MapTabView.tsx</code> 第 139 行與 <code>src/App.tsx</code> 第 847、855 行）；#17 與 #35 保留不同用途，先不處理 #17。硬規定是按鈕與內文對比度至少 4.5:1。#13 與 #16 都已合併，之後可接天氣／海象燈號與做 Task 5。</li>
 <li><strong>路線情報員</strong>：<strong>#29</strong> 複審 3 項必修皆已補齊且 CI 綠燈，待確認核准合併；合併後可另開小 PR 重跑同步 #36 新增的 166 筆開放資料景點。PR 說明內有重複一段模板文字，有空可清乾淨。</li>
 <li><strong>Worker 免費額度</strong>：每天約 10 萬次請求，專題用不完；KV 寫入每天約 1,000 次比較容易先碰到，快取不要每次查詢都寫。用完只是快取失效，不會壞（數字以 Cloudflare 官方說明為準）。</li>
 <li><strong>線上版</strong>：主機沒有架設，線上永遠是純表單＋規則引擎模式，這是預期行為。</li>
