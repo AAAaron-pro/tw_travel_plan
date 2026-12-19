@@ -25,16 +25,42 @@ type IdentityShareItem = {
   appliedDiscounts: string[];
 };
 
-function addMustVisitToSplit<T extends IdentityShareItem[]>(split: T, perPersonAdd: number): T {
-  if (perPersonAdd <= 0) return split;
-  return split.map((item) => {
-    if (item.identity === "infantUnder3") return item;
-    return {
-      ...item,
-      activityPerPersonTwd: item.activityPerPersonTwd + perPersonAdd,
-      totalPerPersonTwd: item.totalPerPersonTwd + perPersonAdd,
-    };
-  }) as T;
+function addMustVisitToSplit<T extends IdentityShareItem[]>(
+  split: T,
+  perPersonAdd: number,
+  targetTotalTwd?: number,
+): T {
+  const mapped = perPersonAdd <= 0
+    ? split.map((item) => ({ ...item }))
+    : split.map((item) => {
+        if (item.identity === "infantUnder3") return { ...item };
+        return {
+          ...item,
+          activityPerPersonTwd: item.activityPerPersonTwd + perPersonAdd,
+          totalPerPersonTwd: item.totalPerPersonTwd + perPersonAdd,
+        };
+      });
+
+  if (typeof targetTotalTwd === "number") {
+    const splitSum = mapped.reduce((sum, item) => sum + item.count * item.totalPerPersonTwd, 0);
+    const diff = Math.round(targetTotalTwd - splitSum);
+    if (diff !== 0) {
+      const idx = mapped.findIndex((item) => item.identity === "adult" && item.count > 0);
+      const fallbackIdx = idx >= 0
+        ? idx
+        : mapped.findIndex((item) => item.identity !== "infantUnder3" && item.count > 0);
+      if (fallbackIdx >= 0) {
+        const target = mapped[fallbackIdx];
+        const perUnitDelta = Math.trunc(diff / target.count);
+        const remainder = diff - perUnitDelta * target.count;
+        mapped[fallbackIdx] = {
+          ...target,
+          totalPerPersonTwd: target.totalPerPersonTwd + perUnitDelta + remainder,
+        };
+      }
+    }
+  }
+  return mapped as T;
 }
 export function proposeBudgetTradeoffs(
   input: TripInput,
@@ -87,10 +113,7 @@ export function proposeBudgetTradeoffs(
       holidays,
       advanceDays,
     );
-    const projectedTotalTwd = Math.max(
-      minimumFeasibleTotalTwd,
-      budgetLodgingCalc.discountedTotalTwd + mustVisitCostTwd,
-    );
+    const projectedTotalTwd = budgetLodgingCalc.discountedTotalTwd + mustVisitCostTwd;
     const savedTotalTwd = currentProjectedTotalTwd - projectedTotalTwd;
     if (savedTotalTwd > 0) {
       options.push({
@@ -99,7 +122,7 @@ export function proposeBudgetTradeoffs(
         summary: `保留 ${keptMustVisitIds.length} 個必去點，住宿改平價並搭免費或銅板點，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(budgetLodgingCalc.perIdentitySplit, mustVisitPerPersonTwd),
+        projectedPerIdentity: addMustVisitToSplit(budgetLodgingCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
@@ -117,10 +140,7 @@ export function proposeBudgetTradeoffs(
       holidays,
       advanceDays,
     );
-    const projectedTotalTwd = Math.max(
-      minimumFeasibleTotalTwd,
-      trainCalc.discountedTotalTwd + mustVisitCostTwd,
-    );
+    const projectedTotalTwd = trainCalc.discountedTotalTwd + mustVisitCostTwd;
     const savedTotalTwd = currentProjectedTotalTwd - projectedTotalTwd;
     if (savedTotalTwd > 0) {
       options.push({
@@ -129,7 +149,7 @@ export function proposeBudgetTradeoffs(
         summary: `維持原住宿等級與必去點，改搭較平價運具，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(trainCalc.perIdentitySplit, mustVisitPerPersonTwd),
+        projectedPerIdentity: addMustVisitToSplit(trainCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
@@ -150,10 +170,7 @@ export function proposeBudgetTradeoffs(
       holidays,
       advanceDays,
     );
-    const projectedTotalTwd = Math.max(
-      minimumFeasibleTotalTwd,
-      shiftedCalc.discountedTotalTwd + mustVisitCostTwd,
-    );
+    const projectedTotalTwd = shiftedCalc.discountedTotalTwd + mustVisitCostTwd;
     const savedTotalTwd = currentProjectedTotalTwd - projectedTotalTwd;
     if (savedTotalTwd > 0) {
       options.push({
@@ -162,7 +179,7 @@ export function proposeBudgetTradeoffs(
         summary: `${hint.reason}，保住所有必去點，預估總計 NT$${projectedTotalTwd.toLocaleString()}`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(shiftedCalc.perIdentitySplit, mustVisitPerPersonTwd),
+        projectedPerIdentity: addMustVisitToSplit(shiftedCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
