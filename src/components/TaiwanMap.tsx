@@ -95,12 +95,12 @@ export default function TaiwanMap({
       aria-label="台灣通用電子地圖路線預覽"
       className="no-print overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
           <MapPin
             size={17}
             strokeWidth={1.5}
-            className="text-[var(--accent-primary)]"
+            className="text-[var(--text-secondary)]"
             aria-hidden="true"
           />
           <span className="tabular-nums">
@@ -108,12 +108,12 @@ export default function TaiwanMap({
           </span>
         </div>
         <span className="text-xs text-[var(--text-secondary)]">
-          點地圖編號可跳至對應行程
+          點編號跳至行程
         </span>
       </div>
 
       {isOffline && (
-        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--status-amber-bg)] px-4 py-2.5 text-xs text-[var(--status-amber-text)]">
+        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--status-amber-bg)] px-5 py-2.5 text-xs text-[var(--status-amber-text)]">
           <WifiOff size={15} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
           <span>目前裝置處於離線狀態，地圖圖磚暫不載入，行程文字與票價仍可離線瀏覽。</span>
         </div>
@@ -124,7 +124,7 @@ export default function TaiwanMap({
           當天尚未安排定位景點，切回其他天數或換順路點即可預覽路線。
         </div>
       ) : (
-        <div className="h-[360px] w-full lg:h-[520px]">
+        <div className="h-[calc(100dvh-196px)] min-h-[420px] w-full lg:h-[calc(100dvh-148px)] lg:min-h-[480px] lg:max-h-[680px]">
           <MapContainer
             center={defaultCenter}
             zoom={12}
@@ -138,10 +138,11 @@ export default function TaiwanMap({
               <Polyline
                 positions={positions}
                 pathOptions={{
-                  color: '#d97706',
-                  weight: 3.5,
-                  opacity: 0.88,
-                  dashArray: day.seaRisk && day.seaRisk.level !== 'green' ? '6 6' : undefined,
+                  color: '#1a1918',
+                  weight: 3,
+                  opacity: 0.85,
+                  dashArray:
+                    day.seaRisk && day.seaRisk.level !== 'green' ? '6 6' : undefined,
                 }}
               />
             )}
@@ -166,7 +167,7 @@ export default function TaiwanMap({
                       <strong className="font-semibold">
                         {idx + 1}. {stop.spot.name}
                       </strong>
-                      <div className="mt-0.5 text-[#57534e]">
+                      <div className="mt-0.5 text-[#5c5852]">
                         {stop.startTime}–{stop.endTime}
                       </div>
                     </div>

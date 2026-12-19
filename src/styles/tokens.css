@@ -1,25 +1,31 @@
 :root {
-  --bg-canvas: #f4f4f0;
+  /* Anti-Slop Editorial & Refined 色票：暖白紙感 / 純白內容 / 1px 細線 / 純墨黑主鈕 */
+  --bg-canvas: #faf8f5;
   --bg-surface: #ffffff;
-  --bg-subtle: #fafaf7;
-  --bg-muted: #ebe9e1;
-  --border-subtle: #e2e1db;
-  --border-strong: #cfcdc4;
-  --accent-primary: #d97706;
-  --accent-primary-hover: #b45309;
-  --accent-soft: #fef3c7;
-  --accent-text: #92400e;
-  --text-primary: #1c1917;
-  --text-secondary: #57534e;
-  --text-muted: #78716c;
-  --status-green-bg: #f0fdf4;
-  --status-green-text: #166534;
-  --status-amber-bg: #fffbeb;
-  --status-amber-text: #92400e;
-  --status-red-bg: #fef2f2;
-  --status-red-text: #991b1b;
-  --status-info-bg: #f5f5f4;
-  --status-info-text: #44403c;
-  --radius-card: 12px;
-  --radius-control: 10px;
+  --bg-subtle: #f5f2ec;
+  --bg-muted: #ebe6dc;
+  --border-subtle: #e5e0d8;
+  --border-strong: #c9c2b6;
+
+  --accent-primary: #1a1918;
+  --accent-primary-hover: #33312e;
+  --accent-soft: #f5f2ec;
+  --accent-text: #1a1918;
+
+  --text-primary: #1a1918;
+  --text-secondary: #5c5852;
+  --text-muted: #66625c;
+
+  /* 克制狀態色（搭配文字與圖示，全部符合 4.5:1 以上對比） */
+  --status-green-bg: #eef5f0;
+  --status-green-text: #1d5c34;
+  --status-amber-bg: #fbf4ea;
+  --status-amber-text: #8c4200;
+  --status-red-bg: #fdf1f1;
+  --status-red-text: #a8121e;
+  --status-info-bg: #f5f2ec;
+  --status-info-text: #45423d;
+
+  --radius-card: 10px;
+  --radius-control: 6px;
 }

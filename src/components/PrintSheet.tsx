@@ -18,13 +18,13 @@ export function PrintSheet({ plan }: PrintSheetProps) {
   const totalPeople = countTravelers(plan.input.group);
 
   return (
-    <div aria-hidden="true" className="print-only hidden text-[#1c1917]">
-      <header className="border-b border-[#1c1917] pb-3">
+    <div aria-hidden="true" className="print-only hidden text-[#1a1918]">
+      <header className="border-b border-[#1a1918] pb-3">
         <h1 className="tabular-nums text-xl font-bold">
           {ORIGIN_LABELS[plan.input.origin]} → {REGION_LABELS[plan.input.destination]}{' '}
           {plan.input.days} 天旅遊行程單
         </h1>
-        <p className="tabular-nums mt-1 text-xs text-[#57534e]">
+        <p className="tabular-nums mt-1 text-xs text-[#5c5852]">
           出發日：{plan.input.startDate} · 同行人數：{totalPeople} 人 · 優惠後總計：NT${' '}
           {plan.budget.discountedTotalTwd.toLocaleString('zh-TW')}（已省 NT${' '}
           {plan.budget.savedTotalTwd.toLocaleString('zh-TW')}）
@@ -36,7 +36,7 @@ export function PrintSheet({ plan }: PrintSheetProps) {
         {plan.days.map((day) => (
           <div
             key={day.dayIndex}
-            className="print-break-avoid border-b border-[#e2e1db] pb-3"
+            className="print-break-avoid border-b border-[#e5e0d8] pb-3"
           >
             <h2 className="tabular-nums text-base font-bold">
               第 {day.dayIndex} 天 · {day.date}（週{WEEKDAY_NAMES[day.weekday]}）
@@ -71,7 +71,7 @@ export function PrintSheet({ plan }: PrintSheetProps) {
         <h2 className="text-sm font-bold">各身分每人 AA 分帳明細</h2>
         <table className="tabular-nums mt-2 w-full border-collapse text-xs">
           <thead>
-            <tr className="border-b border-[#1c1917] text-left">
+            <tr className="border-b border-[#1a1918] text-left">
               <th className="py-1">身分與人數</th>
               <th className="py-1">交通</th>
               <th className="py-1">住宿</th>
@@ -81,7 +81,7 @@ export function PrintSheet({ plan }: PrintSheetProps) {
           </thead>
           <tbody>
             {plan.budget.perIdentitySplit.map((s) => (
-              <tr key={s.identity} className="border-b border-[#e2e1db]">
+              <tr key={s.identity} className="border-b border-[#e5e0d8]">
                 <td className="py-1">
                   {IDENTITY_LABELS[s.identity]} × {s.count} 人
                 </td>
