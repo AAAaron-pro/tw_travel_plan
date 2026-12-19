@@ -1,3 +1,9 @@
+function extractAirportCode(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const m = raw.match(/\(([A-Z]{3})\)/);
+  return m ? m[1] : raw.trim();
+}
+
 import {
   countTravelers,
   type BudgetBreakdown,
@@ -241,7 +247,8 @@ function resolveCuratedRoundTripTransportBase(
 
   for (const mode of preferredTransport) {
     if (mode === 'domestic_air') {
-      const airport = originHubs[origin]?.airport;
+      const hubEntry = originHubs[origin] as { airport?: string; airportCode?: string } | undefined;
+      const airport = hubEntry?.airportCode ?? extractAirportCode(hubEntry?.airport);
       const oneWay =
         (airport ? airTable[destination]?.[airport] : undefined) ??
         airTable[origin]?.[destination];
