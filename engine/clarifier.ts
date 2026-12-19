@@ -136,7 +136,7 @@ export function buildClarificationQuestions(
       options: [
         { optionId: 'date-opt-1', label: '近期平日出發', fieldKey: 'startDate', value: findNextDateByPredicate(baseDateStr, (d) => d >= 1 && d <= 5, 1) },
         { optionId: 'date-opt-2', label: '近期週末出發', fieldKey: 'startDate', value: findNextDateByPredicate(baseDateStr, (d) => d === 0 || d === 6, 1) },
-        { optionId: 'date-opt-3', label: '下週一出發', fieldKey: 'startDate', value: findNextDateByPredicate(baseDateStr, (d) => d === 1, 7) },
+        { optionId: 'date-opt-3', label: '一週後的週一出發', fieldKey: 'startDate', value: findNextDateByPredicate(baseDateStr, (d) => d === 1, 7) },
       ],
     });
   }
