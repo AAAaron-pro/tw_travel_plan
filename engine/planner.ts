@@ -227,6 +227,7 @@ export function buildDayPlans(
     input.destination,
   );
   const lockedIds = new Set(lockedMustVisits.map((s) => s.id));
+  const usedIds = new Set(lockedIds);
 
   const dayMeta = Array.from({ length: input.days }, (_, dayIdx) => {
     const curDate = toUtcDate(addDaysIsoSafe(input.startDate, dayIdx));
@@ -284,21 +285,29 @@ export function buildDayPlans(
         scoreSpotForFill(b, preferredTags, preferFreeSideSpots) -
         scoreSpotForFill(a, preferredTags, preferFreeSideSpots);
       if (scoreDiff !== 0) return scoreDiff;
+      // 同分時精選景點（curated）優先於其他來源，避免 id 字典序（如 gov- < tn-）擠掉手工精選
+      const sourceDiff = Number(b.source === 'curated') - Number(a.source === 'curated');
+      if (sourceDiff !== 0) return sourceDiff;
       return a.id.localeCompare(b.id);
     });
 
-    let cursor = dayIdx;
-    let safety = 0;
-    while (dayBuckets[dayIdx].length < targetCount && safety < orderedPool.length * 4) {
-      const candidate = orderedPool[cursor % orderedPool.length];
-      cursor += 1;
-      safety += 1;
-
-      // 非必去點避免同一天重複放入；若候選池不夠才允許循環
-      const alreadyInDay = dayBuckets[dayIdx].some((s) => s.id === candidate.id);
-      if (!alreadyInDay || safety >= orderedPool.length * 2) {
+    // 跨天不重複（#25）：先排整趟還沒用過的點；不夠就少排，不重複湊數
+    const inDay = (s: CuratedSpot) => dayBuckets[dayIdx].some((b) => b.id === s.id);
+    for (const candidate of orderedPool) {
+      if (dayBuckets[dayIdx].length >= targetCount) break;
+      if (!usedIds.has(candidate.id) && !inDay(candidate)) {
         dayBuckets[dayIdx].push(candidate);
+        usedIds.add(candidate.id);
       }
+    }
+    // 整趟景點用完、這天一站都沒有時，才回頭借用，優先避開前一天排過的點
+    if (dayBuckets[dayIdx].length === 0) {
+      const yesterday = new Set((dayBuckets[dayIdx - 1] ?? []).map((s) => s.id));
+      const reuse = [
+        ...orderedPool.filter((s) => !yesterday.has(s.id)),
+        ...orderedPool.filter((s) => yesterday.has(s.id)),
+      ];
+      dayBuckets[dayIdx].push(...reuse.slice(0, Math.min(2, targetCount)));
     }
   }
 

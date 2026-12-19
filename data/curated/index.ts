@@ -5,6 +5,7 @@ import { TAINAN_SPOTS } from './tainan';
 import { HUALIEN_TAITUNG_SPOTS } from './hualien_taitung';
 import { TAIPEI_SPOTS } from './taipei';
 import { OTHER_ISLANDS_SPOTS } from './islands_other';
+import { GOV_OPEN_SPOTS } from './gov_open';
 
 export const CURATED_SPOTS: CuratedSpot[] = [
   ...PENGHU_SPOTS,
@@ -13,6 +14,7 @@ export const CURATED_SPOTS: CuratedSpot[] = [
   ...HUALIEN_TAITUNG_SPOTS,
   ...TAIPEI_SPOTS,
   ...OTHER_ISLANDS_SPOTS,
+  ...GOV_OPEN_SPOTS,
 ];
 
 export const REGION_LABELS: Record<RegionCode, string> = {
