@@ -20,7 +20,20 @@ export const RegionCodeSchema = z.enum([
   'penghu',
   'xiaoliuqiu',
   'taipei',
+  'new_taipei',
+  'keelung',
+  'taoyuan',
+  'hsinchu',
+  'miaoli',
+  'taichung',
+  'changhua',
+  'nantou',
+  'yunlin',
+  'chiayi',
   'tainan',
+  'kaohsiung',
+  'pingtung',
+  'yilan',
   'hualien_taitung',
   'kinmen',
   'matsu',
@@ -151,15 +164,35 @@ const HttpUrlSchema = z
   .refine(isHttpOrHttpsUrl, '網址僅允許 http 或 https 協定');
 
 export const SpotTagSchema = z.enum([
-  'seafood',
+  // 吃
+  'meal',
+  'street_food',
+  'afternoon_tea',
   'night_market',
+  'seafood',
+  // 買
+  'shopping',
+  'souvenir',
+  'old_street',
+  // 看
+  'scenic',
+  'photo_spot',
+  'night_view',
   'ocean_view',
+  // 玩
+  'relax',
   'nature_walk',
+  'beach',
+  'family',
+  'diy_experience',
   'culture_history',
-  'paid_experience',
+  'temple',
+  'hot_spring',
+  // 條件
   'indoor_ac',
   'easy_walk',
   'free_spot',
+  'paid_experience',
 ]);
 export type SpotTag = z.infer<typeof SpotTagSchema>;
 
@@ -189,7 +222,9 @@ export const CuratedSpotSchema = z
     estimatedCostTwd: z.number().int().min(0),
     source: z.enum(['curated', 'tdx_v2', 'gov_open', 'osm', 'google_places', 'web_search', 'user_input']),
     tips: z.string().min(1).optional(),
+    area: z.string().min(1).optional(),
     tags: z.array(SpotTagSchema).optional(),
+    sourceUrl: HttpUrlSchema.optional(),
     // 沒填視為 'curated'
     priceSource: PriceSourceSchema.optional(),
     priceSourceUrl: HttpUrlSchema.optional(),
