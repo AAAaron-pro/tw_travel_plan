@@ -297,22 +297,22 @@
 
     <main class="doc-surface">
       <h1>團隊進度與完成度</h1>
-      <p>更新日期：2026-12-19。完成度是架構師依 v4 計畫書任務估的，不是精確量測；之後每次合併 PR 再更新。</p>
+      <p>更新日期：2026-12-21。完成度是架構師依 v4 計畫書任務估的，不是精確量測；之後每次合併 PR 再更新。</p>
       <p>試用網址：<a href="https://aaaaron-pro.github.io/tw_travel_plan/">aaaaron-pro.github.io/tw_travel_plan</a>（目前是純規則引擎模式，主機尚未架設）。</p>
 
-<h2>一、整體完成度：約 60%</h2>
+<h2>一、整體完成度：約 68%</h2>
 <div class="table-scroll"><table><thead><tr><th>部分</th><th>完成度</th><th>說明</th></tr></thead><tbody>
-<tr><td><strong>基本版</strong>（填表→排行程→算價→地圖→匯出）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td><td>已上線可試用；#25 跨天重複已修、景點擴充至 223 筆（待 #36 合併），剩下列引擎小問題</td></tr>
-<tr><td><strong>v4 漸進式功能</strong>（Task 0–5）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 55%</td><td>Task 0、Task 1 完成；Task 3 已合併（#13）；Task 4 已合併（#16）；Task 2 審查中（#29）；Task 5 未開始</td></tr>
+<tr><td><strong>基本版</strong>（填表→排行程→算價→地圖→匯出）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 92%</td><td>已上線可試用；#36 已合併（#25 跨天重複已修、景點擴充至 223 筆），剩下列引擎小問題</td></tr>
+<tr><td><strong>v4 漸進式功能</strong>（Task 0–5）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 65%</td><td>Task 0、Task 1 完成；Task 2 已合併（#29）；Task 3 已合併（#13）；Task 4 已合併（#16，#37 待修）；Task 5 未開始</td></tr>
 <tr><td><strong>外部服務</strong>（主機、即時資料、Google）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 30%</td><td>即時資料 Worker 已合併並部署（天氣、航班、高鐵、海象都能回資料；海象目前是靜態備援）；前端尚未接上；主機未架設，Google 先不用</td></tr>
 </tbody></table></div>
 
 <h2>二、每個角色的進度</h2>
 <div class="table-scroll"><table><thead><tr><th>角色</th><th>已合併</th><th>進行中</th><th>完成度</th></tr></thead><tbody>
-<tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20</td><td>PR 互審規則、#36 排程修正與 166 筆開放資料景點（已修 3 項抽查問題）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 85%</td></tr>
-<tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料、#16 必去點與預算方案</td><td>#32 去回程與路線票價（複審待修 4 項）、問題單 #21–#24（#25 已由架構師於 #36 修正）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 75%</td></tr>
-<tr><td><strong>介面設計師</strong></td><td>#14 完整介面</td><td>#17 手機優先改版（已審，配色由介面設計師自訂）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 55%</td></tr>
-<tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker</td><td>#29 靜態資料池（待修 3 項）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 55%</td></tr>
+<tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20、#36</td><td>追蹤 #37、#32；#32 整合 PR 待對方修完</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td></tr>
+<tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料、#16 必去點與預算方案</td><td>#37 待修（重現餘數乘倍 bug）、#32 待架構師整合與引擎 4 項待修、問題單 #21–#24（#25 已關閉）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 75%</td></tr>
+<tr><td><strong>介面設計師</strong></td><td>#14 完整介面、#35 奶油鼠尾草綠改版</td><td>#17 保留不同用途暫不處理；可接 Task 5 反問卡與方案卡</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 70%</td></tr>
+<tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker、#29 靜態資料池</td><td>可另開小 PR 重跑同步 #36 新增的 166 筆開放資料景點</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 75%</td></tr>
 </tbody></table></div>
 
 <h3>架構師</h3>
@@ -321,7 +321,7 @@
 <li><strong>已完成</strong>：配色改為「推薦、不強制」，由介面設計師自己決定，規範只保留對比度底線；引擎問題開成問題單 #21–#26。</li>
 <li><strong>已決定（12/18）</strong>：問句潤飾先不做（規則版反問卡就能用）；必去點查詢先不用 Google（不綁卡，查不到的景點由反問卡請旅客選價位）；即時資料 Worker 維持在路線情報員的 Cloudflare 帳號（金鑰也是他申請的），請他在 README 補部署步驟備用。</li>
 <li><strong>#6 收尾</strong>：檔案多已被 #13、#14 取代；只有 <code>data/static/routes.json</code>（各路線票價）要由優惠精算師搬到 <code>data/curated/</code>，跟 #26 一起做；#6 已關閉，分支保留供取用。</li>
-<li><strong>#36 待合併</strong>：修正 #25 排程跨天不重複（同分優先保留手工精選）、補上 <code>parse-open-time.ts</code> 公休與免費票價解析，並從觀光署開放資料補齊 166 筆景點（9 區共 223 筆，每區 17–29 筆；已修 <code>taipei</code> 限定臺北市、去重規則 (a)(b) 與公休日 4 類句型並逐筆覆核）；「台灣其他地區」暫列待辦。</li>
+<li><strong>#36 已合併（<code>8ba1b52</code>）</strong>：修正 #25 排程跨天不重複（同分優先保留手工精選）、補上 <code>parse-open-time.ts</code> 公休與免費票價解析，並從觀光署開放資料補齊 166 筆景點，9 區合計 <strong>223 筆</strong>（澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）；「台灣其他地區」暫列待辦。</li>
 </ul>
 
 <h3>優惠精算師</h3>
@@ -329,28 +329,29 @@
 <li><strong>已完成</strong>：票價、身分折扣、AA 分帳、排程、雨備、匯出（#11）；57 筆精選景點（#15）。</li>
 <li><strong>#16 已合併</strong>：反問出題器、預算配平方案、必去點排程（v4 Task 4）；必去點費用乘上付費人數並算進分帳，日期選項依台灣當天推算。</li>
 <li><strong>介面回報的引擎缺口</strong>：缺單點刪除函式（#21）；<code>toggleRainBackup</code> 切到雨備後切不回原點（#22）；<code>replaceStopWithNearbyBackup</code> 可能換回原景點（#23）。</li>
-<li><strong>試用時看到的問題</strong>：島內移動被標成「國內線航班」且 NT$ 0（#24）；同一景點連續兩天重複（#25，已由架構師於 #36 修正）；沒有去回程交通段（#26，已送 #32）。</li>
-<li><strong>#32 合併前要修</strong>（#26，取代已關閉的 #30）：亂碼已修。複審還有 4 項：機場欄位存的是全名不是代碼，離島機票仍一律 2,400 元；重排後保留的是舊的去回程段（起訖點對不上，再重排一次就消失）；時間軸會顯示英文 <code>roundtrip_leg</code>；測試要改成檢查具體金額與重排後的起訖點。高鐵、台鐵依路線計價是對的。</li>
+<li><strong>#37 複審待修</strong>（<code>feat/fare-engine-pr16-followups</code>，#16 後續小修）：日期標籤「一週後的週一出發」正確；已在 worktree 實測重現 <code>addMustVisitToSplit</code> 在多人非整除尾差下會把餘數乘上人數（<code>2A+0C+1I</code>＋必去點差 <code>-1</code> 元），已送出「要求修改」審查，等優惠精算師修正。</li>
+<li><strong>試用時看到的問題</strong>：島內移動被標成「國內線航班」且 NT$ 0（#24）；同一景點連續兩天重複（#25，已由架構師於 #36 修好並關閉）；沒有去回程交通段（#26，已送 #32）。</li>
+<li><strong>#32 合併前要處理</strong>（#26，取代已關閉的 #30）：已合併含 #36 的 <code>main</code> 並退回 <code>src/</code> 改動；CI 紅燈原因是 <code>src/__tests__/App.test.tsx</code> 寫死舊金額（<code>7,200 / 8,165 / 6,965</code>，機票查表修好後實算為 <code>13,560 / 10,285 / 8,025</code>），需由架構師協助整合。另外 <code>engine/</code> 仍有 4 項待修：<code>discountNotes</code> 改寫中文、修重排後去回程對齊並補 1 次／2 次重排測試、補 <code>groupTotalFareTwd</code> 或說明為何為 0、退掉與 #37 重複的 <code>clarifier.ts</code> 修改。</li>
 </ul>
 
 <h3>介面設計師</h3>
 <ul>
 <li><strong>已完成</strong>：三步驟表單、結果頁、時間軸微調、國土測繪地圖、匯出與分享，金額全部由 <code>engine/</code> 計算。</li>
-<li><strong>進行中</strong>：#17 手機優先改版已審，檢查全過；配色由介面設計師自己決定；架構師推薦暖紙白 <code>#f4f4f0</code>＋深赭 <code>#b45309</code> 當參考，但不強制。只要文字對比度達標（至少 4.5:1）即可合併。</li>
+<li><strong>進行中</strong>：#35 奶油鼠尾草綠改版已核准並合併（<code>60b3f2c</code>），2 處 44px 觸控熱區已補齊。#17 與 #35 保留不同用途，先不處理 #17。</li>
 <li><strong>未開始</strong>：v4 Task 5 反問選項卡與預算方案卡（#16 已合併，可以開工）。</li>
 </ul>
 
 <h3>路線情報員</h3>
 <ul>
 <li><strong>已合併</strong>：#13 即時資料 Worker（個人 Cloudflare 帳號）。機場、車站代碼改白名單，不在名單內回 400；海象端點查不到即時資料時回靜態船班備援；README 已補部署步驟。前端尚未接上。</li>
-<li><strong>#29 合併前要修</strong>：標成 OSM 的 13 筆是程式內寫死的種子資料，Overpass 其實沒有呼叫，要真的去抓或拿掉並改授權說明；11 筆「官方票價」要逐筆核對並附票價頁網址；補 PR 說明。</li>
+<li><strong>#29 已核准並合併（<code>443e905</code>）</strong>：已實抓 411 筆真實 OSM 景點（共 489 筆，含 5 處森林遊樂區官方網址）、補齊 PR 說明並清掉舊 CORS 網域，CI 綠燈且疊最新 <code>main</code> 無衝突（合併後可再重跑同步 #36 的 166 筆開放資料景點）。</li>
 </ul>
 
 <h2>三、v4 任務狀態</h2>
 <div class="table-scroll"><table><thead><tr><th>任務</th><th>負責</th><th>狀態</th></tr></thead><tbody>
 <tr><td>Task 0 拆分 #6</td><td>優惠精算師</td><td>已結案：景點資料已合併（#15），#6 已關閉；<code>routes.json</code> 已在 #32 搬到 <code>data/curated/</code></td></tr>
 <tr><td>Task 1 合約擴充</td><td>架構師</td><td>已完成（#12）</td></tr>
-<tr><td>Task 2 靜態資料池</td><td>路線情報員</td><td>#29 審查中（待修 3 項）</td></tr>
+<tr><td>Task 2 靜態資料池</td><td>路線情報員</td><td>#29 已合併（489 筆，含 411 筆真實 OSM）</td></tr>
 <tr><td>Task 3 Worker 查點服務</td><td>路線情報員</td><td>已合併（#13），Worker 已部署</td></tr>
 <tr><td>Task 4 必去點、出題器、預算配平</td><td>優惠精算師</td><td>已合併（#16）</td></tr>
 <tr><td>Task 5 反問選項卡與方案卡</td><td>介面設計師</td><td>未開始，#16 已合併可開工</td></tr>
@@ -358,25 +359,28 @@
 
 <h2>四、目前卡關的地方</h2>
 <ol>
-<li><strong>Task 5 可以開工</strong>：#16 已合併，介面設計師可以接 <code>buildClarificationQuestions</code>、<code>proposeBudgetTradeoffs</code> 做反問選項卡與方案卡。#32 要先合併最新 <code>main</code>，處理 <code>engine/planner.ts</code> 的衝突。</li>
-<li><strong>路線資料線</strong>：#13 已合併；Task 2（#29）要先修正資料來源標示才能合併。</li>
-<li><strong>去回程交通段</strong>：#32 複審後還有 4 項待修（機票查表、重排後起訖點、英文標記、測試）；另 #36 亦改到 <code>engine/planner.ts</code>，兩者合併時需處理衝突。</li>
-<li><strong>#17 配色</strong>：由介面設計師自己決定配色，確認按鈕與內文對比度達標後即可合併。</li>
-<li><strong>#25 排程修正與景點擴充（#36 待合併）</strong>：#25 跨天重複已由架構師修正，景點資料已補 166 筆（合計 223 筆：澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）；「台灣其他地區」暫無景點列為待辦。</li>
+<li><strong>#37 小修待補</strong>：已實測重現 <code>addMustVisitToSplit</code> 餘數乘倍 bug（<code>2A+0C+1I</code> 差 <code>-1</code> 元），待通知修正並補回歸測試後再合併。</li>
+<li><strong>去回程交通段（#32）</strong>：已退回 <code>src/</code> 改動，CI 紅燈原因是 <code>src/__tests__/App.test.tsx</code> 寫死舊金額（<code>7,200 / 8,165 / 6,965</code>，實算 <code>13,560 / 10,285 / 8,025</code>），需架構師整合更新；另待優惠精算師修完 <code>engine/</code> 4 項（中文標記、重排對齊與二次測試、<code>groupTotalFareTwd</code> 說明、退掉 <code>clarifier.ts</code> 重複）。</li>
+<li><strong>介面改版（#35／#17）</strong>：#35 已合併；#17 與 #35 保留不同用途，先不處理 #17。</li>
+<li><strong>路線資料線（#29）</strong>：已合併；之後可再重跑一次併入 #36 新增的 166 筆開放資料景點。</li>
+<li><strong>Task 5 可以開工</strong>：#16 已合併，介面設計師可以接 <code>buildClarificationQuestions</code>、<code>proposeBudgetTradeoffs</code> 做反問選項卡與方案卡。</li>
 </ol>
 
 <h2>五、提醒</h2>
 <ul>
 <li><strong>所有人</strong>：開 PR 時在右側 Reviewers 指定審查人（分工見 <code>AGENTS.md</code> 的「PR 互審分工」），至少 1 人 Approve、CI 綠燈後由架構師合併。</li>
-<li><strong>優惠精算師</strong>：問題單 #21–#24 已指派（#25 已由架構師於 #36 修正）；景點資料已由架構師於 #36 補至 223 筆（澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）；建議 <strong>#36 先合併進 <code>main</code>，#32 再合併最新 <code>main</code></strong>（一次接進 #16 與 #36，保留 #16＋#36 的排程邏輯並接上首尾日交通段），並照複審意見修 4 項，修重排問題時只改 <code>engine/</code>，不要動 <code>src/</code>。之後修改請加新的 commit，不要 <code>--amend</code> 或強制推送，審查的人才看得到改了哪裡。分支一律用 <code>feat/fare-engine-</code> 開頭。本機 typecheck 缺套件時，在專案根目錄跑一次 <code>npm ci</code> 就好。</li>
-<li><strong>介面設計師</strong>：#17 的配色請自己想、自己決定；可以參考推薦的暖紙白 <code>#f4f4f0</code>＋深赭 <code>#b45309</code>（hover <code>#92400e</code>），也可以用自己的方案。唯一硬規定是按鈕與內文文字對底色至少 4.5:1（例如亮赭 <code>#d97706</code> 配白字只有 3.19:1，不能當按鈕底色），並在 PR 說明寫出選色理由。#13 已合併，之後可以接上 Worker 的天氣與海象燈號（<code>/api/weather</code>、<code>/api/marine</code>）。#16 已合併，可以開始做 Task 5 反問選項卡與預算方案卡（引擎函式：<code>buildClarificationQuestions</code>、<code>proposeBudgetTradeoffs</code>）。</li>
-<li><strong>路線情報員</strong>：#29 的 3 項必修（OSM 資料來源、官方票價核對、PR 說明）；開 PR 時「變更說明」一定要寫。#13 可以順手改：程式內預設網域清單還留著舊的 <code>taiwan-trip-planner.github.io</code>；海象即時資料比對不到船班，目前一律回靜態備援。</li>
+<li><strong>優惠精算師</strong>：問題單 #21–#24 已指派（#25 已由架構師於 #36 修好並關閉）；景點資料已達 223 筆（澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）。<strong>#32</strong> 已退回 <code>src/</code>，紅燈原因是 <code>App.test.tsx</code> 寫死舊金額（將由架構師整合更新）；請先在 <code>engine/</code> 修完中文標記、二次重排對齊與測試、<code>groupTotalFareTwd</code> 說明、並退掉與 #37 重複的 <code>clarifier.ts</code>。<strong>#37</strong> 請修好非整除餘數乘倍 bug。之後修改請加新的 commit，不要 <code>--amend</code> 或強制推送。分支一律用 <code>feat/fare-engine-</code> 開頭。</li>
+<li><strong>介面設計師</strong>：<strong>#35</strong> 已核准並合併，謝謝補齊 44px 觸控熱區；#17 與 #35 保留不同用途，先不處理 #17。硬規定是按鈕與內文對比度至少 4.5:1。#13 與 #16 都已合併，之後可接天氣／海象燈號與做 Task 5。</li>
+<li><strong>路線情報員</strong>：<strong>#29</strong> 已核准並合併；可另開小 PR 重跑同步 #36 新增的 166 筆開放資料景點。PR 說明內有重複一段模板文字，有空可清乾淨。</li>
 <li><strong>Worker 免費額度</strong>：每天約 10 萬次請求，專題用不完；KV 寫入每天約 1,000 次比較容易先碰到，快取不要每次查詢都寫。用完只是快取失效，不會壞（數字以 Cloudflare 官方說明為準）。</li>
 <li><strong>線上版</strong>：主機沒有架設，線上永遠是純表單＋規則引擎模式，這是預期行為。</li>
 </ul>
 
 <h2>六、更新紀錄</h2>
 <ul>
+<li><strong>2026-12-21（第 2 次）</strong>：#35（介面改版，<code>60b3f2c</code>）、#29（靜態資料池 489 筆，<code>443e905</code>）核准並合併；#37 已送「要求修改」（餘數乘倍 bug）；#32 已留言請優惠精算師先修 <code>engine/</code> 4 項，再由架構師開整合 PR。v4 60% → 65%、介面設計師 60% → 70%、路線情報員 65% → 75%、整體 65% → 68%。</li>
+<li><strong>2026-12-21（第 1 次）</strong>：更新 #35（已推 44px 修正 <code>123589c</code>，疊最新 <code>main</code> 複審通過待確認核准）、#32（已退回 <code>src/</code>，紅燈原因改為 <code>App.test.tsx</code> 寫死舊金額待架構師整合，並列出 <code>engine/</code> 4 項待修與方案草稿）、#37（重現餘數乘倍 bug，草稿待確認送出）、#29（確認 3 項必修齊全，核准草稿待確認送出）。建議合併順序：#38 → #37（修好後）→ #35 → #29 → #32 整合 PR。</li>
+<li><strong>2026-12-19（第 6 次）</strong>：#36 已合併進 <code>main</code>（#25 跨天重複已修好、景點擴充至 223 筆）；已完成 #37（抓到餘數乘倍 bug）、#32（越界改到 <code>src/</code> 致 CI 紅燈、二次重排仍消失）、#29（3 項必修已補齊）獨立 worktree 複審草稿（尚未貼出）；#35 已送審查意見待修 2 處 44px 熱區。基本版 90% → 92%、v4 55% → 60%、架構師 85% → 90%、介面設計師 55% → 60%、路線情報員 55% → 65%、整體 60% → 65%。</li>
 <li><strong>2026-12-19（第 5 次）</strong>：架構師修復 #36 抽查 3 項問題（<code>taipei</code> 限定臺北市、去重規則補強 (a)(b)、公休日 4 類句型修正並逐筆覆核 21 筆非空 <code>closedDays</code>），重產為新增 166 筆、合計 223 筆（澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）；規劃 #36 先合併、#32 再合併最新 <code>main</code> 處理 <code>engine/planner.ts</code> 衝突。另已完成介面設計師新開 #35 的審查草稿（待確認後貼出）。</li>
 <li><strong>2026-12-19（第 4 次）</strong>：架構師送出 #36，修正 #25 排程跨天不重複、新增公休與免費票價解析函式，並從觀光署開放資料補齊 172 筆景點（合計 229 筆：澎湖 29、小琉球 26、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 23、蘭嶼 19）；基本版 85% → 90%、架構師 80% → 85%、整體 55% → 60%（#36 待合併）。</li>
 <li><strong>2026-12-19（第 3 次）</strong>：#16 複審通過並合併（v4 Task 4 完成）；優惠精算師 65% → 75%、v4 45% → 55%、整體 50% → 55%；#32 複審還有 4 項待修（機票查不到、重排後去回程段對不上、英文標記、測試）。</li>
