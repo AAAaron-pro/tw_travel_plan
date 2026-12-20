@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Bookmark,
@@ -37,8 +37,10 @@ import {
   REGION_LABELS,
 } from './constants/labels';
 import {
+  clampDateToTodayOrLater,
   engineMutations,
   getLocalTodayDateString,
+  normalizeTemplateDates,
   sanitizeGroupCounts,
 } from './lib/engineAdapter';
 import { defaultGatewayClient } from './lib/gatewayClient';
@@ -69,7 +71,7 @@ function createEmptyCustomDraft(): TripDraftInput {
     lodgingTier: undefined,
     roomCount: undefined,
     group: {
-      adult: 2,
+      adult: 0,
       collegeStudent: 0,
       senior65Plus: 0,
       child3To12: 0,
@@ -162,6 +164,72 @@ export function App({
     loadSavedPlans()
   );
   const [isSavedModalOpen, setIsSavedModalOpen] = useState<boolean>(false);
+  const [planTransitionId, setPlanTransitionId] = useState<number>(0);
+
+  const appRootRef = useRef<HTMLDivElement | null>(null);
+  const activePageKey = viewMode === 'survey' ? 'survey' : `dashboard:${dashboardTab}`;
+  const prevNavigationRef = useRef<{ pageKey: string; transitionId: number }>({
+    pageKey: activePageKey,
+    transitionId: 0,
+  });
+  const skipNextScrollTopRef = useRef<boolean>(false);
+
+  // 生成／載入行程或切換分頁後，待新畫面完成渲染立即捲回最頂端（首次載入不觸發）
+  useEffect(() => {
+    const prev = prevNavigationRef.current;
+    if (prev.pageKey === activePageKey && prev.transitionId === planTransitionId) {
+      return;
+    }
+    prevNavigationRef.current = {
+      pageKey: activePageKey,
+      transitionId: planTransitionId,
+    };
+
+    if (skipNextScrollTopRef.current) {
+      skipNextScrollTopRef.current = false;
+      return;
+    }
+
+    const resetScrollToTop = () => {
+      if (typeof window !== 'undefined') {
+        window.scrollTo?.({ top: 0, behavior: 'auto' });
+      }
+      if (typeof document !== 'undefined') {
+        if (document.documentElement) {
+          document.documentElement.scrollTop = 0;
+        }
+        if (document.body) {
+          document.body.scrollTop = 0;
+        }
+      }
+      let container: HTMLElement | null = appRootRef.current;
+      while (container) {
+        if (container.scrollTop > 0) {
+          container.scrollTo?.({ top: 0, behavior: 'auto' });
+          container.scrollTop = 0;
+        }
+        container = container.parentElement;
+      }
+    };
+
+    resetScrollToTop();
+    let rafId: number | undefined;
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.requestAnimationFrame === 'function'
+    ) {
+      rafId = window.requestAnimationFrame(resetScrollToTop);
+    }
+    return () => {
+      if (
+        rafId !== undefined &&
+        typeof window !== 'undefined' &&
+        typeof window.cancelAnimationFrame === 'function'
+      ) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [activePageKey, planTransitionId]);
 
   // 若網址帶有 ?share= 或 ?snapshot=，自動載入旅伴分享的唯讀行程並切換至結果頁
   useEffect(() => {
@@ -233,26 +301,38 @@ export function App({
             : quickBase.preferredTransport,
         pace: prev.pace ?? quickBase.pace,
       };
+      const prevTotal = countTravelers(prev.group);
+      const zeroGroup = createEmptyCustomDraft().group;
       const mergedGroup = parsed.group
-        ? sanitizeGroupCounts({
-            adult: parsed.group.adult ?? base.group.adult,
-            collegeStudent: parsed.group.collegeStudent ?? base.group.collegeStudent,
-            senior65Plus: parsed.group.senior65Plus ?? base.group.senior65Plus,
-            child3To12: parsed.group.child3To12 ?? base.group.child3To12,
-            infantUnder3: parsed.group.infantUnder3 ?? base.group.infantUnder3,
-            disabled: parsed.group.disabled ?? base.group.disabled,
-            disabledCompanion:
-              parsed.group.disabledCompanion ?? base.group.disabledCompanion,
-            offshoreResidentCount:
-              parsed.group.offshoreResidentCount ?? base.group.offshoreResidentCount,
-          })
-        : base.group;
+        ? (() => {
+            const seed = prevTotal > 0 ? prev.group : zeroGroup;
+            const nextGroup = sanitizeGroupCounts({
+              adult: parsed.group.adult ?? seed.adult,
+              collegeStudent: parsed.group.collegeStudent ?? seed.collegeStudent,
+              senior65Plus: parsed.group.senior65Plus ?? seed.senior65Plus,
+              child3To12: parsed.group.child3To12 ?? seed.child3To12,
+              infantUnder3: parsed.group.infantUnder3 ?? seed.infantUnder3,
+              disabled: parsed.group.disabled ?? seed.disabled,
+              disabledCompanion:
+                parsed.group.disabledCompanion ?? seed.disabledCompanion,
+              offshoreResidentCount:
+                parsed.group.offshoreResidentCount ?? seed.offshoreResidentCount,
+            });
+            return countTravelers(nextGroup) === 0 && !nextMissing.includes('group')
+              ? quickBase.group
+              : nextGroup;
+          })()
+        : prevTotal > 0
+          ? prev.group
+          : nextMissing.includes('group')
+            ? zeroGroup
+            : quickBase.group;
 
       return {
         ...base,
         origin: parsed.origin ?? base.origin,
         destination: parsed.destination ?? base.destination,
-        startDate: parsed.startDate ?? base.startDate,
+        startDate: clampDateToTodayOrLater(parsed.startDate ?? base.startDate),
         days: parsed.days ?? base.days,
         budgetPerPersonTwd: parsed.budgetPerPersonTwd ?? base.budgetPerPersonTwd,
         lodgingTier: parsed.lodgingTier ?? base.lodgingTier,
@@ -317,10 +397,17 @@ export function App({
       ...draftInput,
       origin: draftInput.origin ?? fallback.origin!,
       destination: draftInput.destination ?? fallback.destination!,
+      startDate: clampDateToTodayOrLater(
+        draftInput.startDate || fallback.startDate
+      ),
       budgetPerPersonTwd:
         draftInput.budgetPerPersonTwd ?? fallback.budgetPerPersonTwd!,
       lodgingTier: draftInput.lodgingTier ?? fallback.lodgingTier!,
       roomCount: draftInput.roomCount ?? fallback.roomCount,
+      group:
+        countTravelers(draftInput.group) > 0
+          ? draftInput.group
+          : fallback.group,
       preferredTransport:
         draftInput.preferredTransport.length > 0
           ? draftInput.preferredTransport
@@ -356,10 +443,11 @@ export function App({
     setQuickStatusBanner(null);
     setDashboardTab('itinerary');
     setViewMode('dashboard');
+    setPlanTransitionId((prev) => prev + 1);
   };
 
   const handleLoadTemplate = (template: TripPlanResult) => {
-    const cloned = structuredClone(template);
+    const cloned = normalizeTemplateDates(template);
     setPlan(cloned);
     setDraftInput(structuredClone(cloned.input));
     setSelectedDayIndex(1);
@@ -368,6 +456,7 @@ export function App({
     setFeedbackMessage(null);
     setDashboardTab('itinerary');
     setViewMode('dashboard');
+    setPlanTransitionId((prev) => prev + 1);
   };
 
   const handleReplaceStop = (dayIndex: number, stopId: string) => {
@@ -487,10 +576,12 @@ export function App({
     setFeedbackMessage('已載入離線收藏行程！');
     setDashboardTab('itinerary');
     setViewMode('dashboard');
+    setPlanTransitionId((prev) => prev + 1);
   };
 
   const handleViewStopInItinerary = (stopId: string) => {
     setHighlightedStopId(stopId);
+    skipNextScrollTopRef.current = true;
     setDashboardTab('itinerary');
     if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
       window.requestAnimationFrame(() => {
@@ -501,19 +592,21 @@ export function App({
     }
   };
 
+  const draftTotalPeople = countTravelers(draftInput.group);
   const draftSummaryLabel = `${
     draftInput.origin ? ORIGIN_LABELS[draftInput.origin] : '尚未選擇出發地'
   } → ${
     draftInput.destination ? REGION_LABELS[draftInput.destination] : '尚未選擇目的地'
-  } · ${draftInput.startDate} · ${draftInput.days} 天 · 共 ${countTravelers(
-    draftInput.group
-  )} 人`;
+  } · ${draftInput.startDate} · ${draftInput.days} 天 · ${
+    draftTotalPeople === 0 ? '尚未選擇人數' : `共 ${draftTotalPeople} 人`
+  }`;
 
   const isMobileMapTab =
     Boolean(plan) && viewMode === 'dashboard' && dashboardTab === 'map';
 
   return (
     <div
+      ref={appRootRef}
       className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       style={{
         paddingBottom: plan
@@ -599,7 +692,7 @@ export function App({
               aria-expanded={isSavedModalOpen}
               aria-haspopup="dialog"
               onClick={handleOpenSavedModal}
-              className="tactile-btn tabular-nums inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[#4E6B54] shadow-2xs hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE] sm:px-4 sm:text-sm"
+              className="tactile-btn tabular-nums inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[#4E6B54] hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE] sm:px-4 sm:text-sm"
             >
               <Bookmark size={15} strokeWidth={1.5} aria-hidden="true" />
               <span>收藏</span>
@@ -615,7 +708,7 @@ export function App({
 
       <main className="no-print">
         {viewMode === 'survey' || !plan || !activeDay ? (
-          <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pt-5 sm:px-6 sm:pt-8">
+          <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-5 sm:gap-7 sm:px-6 sm:pt-8">
             {/* 第 2–4 層填寫時收合上方大搜尋欄，改於右上角提供「改用一句話快速填」切換 */}
             {surveyStep > 1 && (
               <div className="flex items-center justify-end">
@@ -632,14 +725,12 @@ export function App({
               </div>
             )}
 
-            {/* Uber 首頁風格上半部：海報感置中標題＋單行橢圓搜尋膠囊＋置中輕量範本小膠囊 */}
+            {/* 極簡俐落上半部：單行置中標題＋單行橢圓搜尋列＋淡暖底範例捷徑 */}
             {(surveyStep === 1 || isQuickBarExpanded) && (
-              <div className="flex flex-col gap-4 sm:gap-5">
+              <div className="flex flex-col gap-3.5 sm:gap-4">
                 {surveyStep === 1 && (
-                  <h2 className="pt-2 pb-1 text-center text-[25px] font-bold leading-[1.35] tracking-[0.02em] text-[var(--text-primary)] sm:pt-3 sm:pb-2 sm:text-[28px] md:text-[30px] lg:text-[32px]">
-                    把混搭票價與海象雨備，
-                    <br className="md:hidden" />
-                    溫柔排進每日步調裡
+                  <h2 className="pt-4 pb-1 text-center text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--text-primary)] sm:pt-6 sm:text-[34px] md:text-[38px]">
+                    下一站，去哪玩？
                   </h2>
                 )}
 
@@ -679,7 +770,7 @@ export function App({
                               isPenghu ? mockPenghuTripPlan : mockTainanTripPlan
                             )
                           }
-                          className="tactile-btn inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE] hover:text-[var(--accent-primary-deep)]"
+                          className="tactile-btn inline-flex items-center rounded-full border border-transparent bg-[#F0ECE2] px-3.5 py-1.5 text-xs font-medium text-[#3B423B] hover:bg-[#E4ECE6] hover:text-[#3E5944]"
                         >
                           {label}
                         </button>

@@ -38,6 +38,131 @@ export function getLocalTodayDateString(now = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+const LOCAL_WEEKDAY_LABELS = ['日', '一', '二', '三', '四', '五', '六'] as const;
+
+/**
+ * 依瀏覽器本地時區計算出發至回程日期摘要（不使用 toISOString 避免跨日誤差）
+ */
+export function formatTripDateRangeSummary(
+  startDate: string,
+  days: number
+): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startDate);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const start = new Date(year, month - 1, day);
+  if (
+    start.getFullYear() !== year ||
+    start.getMonth() !== month - 1 ||
+    start.getDate() !== day
+  ) {
+    return null;
+  }
+
+  const fmt = (dt: Date) => {
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const wd = LOCAL_WEEKDAY_LABELS[dt.getDay()];
+    return `${mm}/${dd} (週${wd})`;
+  };
+
+  const safeDays = Math.max(1, Math.trunc(days));
+  if (safeDays === 1) {
+    return `${fmt(start)} 當日來回`;
+  }
+
+  const end = new Date(year, month - 1, day + (safeDays - 1));
+  return `${fmt(start)} ～ ${fmt(end)} 回程 · ${safeDays} 天 ${safeDays - 1} 夜`;
+}
+
+/**
+ * 檢查字串是否為有效的本地 YYYY-MM-DD 日期（不使用 toISOString 避免跨日誤差）
+ */
+function isValidLocalDateString(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const dt = new Date(year, month - 1, day);
+  return (
+    dt.getFullYear() === year &&
+    dt.getMonth() === month - 1 &&
+    dt.getDate() === day
+  );
+}
+
+/**
+ * 判斷出發日期是否早於本地今天
+ */
+export function isPastLocalDate(
+  dateStr: string,
+  today = getLocalTodayDateString()
+): boolean {
+  if (!isValidLocalDateString(dateStr)) return false;
+  return dateStr < today;
+}
+
+/**
+ * 將無效或早於今天的日期校正為今天（YYYY-MM-DD，本地時區）
+ */
+export function clampDateToTodayOrLater(
+  dateStr: string | null | undefined,
+  today = getLocalTodayDateString()
+): string {
+  if (!dateStr || !isValidLocalDateString(dateStr) || dateStr < today) {
+    return today;
+  }
+  return dateStr;
+}
+
+/**
+ * 載入範例行程時，若範例原本的出發日已早於今天，依本地時區平移至今天起算
+ */
+export function normalizeTemplateDates(
+  template: TripPlanResult,
+  today = getLocalTodayDateString()
+): TripPlanResult {
+  const cloned = structuredClone(template);
+  if (
+    isValidLocalDateString(cloned.input.startDate) &&
+    cloned.input.startDate >= today
+  ) {
+    return cloned;
+  }
+
+  const [ty, tm, td] = today.split('-').map(Number);
+  cloned.input.startDate = today;
+  cloned.days = cloned.days.map((day) => {
+    const dt = new Date(ty, tm - 1, td + (day.dayIndex - 1));
+    const wd = dt.getDay();
+    return {
+      ...day,
+      date: getLocalTodayDateString(dt),
+      weekday: wd,
+      isHolidayOrWeekend: wd === 0 || wd === 6,
+    };
+  });
+
+  if (
+    cloned.budget.weekdayShiftSavingHint &&
+    cloned.budget.weekdayShiftSavingHint.suggestedStartDate < today
+  ) {
+    const next = new Date(ty, tm - 1, td + 1);
+    while (next.getDay() === 0 || next.getDay() === 5 || next.getDay() === 6) {
+      next.setDate(next.getDate() + 1);
+    }
+    cloned.budget.weekdayShiftSavingHint = {
+      ...cloned.budget.weekdayShiftSavingHint,
+      suggestedStartDate: getLocalTodayDateString(next),
+    };
+  }
+
+  return cloned;
+}
+
 /**
  * 產生從今天往後推算的預設出發日（YYYY-MM-DD），避免打開表單就跳過期提醒
  */

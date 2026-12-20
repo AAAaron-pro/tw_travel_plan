@@ -30,6 +30,26 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  /* 將原生月曆點擊區鋪滿整個日期框（透明不佔位），搭配右側 Lucide 月曆圖示避免雙圖示與系統反白消失 */
+  .tactile-date-input {
+    position: relative;
+    color-scheme: light;
+    cursor: pointer;
+  }
+
+  .tactile-date-input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: transparent;
+    opacity: 0;
+    cursor: pointer;
+  }
 }
 
 @layer components {
@@ -120,9 +140,26 @@
   }
 
   .morandi-card-interactive:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
     border-color: var(--accent-primary);
     box-shadow: var(--shadow-cream-hover);
+  }
+
+  /* 卡片內部平面選項磚（零陰影、同心小圓角，避免巢狀卡片與重複陰影） */
+  .tactile-option {
+    background-color: #faf9f6;
+    border: 1px solid #e6e0d5;
+    border-radius: 12px;
+    box-shadow: none;
+    transition:
+      border-color 150ms ease-out,
+      background-color 150ms ease-out,
+      transform 100ms ease-out;
+  }
+
+  .tactile-option:hover {
+    border-color: #9cb0a0;
+    background-color: #ffffff;
   }
 
   /* 柔和膠囊分頁切換（絕不換行） */
@@ -298,6 +335,7 @@
   .tactile-btn,
   .tactile-field,
   .morandi-card-interactive,
+  .tactile-option,
   .editorial-tab,
   .editorial-stepper-btn,
   .tw-map-pin {

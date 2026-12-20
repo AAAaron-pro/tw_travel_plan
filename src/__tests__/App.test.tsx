@@ -18,6 +18,7 @@ import { App } from '../App';
 import {
   computeAdvanceDays,
   engineMutations,
+  formatTripDateRangeSummary,
   getLocalTodayDateString,
 } from '../lib/engineAdapter';
 import { buildTripIcsContent } from '../lib/takeaway';
@@ -82,8 +83,17 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(getLocalTodayDateString(new Date(2026, 0, 5, 0, 15, 0))).toBe(
       '2026-01-05'
     );
+    expect(formatTripDateRangeSummary('2026-12-19', 1)).toBe(
+      '12/19 (週六) 當日來回'
+    );
+    expect(formatTripDateRangeSummary('2026-12-30', 4)).toBe(
+      '12/30 (週三) ～ 01/02 (週六) 回程 · 4 天 3 夜'
+    );
     const startDateInput = screen.getByLabelText('出發日期') as HTMLInputElement;
     expect(startDateInput.value).toBe(getLocalTodayDateString());
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toContain(
+      '當日來回'
+    );
 
     // Step 1：「從哪裡出發」預設未選（請選擇出發地）、「玩幾天」預設為 1 天且減少按鈕停用
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
@@ -107,14 +117,23 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(originSelect.value).toBe('kaohsiung');
     fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
 
-    // Step 2：加減同團身分人數與優惠票卡（第 2 步不顯示開始排行程鈕）
+    // Step 2：所有身分預設為 0、總計顯示「尚未選擇人數」且未滿 1 人禁止進入下一步
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /2 人數/ }).getAttribute('aria-selected')
     ).toBe('true');
+    expect(screen.getByText('第 2 步 · 同團身分、票卡')).toBeTruthy();
     const adultCount = screen.getByLabelText('一般成人人數');
-    expect(adultCount.textContent).toBe('2');
+    expect(adultCount.textContent).toBe('0');
+    expect(screen.getByText('尚未選擇人數')).toBeTruthy();
+    expect(screen.getByText('請至少選擇 1 位同行人數')).toBeTruthy();
+    const step2NextBtn = screen.getByRole('button', { name: /下一步/ }) as HTMLButtonElement;
+    expect(step2NextBtn.disabled).toBe(true);
 
+    fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
+    expect(adultCount.textContent).toBe('1');
+    expect(step2NextBtn.disabled).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
     fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
     expect(adultCount.textContent).toBe('3');
 
@@ -141,8 +160,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     // Step 3：自訂模式先空白，即時帶入第 2 步選好的 4 人預算試算後，填入預算、住宿與房數
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /3 預算/ }).getAttribute('aria-selected')
     ).toBe('true');
+    expect(screen.getByText('第 3 步 · 預算與住宿')).toBeTruthy();
     expect(screen.getByText(/填寫後將自動試算 4 人全團預算/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('每人預算上限'), {
@@ -588,9 +608,17 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       generatePlan: generateSpy,
     };
 
-    render(<App mutations={mutations} initialView="survey" />);
+    const originalScrollTo = window.scrollTo;
+    const scrollToSpy = vi.fn();
+    window.scrollTo = scrollToSpy;
 
-    // 1. 頂部導覽列不擠放範本按鈕、初始沒有預設行程所以隱藏行動版底部導覽列，並提供頂部右上角「收藏」按鈕
+    try {
+      render(<App mutations={mutations} initialView="survey" />);
+
+      // 首次載入不應自動捲動（保留最上方搜尋框視野）
+      expect(scrollToSpy).not.toHaveBeenCalled();
+
+      // 1. 頂部導覽列不擠放範本按鈕、初始沒有預設行程所以隱藏行動版底部導覽列，並提供頂部右上角「收藏」按鈕
     const banner = screen.getByRole('banner');
     expect(within(banner).queryByRole('button', { name: /澎湖 3 天範本/ })).toBeNull();
     expect(within(banner).queryByRole('button', { name: '行程與分帳結果' })).toBeNull();
@@ -608,7 +636,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       within(emptySavedDialog).getByRole('button', { name: '關閉我的收藏選單' })
     );
 
-    // 2. 移除雙入口卡片，改於最上方直接顯示聚焦式搜尋輸入框、試看範例行程快捷列與第 1 步表單
+    // 2. 移除雙入口卡片，改於最上方顯示俐落單行標題、聚焦式搜尋輸入框、試看範例捷徑與第 1 步表單
+    expect(screen.getByRole('heading', { name: '下一站，去哪玩？' })).toBeTruthy();
+    expect(screen.queryByText(/溫柔排進每日步調裡/)).toBeNull();
     expect(screen.queryByRole('button', { name: /一步步自訂條件/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /返回入口/ })).toBeNull();
 
@@ -657,11 +687,28 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(step1NextBtn.disabled).toBe(true);
     expect(screen.getByText('請先選擇出發地')).toBeTruthy();
 
-    // 補選出發地後，右下角「下一步」才啟用
+    // 補選出發地後，測試天數 +2 顯示回程日期摘要，再調回 1 天後進入第 2 步
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toContain(
+      '當日來回'
+    );
+    fireEvent.click(screen.getByRole('button', { name: '增加旅遊天數' }));
+    fireEvent.click(screen.getByRole('button', { name: '增加旅遊天數' }));
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toContain(
+      '回程 · 3 天 2 夜'
+    );
+    fireEvent.click(screen.getByRole('button', { name: '減少旅遊天數' }));
+    fireEvent.click(screen.getByRole('button', { name: '減少旅遊天數' }));
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toContain(
+      '當日來回'
+    );
+
     fireEvent.change(originSelect, { target: { value: 'taipei_keelung' } });
     expect(originSelect.value).toBe('taipei_keelung');
     expect(step1NextBtn.disabled).toBe(false);
     fireEvent.click(step1NextBtn);
+
+    // 實際切換步驟後應自動平滑捲動至頁面最頂端（完整顯示上方按鈕與書籤列）
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
 
     // 4. 進入第 2 步：自動收起上方大輸入框並保留「改用一句話快速填」切換鈕（可暫時展開再收合）
     expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
@@ -674,19 +721,29 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(screen.getByRole('button', { name: /上一步/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /2 人數/ }).getAttribute('aria-selected')
     ).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
-    expect(screen.getByText(/目前共 3 人同行/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+    expect(screen.getByText('第 2 步 · 同團身分、票卡')).toBeTruthy();
+    // 預設所有身分皆為 0，禁止進入下一步；點選 1 位成人後測試 1 人獨旅計算
+    expect(screen.getByLabelText('一般成人人數').textContent).toBe('0');
+    expect(screen.getByText('尚未選擇人數')).toBeTruthy();
+    expect(screen.getByText('請至少選擇 1 位同行人數')).toBeTruthy();
+    const step2NextBtn = screen.getByRole('button', { name: /下一步/ }) as HTMLButtonElement;
+    expect(step2NextBtn.disabled).toBe(true);
 
-    // 5. 第 3 步：預算與住宿（預設空白未選，「下一步」先為 disabled，並即時顯示 3 人總預算）
+    fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
+    expect(screen.getByText(/目前共 1 人同行/)).toBeTruthy();
+    expect(step2NextBtn.disabled).toBe(false);
+    fireEvent.click(step2NextBtn);
+
+    // 5. 第 3 步：預算與住宿（預設空白未選，「下一步」先為 disabled，並即時顯示 1 人獨旅總預算）
     expect(screen.getByRole('button', { name: /上一步/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /3 預算/ }).getAttribute('aria-selected')
     ).toBe('true');
-    expect(screen.getByText(/填寫後將自動試算 3 人全團預算/)).toBeTruthy();
+    expect(screen.getByText('第 3 步 · 預算與住宿')).toBeTruthy();
+    expect(screen.getByText(/填寫後將自動試算 1 人全團預算/)).toBeTruthy();
 
     const budgetInput = screen.getByLabelText('每人預算上限') as HTMLInputElement;
     expect(budgetInput.value).toBe('');
@@ -695,7 +752,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(screen.getByText(/每人預算、住宿等級/)).toBeTruthy();
 
     fireEvent.change(budgetInput, { target: { value: '8500' } });
-    expect(screen.getByText(/目前同行 3 人，全團合計約 NT\$ 25,500/)).toBeTruthy();
+    expect(screen.getByText(/目前同行 1 人，全團合計約 NT\$ 8,500/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /舒適商旅・特色民宿/ }));
     // 選了一般住宿等級後，尚須選房間數
     expect(step3NextBtn.disabled).toBe(true);
@@ -713,6 +770,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
 
     fireEvent.click(submitBtn);
     expect(generateSpy).toHaveBeenCalledTimes(1);
+    expect(generateSpy.mock.calls[0][0].group.adult).toBe(1);
     expect(generateSpy.mock.calls[0][0].destination).toBe('kinmen');
     // 送出行程後，底部導覽列呈現「規劃 / 行程 / 分帳 / 地圖」4 個不重複分頁
     await waitFor(() => {
@@ -745,6 +803,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(
       within(bottomNav).getByRole('button', { name: '分帳' }).getAttribute('aria-pressed')
     ).toBe('true');
+    const soloBudgetSection = screen.getByLabelText('預算總覽與分帳明細');
+    expect(within(soloBudgetSection).getByText(/一般成人 × 1 人/)).toBeTruthy();
+    expect(soloBudgetSection.textContent).not.toContain('NaN');
     expect(screen.queryByTestId('unread-dot-budget')).toBeNull();
     expect(screen.queryByTestId('bottom-nav-guide-bubble')).toBeNull();
     expect(
@@ -853,6 +914,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(
       within(bottomNav).getByRole('button', { name: '行程' }).getAttribute('aria-pressed')
     ).toBe('true');
+    } finally {
+      window.scrollTo = originalScrollTo;
+    }
   });
 
   it('10. 彈窗開啟鎖定背景捲動並移入焦點、桌機版預設展開景點微調按鈕', () => {
@@ -915,6 +979,265 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       expect(document.body.style.overflow).toBe('');
     } finally {
       window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('11. 極簡旅遊站點圓點連線與跳頁防呆：獨立圓角卡片、已完成線段轉深綠、缺漏時禁止往後跳並可自由往回切', () => {
+    const originalScrollTo = window.scrollTo;
+    const scrollToSpy = vi.fn();
+    window.scrollTo = scrollToSpy;
+
+    try {
+      render(<App initialView="survey" />);
+
+      const tablist = screen.getByRole('tablist', { name: '調查表步驟' });
+      expect(tablist.querySelector('svg path[d*="M 0 46"]')).toBeNull();
+
+      const mainCard = screen.getByTestId('survey-main-card');
+      expect(mainCard.className).toContain('rounded-2xl');
+      expect(mainCard.className).not.toContain('rounded-t-none');
+
+      const tab1 = screen.getByRole('tab', { name: /1 地點/ });
+      const tab2 = screen.getByRole('tab', { name: /2 人數/ });
+      const tab3 = screen.getByRole('tab', { name: /3 預算/ });
+      const tab4 = screen.getByRole('tab', { name: /4 交通/ });
+
+      // 初始所有連線段皆為 pending（未完成）
+      expect(
+        tablist.querySelectorAll('[data-connector-state="completed"]').length
+      ).toBe(0);
+      expect(
+        tablist.querySelectorAll('[data-connector-state="pending"]').length
+      ).toBe(6);
+
+      // 初始未填出發地與目的地時，後續圓點標記 aria-disabled="true"（仍可點擊顯示提示）
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+      expect(tab2.getAttribute('aria-disabled')).toBe('true');
+      expect(tab3.getAttribute('aria-disabled')).toBe('true');
+      expect(tab4.getAttribute('aria-disabled')).toBe('true');
+
+      // 點擊「2 人數」被擋下並顯示缺漏 alert
+      fireEvent.click(tab2);
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+      expect(tab2.getAttribute('aria-selected')).toBe('false');
+      expect(screen.getByRole('alert').textContent).toBe(
+        '請先填寫或點選：出發地、旅遊目的地'
+      );
+      expect(scrollToSpy).not.toHaveBeenCalled();
+
+      // 直接點擊「3 預算」同樣被擋下且停留在第 1 步
+      fireEvent.click(tab3);
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByRole('alert').textContent).toBe(
+        '請先填寫或點選：出發地、旅遊目的地'
+      );
+
+      // 僅選目的地未選出發地：點「2 人數」顯示「請先選擇出發地」
+      fireEvent.click(screen.getByRole('button', { name: /離島跳島/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^金門/ }));
+      expect(screen.queryByRole('alert')).toBeNull();
+      fireEvent.click(tab2);
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByRole('alert').textContent).toBe('請先選擇出發地');
+
+      // 補齊出發地後，第 2 步解鎖且第 1→2 站點連線轉為 completed（深綠）
+      fireEvent.change(screen.getByLabelText('從哪裡出發'), {
+        target: { value: 'taipei_keelung' },
+      });
+      expect(tab2.getAttribute('aria-disabled')).toBeNull();
+      expect(tab3.getAttribute('aria-disabled')).toBe('true');
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(
+        tablist.querySelectorAll('[data-connector-state="completed"]').length
+      ).toBe(2);
+
+      // 點「2 人數」順利切至第 2 步、已完成節點顯示勾勾仍保留無障礙名稱 /1 地點/，並捲回最頂端
+      fireEvent.click(tab2);
+      expect(tab2.getAttribute('aria-selected')).toBe('true');
+      expect(tab1.querySelector('svg')).toBeTruthy();
+      expect(screen.getByRole('tab', { name: /1 地點/ })).toBe(tab1);
+      expect(scrollToSpy).toHaveBeenLastCalledWith({
+        top: 0,
+        behavior: 'smooth',
+      });
+
+      // 第 2 步總人數為 0 時，點「3 預算」被擋下並顯示「請至少選擇 1 位同行人數」
+      fireEvent.click(tab3);
+      expect(tab2.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByRole('alert').textContent).toBe(
+        '請至少選擇 1 位同行人數'
+      );
+
+      // 增加 1 位成人後，第 3 步解鎖並可順利切換（第 2→3 站點連線轉為 completed）
+      fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(tab3.getAttribute('aria-disabled')).toBeNull();
+      expect(
+        tablist.querySelectorAll('[data-connector-state="completed"]').length
+      ).toBe(4);
+      fireEvent.click(tab3);
+      expect(tab3.getAttribute('aria-selected')).toBe('true');
+
+      // 隨時可往回切至「1 地點」修改，並再次切回「3 預算」
+      fireEvent.click(tab1);
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+      fireEvent.click(tab3);
+      expect(tab3.getAttribute('aria-selected')).toBe('true');
+    } finally {
+      window.scrollTo = originalScrollTo;
+    }
+  });
+
+  it('12. 出發日期不可早於今天：日曆 min 鎖定、手動過去／清空防呆、範例與一句話快速規劃自動校正', async () => {
+    const today = getLocalTodayDateString();
+    const pastGateway: GatewayClient = {
+      parseInput: vi.fn().mockResolvedValue({
+        ok: true,
+        parsed: {
+          origin: 'taipei_keelung',
+          destination: 'tainan',
+          startDate: '2020-01-01',
+          days: 2,
+        },
+        missingFields: ['budgetPerPersonTwd'],
+      }),
+    };
+
+    render(<App gatewayClient={pastGateway} initialView="survey" />);
+
+    const dateInput = screen.getByLabelText('出發日期') as HTMLInputElement;
+    expect(dateInput.getAttribute('min')).toBe(today);
+    expect(dateInput.getAttribute('max')).toBeNull();
+    expect(dateInput.disabled).toBe(false);
+    expect(dateInput.readOnly).toBe(false);
+    expect(dateInput.value).toBe(today);
+
+    // 先補齊出發地與目的地
+    fireEvent.change(screen.getByLabelText('從哪裡出發'), {
+      target: { value: 'taipei_keelung' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /離島跳島/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^金門/ }));
+
+    const nextBtn = screen.getByRole('button', { name: /下一步/ }) as HTMLButtonElement;
+    const tab1 = screen.getByRole('tab', { name: /1 地點/ });
+    const tab2 = screen.getByRole('tab', { name: /2 人數/ });
+
+    // 手動輸入過去日期：停用下一步、隱藏回程摘要、顯示行內警告，點圓點「2 人數」擋下並跳 alert
+    fireEvent.change(dateInput, { target: { value: '2020-01-01' } });
+    expect(nextBtn.disabled).toBe(true);
+    expect(screen.queryByTestId('trip-date-range-summary')).toBeNull();
+    expect(screen.getByTestId('start-date-past-warning').textContent).toBe(
+      '出發日期不能早於今天'
+    );
+    expect(tab2.getAttribute('aria-disabled')).toBe('true');
+
+    fireEvent.click(tab2);
+    expect(tab1.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toBe('出發日期不能早於今天');
+
+    // 清空日期：停用下一步、點圓點「2 人數」擋下並提示需填寫出發日期
+    fireEvent.change(dateInput, { target: { value: '' } });
+    expect(nextBtn.disabled).toBe(true);
+    fireEvent.click(tab2);
+    expect(tab1.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toContain('出發日期');
+
+    // 改回今天：解除警告、重新啟用下一步與「2 人數」
+    fireEvent.change(dateInput, { target: { value: today } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByTestId('start-date-past-warning')).toBeNull();
+    expect(screen.getByTestId('trip-date-range-summary')).toBeTruthy();
+    expect(nextBtn.disabled).toBe(false);
+    expect(tab2.getAttribute('aria-disabled')).toBeNull();
+
+    // 選擇明天與下個月日期皆可自由更新並同步更新回程摘要（無 max 上限）
+    const [ty, tm, td] = today.split('-').map(Number);
+    const tomorrow = getLocalTodayDateString(new Date(ty, tm - 1, td + 1));
+    const nextMonthDate = getLocalTodayDateString(new Date(ty, tm - 1, td + 32));
+
+    fireEvent.change(dateInput, { target: { value: tomorrow } });
+    expect(dateInput.value).toBe(tomorrow);
+    expect(nextBtn.disabled).toBe(false);
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toBe(
+      formatTripDateRangeSummary(tomorrow, 1)
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '增加旅遊天數' }));
+    fireEvent.click(screen.getByRole('button', { name: '增加旅遊天數' }));
+    fireEvent.change(dateInput, { target: { value: nextMonthDate } });
+    expect(dateInput.value).toBe(nextMonthDate);
+    expect(nextBtn.disabled).toBe(false);
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toBe(
+      formatTripDateRangeSummary(nextMonthDate, 3)
+    );
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toContain(
+      '回程 · 3 天 2 夜'
+    );
+    fireEvent.click(screen.getByRole('button', { name: '減少旅遊天數' }));
+    fireEvent.click(screen.getByRole('button', { name: '減少旅遊天數' }));
+
+    // 「一句話快速規劃」若主機回傳過去日期，應自動校正為今天
+    fireEvent.change(screen.getByLabelText(/一句話讓主機幫我填/), {
+      target: { value: '2020年去台南玩兩天' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^規劃/ }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/還差「每人預算」/)).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /1 地點/ }));
+    const dateAfterNl = screen.getByLabelText('出發日期') as HTMLInputElement;
+    expect(dateAfterNl.value >= today).toBe(true);
+    expect(dateAfterNl.value).toBe(today);
+
+    // 「試看範例」（澎湖 3 天範本原本寫死 2026-12-11 早於今天）：第 1 步上方已直接顯示範本列，載入後日期應自動平移至 >= 今天
+    fireEvent.click(screen.getByRole('button', { name: /澎湖 3 天範本/ }));
+    await waitFor(() => {
+      expect(screen.getByRole('navigation', { name: '行動版底部導覽列' })).toBeTruthy();
+    });
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: '行動版底部導覽列' })).getByRole(
+        'button',
+        { name: '規劃' }
+      )
+    );
+    const dateAfterTemplate = screen.getByLabelText('出發日期') as HTMLInputElement;
+    expect(dateAfterTemplate.value >= today).toBe(true);
+  });
+
+  it('13. 生成行程、載入範例與切換底部導覽分頁時自動捲回最頂端，首次載入不觸發', async () => {
+    const originalScrollTo = window.scrollTo;
+    const scrollToSpy = vi.fn();
+    window.scrollTo = scrollToSpy;
+
+    try {
+      render(<App initialView="survey" />);
+
+      // 首次載入不應觸發 scrollTo
+      expect(scrollToSpy).not.toHaveBeenCalled();
+
+      // 點擊「澎湖 3 天範本」跳轉至「行程」頁後應捲回 top: 0
+      fireEvent.click(screen.getByRole('button', { name: /澎湖 3 天範本/ }));
+      await waitFor(() => {
+        expect(
+          screen.getByRole('navigation', { name: '行動版底部導覽列' })
+        ).toBeTruthy();
+      });
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+
+      const bottomNav = screen.getByRole('navigation', {
+        name: '行動版底部導覽列',
+      });
+
+      // 依序切換底部導覽「分帳」、「地圖」、「規劃」、「行程」，每次皆捲回 top: 0
+      for (const tabLabel of ['分帳', '地圖', '規劃', '行程'] as const) {
+        scrollToSpy.mockClear();
+        fireEvent.click(within(bottomNav).getByRole('button', { name: tabLabel }));
+        expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      }
+    } finally {
+      window.scrollTo = originalScrollTo;
     }
   });
 });
