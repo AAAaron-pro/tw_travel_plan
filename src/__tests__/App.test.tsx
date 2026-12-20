@@ -18,20 +18,43 @@ import { App } from '../App';
 import {
   computeAdvanceDays,
   engineMutations,
-  getDefaultFutureStartDate,
+  getLocalTodayDateString,
 } from '../lib/engineAdapter';
 import { buildTripIcsContent } from '../lib/takeaway';
 import type { GatewayClient, ShareClient, TripMutationHandlers } from '../types/mutations';
 
-// 避免 jsdom 環境載入真實 Leaflet Canvas/DOM 圖磚造成非同步雜訊
+// 避免 jsdom 環境載入真實 Leaflet Canvas/DOM 圖磚造成非同步雜訊，並保留互動點位與空白處關閉測試鉤子
 vi.mock('../components/TaiwanMap', () => ({
   default: ({
     day,
+    highlightedStopId,
+    onSelectStop,
+    onClearSelection,
   }: {
     day: { dayIndex: number; stops: Array<{ stopId: string; spot: { name: string } }> };
+    highlightedStopId?: string | null;
+    onSelectStop?: (stopId: string) => void;
+    onClearSelection?: () => void;
   }) => (
-    <div data-testid="mock-taiwan-map">
-      國土測繪中心地圖預覽：第 {day.dayIndex} 天（{day.stops.length} 站）
+    <div
+      data-testid="mock-taiwan-map"
+      data-highlighted-stop-id={highlightedStopId ?? ''}
+    >
+      <span>
+        國土測繪中心地圖預覽：第 {day.dayIndex} 天（{day.stops.length} 站）
+      </span>
+      <button type="button" onClick={() => onClearSelection?.()}>
+        地圖空白處
+      </button>
+      {day.stops.map((stop, idx) => (
+        <button
+          key={stop.stopId}
+          type="button"
+          onClick={() => onSelectStop?.(stop.stopId)}
+        >
+          地圖編號 {idx + 1}：{stop.spot.name}
+        </button>
+      ))}
     </div>
   ),
 }));
@@ -55,19 +78,40 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
 
     render(<App mutations={mutations} initialView="survey" />);
 
-    // 預設出發日應為今天往後 7 天，而非舊範本過期日期
+    // 首頁直接顯示第 1 步表單（無須先點雙入口卡片），預設出發日為瀏覽器本地今天（YYYY-MM-DD）
+    expect(getLocalTodayDateString(new Date(2026, 0, 5, 0, 15, 0))).toBe(
+      '2026-01-05'
+    );
     const startDateInput = screen.getByLabelText('出發日期') as HTMLInputElement;
-    expect(startDateInput.value).toBe(getDefaultFutureStartDate(7));
+    expect(startDateInput.value).toBe(getLocalTodayDateString());
 
-    // Step 1：修改出發地
+    // Step 1：「從哪裡出發」預設未選（請選擇出發地）、「玩幾天」預設為 1 天且減少按鈕停用
+    expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     const originSelect = screen.getByLabelText('從哪裡出發') as HTMLSelectElement;
-    expect(originSelect.value).toBe('taipei_keelung');
+    expect(originSelect.value).toBe('');
+    expect(screen.getByText('1 天')).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: '減少旅遊天數' }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+
+    // 僅選目的地但未選出發地時，仍禁止進入下一步並顯示「請先選擇出發地」
+    fireEvent.click(screen.getByRole('button', { name: /離島跳島/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^澎湖群島/ }));
+    expect(screen.getByText('請先選擇出發地')).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: /下一步/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+
     fireEvent.change(originSelect, { target: { value: 'kaohsiung' } });
     expect(originSelect.value).toBe('kaohsiung');
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
 
-    // 切換到 Step 2：加減同團身分人數
-    fireEvent.click(screen.getByRole('tab', { name: /2\. 同團身分・票卡/ }));
-
+    // Step 2：加減同團身分人數與優惠票卡（第 2 步不顯示開始排行程鈕）
+    expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
+    expect(
+      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
+    ).toBe('true');
     const adultCount = screen.getByLabelText('一般成人人數');
     expect(adultCount.textContent).toBe('2');
 
@@ -92,7 +136,27 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(screen.getByLabelText('必要陪伴者人數').textContent).toBe('1');
     expect(addCompanionBtn.disabled).toBe(true);
 
-    // 送出表單驗證更新後的 origin 與 group 狀態正確傳入引擎
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+
+    // Step 3：自訂模式先空白，即時帶入第 2 步選好的 4 人預算試算後，填入預算、住宿與房數
+    expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
+    expect(
+      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-selected')
+    ).toBe('true');
+    expect(screen.getByText(/填寫後將自動試算 4 人全團預算/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('每人預算上限'), {
+      target: { value: '9500' },
+    });
+    expect(screen.getByText(/目前同行 4 人，全團合計約 NT\$ 38,000/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /舒適商旅・特色民宿/ }));
+    expect(screen.getByText(/目前同行 4 人，請點選房間數量/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '增加房間數' }));
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+
+    // Step 4：點選交通與行程節奏後才可送出「開始排行程、算優惠」
+    fireEvent.click(screen.getByRole('button', { name: /國內線飛機/ }));
+    fireEvent.click(screen.getByRole('button', { name: /剛剛好/ }));
     fireEvent.click(screen.getByRole('button', { name: /開始排行程、算優惠/ }));
 
     expect(generateSpy).toHaveBeenCalledTimes(1);
@@ -128,13 +192,13 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       />
     );
 
-    // 預設降級提示已溫和顯示
+    // 首頁最上方直接顯示聚焦式「一句話讓主機幫我填」輸入框與溫和降級提示
     expect(screen.getByText(/直接點下面表單也很快/)).toBeTruthy();
 
     // 觸發語意解析再收到 429 降級訊號，依然不阻斷操作
     const nlInput = screen.getByLabelText(/一句話讓主機幫我填/);
     fireEvent.change(nlInput, { target: { value: '明天去台南玩兩天' } });
-    fireEvent.click(screen.getByRole('button', { name: /幫我帶入條件/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^規劃/ }));
 
     await waitFor(() => {
       expect(degradedGateway.parseInput).toHaveBeenCalledWith('明天去台南玩兩天');
@@ -169,11 +233,14 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     fireEvent.change(screen.getByLabelText(/一句話讓主機幫我填/), {
       target: { value: '台中去台南' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /幫我帶入條件/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^規劃/ }));
 
     await waitFor(() => {
       expect(screen.getByText(/還差「行程節奏」/)).toBeTruthy();
       expect(screen.getByText('行程節奏偏好')).toBeTruthy();
+      // 進入第 4 層後收起上方大搜尋框，改於右上保留「改用一句話快速填」切換鈕
+      expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
+      expect(screen.getByRole('button', { name: /改用一句話快速填/ })).toBeTruthy();
     });
   });
 
@@ -199,6 +266,11 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
 
     const timeline = screen.getByLabelText('每日時間軸與微調');
 
+    // 先點第 1 站的「調整」展開微調列（降噪設計：預設收斂，點一次展開 44px 按鈕組）
+    fireEvent.click(
+      within(timeline).getByRole('button', { name: '調整：奎壁山摩西分海' })
+    );
+
     // 第 1 天：點擊「換順路點：奎壁山摩西分海」，應換成 data/curated 澎湖其他景點
     expect(within(timeline).getByText('奎壁山摩西分海')).toBeTruthy();
     fireEvent.click(
@@ -219,7 +291,12 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     })[0].textContent;
     expect(validPenghuReplacementNames).toContain(firstHeadingAfterReplace);
 
-    // 第 1 天第 2 站：測試單點「切雨備」與切回原點
+    // 展開第 2 站微調列：測試單點「切雨備」與切回原點
+    fireEvent.click(
+      within(timeline).getByRole('button', {
+        name: '調整：澎湖跨海大橋與二崁聚落',
+      })
+    );
     fireEvent.click(
       within(timeline).getByRole('button', {
         name: '切雨備：澎湖跨海大橋與二崁聚落',
@@ -239,7 +316,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       within(timeline).getByText('澎湖跨海大橋與二崁聚落')
     ).toBeTruthy();
 
-    // 切換到第 2 天（海象黃燈浪高 1.8 公尺）：測試「一鍵切雨備」
+    // 切換到第 2 天（海象黃燈浪高 1.8 公尺）：海象橫幅的「一鍵切雨備」常駐可直接點
     fireEvent.click(within(timeline).getByRole('tab', { name: /第 2 天/ }));
     expect(within(timeline).getByText(/海象黃燈風浪提醒/)).toBeTruthy();
     expect(
@@ -285,22 +362,26 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
 
     const budgetSection = screen.getByLabelText('預算總覽與分帳明細');
 
-    // mockTainanTripPlan 無 aiSummary，不應顯示「主機白話導讀」
-    expect(within(budgetSection).queryByText('主機白話導讀')).toBeNull();
+    // mockTainanTripPlan 無 aiSummary，整個結果頁不應顯示「主機白話導讀」
+    expect(screen.queryByText('主機白話導讀')).toBeNull();
 
-    // 預設分帳抽屜為收合狀態
+    // 分帳分頁預設直接展開 AA 明細表，方便立即核對金額與尾差
     const drawerToggle = within(budgetSection).getByRole('button', {
       name: /各身分每人 AA 分帳明細表/,
     });
-    expect(drawerToggle.getAttribute('aria-expanded')).toBe('false');
-    expect(within(budgetSection).queryByText(/整數分帳尾差/)).toBeNull();
-
-    // 點擊展開 AA 分帳抽屜
-    fireEvent.click(drawerToggle);
     expect(drawerToggle.getAttribute('aria-expanded')).toBe('true');
     expect(within(budgetSection).getByText(/一般成人 × 3 人/)).toBeTruthy();
     expect(within(budgetSection).getByText(/整數分帳尾差 \+NT\$ 1/)).toBeTruthy();
     expect(within(budgetSection).getByText(/核對總額：NT\$ 1,000/)).toBeTruthy();
+
+    // 點擊收合、再點擊重新展開 AA 分帳抽屜
+    fireEvent.click(drawerToggle);
+    expect(drawerToggle.getAttribute('aria-expanded')).toBe('false');
+    expect(within(budgetSection).queryByText(/整數分帳尾差/)).toBeNull();
+
+    fireEvent.click(drawerToggle);
+    expect(drawerToggle.getAttribute('aria-expanded')).toBe('true');
+    expect(within(budgetSection).getByText(/整數分帳尾差 \+NT\$ 1/)).toBeTruthy();
   });
 
   it('5. 外帶工具：支援 .ics 匯出格式與旅伴唯讀分享「複製到我的裝置微調」', async () => {
@@ -324,12 +405,16 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     await waitFor(() => {
       expect(screen.getByText(/旅伴唯讀分享模式/)).toBeTruthy();
     });
+    // 唯讀模式不顯示調整鈕
     expect(
-      screen.queryByRole('button', { name: '換順路點：奎壁山摩西分海' })
+      screen.queryByRole('button', { name: '調整：奎壁山摩西分海' })
     ).toBeNull();
 
-    // 點擊「複製到我的裝置微調」後解鎖微調按鈕
+    // 點擊「複製到我的裝置微調」後解鎖調整與微調按鈕
     fireEvent.click(screen.getByRole('button', { name: '複製到我的裝置微調' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '調整：奎壁山摩西分海' })
+    );
     expect(
       screen.getByRole('button', { name: '換順路點：奎壁山摩西分海' })
     ).toBeTruthy();
@@ -392,6 +477,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       .map((el) => el.textContent);
     expect(headingsBefore).toEqual(['奇美博物館', '安平古堡與安平老街']);
 
+    // 點擊「編輯行程」開關展開所有站點的微調列
+    fireEvent.click(within(timeline).getByRole('button', { name: '編輯行程' }));
+
     // 將「安平古堡與安平老街」上移
     fireEvent.click(
       within(timeline).getByRole('button', { name: '上移：安平古堡與安平老街' })
@@ -407,9 +495,35 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     );
     expect(screen.getByText(/已改為平日 2026-12-07 出發/)).toBeTruthy();
 
-    // 點擊「離線收藏」寫入 localStorage 並更新計數
-    fireEvent.click(screen.getByRole('button', { name: '離線收藏' }));
-    expect(screen.getByRole('button', { name: /離線行程夾（1）/ })).toBeTruthy();
+    // 在結果頁直接點擊「加入收藏」，再從頂部右上角打開純粹「我的收藏」離線行程夾
+    fireEvent.click(screen.getByRole('button', { name: '加入收藏' }));
+    const banner = screen.getByRole('banner');
+    fireEvent.click(within(banner).getByRole('button', { name: /收藏/ }));
+    const savedDialog = screen.getByRole('dialog', { name: '我的收藏離線行程夾' });
+    expect(within(savedDialog).getByText(/離線行程夾（1）/)).toBeTruthy();
+    expect(
+      within(savedDialog).queryByRole('button', { name: '下載 .ics 行事曆' })
+    ).toBeNull();
+    fireEvent.click(
+      within(savedDialog).getByRole('button', { name: '關閉我的收藏選單' })
+    );
+
+    // 打開「匯出與分享」彈窗，只含下載 .ics、列印與分享（不混入離線行程夾）
+    fireEvent.click(screen.getByRole('button', { name: '匯出與分享' }));
+    const exportDialog = screen.getByRole('dialog', { name: '匯出與分享選單' });
+    expect(
+      within(exportDialog).getByRole('button', { name: '下載 .ics 行事曆' })
+    ).toBeTruthy();
+    expect(
+      within(exportDialog).getByRole('button', { name: '列印行程單' })
+    ).toBeTruthy();
+    expect(
+      within(exportDialog).getByRole('button', { name: '分享給旅伴' })
+    ).toBeTruthy();
+    expect(within(exportDialog).queryByText(/離線行程夾/)).toBeNull();
+    fireEvent.click(
+      within(exportDialog).getByRole('button', { name: '關閉匯出與分享選單' })
+    );
 
     // 刪除「奇美博物館」
     fireEvent.click(
@@ -465,5 +579,342 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'child3To12')
         ?.totalPerPersonTwd
     ).toBe(6965);
+  });
+
+  it('9. Uber 風格直覺首頁：聚焦輸入框、範例快捷入口、直接展開第 1 層與第 2–4 層收合搜尋框', async () => {
+    const generateSpy = vi.fn(engineMutations.generatePlan);
+    const mutations: TripMutationHandlers = {
+      ...engineMutations,
+      generatePlan: generateSpy,
+    };
+
+    render(<App mutations={mutations} initialView="survey" />);
+
+    // 1. 頂部導覽列不擠放範本按鈕、初始沒有預設行程所以隱藏行動版底部導覽列，並提供頂部右上角「收藏」按鈕
+    const banner = screen.getByRole('banner');
+    expect(within(banner).queryByRole('button', { name: /澎湖 3 天範本/ })).toBeNull();
+    expect(within(banner).queryByRole('button', { name: '行程與分帳結果' })).toBeNull();
+    expect(
+      screen.queryByRole('navigation', { name: '行動版底部導覽列' })
+    ).toBeNull();
+
+    // 點開右上角「收藏」於未收藏時顯示溫柔空白提示
+    fireEvent.click(within(banner).getByRole('button', { name: /收藏/ }));
+    const emptySavedDialog = screen.getByRole('dialog', {
+      name: '我的收藏離線行程夾',
+    });
+    expect(within(emptySavedDialog).getByText('目前還沒有收藏任何行程')).toBeTruthy();
+    fireEvent.click(
+      within(emptySavedDialog).getByRole('button', { name: '關閉我的收藏選單' })
+    );
+
+    // 2. 移除雙入口卡片，改於最上方直接顯示聚焦式搜尋輸入框、試看範例行程快捷列與第 1 步表單
+    expect(screen.queryByRole('button', { name: /一步步自訂條件/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /返回入口/ })).toBeNull();
+
+    const ovalBar = screen.getByTestId('nl-oval-bar');
+    expect(ovalBar.className).toContain('rounded-full');
+    expect(ovalBar.className).toContain('flex');
+    expect(ovalBar.className).toContain('items-center');
+    const searchInput = screen.getByLabelText(/一句話讓主機幫我填/) as HTMLInputElement;
+    expect(searchInput.placeholder).toBe('想去哪裡玩？輸入天數、地點...');
+    expect(searchInput.className).toContain('text-base');
+    expect(screen.getByText('試看範例')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /澎湖 3 天範本/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /台南 2 天範本/ })).toBeTruthy();
+    expect(screen.getByText('或一步步自訂條件')).toBeTruthy();
+
+    // 3. 下半部直接顯示第 1 層（出發與目的地），預設未選出發地、本地今天日期、1 天（- 按鈕停用）
+    const originSelect = screen.getByLabelText('從哪裡出發') as HTMLSelectElement;
+    expect(originSelect.value).toBe('');
+    expect(
+      (screen.getByLabelText('出發日期') as HTMLInputElement).value
+    ).toBe(getLocalTodayDateString());
+    expect(screen.getByText('1 天')).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: '減少旅遊天數' }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+    expect(screen.queryByRole('button', { name: /^上一步/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
+
+    const step1NextBtn = screen.getByRole('button', { name: /下一步/ }) as HTMLButtonElement;
+    expect(step1NextBtn.disabled).toBe(true);
+    expect(screen.getByText(/請先填寫或點選：出發地、旅遊目的地/)).toBeTruthy();
+
+    // 目的地先顯示「台灣本島」與「離島跳島」兩張大分類卡
+    expect(screen.getByRole('button', { name: /台灣本島/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /離島跳島/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '返回選擇本島或離島' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^金門/ })).toBeNull();
+
+    // 點入「離島跳島」僅選中金門但未選出發地時，下一步仍停用並顯示「請先選擇出發地」
+    fireEvent.click(screen.getByRole('button', { name: /離島跳島/ }));
+    expect(screen.getByRole('button', { name: '返回選擇本島或離島' })).toBeTruthy();
+    const kinmenBtn = screen.getByRole('button', { name: /^金門/ });
+    fireEvent.click(kinmenBtn);
+    expect(kinmenBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(step1NextBtn.disabled).toBe(true);
+    expect(screen.getByText('請先選擇出發地')).toBeTruthy();
+
+    // 補選出發地後，右下角「下一步」才啟用
+    fireEvent.change(originSelect, { target: { value: 'taipei_keelung' } });
+    expect(originSelect.value).toBe('taipei_keelung');
+    expect(step1NextBtn.disabled).toBe(false);
+    fireEvent.click(step1NextBtn);
+
+    // 4. 進入第 2 步：自動收起上方大輸入框並保留「改用一句話快速填」切換鈕（可暫時展開再收合）
+    expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
+    const toggleQuickBtn = screen.getByRole('button', { name: /改用一句話快速填/ });
+    fireEvent.click(toggleQuickBtn);
+    expect(screen.getByLabelText(/一句話讓主機幫我填/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /收起快速輸入/ }));
+    expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
+
+    expect(screen.getByRole('button', { name: /上一步/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
+    expect(
+      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
+    ).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
+    expect(screen.getByText(/目前共 3 人同行/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+
+    // 5. 第 3 步：預算與住宿（預設空白未選，「下一步」先為 disabled，並即時顯示 3 人總預算）
+    expect(screen.getByRole('button', { name: /上一步/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
+    expect(
+      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-selected')
+    ).toBe('true');
+    expect(screen.getByText(/填寫後將自動試算 3 人全團預算/)).toBeTruthy();
+
+    const budgetInput = screen.getByLabelText('每人預算上限') as HTMLInputElement;
+    expect(budgetInput.value).toBe('');
+    const step3NextBtn = screen.getByRole('button', { name: /下一步/ }) as HTMLButtonElement;
+    expect(step3NextBtn.disabled).toBe(true);
+    expect(screen.getByText(/每人預算、住宿等級/)).toBeTruthy();
+
+    fireEvent.change(budgetInput, { target: { value: '8500' } });
+    expect(screen.getByText(/目前同行 3 人，全團合計約 NT\$ 25,500/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /舒適商旅・特色民宿/ }));
+    // 選了一般住宿等級後，尚須選房間數
+    expect(step3NextBtn.disabled).toBe(true);
+    expect(screen.getByText(/請先填寫或點選：房間數/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '增加房間數' }));
+    expect(step3NextBtn.disabled).toBe(false);
+    fireEvent.click(step3NextBtn);
+
+    // 6. 第 4 步：右下角出現「開始排行程、算優惠」，未選交通與節奏前先為 disabled
+    const submitBtn = screen.getByRole('button', { name: /開始排行程、算優惠/ }) as HTMLButtonElement;
+    expect(submitBtn.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /國內線飛機/ }));
+    fireEvent.click(screen.getByRole('button', { name: /剛剛好/ }));
+    expect(submitBtn.disabled).toBe(false);
+
+    fireEvent.click(submitBtn);
+    expect(generateSpy).toHaveBeenCalledTimes(1);
+    expect(generateSpy.mock.calls[0][0].destination).toBe('kinmen');
+    // 送出行程後，底部導覽列呈現「規劃 / 行程 / 分帳 / 地圖」4 個不重複分頁
+    await waitFor(() => {
+      expect(screen.getByRole('navigation', { name: '行動版底部導覽列' })).toBeTruthy();
+      expect(
+        within(banner).getByRole('button', { name: '行程與分帳結果' })
+      ).toBeTruthy();
+      expect(
+        within(banner).getByRole('button', { name: '路線地圖' })
+      ).toBeTruthy();
+    });
+
+    const bottomNav = screen.getByRole('navigation', { name: '行動版底部導覽列' });
+    expect(bottomNav.className).toContain('bg-white');
+    expect(bottomNav.className).toContain('bottom-nav-enter');
+    expect(within(bottomNav).getByRole('button', { name: '規劃' })).toBeTruthy();
+    expect(within(bottomNav).getByRole('button', { name: '行程' })).toBeTruthy();
+    expect(within(bottomNav).getByRole('button', { name: '分帳' })).toBeTruthy();
+    expect(within(bottomNav).getByRole('button', { name: '地圖' })).toBeTruthy();
+    expect(within(bottomNav).queryByRole('button', { name: '收藏' })).toBeNull();
+
+    // 首次生成後，分帳／地圖顯示未讀綠點且浮出一次性提示氣泡
+    expect(screen.getByTestId('unread-dot-budget')).toBeTruthy();
+    expect(screen.getByTestId('unread-dot-map')).toBeTruthy();
+    expect(screen.getByTestId('bottom-nav-guide-bubble')).toBeTruthy();
+    expect(screen.getByText('點這裡切換分帳與地圖')).toBeTruthy();
+
+    // 切換底部「分帳」與「地圖」分頁，未讀綠點依序消除且一次性氣泡永久收合
+    fireEvent.click(within(bottomNav).getByRole('button', { name: '分帳' }));
+    expect(
+      within(bottomNav).getByRole('button', { name: '分帳' }).getAttribute('aria-pressed')
+    ).toBe('true');
+    expect(screen.queryByTestId('unread-dot-budget')).toBeNull();
+    expect(screen.queryByTestId('bottom-nav-guide-bubble')).toBeNull();
+    expect(
+      localStorage.getItem('tw_trip_bottom_nav_hint_dismissed_v1')
+    ).toBe('1');
+    expect(screen.getByTestId('unread-dot-map')).toBeTruthy();
+
+    const mapTabBtn = within(bottomNav).getByRole('button', { name: '地圖' });
+    fireEvent.click(mapTabBtn);
+    expect(mapTabBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByTestId('unread-dot-map')).toBeNull();
+
+    const mapViewSection = screen.getByLabelText('互動路線地圖');
+    expect(
+      within(mapViewSection).getByRole('tablist', { name: '地圖分頁切換天數' })
+    ).toBeTruthy();
+    // 手機版常駐清單隱藏（hidden lg:flex），桌機版左側常駐可獨立捲動的 1/3 站點順序清單
+    const desktopSidebar = within(mapViewSection).getByLabelText(
+      '桌機版當日站點順序清單'
+    );
+    expect(desktopSidebar.className).toContain('hidden');
+    expect(desktopSidebar.className).toContain('lg:flex');
+    expect(within(desktopSidebar).getByText('第 1 天站點順序')).toBeTruthy();
+    expect(
+      within(mapViewSection).getByText('點選編號查看景點資訊')
+    ).toBeTruthy();
+    expect(
+      within(mapViewSection).queryByRole('region', { name: '景點預覽卡片' })
+    ).toBeNull();
+
+    // 點選地圖編號 1：提示膠囊消失，手機底部浮出純白景點預覽卡片（含 lg:hidden 不重複於桌機），且同步高亮桌機左側清單
+    const firstPinBtn = within(mapViewSection).getByRole('button', {
+      name: /^地圖編號 1：/,
+    });
+    fireEvent.click(firstPinBtn);
+
+    expect(
+      within(mapViewSection).queryByText('點選編號查看景點資訊')
+    ).toBeNull();
+    const previewCard = within(mapViewSection).getByRole('region', {
+      name: '景點預覽卡片',
+    });
+    expect(previewCard.className).toContain('lg:hidden');
+    expect(
+      within(previewCard).getByRole('button', { name: '查看完整行程' })
+    ).toBeTruthy();
+    const gmapsLink = within(previewCard).getByRole('link', {
+      name: 'Google 路線',
+    });
+    expect(gmapsLink.getAttribute('href')).toContain(
+      'https://www.google.com/maps/dir/'
+    );
+
+    const desktopListButtons = within(desktopSidebar).getAllByRole('button');
+    const firstStopListBtn = desktopListButtons.find(
+      (btn) => btn.id.startsWith('map-list-stop-')
+    );
+    expect(firstStopListBtn?.getAttribute('aria-pressed')).toBe('true');
+
+    // 點擊卡片右上角關閉按鈕即可收起卡片並恢復提示膠囊
+    fireEvent.click(
+      within(previewCard).getByRole('button', { name: '關閉景點預覽卡片' })
+    );
+    expect(
+      within(mapViewSection).queryByRole('region', { name: '景點預覽卡片' })
+    ).toBeNull();
+    expect(
+      within(mapViewSection).getByText('點選編號查看景點資訊')
+    ).toBeTruthy();
+
+    // 桌機左側清單點選第 2 站（若有第 2 站），右側地圖同步更新 highlightedStopId
+    const stopListBtns = within(desktopSidebar)
+      .getAllByRole('button')
+      .filter((btn) => btn.id.startsWith('map-list-stop-'));
+    if (stopListBtns.length >= 2) {
+      fireEvent.click(stopListBtns[1]);
+      expect(stopListBtns[1].getAttribute('aria-pressed')).toBe('true');
+      const expectedStopId = stopListBtns[1].id.replace('map-list-stop-', '');
+      expect(
+        within(mapViewSection)
+          .getByTestId('mock-taiwan-map')
+          .getAttribute('data-highlighted-stop-id')
+      ).toBe(expectedStopId);
+    }
+
+    // 再次點選編號後，點地圖空白處同樣會關閉卡片
+    fireEvent.click(firstPinBtn);
+    expect(
+      within(mapViewSection).getByRole('region', { name: '景點預覽卡片' })
+    ).toBeTruthy();
+    fireEvent.click(
+      within(mapViewSection).getByRole('button', { name: '地圖空白處' })
+    );
+    expect(
+      within(mapViewSection).queryByRole('region', { name: '景點預覽卡片' })
+    ).toBeNull();
+
+    // 點選編號後按下「查看完整行程」，可切回行程時間軸分頁
+    fireEvent.click(firstPinBtn);
+    const activeCard = within(mapViewSection).getByRole('region', {
+      name: '景點預覽卡片',
+    });
+    fireEvent.click(
+      within(activeCard).getByRole('button', { name: '查看完整行程' })
+    );
+    expect(
+      within(bottomNav).getByRole('button', { name: '行程' }).getAttribute('aria-pressed')
+    ).toBe('true');
+  });
+
+  it('10. 彈窗開啟鎖定背景捲動並移入焦點、桌機版預設展開景點微調按鈕', () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(min-width: 1024px)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      render(<App initialPlan={mockPenghuTripPlan} initialView="dashboard" />);
+
+      // 首次進入結果頁可點擊氣泡關閉鈕永久消除導覽提示
+      expect(screen.getByTestId('bottom-nav-guide-bubble')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: '關閉導覽提示' }));
+      expect(screen.queryByTestId('bottom-nav-guide-bubble')).toBeNull();
+      expect(
+        localStorage.getItem('tw_trip_bottom_nav_hint_dismissed_v1')
+      ).toBe('1');
+
+      // 桌機寬度（>= 1024px）預設直接展開站點微調按鈕，無須額外點「調整」
+      expect(
+        screen.getByRole('button', { name: '換順路點：奎壁山摩西分海' })
+      ).toBeTruthy();
+
+      // 開啟「我的收藏」彈窗：鎖定 body 捲動並將焦點移入彈窗內，關閉後還原
+      const savedTrigger = within(screen.getByRole('banner')).getByRole(
+        'button',
+        { name: /收藏/ }
+      );
+      savedTrigger.focus();
+      fireEvent.click(savedTrigger);
+
+      const savedDialog = screen.getByRole('dialog', {
+        name: '我的收藏離線行程夾',
+      });
+      expect(document.body.style.overflow).toBe('hidden');
+      expect(savedDialog.contains(document.activeElement)).toBe(true);
+
+      fireEvent.click(
+        within(savedDialog).getByRole('button', { name: '關閉我的收藏選單' })
+      );
+      expect(document.body.style.overflow).toBe('');
+
+      // 開啟「匯出與分享」彈窗：同樣鎖定背景捲動並將焦點移入彈窗內
+      fireEvent.click(screen.getByRole('button', { name: '匯出與分享' }));
+      const exportDialog = screen.getByRole('dialog', { name: '匯出與分享選單' });
+      expect(document.body.style.overflow).toBe('hidden');
+      expect(exportDialog.contains(document.activeElement)).toBe(true);
+
+      fireEvent.click(
+        within(exportDialog).getByRole('button', { name: '關閉匯出與分享選單' })
+      );
+      expect(document.body.style.overflow).toBe('');
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });
