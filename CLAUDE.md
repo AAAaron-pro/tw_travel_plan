@@ -2,6 +2,8 @@
 
 開工前請先完整閱讀專案根目錄的 `AGENTS.md` 與 `.agents/skills/tw-trip-contract/SKILL.md`，並遵守以下核心邊界：
 
+0. **先通報優先事項**：照 `AGENTS.md` 第 0 節，讀最新 `main` 上 `docs/plans/progress.html` 的「一、先做這些」，把使用者角色負責的 P0、P1 告訴他之後再開工。
+
 1. **角色目錄隔離（禁止越界改檔）**：
    - **架構師**：`schema/`、`.github/`、`gateway/`、根目錄設定檔與規範檔
    - **路線情報員**：`services/`、`data/`
