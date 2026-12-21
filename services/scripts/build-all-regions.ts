@@ -8,6 +8,7 @@ import { TAINAN_SPOTS } from '../../data/curated/tainan';
 import { HUALIEN_TAITUNG_SPOTS } from '../../data/curated/hualien_taitung';
 import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
+import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
 import { isFreeTicket, parseClosedDays } from './parse-open-time';
 import {
   ALL_22_REGIONS,
@@ -636,6 +637,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
     ...HUALIEN_TAITUNG_SPOTS,
     ...TAIPEI_SPOTS,
     ...OTHER_ISLANDS_SPOTS,
+    ...MAINLAND_EXTRA_SPOTS,
   ];
 
   // 先載入觀光署 JSON，以建立各地區座標 → 鄉鎮市區對照表

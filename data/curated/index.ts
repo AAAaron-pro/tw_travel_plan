@@ -5,6 +5,7 @@ import { TAINAN_SPOTS } from './tainan';
 import { HUALIEN_TAITUNG_SPOTS } from './hualien_taitung';
 import { TAIPEI_SPOTS } from './taipei';
 import { OTHER_ISLANDS_SPOTS } from './islands_other';
+import { MAINLAND_EXTRA_SPOTS } from './mainland_extra';
 import { GOV_OPEN_SPOTS } from './gov_open';
 
 export const CURATED_SPOTS: CuratedSpot[] = [
@@ -14,6 +15,7 @@ export const CURATED_SPOTS: CuratedSpot[] = [
   ...HUALIEN_TAITUNG_SPOTS,
   ...TAIPEI_SPOTS,
   ...OTHER_ISLANDS_SPOTS,
+  ...MAINLAND_EXTRA_SPOTS,
   ...GOV_OPEN_SPOTS,
 ];
 
