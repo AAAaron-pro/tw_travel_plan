@@ -310,6 +310,8 @@ export interface RoundtripTransportResolution {
   returnTimes?: FerryTimes;
   /** 船班抵達的港口，目的地當天沒排景點時拿來當起訖點 */
   arrivalPoint?: string;
+  /** 無直達路線時的轉乘提示 */
+  transferNote?: string;
 }
 
 type FerryTimes = { departureTime: string; arrivalTime: string };
@@ -471,6 +473,24 @@ export function resolveRoundtripTransport(
     }
   }
 
+  // 南投無高鐵直達站，外縣市勾高鐵時改示高鐵至台中站轉乘台灣好行／公車，不編票價
+  if (
+    destination === 'nantou' &&
+    origin !== 'taichung_changhua_nantou' &&
+    preferredTransport.includes('hsr')
+  ) {
+    return {
+      mode: 'hsr',
+      originPoint: resolveOriginLabelForMode(hub, origin, 'hsr'),
+      oneWayFullFarePerPersonTwd: null,
+      roundtripFullFarePerPersonTwd: 1200,
+      fareFound: false,
+      estimatedMinutes: 120,
+      source: 'distance_estimate',
+      transferNote: '高鐵至台中站轉乘台灣好行／公車往南投',
+    };
+  }
+
   // 票價表查無路線（如中彰投→屏東）或同區出發時，維持本島合理運具並標記無票價資料
   const fallbackMainlandMode: TransportPreference =
     preferredTransport.find(
@@ -479,9 +499,7 @@ export function resolveRoundtripTransport(
         m === 'tra' ||
         m === 'domestic_air',
     ) ??
-    preferredTransport.find(
-      (m) => m === 'rental_car' || m === 'taiwan_tourist_shuttle',
-    ) ??
+    preferredTransport.find((m) => m === 'rental_car') ??
     'tra';
 
   return {
