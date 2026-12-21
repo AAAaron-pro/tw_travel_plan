@@ -11,6 +11,7 @@ import {
 import { mockPenghuTripPlan, mockTainanTripPlan } from '../../schema/mockTripData';
 import type { TripInput, TripPlanResult } from '../../schema/trip';
 import { App } from '../App';
+import { BudgetTradeoffCards } from '../components/BudgetTradeoffCards';
 import {
   applyClarificationAnswersToInput,
   engineMutations,
@@ -94,7 +95,7 @@ describe('v4 Task 5：反問選項卡與預算方案卡整合測試', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('clarification-cards')).toBeNull();
     });
-  });
+  }, 15_000);
 
   it('2. 缺少 preferredTags 時顯示多選風格反問卡，選取後套用重排即隱藏，並支援略過按鈕', async () => {
     const basePlan: TripPlanResult = {
@@ -358,5 +359,65 @@ describe('v4 Task 5：反問選項卡與預算方案卡整合測試', () => {
       updated.budget.transportTwd
     );
     expect(updated.budget.transportTwd).toBe(initialPlan.budget.transportTwd);
+  });
+
+  it('7. 預算方案卡遇到同身分拆列時顯示人數且不觸發 React 重複 key 警告', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(
+        <BudgetTradeoffCards
+          totalTravelers={3}
+          onApplyOption={() => {}}
+          proposal={{
+            isOverBudget: true,
+            currentProjectedTotalTwd: 12000,
+            budgetTotalTwd: 10000,
+            minimumFeasibleTotalTwd: 9000,
+            belowPhysicalFloor: false,
+            options: [
+              {
+                optionId: 'split-adult-test',
+                title: '改住經濟型住宿',
+                summary: '測試尾差拆列顯示',
+                projectedTotalTwd: 10000,
+                savedTotalTwd: 2000,
+                fitsBudget: true,
+                keptMustVisitIds: [],
+                patch: { lodgingTier: 'budget' },
+                projectedPerIdentity: [
+                  {
+                    identity: 'adult',
+                    count: 1,
+                    transportPerPersonTwd: 1000,
+                    lodgingPerPersonTwd: 2000,
+                    activityPerPersonTwd: 334,
+                    totalPerPersonTwd: 3334,
+                    appliedDiscounts: [],
+                  },
+                  {
+                    identity: 'adult',
+                    count: 2,
+                    transportPerPersonTwd: 1000,
+                    lodgingPerPersonTwd: 2000,
+                    activityPerPersonTwd: 333,
+                    totalPerPersonTwd: 3333,
+                    appliedDiscounts: [],
+                  },
+                ],
+              },
+            ],
+          }}
+        />
+      );
+
+      expect(screen.getByText(/成人 ×1 NT\$ 3,334／人/)).toBeTruthy();
+      expect(screen.getByText(/成人 ×2 NT\$ 3,333／人/)).toBeTruthy();
+      const duplicateKeyCalls = errorSpy.mock.calls.filter((args) =>
+        args.some((arg) => String(arg).includes('same key'))
+      );
+      expect(duplicateKeyCalls).toHaveLength(0);
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

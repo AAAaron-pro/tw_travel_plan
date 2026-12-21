@@ -411,37 +411,40 @@ export const engineMutations = {
     };
 
     await ensureRegionSpots(patchedInput.destination);
+    const spots = poolFor(patchedInput.destination);
     const advanceDays = computeAdvanceDays(patchedInput.startDate);
-    const days = buildDayPlans(
+    const basePlan = generateCompleteTripPlan(
       patchedInput,
-      poolFor(patchedInput.destination),
+      spots,
       undefined,
-      undefined,
-      {
-        mustVisit: patchedInput.mustVisit,
-        preferredTags: patchedInput.preferredTags,
-        preferFreeSideSpots: Boolean(option.patch.preferFreeSideSpots),
-        advanceDays,
-      }
-    );
-    const budget = calculateBudgetAndSplits(
-      patchedInput,
       undefined,
       advanceDays
     );
+
+    if (!option.patch.preferFreeSideSpots) {
+      return TripPlanResultSchema.parse({
+        ...basePlan,
+        modeUsed: plan.modeUsed,
+      });
+    }
+
+    // shortcut: generateCompleteTripPlan 尚未收 preferFreeSideSpots，且 feat/ui-* 不能改 engine/，待引擎補參數後可收斂成單一呼叫
+    const days = buildDayPlans(patchedInput, spots, undefined, undefined, {
+      mustVisit: patchedInput.mustVisit,
+      preferredTags: patchedInput.preferredTags,
+      preferFreeSideSpots: true,
+      advanceDays,
+    });
     const draft: TripPlanResult = {
-      input: patchedInput,
+      ...basePlan,
       days,
-      budget,
       reviewWarnings: [],
       modeUsed: plan.modeUsed,
-      generatedAt: new Date().toISOString(),
     };
-    const reviewWarnings = reviewTripPlan(draft);
 
     return TripPlanResultSchema.parse({
       ...draft,
-      reviewWarnings,
+      reviewWarnings: reviewTripPlan(draft),
     });
   },
 } satisfies TripMutationHandlers;

@@ -144,9 +144,9 @@ export function BudgetTradeoffCards({
 
                   {option.projectedPerIdentity.length > 0 && (
                     <div className="tabular-nums flex flex-wrap gap-x-3 gap-y-1 border-t border-[var(--border-subtle)] pt-2 text-xs text-[var(--text-secondary)]">
-                      {option.projectedPerIdentity.map((share) => (
-                        <span key={share.identity}>
-                          {IDENTITY_LABELS[share.identity]} NT${' '}
+                      {option.projectedPerIdentity.map((share, idx) => (
+                        <span key={`${share.identity}-${idx}`}>
+                          {IDENTITY_LABELS[share.identity]} ×{share.count} NT${' '}
                           {share.totalPerPersonTwd.toLocaleString('zh-TW')}／人
                         </span>
                       ))}

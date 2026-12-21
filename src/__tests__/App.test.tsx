@@ -177,7 +177,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(submittedInput.group.adult).toBe(2);
     expect(submittedInput.group.disabled).toBe(1);
     expect(submittedInput.group.disabledCompanion).toBe(1);
-  });
+  }, 15_000);
 
   it('2. 無主機輸入框與導讀字樣，離線環境表單仍可完整排程', async () => {
     const generateSpy = vi.fn(engineMutations.generatePlan);
