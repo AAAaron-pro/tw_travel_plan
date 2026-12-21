@@ -358,7 +358,8 @@
 <li><strong>#41 已合併（<code>e547a6c</code>）</strong>：修正 P0-1 排程不順路，花東不再花蓮台東來回跑。</li>
 <li><strong>#42 已合併（<code>a691e2a</code>）</strong>：擴充 <code>RegionCodeSchema</code> 為 23 區、<code>SpotTagSchema</code> 為 24 個多分類標籤，並整合四大合法來源建立 22 區懶載入資料集。</li>
 <li><strong>#43 已合併（<code>6fd0769</code>）——景點資料品質升級</strong>：強化正規化去重與跨來源訊號合併（如「綠島朝日溫泉」併入「朝日溫泉」）、過濾無真名店家（14 筆）與非景點機構（182 筆）、嚴格限制僅 <code>food</code> 可標飲食標籤（修正 589 筆誤標）、修正 <code>故宮</code> 誤標 <code>temple</code>，並新增可驗證之 <code>popularity</code>（0–100 整數）升級 <code>engine/planner.ts</code> 排序；22 區合計 <strong>6,465 筆</strong>（本島 16 區＋澎湖皆 340 筆）。完成 50 筆隨機抽查與 15 區 3 天實排驗收（0 重複、0 無名店、0 碑墓連排）。</li>
-<li><strong>景點缺項補齊（<code>feat/arch-spot-gaps</code>，PR 待合併）</strong>：開放資料沒有的「駁二藝術特區」「四重溪溫泉公園」改由手工精選補上（<code>data/curated/mainland_extra.ts</code>）；高鐵站、轉運站、客運站不再當景點；名稱有「溫泉」的景點加分（烏來溫泉、谷關溫泉區已進入資料）；宗祠、公祠、家廟等家族祠堂一律降分。</li>
+<li><strong>#44 已合併（<code>ae56d79</code>）——景點缺項補齊</strong>：開放資料沒有的「駁二藝術特區」「四重溪溫泉公園」改由手工精選補上（<code>data/curated/mainland_extra.ts</code>）；高鐵站、轉運站、客運站不再當景點；名稱有「溫泉」的景點加分（烏來溫泉、谷關溫泉區已進入資料）；宗祠、公祠、家廟等家族祠堂一律降分。</li>
+<li><strong>每天第一站換區與手工精選修正（<code>feat/arch-day-anchors</code>，PR 待合併）</strong>：(1) 換日時若原本挑法會回到前幾天同一區，改找 20 公里外、離昨天收尾點 60 公里內、熱門度差不多的點（群島不套用），嘉義第 2 天改排阿里山、屏東第 3 天排墾丁；(2) 修正 #42 留下的 bug：分區資料與內建景點同編號時改以分區資料為準，手工精選不再掉到估計分數，澎湖、台北、台南的招牌景點回到第 1 天；(3) 換附近景點時排除整趟已排的景點與雨備。</li>
 </ul>
 
 <h3>優惠精算師</h3>
@@ -415,6 +416,7 @@
 
 <h2>七、更新紀錄</h2>
 <ul>
+<li><strong>2026-12-21（第 9 次）</strong>：#44 已合併（<code>ae56d79</code>）。架構師修排程（<code>feat/arch-day-anchors</code>）：每天第一站避免重複同一區（嘉義第 2 天阿里山）；分區資料優先於內建景點，修好手工精選被埋沒（澎湖跨海大橋、水族館，台北故宮、北投回到第 1 天）；換點不再換成行程裡已有的景點或雨備。新增測試 3 項，共 202 項通過。</li>
 <li><strong>2026-12-21（第 8 次）</strong>：#43 已合併（<code>6fd0769</code>）。架構師補資料缺項（<code>feat/arch-spot-gaps</code>）：手工補駁二、四重溪溫泉；排除高鐵站、轉運站；溫泉加分；家族祠堂降分。離線重產 22 區資料，仍 6,465 筆。已知限制：嘉義 3 天仍集中市區（第一站落在市區後依距離往外排），阿里山只排到林業鐵路；高鐵探索館寫明暫停開放但仍在資料中。</li>
 <li><strong>2026-12-21（第 7 次）</strong>：架構師完成 <code>feat/arch-spot-quality</code>（PR 待審）：#42 已合併（<code>a691e2a</code>）；新增 <code>CuratedSpot.popularity</code>（0–100 可驗證訊號，完整公式與 ODbL 1.0 同授權條款寫入 <code>data/curated/README.md</code>）並升級 <code>engine/planner.ts</code> 取代舊 <code>sourceTier()</code>；完成正規化去重與合併、過濾無真名店家（14 筆）與非景點機構（182 筆）、嚴格修正 <code>meal／street_food／afternoon_tea</code> 僅限 <code>food</code>（修正 589 筆誤標）與 <code>故宮</code> 誤標 <code>temple</code>；重產 22 區共 <strong>6,465 筆</strong>（本島 16 區＋澎湖皆 340 筆；<code>hot_spring</code> 增至 58 筆）。完成 50 筆隨機抽查與 15 區 3 天實排驗收（<code>TOTAL_DUPS: 0</code>、<code>NON_FOOD_EAT_COUNT: 0</code>）。</li>
 <li><strong>2026-12-21（第 6 次）</strong>：架構師審查 #42 後在同一 PR 補修：(1) <code>gateway/main.py</code> 地區清單補上 13 個縣市，修好 <code>gateway-checks</code> 紅燈；(2) 排程改用分區資料，新增的 13 個縣市原本每天 0 站，現在都排得出來；(3) 同分景點改依來源品質排序（手工精選 &gt; 觀光署景點 &gt; 休閒農場 &gt; OSM &gt; 文化資產，一般餐廳不拿來湊景點），避免整天都是碑、墓、宗祠。新增測試 13 項。資料品質（重複、無名店家、誤標）另交給資料清理工作。</li>

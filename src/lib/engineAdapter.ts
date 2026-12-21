@@ -89,9 +89,10 @@ const poolFor = (region: RegionCode): CuratedSpot[] => spotPools.get(region) ?? 
 export async function ensureRegionSpots(region: RegionCode): Promise<CuratedSpot[]> {
   if (!spotPools.has(region)) {
     try {
-      const known = new Set(CURATED_SPOTS.map((s) => s.id));
-      const extra = (await loadSpotsByRegion(region)).filter((s) => !known.has(s.id));
-      spotPools.set(region, [...CURATED_SPOTS, ...extra]);
+      // 同編號以分區資料為準：它多了 popularity 等欄位，用內建那筆會讓手工精選掉到估計分數
+      const regional = await loadSpotsByRegion(region);
+      const known = new Set(regional.map((s) => s.id));
+      spotPools.set(region, [...regional, ...CURATED_SPOTS.filter((s) => !known.has(s.id))]);
     } catch {
       // 離線或分檔載入失敗：不快取失敗結果，這次先用內建景點，不擋行程產生
     }
@@ -135,8 +136,11 @@ export const engineMutations = {
     const currentStop = targetDay?.stops.find((s) => s.stopId === stopId);
     if (!currentStop) return plan;
 
-    // 先排除原本的景點編號，避免引擎在候選池中選回原景點
-    const candidates = poolFor(plan.input.destination).filter((s) => s.id !== currentStop.spot.id);
+    // 排除整趟行程已排的景點與雨備，避免換回原點或換成畫面上已有的點
+    const inPlan = new Set(
+      plan.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id]))
+    );
+    const candidates = poolFor(plan.input.destination).filter((s) => !inPlan.has(s.id));
     const updated = replaceStopWithNearbyBackup(
       plan,
       dayIndex,

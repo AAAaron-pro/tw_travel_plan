@@ -65,6 +65,10 @@ export function distanceKm(a: LatLng, b: LatLng): number {
 
 // 同一天景點離當天第一站的半徑；超過就留給別天，避免一天內台東花蓮來回跑
 const DAY_CLUSTER_RADIUS_KM = 20;
+// 換日時第一站最多離昨天收尾點多遠、熱門度最多可比全區最高低幾分（見 buildDayPlans 的換區邏輯）
+const DAY_HOP_MAX_KM = 60;
+const SPREAD_ANCHOR_POP_MARGIN = 15;
+const ARCHIPELAGO_REGIONS: ReadonlySet<string> = new Set(['penghu', 'kinmen', 'matsu']);
 // 直線距離換算道路距離的繞路係數
 const ROAD_DETOUR_FACTOR = 1.3;
 
@@ -387,9 +391,32 @@ export function buildDayPlans(
       const rank = (s: CuratedSpot) =>
         `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}|${Math.floor(spotPopularityScore(s) / 5)}`;
       const topTier = fresh.filter((s) => rank(s) === rank(fresh[0]));
-      const anchor = prevLast
-        ? topTier.reduce((best, s) => (distanceKm(prevLast, s) < distanceKm(prevLast, best) ? s : best))
-        : fresh[0];
+      let anchor = fresh[0];
+      if (prevLast) {
+        const nearestToPrev = (pool: CuratedSpot[]) =>
+          pool.reduce((best, s) => (distanceKm(prevLast, s) < distanceKm(prevLast, best) ? s : best));
+        // 熱門點密集的市區會讓每天都留在原地（例如嘉義 3 天都在市區排不到阿里山）：
+        // 先找離前幾天第一站都超過一個生活圈、離昨天收尾點不太遠、熱門度差不多的點當今天第一站
+        const prevAnchors = dayBuckets.slice(0, dayIdx).map((b) => b[0]).filter(Boolean);
+        const prefKey = (s: CuratedSpot) =>
+          `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}`;
+        const minPop = spotPopularityScore(fresh[0]) - SPREAD_ANCHOR_POP_MARGIN;
+        const far = fresh.filter(
+          (s) =>
+            prefKey(s) === prefKey(fresh[0]) &&
+            spotPopularityScore(s) >= minPop &&
+            distanceKm(prevLast, s) <= DAY_HOP_MAX_KM &&
+            prevAnchors.every((a) => distanceKm(a, s) > DAY_CLUSTER_RADIUS_KM),
+        );
+        const bestFarPop = Math.max(...far.map(spotPopularityScore));
+        const usual = nearestToPrev(topTier);
+        const repeatsArea = prevAnchors.some((a) => distanceKm(a, usual) <= DAY_CLUSTER_RADIUS_KM);
+        // 只有原本的挑法會回到前幾天同一區才換區；跨島要搭船、排程沒算船班，所以群島不換
+        anchor =
+          repeatsArea && far.length > 0 && !ARCHIPELAGO_REGIONS.has(input.destination)
+            ? nearestToPrev(far.filter((s) => spotPopularityScore(s) >= bestFarPop - 5))
+            : usual;
+      }
       take(anchor);
     }
     const anchor = dayBuckets[dayIdx][0];
