@@ -1,4 +1,9 @@
+import type { UnresolvedSpotCostInput } from '../../engine/clarifier';
 import type {
+  BudgetTradeoffOption,
+  BudgetTradeoffProposal,
+  ClarificationQuestion,
+  CuratedSpot,
   IdentityCounts,
   LodgingTier,
   OriginRegion,
@@ -49,6 +54,23 @@ export interface TripMutationHandlers {
     plan: TripPlanResult,
     suggestedStartDate: string
   ) => TripPlanResult;
+  getClarificationQuestions?: (
+    partialInput: Partial<TripInput>,
+    options?: {
+      unresolvedSpots?: UnresolvedSpotCostInput[];
+      fallbackSpots?: CuratedSpot[];
+      round?: number;
+      baseDateStr?: string;
+    }
+  ) => ClarificationQuestion[];
+  proposeBudgetTradeoffs?: (
+    input: TripInput,
+    mustVisitSpots?: CuratedSpot[]
+  ) => BudgetTradeoffProposal;
+  applyBudgetTradeoff?: (
+    plan: TripPlanResult,
+    option: BudgetTradeoffOption
+  ) => Promise<TripPlanResult> | TripPlanResult;
 }
 
 export interface ParsedPartialTripInput {
@@ -91,3 +113,24 @@ export interface ShareClient {
   createReadOnlyShare: (plan: TripPlanResult) => Promise<ShareResult>;
   loadSharedPlan: (locationSearch: string) => Promise<TripPlanResult | null>;
 }
+
+/**
+ * 一步步自訂表單使用中的草稿狀態：未點選的欄位先維持 undefined 或空陣列，
+ * 直到使用者親自選填後才以 TripInputSchema 驗證送出。
+ */
+export type TripDraftInput = Omit<
+  TripInput,
+  | 'origin'
+  | 'destination'
+  | 'budgetPerPersonTwd'
+  | 'lodgingTier'
+  | 'roomCount'
+  | 'pace'
+> & {
+  origin?: OriginRegion;
+  destination?: RegionCode;
+  budgetPerPersonTwd?: number;
+  lodgingTier?: LodgingTier;
+  roomCount?: number;
+  pace?: TripInput['pace'];
+};

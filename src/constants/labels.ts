@@ -3,6 +3,7 @@ import type {
   LodgingTier,
   OriginRegion,
   RegionCode,
+  SpotTag,
   TransportPreference,
   TripInput,
 } from '../../schema/trip';
@@ -42,10 +43,22 @@ export interface DestinationOption {
 
 export const DESTINATION_OPTIONS: ReadonlyArray<DestinationOption> = [
   // 台灣本島
-  { value: 'taipei', label: '大台北・北海岸', subtitle: '捷運路網密、雨天室內展館多', isOffshore: false },
+  { value: 'taipei', label: '台北市', subtitle: '捷運路網密、雨天室內展館與夜市豐富', isOffshore: false },
+  { value: 'new_taipei', label: '新北市', subtitle: '九份山城、淡水北海岸與溫泉秘境', isOffshore: false },
+  { value: 'keelung', label: '基隆市', subtitle: '廟口小吃、正濱漁港與海蝕地形', isOffshore: false },
+  { value: 'taoyuan', label: '桃園市', subtitle: '大溪老街、拉拉山森林與特色觀光工廠', isOffshore: false },
+  { value: 'hsinchu', label: '新竹縣市', subtitle: '內灣北埔老街、司馬庫斯與客家美食', isOffshore: false },
+  { value: 'miaoli', label: '苗栗縣', subtitle: '山城慢活、舊山線鐵道與南庄三義', isOffshore: false },
+  { value: 'taichung', label: '台中市', subtitle: '高美濕地、藝文展館與多元餐飲聚落', isOffshore: false },
+  { value: 'changhua', label: '彰化縣', subtitle: '鹿港古蹟老街、扇形車庫與在地小吃', isOffshore: false },
+  { value: 'nantou', label: '南投縣', subtitle: '日月潭、清境合歡山與溪頭森林步道', isOffshore: false },
+  { value: 'yunlin', label: '雲林縣', subtitle: '北港朝天宮、古坑咖啡與百年老街', isOffshore: false },
+  { value: 'chiayi', label: '嘉義縣市', subtitle: '阿里山林鐵、故宮南院與雞肉飯小吃', isOffshore: false },
   { value: 'tainan', label: '台南府城・安平', subtitle: '古蹟巷弄小吃、雙鐵接駁方便', isOffshore: false },
+  { value: 'kaohsiung', label: '高雄市', subtitle: '駁二港區、旗津海景與夜市文化', isOffshore: false },
+  { value: 'pingtung', label: '屏東縣', subtitle: '墾丁海岸、東港海鮮與原鄉文化聚落', isOffshore: false },
+  { value: 'yilan', label: '宜蘭縣', subtitle: '礁溪溫泉、羅東夜市與龜山島海岸', isOffshore: false },
   { value: 'hualien_taitung', label: '花蓮・台東縱谷海岸', subtitle: '山海慢活、台鐵與台灣好行串聯', isOffshore: false },
-  { value: 'other_tw', label: '台灣本島其他縣市', subtitle: '日月潭、阿里山、墾丁或自選路線', isOffshore: false },
   // 離島跳島
   { value: 'penghu', label: '澎湖群島', subtitle: '花火節、跨海大橋、玄武岩跳島', isOffshore: true },
   { value: 'xiaoliuqiu', label: '小琉球', subtitle: '東港搭船約 25 分鐘、四季不受東北季風直吹', isOffshore: true },
@@ -59,7 +72,20 @@ export const REGION_LABELS: Record<RegionCode, string> = {
   penghu: '澎湖',
   xiaoliuqiu: '小琉球',
   taipei: '台北',
+  new_taipei: '新北',
+  keelung: '基隆',
+  taoyuan: '桃園',
+  hsinchu: '新竹',
+  miaoli: '苗栗',
+  taichung: '台中',
+  changhua: '彰化',
+  nantou: '南投',
+  yunlin: '雲林',
+  chiayi: '嘉義',
   tainan: '台南',
+  kaohsiung: '高雄',
+  pingtung: '屏東',
+  yilan: '宜蘭',
   hualien_taitung: '花東',
   kinmen: '金門',
   matsu: '馬祖',
@@ -67,6 +93,56 @@ export const REGION_LABELS: Record<RegionCode, string> = {
   orchid_island: '蘭嶼',
   other_tw: '台灣其他地區',
 };
+
+export const SPOT_TAG_LABELS: Record<SpotTag, string> = {
+  // 吃
+  meal: '正餐',
+  street_food: '小吃',
+  afternoon_tea: '下午茶',
+  night_market: '夜市',
+  seafood: '海鮮',
+  // 買
+  shopping: '購物',
+  souvenir: '伴手禮',
+  old_street: '老街',
+  // 看
+  scenic: '美景',
+  photo_spot: '打卡',
+  night_view: '夜景',
+  ocean_view: '海景',
+  // 玩
+  relax: '休憩',
+  nature_walk: '自然步道',
+  beach: '海邊玩水',
+  family: '親子',
+  diy_experience: '手作體驗',
+  culture_history: '文化古蹟',
+  temple: '宗教廟宇',
+  hot_spring: '溫泉',
+  // 條件
+  indoor_ac: '室內',
+  easy_walk: '好走',
+  free_spot: '免費',
+  paid_experience: '付費體驗',
+};
+
+export interface SpotTagGroup {
+  id: 'eat' | 'buy' | 'view' | 'play' | 'meta';
+  label: string;
+  tags: ReadonlyArray<SpotTag>;
+}
+
+export const SPOT_TAG_GROUPS: ReadonlyArray<SpotTagGroup> = [
+  { id: 'eat', label: '吃', tags: ['meal', 'street_food', 'afternoon_tea', 'night_market', 'seafood'] },
+  { id: 'buy', label: '買', tags: ['shopping', 'souvenir', 'old_street'] },
+  { id: 'view', label: '看', tags: ['scenic', 'photo_spot', 'night_view', 'ocean_view'] },
+  {
+    id: 'play',
+    label: '玩',
+    tags: ['relax', 'nature_walk', 'beach', 'family', 'diy_experience', 'culture_history', 'temple', 'hot_spring'],
+  },
+  { id: 'meta', label: '條件', tags: ['indoor_ac', 'easy_walk', 'free_spot', 'paid_experience'] },
+];
 
 export const OFFSHORE_REGIONS: ReadonlySet<RegionCode> = new Set([
   'penghu',

@@ -21,7 +21,7 @@ export function generateCompleteTripPlan(
   seaCondition?: SeaRiskInput,
   advanceDays = 7,
 ): TripPlanResult {
-  const days = buildDayPlans(input, spots, seaCondition, holidays);
+  const days = buildDayPlans(input, spots, seaCondition, holidays, { advanceDays });
   const budget = calculateBudgetAndSplits(input, holidays, advanceDays);
   const draft: TripPlanResult = {
     input,

@@ -1,25 +1,56 @@
 :root {
-  --bg-canvas: #f4f4f0;
+  /* 鎖定亮色系原生日曆與表單控制項，避免系統深色模式把圖示反白 */
+  color-scheme: light;
+
+  /* 韓系鼠尾草綠＋奶油白質感色票（全面符合 WCAG AA >= 4.5:1 對比度） */
+  --bg-canvas: #f9f7f2;
   --bg-surface: #ffffff;
-  --bg-subtle: #fafaf7;
-  --bg-muted: #ebe9e1;
-  --border-subtle: #e2e1db;
-  --border-strong: #cfcdc4;
-  --accent-primary: #d97706;
-  --accent-primary-hover: #b45309;
-  --accent-soft: #fef3c7;
-  --accent-text: #92400e;
-  --text-primary: #1c1917;
-  --text-secondary: #57534e;
-  --text-muted: #78716c;
-  --status-green-bg: #f0fdf4;
-  --status-green-text: #166534;
-  --status-amber-bg: #fffbeb;
-  --status-amber-text: #92400e;
-  --status-red-bg: #fef2f2;
-  --status-red-text: #991b1b;
-  --status-info-bg: #f5f5f4;
-  --status-info-text: #44403c;
-  --radius-card: 12px;
-  --radius-control: 10px;
+  --bg-subtle: #f3efe7;
+  --bg-muted: #ebe5da;
+  --border-subtle: #eae4d9;
+  --border-strong: #ddd5c7;
+
+  /* 主強調色：深鼠尾草綠 #4F6F56（白字 5.61:1）、懸停 #3E5944（白字 7.73:1） */
+  --accent-primary: #4f6f56;
+  --accent-primary-hover: #3e5944;
+  --accent-primary-deep: #3d5c44;
+  --accent-sage-decor: #6e9075;
+  --accent-soft: #eef3ef;
+
+  /* 次要點綴色：淺卡其／燕麥沙色（非 active 高亮、小標籤與溫潤點綴） */
+  --accent-rose: #ddd5c7;
+  --accent-rose-soft: #f2ede4;
+  --accent-rose-text: #655948;
+
+  --accent-oat: #ddd5c7;
+  --accent-oat-soft: #f4efe6;
+  --accent-oat-text: #5b5449;
+
+  /* 深森林灰主文字（9.67:1）＋高對比輔助文字 #5D645B（5.70:1 奶油底／6.11:1 白底） */
+  --text-primary: #3b423b;
+  --text-secondary: #5d645b;
+  --text-muted: #5d645b;
+
+  /* 極輕量觸感陰影（克制層次，避免發虛大光暈） */
+  --shadow-cream:
+    0 1px 2px rgba(59, 66, 59, 0.04),
+    0 6px 18px -8px rgba(59, 66, 59, 0.07);
+  --shadow-cream-hover:
+    0 2px 6px rgba(59, 66, 59, 0.06),
+    0 8px 20px -10px rgba(79, 111, 86, 0.16);
+
+  /* 低飽和鼠尾草與奶油語意狀態色（全部 >= 4.5:1） */
+  --status-green-bg: #edf4ee;
+  --status-green-text: #3d5c44;
+  --status-amber-bg: #faf3e6;
+  --status-amber-text: #855a2c;
+  --status-red-bg: #f8ecea;
+  --status-red-text: #8f433e;
+  --status-info-bg: #f3efe7;
+  --status-info-text: #535952;
+
+  /* 同心圓角層級（外框 20px、內控制項 12px，俐落有秩序） */
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --radius-pill: 9999px;
 }

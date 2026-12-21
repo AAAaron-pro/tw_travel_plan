@@ -1,20 +1,36 @@
-import { CURATED_SPOTS } from '../../data/curated';
+import { CURATED_SPOTS, loadSpotsByRegion } from '../../data/curated';
 import {
+  buildDayPlans,
   calculateBudgetAndSplits,
   generateCompleteTripPlan,
+  mergePreservingRoundtripLegs,
   recalculateDaySchedule,
   reorderDayStops,
   replaceStopWithNearbyBackup,
   reviewTripPlan,
   toggleRainBackup,
 } from '../../engine';
+import { proposeBudgetTradeoffs } from '../../engine/budgetBalancer';
+import {
+  buildClarificationQuestions,
+  type SpotTagCandidate,
+  type UnresolvedSpotCostInput,
+} from '../../engine/clarifier';
 import {
   countTravelers,
   TripPlanResultSchema,
+  type BudgetTradeoffOption,
+  type BudgetTradeoffProposal,
+  type ClarificationOption,
+  type ClarificationQuestion,
+  type CuratedSpot,
   type IdentityCounts,
+  type RegionCode,
+  type SpotTag,
   type TripInput,
   type TripPlanResult,
 } from '../../schema/trip';
+import { SPOT_TAG_LABELS } from '../constants/labels';
 import type { TripMutationHandlers } from '../types/mutations';
 
 /**
@@ -26,6 +42,72 @@ export function computeAdvanceDays(startDate: string, now = new Date()): number 
   const targetUtc = Date.UTC(y, m - 1, d);
   const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.max(0, Math.round((targetUtc - todayUtc) / 86_400_000));
+}
+
+/**
+ * 使用瀏覽器本地時區組成今日 YYYY-MM-DD（避免 toISOString 產生 UTC 時差偏移）
+ */
+export function getLocalTodayDateString(now = new Date()): string {
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+const LOCAL_WEEKDAY_LABELS = ['日', '一', '二', '三', '四', '五', '六'] as const;
+
+/**
+ * 檢查字串是否為有效的本地 YYYY-MM-DD 日期（不使用 toISOString 避免跨日誤差）
+ */
+function isValidLocalDateString(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const dt = new Date(year, month - 1, day);
+  return (
+    dt.getFullYear() === year &&
+    dt.getMonth() === month - 1 &&
+    dt.getDate() === day
+  );
+}
+
+/**
+ * 依瀏覽器本地時區計算出發至回程日期摘要（不使用 toISOString 避免跨日誤差）
+ */
+export function formatTripDateRangeSummary(
+  startDate: string,
+  days: number
+): string | null {
+  if (!isValidLocalDateString(startDate)) return null;
+  const [year, month, day] = startDate.split('-').map(Number);
+  const start = new Date(year, month - 1, day);
+  const fmt = (dt: Date) => {
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const wd = LOCAL_WEEKDAY_LABELS[dt.getDay()];
+    return `${mm}/${dd} (週${wd})`;
+  };
+
+  const safeDays = Math.max(1, Math.trunc(days));
+  if (safeDays === 1) {
+    return `${fmt(start)} 當日來回`;
+  }
+
+  const end = new Date(year, month - 1, day + (safeDays - 1));
+  return `${fmt(start)} ～ ${fmt(end)} 回程 · ${safeDays} 天 ${safeDays - 1} 夜`;
+}
+
+/**
+ * 判斷出發日期是否早於本地今天
+ */
+export function isPastLocalDate(
+  dateStr: string,
+  today = getLocalTodayDateString()
+): boolean {
+  if (!isValidLocalDateString(dateStr)) return false;
+  return dateStr < today;
 }
 
 /**
@@ -70,6 +152,24 @@ export function sanitizeGroupCounts(next: IdentityCounts): IdentityCounts {
   return cleaned;
 }
 
+// 目的地的分區景點載入後放這裡（含內建 CURATED_SPOTS）；沒載到就沿用內建景點
+const spotPools = new Map<RegionCode, CuratedSpot[]>();
+const poolFor = (region: RegionCode): CuratedSpot[] => spotPools.get(region) ?? CURATED_SPOTS;
+
+export async function ensureRegionSpots(region: RegionCode): Promise<CuratedSpot[]> {
+  if (!spotPools.has(region)) {
+    try {
+      // 同編號以分區資料為準：它多了 popularity 等欄位，用內建那筆會讓手工精選掉到估計分數
+      const regional = await loadSpotsByRegion(region);
+      const known = new Set(regional.map((s) => s.id));
+      spotPools.set(region, [...regional, ...CURATED_SPOTS.filter((s) => !known.has(s.id))]);
+    } catch {
+      // 離線或分檔載入失敗：不快取失敗結果，這次先用內建景點，不擋行程產生
+    }
+  }
+  return poolFor(region);
+}
+
 function generatePlanSync(
   input: TripInput,
   options?: { modeUsed?: 'ai_assisted' | 'rule_only' }
@@ -77,7 +177,7 @@ function generatePlanSync(
   const advanceDays = computeAdvanceDays(input.startDate);
   const result = generateCompleteTripPlan(
     input,
-    CURATED_SPOTS,
+    poolFor(input.destination),
     undefined,
     undefined,
     advanceDays
@@ -93,15 +193,24 @@ function generatePlanSync(
  * 所有票價、身分優惠、AA 分帳、排程時間與審查警示皆委派給 engine/ 確定性計算
  */
 export const engineMutations = {
-  generatePlan: generatePlanSync,
+  async generatePlan(
+    input: TripInput,
+    options?: { modeUsed?: 'ai_assisted' | 'rule_only' }
+  ): Promise<TripPlanResult> {
+    await ensureRegionSpots(input.destination);
+    return generatePlanSync(input, options);
+  },
 
   replaceStop(plan: TripPlanResult, dayIndex: number, stopId: string): TripPlanResult {
     const targetDay = plan.days.find((d) => d.dayIndex === dayIndex);
     const currentStop = targetDay?.stops.find((s) => s.stopId === stopId);
     if (!currentStop) return plan;
 
-    // 先排除原本的景點編號，避免引擎在候選池中選回原景點
-    const candidates = CURATED_SPOTS.filter((s) => s.id !== currentStop.spot.id);
+    // 排除整趟行程已排的景點與雨備，避免換回原點或換成畫面上已有的點
+    const inPlan = new Set(
+      plan.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id]))
+    );
+    const candidates = poolFor(plan.input.destination).filter((s) => !inPlan.has(s.id));
     const updated = replaceStopWithNearbyBackup(
       plan,
       dayIndex,
@@ -135,7 +244,7 @@ export const engineMutations = {
     if (remainingStops.length === targetDay.stops.length) return plan;
 
     const startTime = targetDay.stops[0]?.startTime ?? '09:00';
-    const days = plan.days.map((d) => {
+    const days = plan.days.map((d, dayIdx) => {
       if (d.dayIndex !== dayIndex) return d;
       const scheduled = recalculateDaySchedule(
         remainingStops,
@@ -146,7 +255,13 @@ export const engineMutations = {
       return {
         ...d,
         stops: scheduled.stops,
-        legs: scheduled.legs,
+        legs: mergePreservingRoundtripLegs(
+          d,
+          dayIdx,
+          plan.days.length,
+          scheduled.stops,
+          scheduled.legs
+        ),
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
@@ -176,7 +291,7 @@ export const engineMutations = {
     if (!targetDay || !targetStop?.backupSpot) return plan;
 
     const startTime = targetDay.stops[0]?.startTime ?? '09:00';
-    const days = plan.days.map((d) => {
+    const days = plan.days.map((d, dayIdx) => {
       if (d.dayIndex !== dayIndex) return d;
       const swappedStops = d.stops.map((s) => {
         if (s.stopId !== stopId || !s.backupSpot) return s;
@@ -196,7 +311,13 @@ export const engineMutations = {
       return {
         ...d,
         stops: scheduled.stops,
-        legs: scheduled.legs,
+        legs: mergePreservingRoundtripLegs(
+          d,
+          dayIdx,
+          plan.days.length,
+          scheduled.stops,
+          scheduled.legs
+        ),
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
@@ -237,4 +358,222 @@ export const engineMutations = {
       { modeUsed: plan.modeUsed }
     );
   },
+
+  getClarificationQuestions(
+    partialInput: Partial<TripInput>,
+    options?: {
+      unresolvedSpots?: UnresolvedSpotCostInput[];
+      fallbackSpots?: CuratedSpot[];
+      round?: number;
+      baseDateStr?: string;
+    }
+  ): ClarificationQuestion[] {
+    const topTagCandidates = partialInput.destination
+      ? getRegionSpotTagCandidates(partialInput.destination, options?.fallbackSpots)
+      : [];
+    return buildClarificationQuestions(
+      partialInput,
+      options?.unresolvedSpots ?? [],
+      topTagCandidates,
+      options?.round ?? 1,
+      options?.baseDateStr ?? getLocalTodayDateString()
+    );
+  },
+
+  proposeBudgetTradeoffs(
+    input: TripInput,
+    mustVisitSpots?: CuratedSpot[]
+  ): BudgetTradeoffProposal {
+    return proposeBudgetTradeoffs(
+      input,
+      mustVisitSpots ?? resolveMustVisitSpotsForInput(input),
+      undefined,
+      computeAdvanceDays(input.startDate)
+    );
+  },
+
+  async applyBudgetTradeoff(
+    plan: TripPlanResult,
+    option: BudgetTradeoffOption
+  ): Promise<TripPlanResult> {
+    const baseInput = structuredClone(plan.input);
+    const patchedInput: TripInput = {
+      ...baseInput,
+      ...(option.patch.lodgingTier !== undefined
+        ? { lodgingTier: option.patch.lodgingTier }
+        : {}),
+      ...(option.patch.preferredTransport !== undefined
+        ? { preferredTransport: option.patch.preferredTransport }
+        : {}),
+      ...(option.patch.startDate !== undefined
+        ? { startDate: option.patch.startDate }
+        : {}),
+    };
+
+    await ensureRegionSpots(patchedInput.destination);
+    const spots = poolFor(patchedInput.destination);
+    const advanceDays = computeAdvanceDays(patchedInput.startDate);
+    const basePlan = generateCompleteTripPlan(
+      patchedInput,
+      spots,
+      undefined,
+      undefined,
+      advanceDays
+    );
+
+    if (!option.patch.preferFreeSideSpots) {
+      return TripPlanResultSchema.parse({
+        ...basePlan,
+        modeUsed: plan.modeUsed,
+      });
+    }
+
+    // shortcut: generateCompleteTripPlan 尚未收 preferFreeSideSpots，且 feat/ui-* 不能改 engine/，待引擎補參數後可收斂成單一呼叫
+    const days = buildDayPlans(patchedInput, spots, undefined, undefined, {
+      mustVisit: patchedInput.mustVisit,
+      preferredTags: patchedInput.preferredTags,
+      preferFreeSideSpots: true,
+      advanceDays,
+    });
+    const draft: TripPlanResult = {
+      ...basePlan,
+      days,
+      reviewWarnings: [],
+      modeUsed: plan.modeUsed,
+    };
+
+    return TripPlanResultSchema.parse({
+      ...draft,
+      reviewWarnings: reviewTripPlan(draft),
+    });
+  },
 } satisfies TripMutationHandlers;
+
+/**
+ * 統計目的地景點池最常見的分類標籤，供規則版反問選項卡產生偏好題目
+ */
+export function getRegionSpotTagCandidates(
+  region: RegionCode,
+  fallbackSpots: CuratedSpot[] = []
+): SpotTagCandidate[] {
+  const counts = new Map<SpotTag, number>();
+  const addTags = (spots: CuratedSpot[]) => {
+    for (const spot of spots) {
+      if (spot.region !== region || !spot.tags) continue;
+      for (const tag of spot.tags) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      }
+    }
+  };
+  addTags(poolFor(region));
+  if (counts.size < 2 && fallbackSpots.length > 0) {
+    addTags(fallbackSpots);
+  }
+  return Array.from(counts.entries())
+    .map(([tag, count]) => ({
+      tag,
+      label: SPOT_TAG_LABELS[tag] ?? tag,
+      count,
+    }))
+    .sort((a, b) => b.count - a.count);
+}
+
+/**
+ * 解析規劃條件中的必去景點清單（上限 3 個），提供預算取捨引擎鎖定計算
+ */
+export function resolveMustVisitSpotsForInput(input: TripInput): CuratedSpot[] {
+  if (!input.mustVisit || input.mustVisit.length === 0) return [];
+  const poolById = new Map<string, CuratedSpot>();
+  for (const spot of poolFor(input.destination)) {
+    if (spot.region === input.destination && !poolById.has(spot.id)) {
+      poolById.set(spot.id, spot);
+    }
+  }
+  const resolved: CuratedSpot[] = [];
+  for (const ref of input.mustVisit) {
+    if (resolved.length >= 3) break;
+    if (ref.kind === 'external') {
+      resolved.push(ref.spot);
+    } else {
+      const found = poolById.get(ref.spotId);
+      if (found) resolved.push(found);
+    }
+  }
+  return resolved;
+}
+
+/**
+ * 將使用者於反問選項卡點選的答案寫回規劃條件（純函式，不直接改動原物件）
+ */
+export function applyClarificationAnswersToInput(
+  input: TripInput,
+  selectedOptions: ClarificationOption[]
+): TripInput {
+  const next = structuredClone(input);
+  const collectedTags = new Set<SpotTag>(next.preferredTags ?? []);
+  let hasTagOption = false;
+
+  for (const opt of selectedOptions) {
+    switch (opt.fieldKey) {
+      case 'origin':
+        next.origin = opt.value;
+        break;
+      case 'destination':
+        next.destination = opt.value;
+        break;
+      case 'startDate':
+        next.startDate = opt.value;
+        break;
+      case 'days':
+        next.days = opt.value;
+        break;
+      case 'group':
+        next.group = sanitizeGroupCounts(opt.value);
+        break;
+      case 'budgetPerPersonTwd':
+        next.budgetPerPersonTwd = opt.value;
+        break;
+      case 'lodgingTier':
+        next.lodgingTier = opt.value;
+        break;
+      case 'preferredTransport':
+        next.preferredTransport = opt.value;
+        break;
+      case 'pace':
+        next.pace = opt.value;
+        break;
+      case 'preferredTags':
+        hasTagOption = true;
+        for (const tag of opt.value) {
+          collectedTags.add(tag);
+        }
+        break;
+      case 'spotCost': {
+        if (next.mustVisit) {
+          next.mustVisit = next.mustVisit.map((ref) => {
+            if (ref.kind === 'external' && ref.spot.id === opt.value.spotId) {
+              return {
+                kind: 'external' as const,
+                spot: {
+                  ...ref.spot,
+                  estimatedCostTwd: opt.value.estimatedCostTwd,
+                  priceSource: 'user_input' as const,
+                },
+              };
+            }
+            return ref;
+          });
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  if (hasTagOption && collectedTags.size > 0) {
+    next.preferredTags = Array.from(collectedTags);
+  }
+
+  return next;
+}
