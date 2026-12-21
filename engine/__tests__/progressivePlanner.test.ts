@@ -240,7 +240,6 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
         lat: 23.571,
         lng: 119.579,
         isIndoor: true,
-        wheelchairAccessibleFriendly: true,
         sourceUrl: 'https://example.com/penghu-spot',
       },
     ];
