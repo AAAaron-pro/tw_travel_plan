@@ -1171,8 +1171,8 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
         expect(
           screen.getByRole('navigation', { name: '行動版底部導覽列' })
         ).toBeTruthy();
+        expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
       });
-      expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
 
       const bottomNav = screen.getByRole('navigation', {
         name: '行動版底部導覽列',

@@ -421,6 +421,7 @@ export const engineMutations = {
         mustVisit: patchedInput.mustVisit,
         preferredTags: patchedInput.preferredTags,
         preferFreeSideSpots: Boolean(option.patch.preferFreeSideSpots),
+        advanceDays,
       }
     );
     const budget = calculateBudgetAndSplits(

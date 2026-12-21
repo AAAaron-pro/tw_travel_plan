@@ -309,4 +309,54 @@ describe('v4 Task 5：反問選項卡與預算方案卡整合測試', () => {
     expect(merged.preferredTags).toContain('scenic');
     expect(withinBudgetPlan.input.preferredTags).not.toContain('scenic');
   });
+
+  it('6. 套用預算方案後，提前 30 天高鐵去回程交通段票價會同步套用早鳥折扣並對齊總交通費', async () => {
+    const startDate = getDefaultFutureStartDate(30);
+    const hsrInput: TripInput = {
+      origin: 'taipei_keelung',
+      destination: 'tainan',
+      startDate,
+      days: 2,
+      budgetPerPersonTwd: 6000,
+      lodgingTier: 'standard',
+      roomCount: 1,
+      group: {
+        adult: 2,
+        collegeStudent: 0,
+        senior65Plus: 0,
+        child3To12: 0,
+        infantUnder3: 0,
+        disabled: 0,
+        disabledCompanion: 0,
+        offshoreResidentCount: 0,
+      },
+      passes: { tpassRegion: 'none' },
+      preferredTransport: ['hsr'],
+      pace: 'balanced',
+      preferredTags: ['culture_history', 'street_food'],
+      avoidRainOutdoor: false,
+    };
+
+    const initialPlan = await engineMutations.generatePlan(hsrInput);
+    const updated = await engineMutations.applyBudgetTradeoff(initialPlan, {
+      optionId: 'lodging-downgrade',
+      title: '改住經濟型住宿',
+      summary: '保留高鐵與早鳥折扣',
+      projectedTotalTwd: initialPlan.budget.discountedTotalTwd,
+      savedTotalTwd: 0,
+      projectedPerIdentity: initialPlan.budget.perIdentitySplit,
+      fitsBudget: true,
+      keptMustVisitIds: [],
+      patch: { lodgingTier: 'budget' },
+    });
+
+    const outLeg = updated.days[0].legs[0];
+    const backLeg = updated.days[updated.days.length - 1].legs.at(-1);
+    expect(outLeg?.mode).toBe('hsr');
+    expect(backLeg?.mode).toBe('hsr');
+    expect((outLeg?.groupTotalFareTwd ?? 0) + (backLeg?.groupTotalFareTwd ?? 0)).toBe(
+      updated.budget.transportTwd
+    );
+    expect(updated.budget.transportTwd).toBe(initialPlan.budget.transportTwd);
+  });
 });
