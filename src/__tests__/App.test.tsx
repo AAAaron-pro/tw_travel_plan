@@ -13,8 +13,9 @@ import { join } from 'node:path';
 import { CURATED_SPOTS } from '../../data/curated';
 import { generateCompleteTripPlan } from '../../engine';
 import { mockPenghuTripPlan, mockTainanTripPlan } from '../../schema/mockTripData';
-import type { TripInput, TripPlanResult } from '../../schema/trip';
+import type { DayPlan, TripInput, TripPlanResult } from '../../schema/trip';
 import { App } from '../App';
+import { DayTimeline } from '../components/DayTimeline';
 import {
   computeAdvanceDays,
   engineMutations,
@@ -1183,6 +1184,263 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       }
     } finally {
       window.scrollTo = originalScrollTo;
+    }
+  });
+
+  it('14. 每日時間軸依真實動線交錯排列交通與景點（含去回程、夜航與微調順序後重排）', async () => {
+    const makeStop = (
+      id: string,
+      name: string,
+      startTime: string,
+      endTime: string
+    ) => ({
+      stopId: id,
+      spot: {
+        id: `spot-${id}`,
+        region: 'tainan' as const,
+        name,
+        category: 'sightseeing' as const,
+        lat: 22.99,
+        lng: 120.2,
+        stayMinutes: 90,
+        closedDays: [],
+        isIndoor: true,
+        wheelchairAndStrollerFriendly: true,
+        estimatedCostTwd: 0,
+        source: 'curated' as const,
+      },
+      startTime,
+      endTime,
+      googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=22.99,120.2',
+    });
+
+    const getTimelineDomLabels = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('[data-timeline-kind]')).map((el) => {
+        const kind = el.getAttribute('data-timeline-kind');
+        if (kind === 'stop') {
+          return `stop:${el.querySelector('h3')?.textContent ?? ''}`;
+        }
+        const routeSpan = Array.from(el.querySelectorAll('span')).find((sp) =>
+          sp.textContent?.includes(' → ')
+        );
+        return `leg:${routeSpan?.textContent?.trim() ?? ''}`;
+      });
+
+    const noop = vi.fn();
+
+    // (a) 中間天（無去回程）：景點 1 → 交通 1 → 景點 2 → 交通 2 → 景點 3
+    const middleDay: DayPlan = {
+      dayIndex: 2,
+      date: '2026-12-22',
+      weekday: 2,
+      isHolidayOrWeekend: false,
+      stops: [
+        makeStop('s1', '景點一', '09:00', '10:30'),
+        makeStop('s2', '景點二', '11:00', '12:30'),
+        makeStop('s3', '景點三', '13:00', '14:30'),
+      ],
+      legs: [
+        {
+          mode: 'rental_car',
+          from: '景點一',
+          to: '景點二',
+          departureTime: '10:30',
+          arrivalTime: '10:50',
+          estimatedMinutes: 20,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 0,
+          discountNotes: [],
+        },
+        {
+          mode: 'rental_car',
+          from: '景點二',
+          to: '景點三',
+          departureTime: '12:30',
+          arrivalTime: '12:50',
+          estimatedMinutes: 20,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 0,
+          discountNotes: [],
+        },
+      ],
+      googleMapsRouteUrl: 'https://www.google.com/maps/dir/?api=1&origin=22.99,120.2&destination=22.99,120.2',
+    };
+
+    const { container: midContainer, unmount: unmountMid } = render(
+      <DayTimeline
+        days={[middleDay]}
+        activeDay={middleDay}
+        onSelectDay={noop}
+        onReplaceStop={noop}
+        onMoveStop={noop}
+        onRemoveStop={noop}
+        onToggleStopRainBackup={noop}
+        onToggleDayRainBackup={noop}
+      />
+    );
+    expect(getTimelineDomLabels(midContainer)).toEqual([
+      'stop:景點一',
+      'leg:景點一 → 景點二',
+      'stop:景點二',
+      'leg:景點二 → 景點三',
+      'stop:景點三',
+    ]);
+    unmountMid();
+
+    // (b) 單日含去程與回程：去程交通 → 景點 1 → 交通 1 → 景點 2 → 交通 2 → 景點 3 → 回程交通
+    const roundtripDay: DayPlan = {
+      ...middleDay,
+      dayIndex: 1,
+      date: '2026-12-21',
+      weekday: 1,
+      legs: [
+        {
+          mode: 'hsr',
+          from: '台北車站',
+          to: '景點一',
+          departureTime: '07:00',
+          arrivalTime: '08:40',
+          estimatedMinutes: 100,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 1500,
+          discountNotes: ['去回程（時間為估計）'],
+        },
+        ...middleDay.legs,
+        {
+          mode: 'hsr',
+          from: '景點三',
+          to: '台北車站',
+          departureTime: '15:00',
+          arrivalTime: '16:40',
+          estimatedMinutes: 100,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 1500,
+          discountNotes: ['去回程（時間為估計）'],
+        },
+      ],
+    };
+
+    const { container: rtContainer, unmount: unmountRt } = render(
+      <DayTimeline
+        days={[roundtripDay]}
+        activeDay={roundtripDay}
+        onSelectDay={noop}
+        onReplaceStop={noop}
+        onMoveStop={noop}
+        onRemoveStop={noop}
+        onToggleStopRainBackup={noop}
+        onToggleDayRainBackup={noop}
+      />
+    );
+    expect(getTimelineDomLabels(rtContainer)).toEqual([
+      'leg:台北車站 → 景點一',
+      'stop:景點一',
+      'leg:景點一 → 景點二',
+      'stop:景點二',
+      'leg:景點二 → 景點三',
+      'stop:景點三',
+      'leg:景點三 → 台北車站',
+    ]);
+    unmountRt();
+
+    // (c) 無站名對應時改依時刻排序，且前一晚出發的夜航船排在第 1 站前面
+    const fallbackDay: DayPlan = {
+      dayIndex: 1,
+      date: '2026-12-21',
+      weekday: 1,
+      isHolidayOrWeekend: false,
+      stops: [
+        makeStop('f1', '早站', '09:00', '10:30'),
+        makeStop('f2', '午站', '13:00', '14:30'),
+      ],
+      legs: [
+        {
+          mode: 'scooter',
+          from: '港區轉乘點',
+          to: '市區路段',
+          departureTime: '11:30',
+          arrivalTime: '12:00',
+          estimatedMinutes: 30,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 0,
+          discountNotes: [],
+        },
+        {
+          mode: 'ferry',
+          from: '布袋港',
+          to: '馬公港',
+          departureTime: '22:00',
+          arrivalTime: '06:00',
+          estimatedMinutes: 480,
+          source: 'ferry_fallback',
+          groupTotalFareTwd: 2000,
+          discountNotes: ['前一晚出發的夜航船'],
+        },
+      ],
+      googleMapsRouteUrl: 'https://www.google.com/maps/dir/?api=1&origin=22.99,120.2&destination=22.99,120.2',
+    };
+
+    const { container: fbContainer, unmount: unmountFb } = render(
+      <DayTimeline
+        days={[fallbackDay]}
+        activeDay={fallbackDay}
+        onSelectDay={noop}
+        onReplaceStop={noop}
+        onMoveStop={noop}
+        onRemoveStop={noop}
+        onToggleStopRainBackup={noop}
+        onToggleDayRainBackup={noop}
+      />
+    );
+    expect(
+      Array.from(fbContainer.querySelectorAll('[data-timeline-kind]')).map((el) =>
+        el.getAttribute('data-timeline-kind')
+      )
+    ).toEqual(['leg', 'stop', 'leg', 'stop']);
+    unmountFb();
+
+    // (d) 整合測試：載入「澎湖 3 天」後，第 1 天去程在最前且中間交通交錯於相鄰景點之間，下移調整後仍保持正確交錯
+    render(<App initialView="survey" />);
+    fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天' }));
+    await waitFor(() => {
+      expect(screen.getByRole('region', { name: '每日時間軸與微調' })).toBeTruthy();
+    });
+
+    const timelineSection = screen.getByRole('region', {
+      name: '每日時間軸與微調',
+    });
+    const getKinds = () =>
+      Array.from(timelineSection.querySelectorAll('[data-timeline-kind]')).map(
+        (el) => el.getAttribute('data-timeline-kind')
+      );
+
+    const initialKinds = getKinds();
+    expect(initialKinds[0]).toBe('leg');
+    expect(initialKinds[1]).toBe('stop');
+    // 確認後續景點與交通交替出現，沒有全部交通堆在景點前方
+    for (let i = 1; i < initialKinds.length; i++) {
+      expect(initialKinds[i]).not.toBe(initialKinds[i - 1]);
+    }
+
+    const firstStopName =
+      timelineSection.querySelector('[data-timeline-kind="stop"] h3')?.textContent ?? '';
+    fireEvent.click(
+      within(timelineSection).getByRole('button', { name: `調整：${firstStopName}` })
+    );
+    fireEvent.click(
+      within(timelineSection).getByRole('button', { name: `下移：${firstStopName}` })
+    );
+
+    await waitFor(() => {
+      const updatedFirstName =
+        timelineSection.querySelector('[data-timeline-kind="stop"] h3')?.textContent ?? '';
+      expect(updatedFirstName).not.toBe(firstStopName);
+    });
+    const afterReorderKinds = getKinds();
+    expect(afterReorderKinds[0]).toBe('leg');
+    expect(afterReorderKinds[1]).toBe('stop');
+    for (let i = 1; i < afterReorderKinds.length; i++) {
+      expect(afterReorderKinds[i]).not.toBe(afterReorderKinds[i - 1]);
     }
   });
 });

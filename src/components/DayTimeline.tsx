@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Accessibility,
   ArrowDown,
@@ -19,8 +19,182 @@ import {
   Umbrella,
   Waves,
 } from 'lucide-react';
-import type { DayPlan, TransportPreference } from '../../schema/trip';
+import type {
+  DayPlan,
+  DayStop,
+  TransportLeg,
+  TransportPreference,
+} from '../../schema/trip';
 import { SPOT_TAG_LABELS, TRANSPORT_LABELS, WEEKDAY_NAMES } from '../constants/labels';
+
+export type TimelineEntry =
+  | { kind: 'leg'; key: string; leg: TransportLeg; legIndex: number }
+  | { kind: 'stop'; key: string; stop: DayStop; stopIndex: number };
+
+function toMinutes(hhmm?: string): number | null {
+  if (!hhmm) return null;
+  const parts = hhmm.split(':');
+  if (parts.length !== 2) return null;
+  const hours = Number(parts[0]);
+  const minutes = Number(parts[1]);
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+
+function isOvernightLeg(leg: TransportLeg): boolean {
+  return leg.discountNotes.some((note) => note.includes('前一晚出發'));
+}
+
+export function buildInterleavedTimeline(
+  stops: DayStop[],
+  legs: TransportLeg[]
+): TimelineEntry[] {
+  if (stops.length === 0) {
+    return legs.map((leg, legIndex) => ({
+      kind: 'leg',
+      key: `leg-${leg.mode}-${leg.from}-${leg.to}-${legIndex}`,
+      leg,
+      legIndex,
+    }));
+  }
+
+  const slotCount = stops.length + 1;
+  const slots: Array<Array<{ leg: TransportLeg; legIndex: number }>> =
+    Array.from({ length: slotCount }, () => []);
+  const stopNames = new Set(stops.map((s) => s.spot.name));
+  const matchedAdjacentSlots = new Set<number>();
+  const firstStart = toMinutes(stops[0].startTime);
+  const lastEnd = toMinutes(stops[stops.length - 1].endTime);
+
+  legs.forEach((leg, legIndex) => {
+    let slot: number | null = null;
+
+    // 1. 相鄰兩站精確起訖站名配對（優先填入尚未配對的區間）
+    let firstAdjacentMatch: number | null = null;
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (leg.from === stops[i].spot.name && leg.to === stops[i + 1].spot.name) {
+        if (!matchedAdjacentSlots.has(i + 1)) {
+          slot = i + 1;
+          matchedAdjacentSlots.add(i + 1);
+          break;
+        }
+        if (firstAdjacentMatch === null) {
+          firstAdjacentMatch = i + 1;
+        }
+      }
+    }
+    if (slot === null && firstAdjacentMatch !== null) {
+      slot = firstAdjacentMatch;
+    }
+
+    // 2. 去程、回程或單端站名配對
+    if (slot === null) {
+      if (leg.to === stops[0].spot.name && !stopNames.has(leg.from)) {
+        slot = 0;
+      } else if (
+        leg.from === stops[stops.length - 1].spot.name &&
+        !stopNames.has(leg.to)
+      ) {
+        slot = stops.length;
+      } else if (isOvernightLeg(leg)) {
+        slot = 0;
+      } else {
+        const fromIdx = stops.findIndex(
+          (s, idx) => idx < stops.length - 1 && s.spot.name === leg.from
+        );
+        if (fromIdx !== -1) {
+          slot = fromIdx + 1;
+        } else {
+          const toIdx = stops.findIndex(
+            (s, idx) => idx > 0 && s.spot.name === leg.to
+          );
+          if (toIdx !== -1) {
+            slot = toIdx;
+          }
+        }
+      }
+    }
+
+    // 3. 依出發／抵達時刻安插至對應區間（含前一晚出發的夜航船）
+    if (slot === null) {
+      const legDep = toMinutes(leg.departureTime);
+      if (legDep !== null) {
+        const legArr = leg.arrivalTime
+          ? toMinutes(leg.arrivalTime)
+          : legDep + leg.estimatedMinutes;
+        if (
+          leg.arrivalTime &&
+          legArr !== null &&
+          legArr < legDep &&
+          firstStart !== null &&
+          legArr <= firstStart
+        ) {
+          slot = 0;
+        } else if (firstStart !== null && legDep < firstStart) {
+          slot = 0;
+        } else if (lastEnd !== null && legDep >= lastEnd) {
+          slot = stops.length;
+        } else {
+          let timeSlot: number | null = null;
+          for (let k = 1; k < stops.length; k++) {
+            const stopStart = toMinutes(stops[k].startTime);
+            if (stopStart !== null && legDep < stopStart) {
+              timeSlot = k;
+              break;
+            }
+          }
+          slot = timeSlot ?? stops.length;
+        }
+      }
+    }
+
+    // 4. 無站名配對亦無時刻時，依原本順序填入對應空隙
+    if (slot === null) {
+      slot = Math.min(legIndex, stops.length);
+    }
+
+    slots[slot].push({ leg, legIndex });
+  });
+
+  const pushSortedLegs = (
+    target: TimelineEntry[],
+    bucket: Array<{ leg: TransportLeg; legIndex: number }>
+  ) => {
+    const sorted = [...bucket].sort((a, b) => {
+      const overnightDiff = Number(isOvernightLeg(b.leg)) - Number(isOvernightLeg(a.leg));
+      if (overnightDiff !== 0) return overnightDiff;
+      const aDep = toMinutes(a.leg.departureTime);
+      const bDep = toMinutes(b.leg.departureTime);
+      if (aDep !== null && bDep !== null && aDep !== bDep) {
+        return aDep - bDep;
+      }
+      return a.legIndex - b.legIndex;
+    });
+    for (const item of sorted) {
+      target.push({
+        kind: 'leg',
+        key: `leg-${item.leg.mode}-${item.leg.from}-${item.leg.to}-${item.legIndex}`,
+        leg: item.leg,
+        legIndex: item.legIndex,
+      });
+    }
+  };
+
+  const result: TimelineEntry[] = [];
+  pushSortedLegs(result, slots[0]);
+  stops.forEach((stop, stopIndex) => {
+    result.push({
+      kind: 'stop',
+      key: stop.stopId,
+      stop,
+      stopIndex,
+    });
+    pushSortedLegs(result, slots[stopIndex + 1]);
+  });
+
+  return result;
+}
 
 interface DayTimelineProps {
   days: DayPlan[];
@@ -110,6 +284,10 @@ export function DayTimeline({
   const allUsingBackup =
     backupCapableStops.length > 0 &&
     backupCapableStops.every((s) => Boolean(s.isUsingBackup));
+  const timelineEntries = useMemo(
+    () => buildInterleavedTimeline(activeDay.stops, activeDay.legs),
+    [activeDay.stops, activeDay.legs]
+  );
 
   return (
     <section aria-label="每日時間軸與微調" className="flex flex-col gap-5">
@@ -237,95 +415,94 @@ export function DayTimeline({
         </div>
       )}
 
-      {/* 韓系垂直時間軸（左側細軸線 + 圓角交通卡片與純白景點圖卡） */}
+      {/* 韓系垂直時間軸（左側細軸線 + 依動線交錯排列的交通與景點圓角卡片） */}
       <div className="relative space-y-4">
         <div
           aria-hidden="true"
           className="absolute top-6 bottom-6 left-[17px] w-[2px] bg-[var(--border-subtle)]"
         />
 
-        {/* 交通接駁卡片 */}
-        {activeDay.legs.map((leg, idx) => (
-          <div
-            key={`${leg.mode}-${idx}`}
-            className="relative flex items-start gap-3.5 sm:gap-4"
-          >
-            <span className="relative z-10 mt-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-oat)] bg-[var(--accent-oat-soft)] text-[var(--accent-oat-text)] shadow-xs">
-              <TransportModeIcon mode={leg.mode} />
-            </span>
-
-            <div className="flex-1 rounded-[20px] border border-[var(--border-subtle)] bg-[#F4F0E8] px-4 py-3.5 sm:px-5">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-oat-text)]">
-                      {TRANSPORT_LABELS[leg.mode]}
-                    </span>
-                    <span className="text-sm font-semibold text-[var(--text-primary)]">
-                      {leg.from} → {leg.to}
-                    </span>
-                  </div>
-                  {leg.discountNotes.length > 0 && (
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                      {leg.discountNotes.join(' · ')}
-                    </p>
-                  )}
-                  {leg.seaRisk?.warning && (
-                    <p className="tabular-nums mt-1 text-xs font-medium text-[var(--status-amber-text)]">
-                      船班提醒：{leg.seaRisk.warning}
-                    </p>
-                  )}
-                </div>
-
-                <div className="tabular-nums flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
-                  {leg.departureTime && leg.arrivalTime ? (
-                    <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-primary)]">
-                      {leg.departureTime}–{leg.arrivalTime} · {leg.estimatedMinutes} 分
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)]">
-                      預估車程 {leg.estimatedMinutes} 分鐘
-                    </span>
-                  )}
-                  {leg.groupTotalFareTwd > 0 && (
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      全團 NT$ {leg.groupTotalFareTwd.toLocaleString('zh-TW')}
-                    </span>
-                  )}
-                  {leg.sourceUrl && (
-                    <a
-                      href={leg.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tactile-btn inline-flex items-center gap-1 px-1.5 text-xs font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)]"
-                    >
-                      <span>查看船班公告</span>
-                      <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
-
-        {/* 每日景點時間軸圓角圖卡 */}
-        {activeDay.stops.length === 0 ? (
-          <div className="morandi-card ml-12 px-6 py-12 text-center text-sm text-[var(--text-secondary)]">
-            當天暫無安排固定景點，可保留彈性逛街或回飯店休息。
-          </div>
-        ) : (
-          activeDay.stops.map((stop, index) => {
-            const isHighlighted = highlightedStopId === stop.stopId;
-            const isFirst = index === 0;
-            const isLast = index === activeDay.stops.length - 1;
-            const showActions = isEditAll || expandedStopId === stop.stopId;
-
+        {timelineEntries.map((entry) => {
+          if (entry.kind === 'leg') {
+            const { leg } = entry;
             return (
               <div
-                key={stop.stopId}
-                className="relative flex items-start gap-3 sm:gap-4"
+                key={entry.key}
+                data-timeline-kind="leg"
+                className="relative flex items-start gap-3.5 sm:gap-4"
               >
+                <span className="relative z-10 mt-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-oat)] bg-[var(--accent-oat-soft)] text-[var(--accent-oat-text)] shadow-xs">
+                  <TransportModeIcon mode={leg.mode} />
+                </span>
+
+                <div className="flex-1 rounded-[20px] border border-[var(--border-subtle)] bg-[#F4F0E8] px-4 py-3.5 sm:px-5">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-oat-text)]">
+                          {TRANSPORT_LABELS[leg.mode]}
+                        </span>
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
+                          {leg.from} → {leg.to}
+                        </span>
+                      </div>
+                      {leg.discountNotes.length > 0 && (
+                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                          {leg.discountNotes.join(' · ')}
+                        </p>
+                      )}
+                      {leg.seaRisk?.warning && (
+                        <p className="tabular-nums mt-1 text-xs font-medium text-[var(--status-amber-text)]">
+                          船班提醒：{leg.seaRisk.warning}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="tabular-nums flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+                      {leg.departureTime && leg.arrivalTime ? (
+                        <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-primary)]">
+                          {leg.departureTime}–{leg.arrivalTime} · {leg.estimatedMinutes} 分
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)]">
+                          預估車程 {leg.estimatedMinutes} 分鐘
+                        </span>
+                      )}
+                      {leg.groupTotalFareTwd > 0 && (
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          全團 NT$ {leg.groupTotalFareTwd.toLocaleString('zh-TW')}
+                        </span>
+                      )}
+                      {leg.sourceUrl && (
+                        <a
+                          href={leg.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tactile-btn inline-flex items-center gap-1 px-1.5 text-xs font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)]"
+                        >
+                          <span>查看船班公告</span>
+                          <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          const { stop, stopIndex: index } = entry;
+          const isHighlighted = highlightedStopId === stop.stopId;
+          const isFirst = index === 0;
+          const isLast = index === activeDay.stops.length - 1;
+          const showActions = isEditAll || expandedStopId === stop.stopId;
+
+          return (
+            <div
+              key={entry.key}
+              data-timeline-kind="stop"
+              className="relative flex items-start gap-3 sm:gap-4"
+            >
                 {/* 時間軸序號圓點（44x44px 觸控熱區，對齊垂直細線） */}
                 <button
                   type="button"
@@ -551,7 +728,12 @@ export function DayTimeline({
                 </article>
               </div>
             );
-          })
+        })}
+
+        {activeDay.stops.length === 0 && (
+          <div className="morandi-card ml-12 px-6 py-12 text-center text-sm text-[var(--text-secondary)]">
+            當天暫無安排固定景點，可保留彈性逛街或回飯店休息。
+          </div>
         )}
       </div>
     </section>
