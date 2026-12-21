@@ -43,7 +43,12 @@ import {
   TPASS_OPTIONS,
   TRANSPORT_OPTIONS,
 } from '../constants/labels';
-import { sanitizeGroupCounts } from '../lib/engineAdapter';
+import {
+  formatTripDateRangeSummary,
+  getLocalTodayDateString,
+  isPastLocalDate,
+  sanitizeGroupCounts,
+} from '../lib/engineAdapter';
 import type { TripDraftInput } from '../types/mutations';
 
 export type SurveyStep = 1 | 2 | 3 | 4;
@@ -60,13 +65,13 @@ interface SurveyWizardProps {
 
 const STEP_META: ReadonlyArray<{
   step: SurveyStep;
-  title: string;
-  subtitle: string;
+  shortLabel: string;
+  fullTitle: string;
 }> = [
-  { step: 1, title: '1. 出發與目的地', subtitle: '出發日與本島離島' },
-  { step: 2, title: '2. 同團身分、票卡', subtitle: '敬老學生與優惠卡' },
-  { step: 3, title: '3. 預算與住宿', subtitle: '房型等級與預算' },
-  { step: 4, title: '4. 交通・行程節奏', subtitle: '交通工具與慢活感' },
+  { step: 1, shortLabel: '地點', fullTitle: '出發與目的地' },
+  { step: 2, shortLabel: '人數', fullTitle: '同團身分、票卡' },
+  { step: 3, shortLabel: '預算', fullTitle: '預算與住宿' },
+  { step: 4, shortLabel: '交通', fullTitle: '交通・行程節奏' },
 ];
 
 export function SurveyWizard({
@@ -84,7 +89,24 @@ export function SurveyWizard({
   >('root');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [autoPaceHint, setAutoPaceHint] = useState<string | null>(null);
-  const tabRefs = useRef<Partial<Record<SurveyStep, HTMLButtonElement | null>>>({});
+  const tabsAnchorRef = useRef<HTMLDivElement | null>(null);
+  const validationErrorRef = useRef<HTMLDivElement | null>(null);
+  const dateInputRef = useRef<HTMLInputElement | null>(null);
+  const prevStepRef = useRef<SurveyStep>(controlledStep ?? 1);
+
+  const openDatePicker = () => {
+    const input = dateInputRef.current;
+    if (!input) return;
+    if (typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+        return;
+      } catch {
+        // 瀏覽器拒絕或未支援 showPicker 時退回聚焦輸入框
+      }
+    }
+    input.focus();
+  };
 
   const step = controlledStep ?? internalStep;
   const setStep = (next: SurveyStep) => {
@@ -93,13 +115,38 @@ export function SurveyWizard({
     onStepChange?.(next);
   };
 
+  // 僅在實際切換步驟後捲回頁面最頂端（首次載入不觸發），並一併重置外層獨立捲動容器
   useEffect(() => {
-    tabRefs.current[step]?.scrollIntoView?.({
+    if (prevStepRef.current === step) return;
+    prevStepRef.current = step;
+    if (typeof window !== 'undefined') {
+      window.scrollTo?.({ top: 0, behavior: 'auto' });
+    }
+    if (typeof document !== 'undefined') {
+      if (document.documentElement) {
+        document.documentElement.scrollTop = 0;
+      }
+      if (document.body) {
+        document.body.scrollTop = 0;
+      }
+    }
+    let parent = tabsAnchorRef.current?.parentElement ?? null;
+    while (parent) {
+      if (parent.scrollTop > 0) {
+        parent.scrollTo?.({ top: 0, behavior: 'auto' });
+        parent.scrollTop = 0;
+      }
+      parent = parent.parentElement;
+    }
+  }, [step]);
+
+  useEffect(() => {
+    if (!validationError) return;
+    validationErrorRef.current?.scrollIntoView?.({
       behavior: 'smooth',
-      inline: 'nearest',
       block: 'nearest',
     });
-  }, [step]);
+  }, [validationError]);
 
   const missingSet = useMemo(() => new Set(missingFields), [missingFields]);
   const totalPeople = countTravelers(value.group);
@@ -129,20 +176,36 @@ export function SurveyWizard({
     []
   );
 
+  const today = getLocalTodayDateString();
+  const isStartDatePast = isPastLocalDate(value.startDate, today);
+
+  const dateRangeSummary = useMemo(
+    () => formatTripDateRangeSummary(value.startDate, value.days),
+    [value.startDate, value.days]
+  );
+
   // 各步驟必填項目即時檢查，未完成前右下角主按鈕先停用並顯示柔和提示
   const step1Missing = useMemo(() => {
     const items: string[] = [];
     if (!value.origin) items.push('出發地');
-    if (!value.startDate) items.push('出發日期');
+    if (!value.startDate) {
+      items.push('出發日期');
+    } else if (isStartDatePast) {
+      items.push('出發日期不能早於今天');
+    }
     if (!value.destination) items.push('旅遊目的地');
     return items;
-  }, [value.origin, value.startDate, value.destination]);
+  }, [value.origin, value.startDate, isStartDatePast, value.destination]);
 
   const step2Missing = useMemo(() => {
-    return guardianCount < 1
-      ? ['至少 1 位成人、大專生、長輩或身障旅客']
-      : [];
-  }, [guardianCount]);
+    if (totalPeople < 1) {
+      return ['請至少選擇 1 位同行人數'];
+    }
+    if (guardianCount < 1) {
+      return ['至少 1 位成人、大專生、長輩或身障旅客'];
+    }
+    return [];
+  }, [totalPeople, guardianCount]);
 
   const step3Missing = useMemo(() => {
     const items: string[] = [];
@@ -170,14 +233,38 @@ export function SurveyWizard({
     return items;
   }, [value.preferredTransport, value.pace]);
 
-  const currentStepMissing =
-    step === 1
-      ? step1Missing
-      : step === 2
-        ? step2Missing
-        : step === 3
-          ? step3Missing
-          : step4Missing;
+  const missingByStep: Record<SurveyStep, string[]> = {
+    1: step1Missing,
+    2: step2Missing,
+    3: step3Missing,
+    4: step4Missing,
+  };
+
+  const formatStepMissingMessage = (items: string[]): string | null => {
+    if (items.length === 0) return null;
+    if (items.length === 1 && items[0] === '出發地') {
+      return '請先選擇出發地';
+    }
+    if (items.length === 1 && items[0] === '出發日期不能早於今天') {
+      return '出發日期不能早於今天';
+    }
+    if (items.includes('出發日期不能早於今天')) {
+      const others = items.filter((x) => x !== '出發日期不能早於今天');
+      return `出發日期不能早於今天；另請填寫或點選：${others.join('、')}`;
+    }
+    if (items.length === 1 && items[0] === '請至少選擇 1 位同行人數') {
+      return '請至少選擇 1 位同行人數';
+    }
+    return `請先填寫或點選：${items.join('、')}`;
+  };
+
+  const currentStepMissing = missingByStep[step];
+
+  useEffect(() => {
+    if (validationError && currentStepMissing.length === 0) {
+      setValidationError(null);
+    }
+  }, [validationError, currentStepMissing.length]);
 
   const allMissingForSubmit = useMemo(() => {
     const summary: string[] = [];
@@ -192,14 +279,42 @@ export function SurveyWizard({
     step < 4 ? currentStepMissing.length > 0 : allMissingForSubmit.length > 0;
   const activeHintText =
     step < 4
-      ? currentStepMissing.length > 0
-        ? currentStepMissing.length === 1 && currentStepMissing[0] === '出發地'
-          ? '請先選擇出發地'
-          : `請先填寫或點選：${currentStepMissing.join('、')}`
-        : null
+      ? formatStepMissingMessage(currentStepMissing)
       : allMissingForSubmit.length > 0
         ? `請先完成尚缺項目：${allMissingForSubmit.join('；')}`
         : null;
+
+  const findFirstIncompleteStepBefore = (
+    targetStep: SurveyStep
+  ): SurveyStep | null => {
+    const candidates: SurveyStep[] = [1, 2, 3];
+    for (const candidate of candidates) {
+      if (candidate >= targetStep) break;
+      if (missingByStep[candidate].length > 0) {
+        return candidate;
+      }
+    }
+    return null;
+  };
+
+  const handleTabClick = (targetStep: SurveyStep) => {
+    if (targetStep === step) return;
+    if (targetStep < step) {
+      setStep(targetStep);
+      return;
+    }
+    const blockingStep = findFirstIncompleteStepBefore(targetStep);
+    if (blockingStep !== null) {
+      const msg = formatStepMissingMessage(missingByStep[blockingStep]);
+      setValidationError(msg);
+      if (blockingStep !== step) {
+        setInternalStep(blockingStep);
+        onStepChange?.(blockingStep);
+      }
+      return;
+    }
+    setStep(targetStep);
+  };
 
   const updateOrigin = (origin: OriginRegion) => {
     setValidationError(null);
@@ -276,7 +391,16 @@ export function SurveyWizard({
     if (step < 4) {
       if (currentStepMissing.length === 0) {
         setStep((step + 1) as SurveyStep);
+      } else {
+        setValidationError(formatStepMissingMessage(currentStepMissing));
       }
+      return;
+    }
+
+    if (isStartDatePast) {
+      setValidationError('出發日期不能早於今天');
+      setInternalStep(1);
+      onStepChange?.(1);
       return;
     }
 
@@ -304,7 +428,12 @@ export function SurveyWizard({
     onSubmit(parsed.data);
   };
 
-  const progressPercent = (step / 4) * 100;
+  const stepCompletion: Record<SurveyStep, boolean> = {
+    1: step1Missing.length === 0,
+    2: step2Missing.length === 0,
+    3: step3Missing.length === 0,
+    4: step4Missing.length === 0,
+  };
   const hasSelectedDestination = value.destination !== undefined;
   const activeRegionIsOffshore = value.destination
     ? isOffshoreDestination(value.destination)
@@ -314,69 +443,123 @@ export function SurveyWizard({
     <form
       onSubmit={handleFinalSubmit}
       aria-label="四步驟旅遊條件引導表單"
-      className="flex flex-col gap-7"
+      className="flex flex-col gap-5"
     >
-      {/* 柔和膠囊進度條與四層步驟切換 */}
-      <div className="morandi-card p-5 sm:px-7 sm:py-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span className="tabular-nums inline-flex items-center rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary-deep)]">
-              第 {step} 層 · 共 4 層
-            </span>
-          </div>
-          <span className="text-xs text-[var(--text-secondary)]">
-            {STEP_META[step - 1].subtitle}
-          </span>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]"
-        >
-          <div
-            className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-200 ease-out"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-
+      {/* 極簡旅遊站點圓點連線（浮動於奶油白背景）＋獨立四邊圓角白色主表單卡片 */}
+      <div ref={tabsAnchorRef} className="flex flex-col gap-4">
         <div
           role="tablist"
           aria-label="調查表步驟"
-          className="mt-4 flex gap-2 overflow-x-auto pb-1"
+          className="flex w-full items-start px-1"
         >
-          {STEP_META.map((item) => {
+          {STEP_META.map((item, idx) => {
             const isCurrent = step === item.step;
+            const isCompleted = stepCompletion[item.step];
+            const isPrevCompleted =
+              idx > 0 ? stepCompletion[STEP_META[idx - 1].step] : false;
+            const isLockedFutureTab =
+              item.step > step &&
+              findFirstIncompleteStepBefore(item.step) !== null;
+
+            const circleClass = isCurrent
+              ? 'bg-[#4F6F56] text-white shadow-[0_2px_6px_rgba(79,111,86,0.28)] text-xs font-bold'
+              : isCompleted
+                ? 'bg-[#DCE8DF] border border-[#9EB5A3] text-[#3E5944]'
+                : isLockedFutureTab
+                  ? 'bg-[#F4F1EA] border-[1.5px] border-[#C8C3B8] text-[#6E6B64] text-xs font-medium'
+                  : 'bg-white border-[1.5px] border-[#B8B2A6] text-[#57544E] text-xs font-semibold';
+
+            const labelClass = isCurrent
+              ? 'font-bold text-[#3E5944]'
+              : isCompleted
+                ? 'font-semibold text-[#3E5944]'
+                : isLockedFutureTab
+                  ? 'font-medium text-[#6E6B64]'
+                  : 'font-medium text-[#57544E]';
+
             return (
-              <button
+              <div
                 key={item.step}
-                ref={(el) => {
-                  tabRefs.current[item.step] = el;
-                }}
-                type="button"
-                role="tab"
-                aria-selected={isCurrent}
-                aria-current={isCurrent ? 'step' : undefined}
-                onClick={() => setStep(item.step)}
-                className={`editorial-tab tabular-nums inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center px-4 py-2 text-xs sm:text-sm ${
-                  isCurrent
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-white'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
-                }`}
+                className="relative flex flex-1 flex-col items-center"
               >
-                {item.title}
-              </button>
+                {idx > 0 && (
+                  <span
+                    aria-hidden="true"
+                    data-connector-state={isPrevCompleted ? 'completed' : 'pending'}
+                    className={`pointer-events-none absolute top-[18px] left-0 h-[2px] w-1/2 -translate-y-1/2 transition-colors duration-200 ${
+                      isPrevCompleted ? 'bg-[#4F6F56]' : 'bg-[#DCD7CC]'
+                    }`}
+                  />
+                )}
+                {idx < STEP_META.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    data-connector-state={isCompleted ? 'completed' : 'pending'}
+                    className={`pointer-events-none absolute top-[18px] right-0 h-[2px] w-1/2 -translate-y-1/2 transition-colors duration-200 ${
+                      isCompleted ? 'bg-[#4F6F56]' : 'bg-[#DCD7CC]'
+                    }`}
+                  />
+                )}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  aria-disabled={isLockedFutureTab ? 'true' : undefined}
+                  aria-label={`${item.step} ${item.shortLabel}`}
+                  onClick={() => handleTabClick(item.step)}
+                  className={`relative z-10 flex min-h-[56px] w-full flex-col items-center gap-1.5 rounded-xl px-1 pt-1 pb-1 transition-all duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+                    isLockedFutureTab ? 'cursor-not-allowed' : 'cursor-pointer'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`tabular-nums flex h-7 w-7 items-center justify-center rounded-full ring-4 ring-[#F9F7F2] transition-colors duration-200 ${circleClass}`}
+                  >
+                    {isCompleted && !isCurrent ? (
+                      <Check
+                        size={14}
+                        strokeWidth={2.4}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      item.step
+                    )}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`tabular-nums whitespace-nowrap text-xs leading-tight sm:text-[13px] ${labelClass}`}
+                  >
+                    {item.shortLabel}
+                  </span>
+                </button>
+              </div>
             );
           })}
         </div>
-      </div>
 
-      {/* Step 1: 出發地、出發日期天數、階層式目的地 */}
-      {step === 1 && (
-        <div className="flex flex-col gap-7">
-          <section
-            aria-label="出發地與日期天數"
-            className="morandi-card overflow-hidden divide-y divide-[var(--border-subtle)]"
-          >
+        {/* 獨立四邊圓角白色主表單卡片 */}
+        <div
+          data-testid="survey-main-card"
+          className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[#E5E1D8] bg-white shadow-sm"
+        >
+          {/* 精簡步驟說明列 */}
+          <div className="flex items-center justify-between gap-2 bg-[#FCFBF8] px-5 py-3.5 sm:px-7">
+            <span className="tabular-nums text-xs font-semibold tracking-wide text-[#3E5944] sm:text-[13px]">
+              第 {step} 步 · {STEP_META[step - 1].fullTitle}
+            </span>
+            <span className="tabular-nums text-xs font-medium text-[var(--text-secondary)]">
+              {step} / 4
+            </span>
+          </div>
+
+          {/* Step 1: 出發地、出發日期天數、階層式目的地 */}
+          {step === 1 && (
+            <div className="divide-y divide-[var(--border-subtle)]">
+              <section
+                aria-label="出發地與日期天數"
+                className="divide-y divide-[var(--border-subtle)]"
+              >
             <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2 sm:items-center sm:px-7">
               <label
                 htmlFor="origin-select"
@@ -414,7 +597,7 @@ export function SurveyWizard({
               </select>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2 sm:items-center sm:px-7">
+            <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-[164px_1fr] sm:items-center sm:px-7">
               <label
                 htmlFor="start-date-input"
                 className="flex items-center gap-2.5 text-[15px] font-semibold text-[var(--text-primary)]"
@@ -427,20 +610,37 @@ export function SurveyWizard({
                 />
                 <span>出發日期與玩幾天</span>
               </label>
-              <div className="flex flex-wrap items-center gap-3">
-                <input
-                  id="start-date-input"
-                  type="date"
-                  aria-label="出發日期"
-                  value={value.startDate}
-                  onChange={(e) =>
-                    onChange({ ...value, startDate: e.target.value }, 'startDate')
-                  }
-                  className={`tactile-field tabular-nums flex-1 px-3 py-2 text-base ${
-                    missingSet.has('startDate') ? 'field-missing-ring' : ''
-                  }`}
-                />
-                <div className="editorial-stepper">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="relative min-w-0 flex-1">
+                  <input
+                    ref={dateInputRef}
+                    id="start-date-input"
+                    type="date"
+                    aria-label="出發日期"
+                    min={today}
+                    aria-invalid={isStartDatePast || !value.startDate ? 'true' : undefined}
+                    value={value.startDate}
+                    onClick={openDatePicker}
+                    onChange={(e) => {
+                      setValidationError(null);
+                      onChange({ ...value, startDate: e.target.value }, 'startDate');
+                    }}
+                    className={`tactile-field tactile-date-input tabular-nums h-[46px] w-full min-w-0 py-2 pr-10 pl-2.5 text-base sm:pr-11 sm:pl-3 ${
+                      missingSet.has('startDate') || isStartDatePast
+                        ? 'field-missing-ring'
+                        : ''
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    aria-label="開啟出發日期月曆"
+                    onClick={openDatePicker}
+                    className="tactile-btn absolute top-1/2 right-0 z-10 flex h-[44px] w-[44px] -translate-y-1/2 items-center justify-end rounded-r-[var(--radius-control)] pr-2.5 text-[var(--accent-primary)] hover:text-[var(--accent-primary-deep)] sm:justify-center sm:pr-0"
+                  >
+                    <Calendar size={16} strokeWidth={1.5} aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="editorial-stepper h-[46px] shrink-0">
                   <button
                     type="button"
                     aria-label="減少旅遊天數"
@@ -455,7 +655,7 @@ export function SurveyWizard({
                   >
                     <Minus size={16} strokeWidth={1.5} aria-hidden="true" />
                   </button>
-                  <span className="tabular-nums min-w-[54px] border-x border-[var(--border-subtle)] px-2 text-center text-sm font-semibold text-[var(--text-primary)]">
+                  <span className="tabular-nums min-w-[46px] border-x border-[var(--border-subtle)] px-1.5 text-center text-sm font-semibold text-[var(--text-primary)] sm:min-w-[54px] sm:px-2">
                     {value.days} 天
                   </span>
                   <button
@@ -474,6 +674,35 @@ export function SurveyWizard({
                   </button>
                 </div>
               </div>
+              {isStartDatePast ? (
+                <p
+                  data-testid="start-date-past-warning"
+                  className="col-span-full flex items-center gap-1.5 text-xs font-medium text-[var(--accent-rose-text)] sm:justify-end"
+                >
+                  <Info
+                    size={13}
+                    strokeWidth={1.75}
+                    className="shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>出發日期不能早於今天</span>
+                </p>
+              ) : (
+                dateRangeSummary && (
+                  <p
+                    data-testid="trip-date-range-summary"
+                    className="tabular-nums col-span-full flex items-center gap-1.5 text-xs font-medium text-[#3E5944] sm:justify-end"
+                  >
+                    <Calendar
+                      size={13}
+                      strokeWidth={1.75}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{dateRangeSummary}</span>
+                  </p>
+                )
+              )}
             </div>
 
             {earlyBirdHint && (
@@ -492,9 +721,9 @@ export function SurveyWizard({
           {/* 階層感地點選擇：先顯示本島／離島兩大分類卡，點入才展開區域 */}
           <section
             aria-label="選擇旅遊目的地"
-            className={`morandi-card p-5 sm:p-7 ${
+            className={`p-5 sm:p-7 ${
               missingSet.has('destination')
-                ? 'ring-2 ring-[var(--accent-primary)]'
+                ? 'bg-[var(--accent-rose-soft)]/30'
                 : ''
             }`}
           >
@@ -513,28 +742,28 @@ export function SurveyWizard({
                   已選擇：{REGION_LABELS[value.destination]}
                 </span>
               ) : (
-                <span className="inline-flex items-center rounded-full bg-[var(--accent-rose-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-rose-text)]">
-                  請從下方挑選目的地
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
+                  請從下方挑選 1 個地區
                 </span>
               )}
             </div>
 
             {destinationTier === 'root' && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => setDestinationTier('mainland')}
-                  className={`tactile-btn morandi-card-interactive flex flex-col items-start justify-between gap-4 p-5 text-left ${
+                  className={`tactile-btn tactile-option flex flex-col items-start justify-between gap-4 p-5 text-left ${
                     hasSelectedDestination && !activeRegionIsOffshore
-                      ? 'border-[var(--accent-primary)] bg-[#F3F7F4]'
+                      ? 'border-[var(--accent-primary)] bg-[#EEF4EF] ring-1 ring-[#4F6F56]/20'
                       : ''
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary-deep)]">
-                      <Mountain size={20} strokeWidth={1.5} aria-hidden="true" />
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary-deep)]">
+                      <Mountain size={19} strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                    <span className="tabular-nums rounded-full bg-[var(--accent-oat-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-oat-text)]">
+                    <span className="tabular-nums text-xs font-medium text-[var(--text-secondary)]">
                       本島 {mainlandOptions.length} 區
                     </span>
                   </div>
@@ -555,17 +784,17 @@ export function SurveyWizard({
                 <button
                   type="button"
                   onClick={() => setDestinationTier('offshore')}
-                  className={`tactile-btn morandi-card-interactive flex flex-col items-start justify-between gap-4 p-5 text-left ${
+                  className={`tactile-btn tactile-option flex flex-col items-start justify-between gap-4 p-5 text-left ${
                     hasSelectedDestination && activeRegionIsOffshore
-                      ? 'border-[var(--accent-primary)] bg-[#F3F7F4]'
+                      ? 'border-[var(--accent-primary)] bg-[#EEF4EF] ring-1 ring-[#4F6F56]/20'
                       : ''
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-rose-soft)] text-[var(--accent-rose-text)]">
-                      <Ship size={20} strokeWidth={1.5} aria-hidden="true" />
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-rose-soft)] text-[var(--accent-rose-text)]">
+                      <Ship size={19} strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                    <span className="tabular-nums rounded-full bg-[var(--accent-rose-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-rose-text)]">
+                    <span className="tabular-nums text-xs font-medium text-[var(--text-secondary)]">
                       {offshoreOptions.length} 大離島・含海象
                     </span>
                   </div>
@@ -619,10 +848,10 @@ export function SurveyWizard({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => updateDestination(dest.value)}
-                        className={`tactile-btn morandi-card-interactive flex items-center justify-between gap-3 px-5 py-4 text-left ${
+                        className={`tactile-btn tactile-option flex items-center justify-between gap-3 px-4 py-3.5 text-left ${
                           selected
-                            ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
-                            : 'bg-[var(--bg-surface)]'
+                            ? 'border-[var(--accent-primary)] bg-[#EEF4EF] ring-1 ring-[#4F6F56]/20'
+                            : ''
                         }`}
                       >
                         <div>
@@ -650,11 +879,11 @@ export function SurveyWizard({
 
       {/* Step 2: 同團混搭身分人數 + 離島設籍 + 優惠票卡 */}
       {step === 2 && (
-        <div className="flex flex-col gap-7">
+        <div className="divide-y divide-[var(--border-subtle)]">
           <section
             aria-label="同團混搭身分人數"
-            className={`morandi-card overflow-hidden divide-y divide-[var(--border-subtle)] ${
-              missingSet.has('group') ? 'ring-2 ring-[var(--accent-primary)]' : ''
+            className={`divide-y divide-[var(--border-subtle)] ${
+              missingSet.has('group') ? 'bg-[var(--accent-rose-soft)]/25' : ''
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-5 sm:px-7">
@@ -667,24 +896,21 @@ export function SurveyWizard({
                 />
                 <span>同團混搭身分人數</span>
               </div>
-              <span className="tabular-nums rounded-full bg-[var(--accent-oat-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent-oat-text)]">
-                目前共 {totalPeople} 人同行
+              <span
+                className={`tabular-nums rounded-full px-3.5 py-1 text-xs font-semibold ${
+                  totalPeople === 0
+                    ? 'bg-[var(--accent-rose-soft)] text-[var(--accent-rose-text)]'
+                    : 'bg-[var(--accent-oat-soft)] text-[var(--accent-oat-text)]'
+                }`}
+              >
+                {totalPeople === 0 ? '尚未選擇人數' : `目前共 ${totalPeople} 人同行`}
               </span>
             </div>
 
             {IDENTITY_META_LIST.map((meta) => {
               const count = value.group[meta.key];
               const isCompanion = meta.key === 'disabledCompanion';
-              const disableMinus =
-                count <= 0 ||
-                ([
-                  'adult',
-                  'collegeStudent',
-                  'senior65Plus',
-                  'disabled',
-                ].includes(meta.key) &&
-                  guardianCount <= 1 &&
-                  count === 1);
+              const disableMinus = count <= 0;
               const disablePlus =
                 isCompanion && count >= value.group.disabled;
 
@@ -776,7 +1002,7 @@ export function SurveyWizard({
 
           <section
             aria-label="已持有的通勤月票與敬老卡"
-            className="morandi-card overflow-hidden divide-y divide-[var(--border-subtle)]"
+            className="divide-y divide-[var(--border-subtle)]"
           >
             <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2 sm:items-center sm:px-7">
               <label
@@ -848,7 +1074,7 @@ export function SurveyWizard({
       {step === 3 && (
         <section
           aria-label="預算與住宿等級"
-          className="morandi-card overflow-hidden divide-y divide-[var(--border-subtle)]"
+          className="divide-y divide-[var(--border-subtle)]"
         >
           <div className="grid grid-cols-1 gap-4 px-5 py-6 sm:grid-cols-2 sm:items-center sm:px-7">
             <div>
@@ -944,10 +1170,10 @@ export function SurveyWizard({
                         'lodgingTier'
                       );
                     }}
-                    className={`tactile-btn morandi-card-interactive flex items-center justify-between gap-2 px-4 py-3.5 text-left ${
+                    className={`tactile-btn tactile-option flex items-center justify-between gap-2 px-4 py-3.5 text-left ${
                       selected
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
-                        : 'bg-[var(--bg-surface)]'
+                        ? 'border-[var(--accent-primary)] bg-[#EEF4EF] ring-1 ring-[#4F6F56]/20'
+                        : ''
                     }`}
                   >
                     <div>
@@ -1030,12 +1256,12 @@ export function SurveyWizard({
 
       {/* Step 4: 交通複選與行程節奏（未選擇前不預設，選滿後右下角提供送出排程） */}
       {step === 4 && (
-        <div className="flex flex-col gap-7">
+        <div className="divide-y divide-[var(--border-subtle)]">
           <section
             aria-label="想搭的交通工具"
-            className={`morandi-card p-5 sm:p-7 ${
+            className={`p-5 sm:p-7 ${
               missingSet.has('preferredTransport')
-                ? 'ring-2 ring-[var(--accent-primary)]'
+                ? 'bg-[var(--accent-rose-soft)]/25'
                 : ''
             }`}
           >
@@ -1063,10 +1289,10 @@ export function SurveyWizard({
                     type="button"
                     aria-pressed={checked}
                     onClick={() => toggleTransport(opt.value)}
-                    className={`tactile-btn morandi-card-interactive flex items-center justify-between gap-3 px-5 py-3.5 text-left ${
+                    className={`tactile-btn tactile-option flex items-center justify-between gap-3 px-4 py-3.5 text-left ${
                       checked
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
-                        : 'bg-[var(--bg-surface)]'
+                        ? 'border-[var(--accent-primary)] bg-[#EEF4EF] ring-1 ring-[#4F6F56]/20'
+                        : ''
                     }`}
                   >
                     <div>
@@ -1090,8 +1316,8 @@ export function SurveyWizard({
 
           <section
             aria-label="行程節奏與雨備偏好"
-            className={`morandi-card overflow-hidden divide-y divide-[var(--border-subtle)] ${
-              missingSet.has('pace') ? 'ring-2 ring-[var(--accent-primary)]' : ''
+            className={`divide-y divide-[var(--border-subtle)] ${
+              missingSet.has('pace') ? 'bg-[var(--accent-rose-soft)]/25' : ''
             }`}
           >
             <div className="px-5 py-6 sm:px-7">
@@ -1127,10 +1353,10 @@ export function SurveyWizard({
                         setAutoPaceHint(null);
                         onChange({ ...value, pace: p.value }, 'pace');
                       }}
-                      className={`tactile-btn morandi-card-interactive flex flex-col items-start justify-center px-4 py-4 text-left ${
+                      className={`tactile-btn tactile-option flex flex-col items-start justify-center px-4 py-3.5 text-left ${
                         selected
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
-                          : 'bg-[var(--bg-surface)]'
+                          ? 'border-[var(--accent-primary)] bg-[#EEF4EF] ring-1 ring-[#4F6F56]/20'
+                          : ''
                       }`}
                     >
                       <div className="flex w-full items-center justify-between">
@@ -1200,10 +1426,13 @@ export function SurveyWizard({
           </section>
         </div>
       )}
+        </div>
+      </div>
 
       {/* 驗證與缺漏小提示 */}
       {validationError && (
         <div
+          ref={validationErrorRef}
           role="alert"
           className="rounded-[20px] border border-[var(--accent-rose)] bg-[var(--accent-rose-soft)] px-5 py-3.5 text-sm text-[var(--accent-rose-text)]"
         >

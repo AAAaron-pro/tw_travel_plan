@@ -157,6 +157,71 @@ function orderByNearestNeighbor(spots: CuratedSpot[]): CuratedSpot[] {
   return route;
 }
 
+const REGION_CITY_LABEL: Record<RegionCode, string> = {
+  penghu: '澎湖',
+  xiaoliuqiu: '小琉球',
+  taipei: '台北',
+  new_taipei: '新北',
+  keelung: '基隆',
+  taoyuan: '桃園',
+  hsinchu: '新竹',
+  miaoli: '苗栗',
+  taichung: '台中',
+  changhua: '彰化',
+  nantou: '南投',
+  yunlin: '雲林',
+  chiayi: '嘉義',
+  tainan: '台南',
+  kaohsiung: '高雄',
+  pingtung: '屏東',
+  yilan: '宜蘭',
+  hualien_taitung: '',
+  kinmen: '金門',
+  matsu: '馬祖',
+  green_island: '綠島',
+  orchid_island: '蘭嶼',
+  other_tw: '',
+};
+
+const GENERIC_COLLIDING_NAME_RE =
+  /(?:天后宮|孔廟|老街|城隍廟|龍山寺|夜市|公會堂|武德殿|福德宮|慈濟宮|媽祖廟)$/;
+
+export function buildGoogleMapsPlaceUrl(spot: CuratedSpot): string {
+  // 去掉括號備註，複合名稱取第一個主要景點，避免搜尋條件過長找不到單一地點
+  let cleanedName = spot.name.replace(/[（(【][^）)】]*[）)】]/g, '').trim();
+  const splitMatch = cleanedName.match(/^(.+?)[與／](.+)$/);
+  if (splitMatch && splitMatch[1].trim().length >= 3 && splitMatch[2].trim().length >= 2) {
+    cleanedName = splitMatch[1].trim();
+  }
+
+  const placeId = spot.googlePlaceId?.trim();
+  const placeIdParam = placeId ? `&query_place_id=${encodeURIComponent(placeId)}` : '';
+
+  if (!cleanedName) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.lat},${spot.lng}`)}${placeIdParam}`;
+  }
+
+  const needsCitySuffix =
+    cleanedName.length <= 4 || GENERIC_COLLIDING_NAME_RE.test(cleanedName);
+  const normalizedName = cleanedName.replace(/臺/g, '台');
+  let citySuffix = '';
+  if (needsCitySuffix) {
+    if (spot.region === 'hualien_taitung') {
+      if (!normalizedName.includes('花蓮') && !normalizedName.includes('台東')) {
+        citySuffix = spot.lat >= 23.15 ? '花蓮' : '台東';
+      }
+    } else {
+      const label = REGION_CITY_LABEL[spot.region];
+      if (label && !normalizedName.includes(label)) {
+        citySuffix = label;
+      }
+    }
+  }
+
+  const query = citySuffix ? `${cleanedName} ${citySuffix}` : cleanedName;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}${placeIdParam}`;
+}
+
 export function buildGoogleMapsRouteUrl(stops: DayStop[]): string {
   if (stops.length === 0) {
     return 'https://www.google.com/maps/dir/?api=1&destination=Taiwan';
@@ -217,7 +282,7 @@ export function recalculateDaySchedule(
       ...stop,
       startTime,
       endTime,
-      googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${stop.spot.lat},${stop.spot.lng}`)}`,
+      googleMapsUrl: buildGoogleMapsPlaceUrl(stop.spot),
     });
   });
 
@@ -495,7 +560,7 @@ export function buildDayPlans(
       startTime: '09:00',
       endTime: '10:00',
       isUsingBackup: Boolean(input.avoidRainOutdoor && spot.isIndoor),
-      googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`,
+      googleMapsUrl: buildGoogleMapsPlaceUrl(spot),
     }));
 
     const outbound = meta.dayIdx === 0 ? transport.resolution.outboundTimes : undefined;
@@ -596,6 +661,7 @@ function buildRoundtripLegs(
       discountNotes: [
         ROUNDTRIP_LEG_NOTE,
         fareNote,
+        ...(resolution.transferNote ? [resolution.transferNote] : []),
         ...(outboundTimes ? [FERRY_TIMETABLE_NOTE, ...overnight] : []),
       ],
     });
@@ -620,7 +686,12 @@ function buildRoundtripLegs(
       source: resolution.source,
       ...sourceUrlField,
       groupTotalFareTwd: backFare,
-      discountNotes: [ROUNDTRIP_LEG_NOTE, fareNote, ...(returnTimes ? [FERRY_TIMETABLE_NOTE] : [])],
+      discountNotes: [
+        ROUNDTRIP_LEG_NOTE,
+        fareNote,
+        ...(resolution.transferNote ? [resolution.transferNote] : []),
+        ...(returnTimes ? [FERRY_TIMETABLE_NOTE] : []),
+      ],
     });
   }
 

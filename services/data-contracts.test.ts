@@ -107,4 +107,53 @@ describe('data/ JSON contracts aligned with schema/trip.ts', () => {
       }
     }
   });
+
+  it('validates data/curated/routes.json mainland HSR/TRA official fares', async () => {
+    const routes = await readJson<{
+      originHubs: Record<string, unknown>;
+      hsrOneWayFullFareTwd: Record<string, Record<string, number>>;
+      traOneWayFullFareTwd: Record<string, Record<string, number>>;
+    }>('data/curated/routes.json');
+
+    const origins = [
+      'taipei_keelung',
+      'taoyuan_hsinchu_miaoli',
+      'taichung_changhua_nantou',
+      'chiayi_yunlin',
+      'tainan',
+      'kaohsiung',
+      'pingtung',
+      'yilan_hualien_taitung',
+    ];
+    const noHsrDests = ['keelung', 'nantou', 'pingtung', 'yilan', 'hualien_taitung'];
+
+    expect(Object.keys(routes.originHubs)).toEqual(expect.arrayContaining(origins));
+
+    for (const origin of origins) {
+      const hsrRow = routes.hsrOneWayFullFareTwd[origin];
+      const traRow = routes.traOneWayFullFareTwd[origin];
+      expect(hsrRow).toBeDefined();
+      expect(traRow).toBeDefined();
+
+      for (const dest of noHsrDests) {
+        expect(hsrRow[dest]).toBeUndefined();
+      }
+      expect(traRow.nantou).toBeUndefined();
+
+      for (const val of [...Object.values(hsrRow), ...Object.values(traRow)]) {
+        expect(Number.isInteger(val)).toBe(true);
+        expect(val).toBeGreaterThanOrEqual(0);
+      }
+    }
+
+    expect(routes.hsrOneWayFullFareTwd.taipei_keelung.taichung).toBe(
+      routes.hsrOneWayFullFareTwd.taichung_changhua_nantou.taipei
+    );
+    expect(routes.traOneWayFullFareTwd.taoyuan_hsinchu_miaoli.chiayi).toBe(
+      routes.traOneWayFullFareTwd.chiayi_yunlin.hsinchu
+    );
+    expect(routes.traOneWayFullFareTwd.taichung_changhua_nantou.pingtung).toBe(
+      routes.traOneWayFullFareTwd.pingtung.taichung
+    );
+  });
 });

@@ -603,7 +603,7 @@ describe('P0-2 去回程交通段、票價表、本島／離島規則與二次�
       );
     }
 
-    // 北北基 → 花東：東部無高鐵，改走台鐵（單程 783）
+    // 北北基 → 花東：東部無高鐵，改走台鐵（2025/06/23 新制自強號單程 583）
     const hl = generateCompleteTripPlan(
       {
         ...familyPenghuInput,
@@ -615,22 +615,81 @@ describe('P0-2 去回程交通段、票價表、本島／離島規則與二次�
       curatedSpots,
     );
     expect(hl.days[0].legs[0].mode).toBe('tra');
-    expect(hl.budget.transportTwd).toBe(783 * 2 * 2);
+    expect(hl.budget.transportTwd).toBe(583 * 2 * 2);
 
-    // 中彰投 → 屏東：票價表無路線資料，單段填 0 且備註清楚說明
+    // 北北基 → 宜蘭：東部無高鐵，改走台鐵（2025/06/23 新制自強號單程 306）
+    const yl = generateCompleteTripPlan(
+      {
+        ...familyPenghuInput,
+        group: { ...familyPenghuInput.group, adult: 2, child3To12: 0 },
+        origin: 'taipei_keelung',
+        destination: 'yilan',
+        preferredTransport: ['hsr', 'tra'],
+      },
+      curatedSpots,
+    );
+    expect(yl.days[0].legs[0].mode).toBe('tra');
+    expect(yl.budget.transportTwd).toBe(306 * 2 * 2);
+
+    // 中彰投 → 屏東：屏東無高鐵直達站，以台鐵驗證（2025/06/23 新制自強號單程 665）
     const pt = generateCompleteTripPlan(
       {
         ...familyPenghuInput,
         group: { ...familyPenghuInput.group, adult: 2, child3To12: 0 },
         origin: 'taichung_changhua_nantou',
         destination: 'pingtung',
+        preferredTransport: ['tra'],
+      },
+      curatedSpots,
+    );
+    expect(pt.days[0].legs[0].mode).toBe('tra');
+    expect(pt.days[0].legs[0].groupTotalFareTwd).toBe(665 * 2);
+    expect(pt.budget.transportTwd).toBe(665 * 2 * 2);
+
+    // 桃竹苗 → 嘉義：高鐵原價全票單程 920（advanceDays = 0 排除早鳥）、台鐵單程 558
+    const cyHsr = generateCompleteTripPlan(
+      {
+        ...familyPenghuInput,
+        group: { ...familyPenghuInput.group, adult: 2, child3To12: 0 },
+        origin: 'taoyuan_hsinchu_miaoli',
+        destination: 'chiayi',
+        preferredTransport: ['hsr'],
+      },
+      curatedSpots,
+      undefined,
+      undefined,
+      0,
+    );
+    expect(cyHsr.days[0].legs[0].mode).toBe('hsr');
+    expect(cyHsr.budget.transportTwd).toBe(920 * 2 * 2);
+
+    const cyTra = generateCompleteTripPlan(
+      {
+        ...familyPenghuInput,
+        group: { ...familyPenghuInput.group, adult: 2, child3To12: 0 },
+        origin: 'taoyuan_hsinchu_miaoli',
+        destination: 'chiayi',
+        preferredTransport: ['tra'],
+      },
+      curatedSpots,
+    );
+    expect(cyTra.days[0].legs[0].mode).toBe('tra');
+    expect(cyTra.budget.transportTwd).toBe(558 * 2 * 2);
+
+    // 北北基 → 南投：無高鐵與台鐵自強號直達站，單段填 0 且備註清楚說明
+    const nt = generateCompleteTripPlan(
+      {
+        ...familyPenghuInput,
+        group: { ...familyPenghuInput.group, adult: 2, child3To12: 0 },
+        origin: 'taipei_keelung',
+        destination: 'nantou',
         preferredTransport: ['hsr', 'tra'],
       },
       curatedSpots,
     );
-    expect(pt.days[0].legs[0].mode).not.toBe('ferry');
-    expect(pt.days[0].legs[0].groupTotalFareTwd).toBe(0);
-    expect(pt.days[0].legs[0].discountNotes.join(' ')).toContain(
+    expect(nt.days[0].legs[0].mode).not.toBe('ferry');
+    expect(nt.days[0].legs[0].groupTotalFareTwd).toBe(0);
+    expect(nt.days[0].legs[0].discountNotes.join(' ')).toContain(
       '票價表無路線資料',
     );
   });

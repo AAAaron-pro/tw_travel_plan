@@ -1,4 +1,7 @@
 :root {
+  /* 鎖定亮色系原生日曆與表單控制項，避免系統深色模式把圖示反白 */
+  color-scheme: light;
+
   /* 韓系鼠尾草綠＋奶油白質感色票（全面符合 WCAG AA >= 4.5:1 對比度） */
   --bg-canvas: #f9f7f2;
   --bg-surface: #ffffff;
@@ -28,13 +31,13 @@
   --text-secondary: #5d645b;
   --text-muted: #5d645b;
 
-  /* 柔和微擴散陰影 */
+  /* 極輕量觸感陰影（克制層次，避免發虛大光暈） */
   --shadow-cream:
-    0 10px 30px -12px rgba(59, 66, 59, 0.08),
-    0 2px 8px -2px rgba(59, 66, 59, 0.04);
+    0 1px 2px rgba(59, 66, 59, 0.04),
+    0 6px 18px -8px rgba(59, 66, 59, 0.07);
   --shadow-cream-hover:
-    0 16px 34px -14px rgba(79, 111, 86, 0.24),
-    0 4px 12px -4px rgba(59, 66, 59, 0.06);
+    0 2px 6px rgba(59, 66, 59, 0.06),
+    0 8px 20px -10px rgba(79, 111, 86, 0.16);
 
   /* 低飽和鼠尾草與奶油語意狀態色（全部 >= 4.5:1） */
   --status-green-bg: #edf4ee;
@@ -46,8 +49,8 @@
   --status-info-bg: #f3efe7;
   --status-info-text: #535952;
 
-  /* 偏大圓角層級 */
-  --radius-card: 24px;
-  --radius-control: 16px;
+  /* 同心圓角層級（外框 20px、內控制項 12px，俐落有秩序） */
+  --radius-card: 20px;
+  --radius-control: 12px;
   --radius-pill: 9999px;
 }
