@@ -305,6 +305,35 @@ export interface RoundtripTransportResolution {
   estimatedMinutes: number;
   source: 'tdx_static' | 'ferry_fallback' | 'distance_estimate';
   sourceUrl?: string;
+  /** 船班時刻表的去程／回程時刻；有值時排程照表走，不從景點時間反推 */
+  outboundTimes?: FerryTimes;
+  returnTimes?: FerryTimes;
+  /** 船班抵達的港口，目的地當天沒排景點時拿來當起訖點 */
+  arrivalPoint?: string;
+}
+
+type FerryTimes = { departureTime: string; arrivalTime: string };
+
+// shortcut: 不分季節取時刻表第一班去程、最後一班回程，日後要依出發日挑當季班次
+function ferryResolution(
+  route: NonNullable<ReturnType<typeof findFerryFallbackRoute>>,
+): RoundtripTransportResolution {
+  const back = 'returnSchedules' in route ? route.returnSchedules : undefined;
+  const pick = (t?: FerryTimes): FerryTimes | undefined =>
+    t ? { departureTime: t.departureTime, arrivalTime: t.arrivalTime } : undefined;
+  return {
+    mode: 'ferry',
+    originPoint: route.from,
+    oneWayFullFarePerPersonTwd: route.faresTwd.adultOneWay,
+    roundtripFullFarePerPersonTwd: route.faresTwd.adultRoundTrip,
+    fareFound: true,
+    estimatedMinutes: route.estimatedMinutes,
+    source: 'ferry_fallback',
+    sourceUrl: route.sourceUrl,
+    outboundTimes: pick(route.schedules[0]),
+    returnTimes: pick(back?.[back.length - 1]),
+    arrivalPoint: route.to,
+  };
 }
 
 function resolveOriginLabelForMode(
@@ -351,16 +380,7 @@ export function resolveRoundtripTransport(
       if (mode === 'ferry') {
         const route = findFerryFallbackRoute(origin, destination);
         if (route && route.faresTwd.adultRoundTrip > 0) {
-          return {
-            mode: 'ferry',
-            originPoint: route.from,
-            oneWayFullFarePerPersonTwd: route.faresTwd.adultOneWay,
-            roundtripFullFarePerPersonTwd: route.faresTwd.adultRoundTrip,
-            fareFound: true,
-            estimatedMinutes: route.estimatedMinutes,
-            source: 'ferry_fallback',
-            sourceUrl: route.sourceUrl,
-          };
+          return ferryResolution(route);
         }
       }
     }
@@ -369,16 +389,7 @@ export function resolveRoundtripTransport(
     if (destination === 'xiaoliuqiu') {
       const route = findFerryFallbackRoute(origin, 'xiaoliuqiu');
       if (route && route.faresTwd.adultRoundTrip > 0) {
-        return {
-          mode: 'ferry',
-          originPoint: route.from,
-          oneWayFullFarePerPersonTwd: route.faresTwd.adultOneWay,
-          roundtripFullFarePerPersonTwd: route.faresTwd.adultRoundTrip,
-          fareFound: true,
-          estimatedMinutes: route.estimatedMinutes,
-          source: 'ferry_fallback',
-          sourceUrl: route.sourceUrl,
-        };
+        return ferryResolution(route);
       }
     }
 
@@ -414,16 +425,7 @@ export function resolveRoundtripTransport(
     }
     const fallbackFerry = findFerryFallbackRoute(origin, destination);
     if (fallbackFerry && fallbackFerry.faresTwd.adultRoundTrip > 0) {
-      return {
-        mode: 'ferry',
-        originPoint: fallbackFerry.from,
-        oneWayFullFarePerPersonTwd: fallbackFerry.faresTwd.adultOneWay,
-        roundtripFullFarePerPersonTwd: fallbackFerry.faresTwd.adultRoundTrip,
-        fareFound: true,
-        estimatedMinutes: fallbackFerry.estimatedMinutes,
-        source: 'ferry_fallback',
-        sourceUrl: fallbackFerry.sourceUrl,
-      };
+      return ferryResolution(fallbackFerry);
     }
 
     return {

@@ -1,5 +1,5 @@
 ﻿import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
-import { recalculateDaySchedule, shiftHhMm } from './planner';
+import { FERRY_TIMETABLE_NOTE, recalculateDaySchedule, shiftHhMm } from './planner';
 import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { reviewTripPlan } from './reviewer';
 
@@ -34,8 +34,14 @@ export function mergePreservingRoundtripLegs(
         lastLeg.to !== prevLastStopName &&
         !day.stops.some((s) => s.spot.name === lastLeg.to)));
 
+  // 照船班時刻表的去回程時間固定，景點改動只換起訖點名稱
+  const fixed = (leg?: TripPlanResult['days'][number]['legs'][number]) =>
+    Boolean(leg?.discountNotes.includes(FERRY_TIMETABLE_NOTE));
+
   const alignedOutbound =
-    isOutboundLeg && firstLeg
+    isOutboundLeg && firstLeg && fixed(firstLeg)
+      ? { ...firstLeg, to: nextStops[0]?.spot.name ?? firstLeg.to }
+      : isOutboundLeg && firstLeg
       ? (() => {
           const arrivalTime = shiftHhMm(
             nextStops[0]?.startTime,
@@ -57,7 +63,9 @@ export function mergePreservingRoundtripLegs(
       : undefined;
 
   const alignedInbound =
-    isInboundLeg && lastLeg
+    isInboundLeg && lastLeg && fixed(lastLeg)
+      ? { ...lastLeg, from: nextStops[nextStops.length - 1]?.spot.name ?? lastLeg.from }
+      : isInboundLeg && lastLeg
       ? (() => {
           const lastStop = nextStops[nextStops.length - 1];
           const departureTime = shiftHhMm(
