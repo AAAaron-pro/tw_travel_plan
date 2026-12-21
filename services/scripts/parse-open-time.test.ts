@@ -372,3 +372,85 @@ describe('parseClosedDays PR #36 抽查修正案例', () => {
     });
   });
 });
+
+describe('parseClosedDays 反解成公休 6 天修正案例', () => {
+  it('「週一為休館日」→ [1]', () => {
+    expect(parseClosedDays('週一為休館日')).toEqual({ closedDays: [1], confident: true });
+  });
+
+  it('「週一（休館）」→ [1]', () => {
+    expect(parseClosedDays('週一（休館）')).toEqual({ closedDays: [1], confident: true });
+  });
+
+  it('「休館日：每週一」→ [1]', () => {
+    expect(parseClosedDays('休館日：每週一')).toEqual({ closedDays: [1], confident: true });
+  });
+
+  it('「週一及除夕休館」→ [1]（除夕不算每週固定）', () => {
+    expect(parseClosedDays('週一及除夕休館')).toEqual({ closedDays: [1], confident: true });
+  });
+
+  it('「週二至週日 09:00~17:00(週一及國定假日休館)」→ [1]', () => {
+    expect(parseClosedDays('週二至週日 09:00~17:00(週一及國定假日休館)')).toEqual({
+      closedDays: [1],
+      confident: true,
+    });
+  });
+
+  it('屏東縣立圖書館總館與屏東美術館 → [1]', () => {
+    expect(parseClosedDays('週一、國定假日休館週二~日上午9點至晚上9點')).toEqual({
+      closedDays: [1],
+      confident: true,
+    });
+    expect(parseClosedDays('週一及國定假日休館周二至周日 早上9點至5點半')).toEqual({
+      closedDays: [1],
+      confident: true,
+    });
+  });
+
+  it('店休寫法與平日／每日開放辨識', () => {
+    expect(parseClosedDays('10:00-18:00（週三、週四店休）')).toEqual({
+      closedDays: [3, 4],
+      confident: true,
+    });
+    expect(parseClosedDays('平日10:00-18:00，假日10:00-21:00')).toEqual({
+      closedDays: [],
+      confident: true,
+    });
+    expect(parseClosedDays('不分平假日10:00~17:30')).toEqual({
+      closedDays: [],
+      confident: true,
+    });
+    expect(parseClosedDays('11:00-20:00，星期三 11:00-14:30')).toEqual({
+      closedDays: [],
+      confident: false,
+    });
+    expect(parseClosedDays('07:00~21:30星期一僅開放大雄寶殿')).toEqual({
+      closedDays: [],
+      confident: false,
+    });
+    expect(parseClosedDays('7~8月週日亦有開設')).toEqual({
+      closedDays: [],
+      confident: false,
+    });
+    expect(parseClosedDays('08:30-21:00一08:30-17:00例假日08:00-21:00')).toEqual({
+      closedDays: [],
+      confident: false,
+    });
+  });
+
+  it('保險機制：有公休字眼但只解析出 ≤ 2 天開放日時回 [] 不確定；明確 5 天休息照常回 [1,2,3,4,5]', () => {
+    expect(parseClosedDays('週一另有休館公告，週三 09:00-17:00')).toEqual({
+      closedDays: [],
+      confident: false,
+    });
+    expect(
+      parseClosedDays(
+        '星期一: 休息星期二: 休息星期三: 休息星期四: 休息星期五: 休息星期六: 11:00 – 18:00星期日: 11:00 – 18:00'
+      )
+    ).toEqual({
+      closedDays: [1, 2, 3, 4, 5],
+      confident: true,
+    });
+  });
+});
