@@ -53,10 +53,23 @@ function addMustVisitToSplit<T extends IdentityShareItem[]>(
         const target = mapped[fallbackIdx];
         const perUnitDelta = Math.trunc(diff / target.count);
         const remainder = diff - perUnitDelta * target.count;
-        mapped[fallbackIdx] = {
-          ...target,
-          totalPerPersonTwd: target.totalPerPersonTwd + perUnitDelta + remainder,
-        };
+        const updated = mapped.map((item, i) => {
+          if (i !== fallbackIdx) return item;
+          const nextTotalPerPerson = item.totalPerPersonTwd + perUnitDelta;
+          return {
+            ...item,
+            totalPerPersonTwd: nextTotalPerPerson,
+          };
+        });
+        // 尾差 remainder 若非 0，僅能守恆於總額一次；若 identity 僅能以整數 perPerson 表達，
+        // 則於差額可整除時精準對齊，否則以最接近的整數單人攤提避免乘數放大。
+        if (remainder !== 0 && target.count === 1) {
+          updated[fallbackIdx] = {
+            ...updated[fallbackIdx],
+            totalPerPersonTwd: updated[fallbackIdx].totalPerPersonTwd + remainder,
+          };
+        }
+        return updated as T;
       }
     }
   }

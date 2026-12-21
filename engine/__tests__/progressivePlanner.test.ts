@@ -202,4 +202,48 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
     );
     expect(splitSum + budgetCheck.roundingRemainderTwd).toBe(budgetCheck.discountedTotalTwd);
   });
+
+  it('2A+0C+1I 搭配必去點尾差時不會把餘數乘上人數', () => {
+    const groupInput: TripInput = {
+      origin: 'taipei_keelung',
+      destination: 'penghu',
+      days: 3,
+      startDate: '2027-01-13',
+      budgetPerPersonTwd: 2000,
+      lodgingTier: 'standard',
+      roomCount: 1,
+      group: {
+        adult: 2,
+        collegeStudent: 0,
+        senior65Plus: 0,
+        child3To12: 0,
+        infantUnder3: 1,
+      },
+      passes: { tpassRegion: 'none' },
+      preferredTransport: ['domestic_air', 'ferry'],
+      pace: 'balanced',
+    };
+    const spots: CuratedSpot[] = [
+      {
+        id: 'p-diff-minus-1',
+        name: '微調票價景點',
+        region: 'penghu',
+        category: 'culture',
+        estimatedCostTwd: -1,
+        stayMinutes: 60,
+        tags: ['must_visit'],
+        indoorBackup: true,
+        closedDays: [],
+      },
+    ];
+    const proposal = proposeBudgetTradeoffs(groupInput, spots);
+    expect(() => BudgetTradeoffProposalSchema.parse(proposal)).not.toThrow();
+    for (const opt of proposal.options) {
+      const sum = opt.projectedPerIdentity.reduce(
+        (acc, item) => acc + item.count * item.totalPerPersonTwd,
+        0,
+      );
+      expect(Math.abs(sum - opt.projectedTotalTwd)).toBeLessThanOrEqual(1);
+    }
+  });
 });
