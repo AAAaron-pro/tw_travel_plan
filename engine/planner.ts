@@ -252,6 +252,23 @@ function scoreSpotForFill(
   return score;
 }
 
+// shortcut: 用來源與編號前綴估景點吸引力，資料補上熱門度欄位後改用該欄位
+// 手工精選 > 觀光署景點 > 休閒農場 > OSM > 文化資產（多為碑、墓、宗祠）> 非精選餐廳
+function sourceTier(spot: CuratedSpot): number {
+  if (spot.source === 'curated' || spot.source === 'tdx_v2') return 5;
+  if (spot.category === 'food') return 0;
+  if (spot.id.startsWith('gov-')) return 4;
+  if (spot.id.startsWith('moa-')) return 3;
+  if (spot.id.startsWith('osm-')) return 2;
+  return 1;
+}
+
+const DRAW_TAGS: ReadonlySet<SpotTag> = new Set([
+  'scenic', 'photo_spot', 'night_view', 'ocean_view', 'night_market', 'old_street',
+  'family', 'beach', 'hot_spring', 'diy_experience', 'shopping',
+]);
+const drawCount = (spot: CuratedSpot) => (spot.tags ?? []).filter((t) => DRAW_TAGS.has(t)).length;
+
 export function buildDayPlans(
   input: TripInput,
   spots: CuratedSpot[],
@@ -343,9 +360,11 @@ export function buildDayPlans(
         scoreSpotForFill(b, preferredTags, preferFreeSideSpots) -
         scoreSpotForFill(a, preferredTags, preferFreeSideSpots);
       if (scoreDiff !== 0) return scoreDiff;
-      // 同分時精選景點（curated）優先於其他來源，避免 id 字典序（如 gov- < tn-）擠掉手工精選
-      const sourceDiff = Number(b.source === 'curated') - Number(a.source === 'curated');
-      if (sourceDiff !== 0) return sourceDiff;
+      // 同分時依來源品質，再依吸引人的標籤數；避免 id 字典序（boch- < gov- < tn-）讓碑墓擠掉手工精選
+      const tierDiff = sourceTier(b) - sourceTier(a);
+      if (tierDiff !== 0) return tierDiff;
+      const drawDiff = drawCount(b) - drawCount(a);
+      if (drawDiff !== 0) return drawDiff;
       return a.id.localeCompare(b.id);
     });
 
@@ -362,7 +381,7 @@ export function buildDayPlans(
       const prevLast = prevDay[prevDay.length - 1];
       const indoorFirst = input.avoidRainOutdoor || seaCondition?.level === 'red';
       const rank = (s: CuratedSpot) =>
-        `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}|${s.source === 'curated'}`;
+        `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}|${sourceTier(s)}`;
       const topTier = fresh.filter((s) => rank(s) === rank(fresh[0]));
       const anchor = prevLast
         ? topTier.reduce((best, s) => (distanceKm(prevLast, s) < distanceKm(prevLast, best) ? s : best))

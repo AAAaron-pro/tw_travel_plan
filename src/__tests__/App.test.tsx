@@ -18,6 +18,7 @@ import { App } from '../App';
 import {
   computeAdvanceDays,
   engineMutations,
+  ensureRegionSpots,
   getLocalTodayDateString,
 } from '../lib/engineAdapter';
 import { buildTripIcsContent } from '../lib/takeaway';
@@ -532,7 +533,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(within(timeline).queryByText('奇美博物館')).toBeNull();
   });
 
-  it('8. 架構師對帳回歸測試：2 大 2 小台北去澎湖 3 天之所有票價、住宿、活動與 AA 分帳與 engine/ 完全一致', () => {
+  it('8. 架構師對帳回歸測試：2 大 2 小台北去澎湖 3 天之所有票價、住宿、活動與 AA 分帳與 engine/ 完全一致', async () => {
     const input: TripInput = {
       origin: 'taipei_keelung',
       destination: 'penghu',
@@ -558,10 +559,10 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       pace: 'balanced',
     };
 
-    const viaAdapter = engineMutations.generatePlan(input);
+    const viaAdapter = await engineMutations.generatePlan(input);
     const viaEngineDirect = generateCompleteTripPlan(
       input,
-      CURATED_SPOTS,
+      await ensureRegionSpots(input.destination),
       undefined,
       undefined,
       computeAdvanceDays(input.startDate)
