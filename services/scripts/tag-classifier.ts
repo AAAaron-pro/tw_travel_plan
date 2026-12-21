@@ -186,11 +186,20 @@ function extractCompoundParts(name: string): string[] {
     .filter((part) => part.length >= 3);
 }
 
+const SCENIC_BASE_SUFFIX_RE =
+  /(?:國家森林遊樂區|森林遊樂區|風景特定區|風景區|遊憩區|生態園區|文化園區|園區|瀑布群?|步道|觀景台|親水公園|公園|沙灘|海灘|溫泉區|溫泉)$/;
+
+function stripScenicBaseSuffix(coreName: string): string {
+  const stripped = coreName.replace(SCENIC_BASE_SUFFIX_RE, '');
+  return stripped.length >= 3 ? stripped : coreName;
+}
+
 /**
  * 跨來源去重：
  * 1. 同地區且正規化核心名稱（去縣市前綴、括號附註、全半形差異）互相包含（或複合名稱切片長度 >= 3 互相包含）→ 重複
- * 2. 同地區且距離 < maxDistanceMeters（預設 150m）且名稱 bigram 相似度 >= 0.45 → 重複
- * 3. 同地區、同 category 且距離 < min(maxDistanceMeters, 60m) → 重複（保留密集街區 60m 以上之不同店家）
+ * 2. 同地區、同類別且距離 < 800m，剝除常見景區後綴（如「瀑布」「風景區」「步道」）後剩餘地名核心相同且長度 >= 3 → 重複（例：五峰旗瀑布 vs 五峰旗風景區）
+ * 3. 同地區且距離 < maxDistanceMeters（預設 150m）且名稱 bigram 相似度 >= 0.45 → 重複
+ * 4. 同地區、同 category 且距離 < min(maxDistanceMeters, 25m) → 重複（保留密集街區 25m 以上之不同店家）
  */
 export function isCrossSourceDuplicate(
   a: Pick<CuratedSpot, 'region' | 'name' | 'category' | 'lat' | 'lng'>,
@@ -213,6 +222,14 @@ export function isCrossSourceDuplicate(
   }
 
   const dist = haversineMeters(a.lat, a.lng, b.lat, b.lng);
+  if (a.category === b.category && dist < 800 && cleanA && cleanB) {
+    const stemA = stripScenicBaseSuffix(cleanA);
+    const stemB = stripScenicBaseSuffix(cleanB);
+    if (stemA.length >= 3 && stemA === stemB && (stemA !== cleanA || stemB !== cleanB)) {
+      return true;
+    }
+  }
+
   if (dist < maxDistanceMeters && nameBigramSimilarity(a.name, b.name) >= 0.45) {
     return true;
   }

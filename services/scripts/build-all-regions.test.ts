@@ -212,6 +212,22 @@ describe('tag-classifier 與去重／座標／截短規則', () => {
         150
       )
     ).toBe(false);
+    // 同一景區子景點（800m 內、同類別、剝除景區後綴後核心地名相同）：五峰旗瀑布 vs 五峰旗風景區 → 重複
+    expect(
+      isCrossSourceDuplicate(
+        { region: 'yilan', name: '五峰旗瀑布 (第一層)', category: 'sightseeing', lat: 24.8349752, lng: 121.747076 },
+        { region: 'yilan', name: '五峰旗風景區', category: 'sightseeing', lat: 24.83209, lng: 121.74694 },
+        150
+      )
+    ).toBe(true);
+    // 同一區不同地標（核心地名不同）：五峰旗風景區 vs 五峰旗聖母朝聖地 → 不重複
+    expect(
+      isCrossSourceDuplicate(
+        { region: 'yilan', name: '五峰旗聖母朝聖地', category: 'sightseeing', lat: 24.82964, lng: 121.74725 },
+        { region: 'yilan', name: '五峰旗風景區', category: 'sightseeing', lat: 24.83209, lng: 121.74694 },
+        150
+      )
+    ).toBe(false);
   });
 
   it('無真名店家與非景點機構過濾，且不誤刪真實地標與古蹟例外', () => {
