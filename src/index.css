@@ -347,3 +347,11 @@
     page-break-inside: avoid;
   }
 }
+
+/* 橫向天數標籤列：可滑動但不顯示原生捲軸 */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -144,7 +144,7 @@ export function DayTimeline({
         <div
           role="tablist"
           aria-label="切換旅遊天數"
-          className="flex gap-2.5 overflow-x-auto pb-1"
+          className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1"
         >
           {days.map((day) => {
             const isSelected = day.dayIndex === activeDay.dayIndex;

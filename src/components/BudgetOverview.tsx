@@ -143,7 +143,7 @@ export function BudgetOverview({
           <span className="tabular-nums">
             各身分每人 AA 分帳明細表（共 {budget.perIdentitySplit.length} 種票種身分）
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary-deep)]">
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary-deep)]">
             <span>{isSplitExpanded ? '收合明細' : '展開明細'}</span>
             {isSplitExpanded ? (
               <ChevronUp size={15} strokeWidth={1.5} aria-hidden="true" />

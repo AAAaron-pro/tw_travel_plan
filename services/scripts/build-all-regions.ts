@@ -12,6 +12,7 @@ import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
 import { isFreeTicket, parseClosedDays } from './parse-open-time';
 import {
   ALL_22_REGIONS,
+  cleanDisplayName,
   MAINLAND_AND_PENGHU_REGIONS,
   REGION_BBOX,
   SMALL_ISLAND_REGIONS,
@@ -1397,7 +1398,8 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
   console.log('\n=== 各地區產出統計 ===');
   for (const region of ALL_22_REGIONS) {
     const cands = candidatesByRegion.get(region) ?? [];
-    const { selected, breakdown } = selectDiverseRegionSpots(region, cands, 340, counters, audit);
+    const { selected: picked, breakdown } = selectDiverseRegionSpots(region, cands, 340, counters, audit);
+    const selected = picked.map((s) => ({ ...s, name: cleanDisplayName(s.name) }));
     counts[region] = selected.length;
     totalSpots += selected.length;
     allSelected.push(...selected);

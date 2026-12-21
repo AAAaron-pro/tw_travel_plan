@@ -99,6 +99,16 @@ const DAY_CLUSTER_RADIUS_KM = 20;
 // 換日時第一站最多離昨天收尾點多遠、熱門度最多可比全區最高低幾分（見 buildDayPlans 的換區邏輯）
 const DAY_HOP_MAX_KM = 60;
 const SPREAD_ANCHOR_POP_MARGIN = 15;
+// 馬祖各鄉、澎湖七美與望安彼此要搭船，同一天只排同一座島
+const SEPARATE_ISLAND_AREAS: Record<string, ReadonlySet<string> | 'all'> = {
+  matsu: 'all',
+  penghu: new Set(['七美鄉', '望安鄉']),
+};
+export function islandKey(s: CuratedSpot): string {
+  const rule = SEPARATE_ISLAND_AREAS[s.region];
+  if (!rule || !s.area) return 'main';
+  return rule === 'all' || rule.has(s.area) ? s.area : 'main';
+}
 const ARCHIPELAGO_REGIONS: ReadonlySet<string> = new Set(['penghu', 'kinmen', 'matsu']);
 // 直線距離換算道路距離的繞路係數
 const ROAD_DETOUR_FACTOR = 1.3;
@@ -108,7 +118,6 @@ const LOCAL_MODES: Record<string, { kmh: number; overheadMin: number; minKm?: nu
   rental_car: { kmh: 40, overheadMin: 5 },
   scooter: { kmh: 35, overheadMin: 3 },
   taiwan_tourist_shuttle: { kmh: 25, overheadMin: 10 },
-  tra: { kmh: 50, overheadMin: 15, minKm: 15 },
   youbike: { kmh: 12, overheadMin: 3, maxKm: 5 },
 };
 
@@ -452,7 +461,8 @@ export function buildDayPlans(
     }
     const anchor = dayBuckets[dayIdx][0];
     if (anchor) {
-      const remaining = () => fresh.filter((s) => !usedIds.has(s.id));
+      const remaining = () =>
+        fresh.filter((s) => !usedIds.has(s.id) && islandKey(s) === islandKey(anchor));
       // 先照原排序挑半徑內的點，不夠再補最近的，同一天不跨區
       for (const s of remaining().filter((c) => distanceKm(anchor, c) <= DAY_CLUSTER_RADIUS_KM)) {
         if (dayBuckets[dayIdx].length >= targetCount) break;

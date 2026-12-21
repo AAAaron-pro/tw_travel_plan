@@ -50,10 +50,10 @@ describe('排程順路（P0-1）', () => {
     expect(far.minutes).toBeGreaterThanOrEqual(120);
   });
 
-  it('YouBike 只用在 5 公里內、台鐵只用在 15 公里以上', () => {
+  it('YouBike 只用在 5 公里內；景點之間不標台鐵（兩點不一定有車站）', () => {
     const a = { lat: 22.99, lng: 120.2 };
     expect(estimateLocalLeg(a, { lat: 22.995, lng: 120.205 }, ['youbike', 'tra']).mode).toBe('youbike');
-    expect(estimateLocalLeg(a, { lat: 23.3, lng: 120.3 }, ['youbike', 'tra']).mode).toBe('tra');
+    expect(estimateLocalLeg(a, { lat: 23.3, lng: 120.3 }, ['youbike', 'tra']).mode).toBe('taiwan_tourist_shuttle');
   });
 
   it('當天順序由近到遠接續，不折返：每一站的下一站是剩下的點中最近的', () => {
