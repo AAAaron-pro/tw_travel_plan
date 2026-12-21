@@ -204,7 +204,20 @@ RegionCode = Literal[
     "penghu",
     "xiaoliuqiu",
     "taipei",
+    "new_taipei",
+    "keelung",
+    "taoyuan",
+    "hsinchu",
+    "miaoli",
+    "taichung",
+    "changhua",
+    "nantou",
+    "yunlin",
+    "chiayi",
     "tainan",
+    "kaohsiung",
+    "pingtung",
+    "yilan",
     "hualien_taitung",
     "kinmen",
     "matsu",
@@ -380,8 +393,9 @@ PARSE_SYSTEM_PROMPT = (
     "僅能使用下列欄位與合法列舉值，未提到的欄位請填 null，嚴禁猜測或編造數值：\n"
     "- origin: taipei_keelung | taoyuan_hsinchu_miaoli | taichung_changhua_nantou | "
     "chiayi_yunlin | tainan | kaohsiung | pingtung | yilan_hualien_taitung\n"
-    "- destination: penghu | xiaoliuqiu | taipei | tainan | hualien_taitung | "
-    "kinmen | matsu | green_island | orchid_island | other_tw\n"
+    "- destination: penghu | xiaoliuqiu | taipei | new_taipei | keelung | taoyuan | hsinchu | "
+    "miaoli | taichung | changhua | nantou | yunlin | chiayi | tainan | kaohsiung | pingtung | "
+    "yilan | hualien_taitung | kinmen | matsu | green_island | orchid_island | other_tw\n"
     "- startDate: YYYY-MM-DD 格式字串\n"
     "- days: 1 到 30 的整數\n"
     "- budgetPerPersonTwd: 每人預算整數（新台幣）\n"
@@ -399,7 +413,10 @@ PARSE_SYSTEM_PROMPT = (
     "- 出發地：台北/新北/基隆→taipei_keelung，桃園/新竹/苗栗→taoyuan_hsinchu_miaoli，"
     "台中/彰化/南投→taichung_changhua_nantou，嘉義/雲林→chiayi_yunlin，台南→tainan，"
     "高雄→kaohsiung，屏東→pingtung，宜蘭/花蓮/台東→yilan_hualien_taitung\n"
-    "- 目的地：澎湖→penghu，小琉球→xiaoliuqiu，花蓮/台東→hualien_taitung，金門→kinmen，"
+    "- 目的地：台北→taipei，新北→new_taipei，基隆→keelung，桃園→taoyuan，新竹→hsinchu，"
+    "苗栗→miaoli，台中→taichung，彰化→changhua，南投→nantou，雲林→yunlin，嘉義→chiayi，"
+    "台南→tainan，高雄→kaohsiung，屏東→pingtung，宜蘭→yilan，"
+    "澎湖→penghu，小琉球→xiaoliuqiu，花蓮/台東→hualien_taitung，金門→kinmen，"
     "馬祖/南竿/北竿→matsu，綠島→green_island，蘭嶼→orchid_island，清單外的地方→other_tw\n"
     "- 人數：「4個大人」→group.adult=4，小孩/小朋友→child3To12，嬰兒→infantUnder3，"
     "長輩/65歲以上→senior65Plus，大學生→collegeStudent\n"

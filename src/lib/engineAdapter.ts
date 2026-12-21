@@ -1,4 +1,4 @@
-import { CURATED_SPOTS } from '../../data/curated';
+import { CURATED_SPOTS, loadSpotsByRegion } from '../../data/curated';
 import {
   calculateBudgetAndSplits,
   generateCompleteTripPlan,
@@ -11,7 +11,9 @@ import {
 import {
   countTravelers,
   TripPlanResultSchema,
+  type CuratedSpot,
   type IdentityCounts,
+  type RegionCode,
   type TripInput,
   type TripPlanResult,
 } from '../../schema/trip';
@@ -80,6 +82,23 @@ export function sanitizeGroupCounts(next: IdentityCounts): IdentityCounts {
   return cleaned;
 }
 
+// 目的地的分區景點載入後放這裡（含內建 CURATED_SPOTS）；沒載到就沿用內建景點
+const spotPools = new Map<RegionCode, CuratedSpot[]>();
+const poolFor = (region: RegionCode): CuratedSpot[] => spotPools.get(region) ?? CURATED_SPOTS;
+
+export async function ensureRegionSpots(region: RegionCode): Promise<CuratedSpot[]> {
+  if (!spotPools.has(region)) {
+    try {
+      const known = new Set(CURATED_SPOTS.map((s) => s.id));
+      const extra = (await loadSpotsByRegion(region)).filter((s) => !known.has(s.id));
+      spotPools.set(region, [...CURATED_SPOTS, ...extra]);
+    } catch {
+      // 離線或分檔載入失敗：不快取失敗結果，這次先用內建景點，不擋行程產生
+    }
+  }
+  return poolFor(region);
+}
+
 function generatePlanSync(
   input: TripInput,
   options?: { modeUsed?: 'ai_assisted' | 'rule_only' }
@@ -87,7 +106,7 @@ function generatePlanSync(
   const advanceDays = computeAdvanceDays(input.startDate);
   const result = generateCompleteTripPlan(
     input,
-    CURATED_SPOTS,
+    poolFor(input.destination),
     undefined,
     undefined,
     advanceDays
@@ -103,7 +122,13 @@ function generatePlanSync(
  * 所有票價、身分優惠、AA 分帳、排程時間與審查警示皆委派給 engine/ 確定性計算
  */
 export const engineMutations = {
-  generatePlan: generatePlanSync,
+  async generatePlan(
+    input: TripInput,
+    options?: { modeUsed?: 'ai_assisted' | 'rule_only' }
+  ): Promise<TripPlanResult> {
+    await ensureRegionSpots(input.destination);
+    return generatePlanSync(input, options);
+  },
 
   replaceStop(plan: TripPlanResult, dayIndex: number, stopId: string): TripPlanResult {
     const targetDay = plan.days.find((d) => d.dayIndex === dayIndex);
@@ -111,7 +136,7 @@ export const engineMutations = {
     if (!currentStop) return plan;
 
     // 先排除原本的景點編號，避免引擎在候選池中選回原景點
-    const candidates = CURATED_SPOTS.filter((s) => s.id !== currentStop.spot.id);
+    const candidates = poolFor(plan.input.destination).filter((s) => s.id !== currentStop.spot.id);
     const updated = replaceStopWithNearbyBackup(
       plan,
       dayIndex,

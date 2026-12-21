@@ -313,7 +313,7 @@
 </ol>
 <h3>P0：不修就不能給人試用</h3>
 <div class="table-scroll"><table><thead><tr><th>#</th><th>要做的事</th><th>負責</th><th>備註</th></tr></thead><tbody>
-<tr><td>P0-1</td><td>排程改成每天集中在同一區域；點和點之間的交通工具、時間依實際距離估算，不能寫死（花東不會出現高鐵）</td><td>架構師（改由架構師處理）</td><td><strong>已送 PR 待合併</strong>（<code>feat/arch-route-clustering</code>）：同一天以第一站 20 公里內為主、當天由近到遠排、車程依距離估算；區域內不再出現高鐵、飛機、船。#24 待合併後確認。島內交通車資仍是 0，之後再補</td></tr>
+<tr><td>P0-1</td><td>排程改成每天集中在同一區域；點和點之間的交通工具、時間依實際距離估算，不能寫死（花東不會出現高鐵）</td><td>架構師（改由架構師處理）</td><td><strong>已合併</strong>（#41，<code>e547a6c</code>）：同一天以第一站 20 公里內為主、當天由近到遠排、車程依距離估算；區域內不再出現高鐵、飛機、船。#24 待確認關閉。島內交通車資仍是 0，之後再補</td></tr>
 <tr><td>P0-2</td><td>補出發地往返目的地的去回程交通段</td><td>優惠精算師修 <code>engine/</code>，架構師開整合 PR</td><td>#26／#32，請先修完 #32 留言列的 4 項</td></tr>
 <tr><td>P0-3</td><td>「台灣本島其他縣市」先隱藏或標「即將推出」；首頁文案改成實際有資料的地區</td><td>介面設計師</td><td>小改動，最快見效</td></tr>
 <tr><td>P0-4</td><td>首頁範本改成真的跑引擎、日期依今天往後推算，不要用寫死的資料</td><td>介面設計師</td><td></td></tr>
@@ -354,7 +354,9 @@
 <li><strong>已完成</strong>：配色改為「推薦、不強制」，由介面設計師自己決定，規範只保留對比度底線；引擎問題開成問題單 #21–#26。</li>
 <li><strong>已決定（12/18）</strong>：問句潤飾先不做（規則版反問卡就能用）；必去點查詢先不用 Google（不綁卡，查不到的景點由反問卡請旅客選價位）；即時資料 Worker 維持在路線情報員的 Cloudflare 帳號（金鑰也是他申請的），請他在 README 補部署步驟備用。</li>
 <li><strong>#6 收尾</strong>：檔案多已被 #13、#14 取代；只有 <code>data/static/routes.json</code>（各路線票價）要由優惠精算師搬到 <code>data/curated/</code>，跟 #26 一起做；#6 已關閉，分支保留供取用。</li>
-<li><strong>#36 已合併（<code>8ba1b52</code>）</strong>：修正 #25 排程跨天不重複（同分優先保留手工精選）、補上 <code>parse-open-time.ts</code> 公休與免費票價解析，並從觀光署開放資料補齊 166 筆景點，9 區合計 <strong>223 筆</strong>（澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）；「台灣其他地區」暫列待辦。</li>
+<li><strong>#36 已合併（<code>8ba1b52</code>）</strong>：修正 #25 排程跨天不重複（同分優先保留手工精選）、補上 <code>parse-open-time.ts</code> 公休與免費票價解析，並從觀光署開放資料補齊 166 筆景點，9 區合計 <strong>223 筆</strong>。</li>
+<li><strong>#41 已合併（<code>e547a6c</code>）</strong>：修正 P0-1 排程不順路，花東不再花蓮台東來回跑。</li>
+<li><strong>全台 22 區景點與多標籤資料集（<code>feat/arch-spot-tags</code>，PR 待審）</strong>：整合觀光署 V2.1、農業部休閒農場、文化部文化資產、OpenStreetMap Overpass 共 4 個合法來源（含 57 筆手工精選最高優先保留），擴充 <code>RegionCodeSchema</code> 為 23 區、<code>SpotTagSchema</code> 為 24 個多分類標籤，並採 <code>data/regions/*.json</code> 懶載入（共 <strong>6,360 筆</strong>，平均每筆 3.10 個標籤；本島 16 區＋澎湖皆 ≥ 300 筆，5 小型離島全收錄不湊數）。主 JS 打包僅微增 <code>+0.85 KB</code> gzip（<code>167.39 KB → 168.24 KB</code>）。審查後同一 PR 補上：gateway 地區清單同步（修 CI 紅燈）、排程改用分區資料（新縣市不再是空行程）、同分時依來源品質排序（不再優先排碑、墓、宗祠）。</li>
 </ul>
 
 <h3>優惠精算師</h3>
@@ -402,8 +404,8 @@
 <h2>六、提醒</h2>
 <ul>
 <li><strong>所有人</strong>：開 PR 時在右側 Reviewers 指定審查人（分工見 <code>AGENTS.md</code> 的「PR 互審分工」），至少 1 人 Approve、CI 綠燈後由架構師合併。</li>
-<li><strong>優惠精算師</strong>：問題單 #21–#24 已指派（#25 已由架構師於 #36 修好並關閉）；景點資料已達 223 筆（澎湖 29、小琉球 23、台北 27、台南 29、花東 29、金門 24、馬祖 23、綠島 22、蘭嶼 17）。<strong>#32</strong> 已退回 <code>src/</code>，紅燈原因是 <code>App.test.tsx</code> 寫死舊金額（將由架構師整合更新）；請先在 <code>engine/</code> 修完中文標記、二次重排對齊與測試、<code>groupTotalFareTwd</code> 說明、並退掉與 #37 重複的 <code>clarifier.ts</code>。<strong>#37</strong> 請修好非整除餘數乘倍 bug。之後修改請加新的 commit，不要 <code>--amend</code> 或強制推送。分支一律用 <code>feat/fare-engine-</code> 開頭。</li>
-<li><strong>介面設計師</strong>：<strong>#35</strong> 已核准並合併，謝謝補齊 44px 觸控熱區；#17 與 #35 保留不同用途，先不處理 #17。硬規定是按鈕與內文對比度至少 4.5:1。#13 與 #16 都已合併，之後可接天氣／海象燈號與做 Task 5。</li>
+<li><strong>優惠精算師</strong>：問題單 #21–#24 已指派（#25 已由架構師於 #36 修好並關閉；#24 可於 #41 合併後確認）。<strong>#32</strong> 已退回 <code>src/</code>，紅燈原因是 <code>App.test.tsx</code> 寫死舊金額（將由架構師整合更新）；請先在 <code>engine/</code> 修完中文標記、二次重排對齊與測試、<code>groupTotalFareTwd</code> 說明、並退掉與 #37 重複的 <code>clarifier.ts</code>。<strong>#37</strong> 請修好非整除餘數乘倍 bug。<code>feat/arch-spot-tags</code> 合併後，未來可依 <code>meal</code>／<code>afternoon_tea</code>／<code>night_market</code> 等標籤優化午餐、下午茶與晚餐時段排程。分支一律用 <code>feat/fare-engine-</code> 開頭。</li>
+<li><strong>介面設計師</strong>：<strong>#35</strong> 已核准並合併，謝謝補齊 44px 觸控熱區；#17 與 #35 保留不同用途，先不處理 #17。硬規定是按鈕與內文對比度至少 4.5:1。<code>feat/arch-spot-tags</code> 合併後，排程已自動改用 22 區景點（架構師已在 <code>src/lib/engineAdapter.ts</code> 接好，不用再改）；你可以用 <code>SPOT_TAG_LABELS</code>／<code>SPOT_TAG_GROUPS</code> 在景點卡片顯示 24 種中文標籤。PWA 目前會預先快取全部 22 區（約 4.4 MB，離線每區都能用），若覺得太大再討論改成用到才快取。#13 與 #16 都已合併，之後可接天氣／海象燈號與做 Task 5。</li>
 <li><strong>路線情報員</strong>：<strong>#29</strong> 已核准並合併；可另開小 PR 重跑同步 #36 新增的 166 筆開放資料景點。PR 說明內有重複一段模板文字，有空可清乾淨。</li>
 <li><strong>Worker 免費額度</strong>：每天約 10 萬次請求，專題用不完；KV 寫入每天約 1,000 次比較容易先碰到，快取不要每次查詢都寫。用完只是快取失效，不會壞（數字以 Cloudflare 官方說明為準）。</li>
 <li><strong>線上版</strong>：主機已決定拿掉（12/21），線上就是純表單＋規則引擎模式，這是預期行為。</li>
@@ -411,6 +413,8 @@
 
 <h2>七、更新紀錄</h2>
 <ul>
+<li><strong>2026-12-21（第 6 次）</strong>：架構師審查 #42 後在同一 PR 補修：(1) <code>gateway/main.py</code> 地區清單補上 13 個縣市，修好 <code>gateway-checks</code> 紅燈；(2) 排程改用分區資料，新增的 13 個縣市原本每天 0 站，現在都排得出來；(3) 同分景點改依來源品質排序（手工精選 &gt; 觀光署景點 &gt; 休閒農場 &gt; OSM &gt; 文化資產，一般餐廳不拿來湊景點），避免整天都是碑、墓、宗祠。新增測試 13 項。資料品質（重複、無名店家、誤標）另交給資料清理工作。</li>
+<li><strong>2026-12-21（第 5 次）</strong>：架構師完成 <code>feat/arch-spot-tags</code>（PR 待合併）：擴充 <code>RegionCodeSchema</code> 至 23 區、<code>SpotTagSchema</code> 至 24 個多分類標籤，整合觀光署 V2.1／農業部休閒農場／文化部文化資產／OSM Overpass 四大合法來源，產出 22 區懶載入 JSON 共 <strong>6,360 筆</strong>（本島 16 區＋澎湖皆 ≥ 300 筆、5 小型離島全收錄、平均每筆 3.10 標籤）；抽查並修正誤標與跨縣市座標歸屬；主 JS bundle 僅微增 +0.85 KB gzip（167.39 KB → 168.24 KB）。#41（P0-1）亦標記為已合併（<code>e547a6c</code>）。完成度暫不調整，待前端接上懶載入與 P0 項目收尾後統一更新。</li>
 <li><strong>2026-12-21（第 4 次）</strong>：架構師修 P0-1 排程不順路（<code>engine/planner.ts</code>）：每天集中在第一站 20 公里內、當天由近到遠排、車程改依距離估算、區域內交通不再標高鐵；花東 3 天實測第 1 天池上、第 2 天瑞穗、第 3 天花蓮市，不再台東花蓮來回跑。PR 待合併。</li>
 <li><strong>2026-12-21（第 3 次）</strong>：架構師實際試用線上版後，新增「一、先做這些」優先順序（4 個大問題、P0／P1／P2 與負責角色），並在 <code>AGENTS.md</code> 加上開工通報規則；決定主機先拿掉；基本版因行程品質問題 92% → 85%、整體 68% → 65%。</li>
 <li><strong>2026-12-21（第 2 次）</strong>：#35（介面改版，<code>60b3f2c</code>）、#29（靜態資料池 489 筆，<code>443e905</code>）核准並合併；#37 已送「要求修改」（餘數乘倍 bug）；#32 已留言請優惠精算師先修 <code>engine/</code> 4 項，再由架構師開整合 PR。v4 60% → 65%、介面設計師 60% → 70%、路線情報員 65% → 75%、整體 65% → 68%。</li>
