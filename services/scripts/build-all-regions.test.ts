@@ -21,8 +21,18 @@ import {
   isNonAttractionEntity,
   mapTaiwanRegion,
   normalizeSpotCoreName,
+  cleanDisplayName,
 } from './tag-classifier';
 import { truncateTips } from './build-all-regions';
+
+describe('顯示名稱清理', () => {
+  it('拿掉縣市前綴、底線改成「・」，括號內容保留', () => {
+    expect(cleanDisplayName('彰化：襪仔王觀光工廠')).toBe('襪仔王觀光工廠');
+    expect(cleanDisplayName('巴陵橋_巴陵大橋_巴陵舊橋')).toBe('巴陵橋・巴陵大橋・巴陵舊橋');
+    expect(cleanDisplayName('台中火車站ˍ舊站')).toBe('台中火車站・舊站');
+    expect(cleanDisplayName('五峰旗瀑布 (第一層)')).toBe('五峰旗瀑布 (第一層)');
+  });
+});
 
 describe('tag-classifier 與去重／座標／截短規則', () => {
   it('地區代碼對應涵蓋全台 22 區且嚴格區分台北與新北／基隆', () => {

@@ -34,6 +34,28 @@ describe('每天第一站與手工精選', () => {
   });
 });
 
+describe('C 實測回報', () => {
+  it('馬祖 3 天：同一天只排同一座島，景點之間不會標成台灣好行跨島', async () => {
+    const plan = await engineMutations.generatePlan({
+      ...tripTo('matsu'),
+      preferredTransport: ['domestic_air', 'ferry', 'taiwan_tourist_shuttle'],
+    });
+    for (const day of plan.days) {
+      expect(new Set(day.stops.map((s) => s.spot.area)).size).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it.each(['hualien_taitung', 'yilan', 'changhua'] as RegionCode[])(
+    '%s 只勾台鐵時，景點之間不標台鐵',
+    async (region) => {
+      const plan = await engineMutations.generatePlan({ ...tripTo(region), preferredTransport: ['tra'] });
+      const local = plan.days.flatMap((d) => d.legs).filter((l) => !l.discountNotes.some((n) => n.includes('去回程')));
+      expect(local.length).toBeGreaterThan(0);
+      expect(local.every((l) => l.mode !== 'tra')).toBe(true);
+    },
+  );
+});
+
 describe('分區景點接上排程', () => {
   it.each(TEST_REGIONS)('%s 每天都排得出景點，無重複、且不拿文化資產碑墓或一般餐廳湊數', async (region) => {
     const plan = await engineMutations.generatePlan(tripTo(region));

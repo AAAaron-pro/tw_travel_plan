@@ -143,6 +143,12 @@ export function stripSpotNamePrefix(name: string): string {
     .trim();
 }
 
+// 給使用者看的名稱：拿掉「彰化：」這類縣市前綴，資料裡的底線分隔改成「・」
+export function cleanDisplayName(name: string): string {
+  const noPrefix = name.replace(/^[\u4e00-\u9fff]{2,4}[:：]\s*(?=\S{2,})/u, '');
+  return noPrefix.replace(/\s*[_ˍ]+\s*/g, '・').trim();
+}
+
 export function normalizeSpotCoreName(name: string): string {
   return stripSpotNamePrefix(name)
     .toLowerCase()
@@ -280,7 +286,7 @@ const MID_SIGNAL_ATTR_CLASSES = new Set([2, 3, 5, 6, 11, 12, 24]);
 const MONUMENT_LOW_DRAW_RE = /(?:墓|碑|塚|塔|宗祠|家廟|公廳|牌坊|祖厝)/;
 const MONUMENT_DRAW_EXCEPTION_RE = /博物館|紀念館|公園|老街/;
 // 家族祠堂不分來源都降分（觀光署也收錄不少，例如「邱姓河南堂忠實第」），以免壓過一般景點
-const ANCESTRAL_HALL_RE = /宗祠|公祠|家廟|祖厝|公廳|祠堂|.姓.{0,3}堂/;
+const ANCESTRAL_HALL_RE = /宗祠|公祠|家廟|祖厝|公廳|祠堂|.姓.{0,3}堂|萬善|同歸|塚/;
 
 /**
  * 依可驗證之資料訊號計算景點熱門程度（0–100 整數），不硬編碼地標名稱。
