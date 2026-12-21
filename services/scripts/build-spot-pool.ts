@@ -10,6 +10,7 @@ import {
   type RegionCode,
   type SpotTag,
 } from '../../schema/trip';
+import { cleanDisplayName } from './tag-classifier';
 
 export const MIN_TDX_INTERVAL_MS = 15_000;
 export const OVERPASS_API_URL = 'https://overpass-api.de/api/interpreter';
@@ -110,11 +111,32 @@ const OCEAN_VIEW_RE = /海灘|沙灘|海岸|燈塔|觀海|海景|石滬|潮間�
 const NATURE_WALK_RE = /步道|森林|古道|公園|國家公園|峽谷|瀑布|山|湖|濕地/;
 const CULTURE_HISTORY_RE = /老街|古蹟|博物館|美術館|眷村|聚落|城|寺|廟|故事館|書院|燈塔/;
 
-function isValidHttpUrl(url?: string): url is string {
+const DISALLOWED_PRICE_HOSTS_RE =
+  /(?:^|\.)(?:facebook\.com|fb\.com|instagram\.com|line\.me)$/i;
+const GENERIC_HOMEPAGE_PATH_RE =
+  /^\/(?:index\.(?:html?|php|aspx?)|default\.aspx?|home\/?|[a-z]{2}(?:-[a-z]{2})?\/?)?$/i;
+const OFFICIAL_GOV_OR_EDU_HOST_RE = /\.(?:gov|edu)\.tw$/i;
+const EXPLICIT_TICKET_PAGE_RE =
+  /(?:ticket|price|pricing|fee|admission|visit|tariff|fare|票價|門票)/i;
+
+/**
+ * 僅在網址明確指向官方票價頁（或政府／公立館舍園區專頁）時回傳 true。
+ * 排除公司首頁、index.php、語系／分廠首頁（如 /tw、/hl/）與社群網站（如 facebook.com）。
+ */
+export function isVerifiedOfficialPriceUrl(url?: string): url is string {
   if (!url) return false;
   try {
-    const parsed = new URL(url);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    if (!parsed.hostname) return false;
+    if (DISALLOWED_PRICE_HOSTS_RE.test(parsed.hostname)) return false;
+    if (parsed.pathname === '/' || GENERIC_HOMEPAGE_PATH_RE.test(parsed.pathname)) {
+      return false;
+    }
+    if (OFFICIAL_GOV_OR_EDU_HOST_RE.test(parsed.hostname)) {
+      return true;
+    }
+    return EXPLICIT_TICKET_PAGE_RE.test(`${parsed.pathname}${parsed.search}`);
   } catch {
     return false;
   }
@@ -191,7 +213,7 @@ export function classifySpotDeterministic(candidate: RawSpotCandidate): CuratedS
     typeof candidate.officialPriceTwd === 'number' &&
     Number.isFinite(candidate.officialPriceTwd) &&
     candidate.officialPriceTwd >= 0 &&
-    isValidHttpUrl(candidate.officialPriceUrl);
+    isVerifiedOfficialPriceUrl(candidate.officialPriceUrl);
 
   // 1. Indoor venues (museums, aquariums, indoor halls, malls)
   if (INDOOR_VENUE_RE.test(combinedText)) {
@@ -260,7 +282,7 @@ export function classifySpotDeterministic(candidate: RawSpotCandidate): CuratedS
   const spot: CuratedSpot = {
     id: candidate.id,
     region: candidate.region,
-    name: candidate.name.trim(),
+    name: cleanDisplayName(candidate.name),
     category,
     lat: Number(candidate.lat.toFixed(6)),
     lng: Number(candidate.lng.toFixed(6)),
@@ -981,6 +1003,15 @@ export const GOV_OPEN_SEED_SPOTS: GovOpenSpotInput[] = [
 // 6. Pool Builder & Deduplication
 // ============================================================================
 
+const PRICE_SOURCE_PRIORITY: Record<PriceSource, number> = {
+  official: 3,
+  curated: 2,
+  estimated_by_category: 1,
+  google_price_level: 1,
+  web_search: 1,
+  user_input: 1,
+};
+
 const SOURCE_PRIORITY: Record<CuratedSpot['source'], number> = {
   curated: 5,
   gov_open: 4,
@@ -991,6 +1022,33 @@ const SOURCE_PRIORITY: Record<CuratedSpot['source'], number> = {
   user_input: 1,
 };
 
+function sanitizeImportedSpot(spot: CuratedSpot): CuratedSpot {
+  const parsed = CuratedSpotSchema.parse(spot);
+  const cleanedName = cleanDisplayName(parsed.name);
+
+  if (parsed.priceSource === 'official' && !isVerifiedOfficialPriceUrl(parsed.priceSourceUrl)) {
+    const { priceSourceUrl: _droppedUrl, ...rest } = parsed;
+    return CuratedSpotSchema.parse({
+      ...rest,
+      name: cleanedName,
+      priceSource: 'estimated_by_category',
+    });
+  }
+
+  return cleanedName === parsed.name
+    ? parsed
+    : CuratedSpotSchema.parse({ ...parsed, name: cleanedName });
+}
+
+function shouldPreferCandidate(existing: CuratedSpot, candidate: CuratedSpot): boolean {
+  const existingPriceRank = PRICE_SOURCE_PRIORITY[existing.priceSource ?? 'curated'];
+  const candidatePriceRank = PRICE_SOURCE_PRIORITY[candidate.priceSource ?? 'curated'];
+  if (candidatePriceRank !== existingPriceRank) {
+    return candidatePriceRank > existingPriceRank;
+  }
+  return SOURCE_PRIORITY[candidate.source] > SOURCE_PRIORITY[existing.source];
+}
+
 function normalizeSpotNameKey(region: RegionCode, name: string): string {
   return `${region}:${name.replace(/[\s（）()\-_・]/g, '').toLowerCase()}`;
 }
@@ -1000,15 +1058,18 @@ export function buildSpotPool(options?: {
   govOpenSpots?: GovOpenSpotInput[];
   osmElements?: OsmOverpassElement[];
   tdxSpots?: TdxTourismSpotInput[];
+  extraSpots?: CuratedSpot[];
 }): CuratedSpot[] {
   const curated = options?.curatedSpots ?? CURATED_SPOTS;
   const govInputs = options?.govOpenSpots ?? GOV_OPEN_SEED_SPOTS;
   const osmInputs = options?.osmElements ?? [];
   const tdxInputs = options?.tdxSpots ?? [];
+  const extraInputs = options?.extraSpots ?? [];
 
   const allCandidates: CuratedSpot[] = [
-    ...curated.map((spot) => CuratedSpotSchema.parse(spot)),
+    ...curated.map((spot) => sanitizeImportedSpot(spot)),
     ...govInputs.map((item) => normalizeGovOpenSpot(item)),
+    ...extraInputs.map((spot) => sanitizeImportedSpot(spot)),
   ];
 
   for (const item of tdxInputs) {
@@ -1020,15 +1081,12 @@ export function buildSpotPool(options?: {
     if (normalized) allCandidates.push(normalized);
   }
 
-  // Deduplicate by (region, normalizedName), keeping highest source priority
+  // Deduplicate by (region, normalizedName), preferring official/curated priceSource then source priority
   const deduped = new Map<string, CuratedSpot>();
   for (const spot of allCandidates) {
     const key = normalizeSpotNameKey(spot.region, spot.name);
     const existing = deduped.get(key);
-    if (
-      !existing ||
-      SOURCE_PRIORITY[spot.source] > SOURCE_PRIORITY[existing.source]
-    ) {
+    if (!existing || shouldPreferCandidate(existing, spot)) {
       deduped.set(key, spot);
     }
   }

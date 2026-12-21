@@ -902,23 +902,6 @@
     "hoursVerified": true
   },
   {
-    "id": "gov-Attraction_345040000G_000016",
-    "region": "hualien_taitung",
-    "name": "知本國家森林遊樂區",
-    "category": "sightseeing",
-    "lat": 22.68733032919047,
-    "lng": 120.99126980724618,
-    "stayMinutes": 75,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 100,
-    "source": "gov_open",
-    "tips": "知本國家森林遊樂區海拔高度110~650公尺，全年氣候溫暖濕潤。",
-    "priceSource": "estimated_by_category",
-    "hoursVerified": false
-  },
-  {
     "id": "gov-Attraction_345040000G_000018",
     "region": "hualien_taitung",
     "name": "富源國家森林遊樂區",
@@ -932,23 +915,6 @@
     "estimatedCostTwd": 100,
     "source": "gov_open",
     "tips": "富源國家森林遊樂區被富源溪所貫穿，有四通八達的環山步道，最深處為龍吟吊橋、富源吊橋、龍吟瀑布，十分清幽，集賞鳥、賞蝶、…",
-    "priceSource": "estimated_by_category",
-    "hoursVerified": true
-  },
-  {
-    "id": "gov-Attraction_345040000G_000019",
-    "region": "hualien_taitung",
-    "name": "池南國家森林遊樂區",
-    "category": "sightseeing",
-    "lat": 23.919322662097624,
-    "lng": 121.5015529318628,
-    "stayMinutes": 75,
-    "closedDays": [],
-    "isIndoor": false,
-    "wheelchairAndStrollerFriendly": false,
-    "estimatedCostTwd": 100,
-    "source": "gov_open",
-    "tips": "如果你喜歡探究歷史，那麼你絕對不能錯過池南國家森林遊樂區：老火車頭、集材機、林業陳列館中的老照片與無數文物，就這樣保存…",
     "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
@@ -1082,7 +1048,7 @@
   {
     "id": "gov-Attraction_A13020000G_000040",
     "region": "hualien_taitung",
-    "name": "花蓮：香又香便當調查局",
+    "name": "香又香便當調查局",
     "category": "sightseeing",
     "lat": 24.014188,
     "lng": 121.632084,
@@ -1102,7 +1068,7 @@
   {
     "id": "gov-Attraction_A13020000G_000041",
     "region": "hualien_taitung",
-    "name": "花蓮：台灣菸酒(股)公司花蓮觀光酒廠",
+    "name": "台灣菸酒(股)公司花蓮觀光酒廠",
     "category": "sightseeing",
     "lat": 24.016436,
     "lng": 121.633548,
@@ -1113,14 +1079,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2023/04/28~2026/04/27】本廠於取得觀光工廠評鑑標章後，本廠均以老闆喜歡說的話「顧客…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://event.ttl.com.tw/hl/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000078",
     "region": "hualien_taitung",
-    "name": "台東：池上鄉農會觀光工廠金色豐收館",
+    "name": "池上鄉農會觀光工廠金色豐收館",
     "category": "sightseeing",
     "lat": 23.112151,
     "lng": 121.203068,
@@ -1131,14 +1096,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2023/11/09-2026/11/08】 從日據時代開始，池上鄉就因生產「貢米」而出名。",
-    "priceSource": "official",
-    "priceSourceUrl": "http://www.csfa.org.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000186",
     "region": "hualien_taitung",
-    "name": "花蓮：台泥DAKA-開放生態循環工廠",
+    "name": "台泥DAKA-開放生態循環工廠",
     "category": "sightseeing",
     "lat": 24.30069,
     "lng": 121.75169,
@@ -1149,8 +1113,7 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2023/09/26~2026/09/25】台泥是循環經濟的信仰者， 也是循環經濟的執行者。",
-    "priceSource": "official",
-    "priceSourceUrl": "http://tccdaka.com/tw",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
@@ -1188,6 +1151,50 @@
       "paid_experience"
     ],
     "priceSource": "estimated_by_category",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-forest-chihnan",
+    "region": "hualien_taitung",
+    "name": "池南國家森林遊樂區",
+    "category": "sightseeing",
+    "lat": 23.9242,
+    "lng": 121.5094,
+    "stayMinutes": 120,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 40,
+    "source": "gov_open",
+    "tips": "鄰近鯉魚潭，非假日全票 40 元、假日 50 元，室內林業館可當雨備。",
+    "tags": [
+      "nature_walk",
+      "easy_walk"
+    ],
+    "priceSource": "official",
+    "priceSourceUrl": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0800002",
+    "hoursVerified": true
+  },
+  {
+    "id": "gov-forest-zhiben",
+    "region": "hualien_taitung",
+    "name": "知本國家森林遊樂區",
+    "category": "sightseeing",
+    "lat": 22.6887,
+    "lng": 120.9927,
+    "stayMinutes": 150,
+    "closedDays": [],
+    "isIndoor": false,
+    "wheelchairAndStrollerFriendly": true,
+    "estimatedCostTwd": 80,
+    "source": "gov_open",
+    "tips": "非假日全票 80 元、假日 100 元，設有溫泉泡腳池與室內遊客中心。",
+    "tags": [
+      "nature_walk",
+      "easy_walk"
+    ],
+    "priceSource": "official",
+    "priceSourceUrl": "https://recreation.forest.gov.tw/Forest/RA?typ_id=0700001",
     "hoursVerified": true
   },
   {
@@ -7712,7 +7719,7 @@
   {
     "id": "gov-Attraction_A13020000G_000006",
     "region": "tainan",
-    "name": "台南：立康中草藥產業文化館",
+    "name": "立康中草藥產業文化館",
     "category": "indoor_backup",
     "lat": 23.045952,
     "lng": 120.274381,
@@ -7723,14 +7730,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2023/09/12~2026/09/11】【優良有效期間：2011/10/05~2014/10/04…",
-    "priceSource": "official",
-    "priceSourceUrl": "http://www.herbalmed.com.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": false
   },
   {
     "id": "gov-Attraction_A13020000G_000021",
     "region": "tainan",
-    "name": "台南：天一中藥生活化園區",
+    "name": "天一中藥生活化園區",
     "category": "sightseeing",
     "lat": 23.213129,
     "lng": 120.323081,
@@ -7743,14 +7749,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2025/08/07~2028/08/06】 【優良有效期間：2025/08/07~2028/08/0…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.itenergy.com.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000025",
     "region": "tainan",
-    "name": "台南：TJCOS台鉅美妝觀光工廠",
+    "name": "TJCOS台鉅美妝觀光工廠",
     "category": "sightseeing",
     "lat": 22.98859,
     "lng": 120.257096,
@@ -7770,7 +7775,7 @@
   {
     "id": "gov-Attraction_A13020000G_000076",
     "region": "tainan",
-    "name": "台南：美雅家具觀光工廠",
+    "name": "美雅家具觀光工廠",
     "category": "sightseeing",
     "lat": 23.382586,
     "lng": 120.433107,
@@ -7790,7 +7795,7 @@
   {
     "id": "gov-Attraction_A13020000G_000094",
     "region": "tainan",
-    "name": "台南：虹泰水凝膠世界",
+    "name": "虹泰水凝膠世界",
     "category": "sightseeing",
     "lat": 22.974768,
     "lng": 120.253053,
@@ -7807,7 +7812,7 @@
   {
     "id": "gov-Attraction_A13020000G_000106",
     "region": "tainan",
-    "name": "台南：紅崴觀光工廠(腳的眼鏡足部科學體驗中心)",
+    "name": "紅崴觀光工廠(腳的眼鏡足部科學體驗中心)",
     "category": "sightseeing",
     "lat": 23.0416,
     "lng": 120.15398,
@@ -7827,7 +7832,7 @@
   {
     "id": "gov-Attraction_A13020000G_000121",
     "region": "tainan",
-    "name": "台南：黑橋牌香腸博物館",
+    "name": "黑橋牌香腸博物館",
     "category": "indoor_backup",
     "lat": 22.979627,
     "lng": 120.184633,
@@ -7840,14 +7845,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2021/09/16~2024/09/15】【優良有效期間：2015/08/03~2018/08/02…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.blackbridge.com.tw/things/64",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000122",
     "region": "tainan",
-    "name": "台南：瓜瓜園地瓜生態故事館",
+    "name": "瓜瓜園地瓜生態故事館",
     "category": "sightseeing",
     "lat": 23.027205,
     "lng": 120.306934,
@@ -7858,14 +7862,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2025/03/11~2028/03/10】 瓜瓜園地瓜生態故事館位於好山好水的新化區，在故事館內可以…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.kky.com.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000123",
     "region": "tainan",
-    "name": "台南：卡多良食故事館",
+    "name": "卡多良食故事館",
     "category": "sightseeing",
     "lat": 23.359434,
     "lng": 120.358808,
@@ -7879,14 +7882,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2023/11/20~2026/11/19】【優良有效期間：2020/08/24~2023/08/23…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://www.facebook.com/cadozea.food/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000124",
     "region": "tainan",
-    "name": "台南：東和蜂文化觀光工廠",
+    "name": "東和蜂文化觀光工廠",
     "category": "sightseeing",
     "lat": 23.3183,
     "lng": 120.40739,
@@ -7899,14 +7901,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2024/09/24~2027/09/23】東和蜂文化觀光工廠為南台灣第一家將蜂文化結合休憩、觀光的觀…",
-    "priceSource": "official",
-    "priceSourceUrl": "http://www.thbc.com.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000147",
     "region": "tainan",
-    "name": "台南：善化啤酒觀光工廠",
+    "name": "善化啤酒觀光工廠",
     "category": "sightseeing",
     "lat": 23.129922,
     "lng": 120.318478,
@@ -7917,14 +7918,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2023/11/20~2026/11/19】民國60年代臺灣省菸酒公賣局（即臺灣菸酒股份有限公司於民國…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://event.ttl.com.tw/sh/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000149",
     "region": "tainan",
-    "name": "台南：台灣菸酒(股)公司隆田觀光酒廠",
+    "name": "台灣菸酒(股)公司隆田觀光酒廠",
     "category": "sightseeing",
     "lat": 23.196118,
     "lng": 120.321862,
@@ -7935,14 +7935,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2025/10/22~2028/10/21】 本廠以「養生概念」為特色，於原有「養生酒文化園區」增加蟲…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://event.ttl.com.tw/lt",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000162",
     "region": "tainan",
-    "name": "台南：彼緹娃藝術蛋糕觀光工廠",
+    "name": "彼緹娃藝術蛋糕觀光工廠",
     "category": "sightseeing",
     "lat": 23.164889,
     "lng": 120.188954,
@@ -7955,14 +7954,13 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2023/11/14~2026/11/13】『門庭若市的蛋糕店裡，客人們來回地穿梭著。",
-    "priceSource": "official",
-    "priceSourceUrl": "https://beautiful-baby0611.com.tw/",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
     "id": "gov-Attraction_A13020000G_000192",
     "region": "tainan",
-    "name": "台南：萬國通路創意觀光工廠",
+    "name": "萬國通路創意觀光工廠",
     "category": "sightseeing",
     "lat": 22.93516,
     "lng": 120.2778,
@@ -7973,8 +7971,7 @@
     "estimatedCostTwd": 0,
     "source": "gov_open",
     "tips": "【評鑑有效期間：2025/05/08~2028/05/07】【優良有效期間：2021/09/16~2024/09/15…",
-    "priceSource": "official",
-    "priceSourceUrl": "https://eminent-tw.com/index.php",
+    "priceSource": "estimated_by_category",
     "hoursVerified": true
   },
   {
@@ -10315,7 +10312,7 @@
   {
     "id": "gov-Attraction_379000000A_000005",
     "region": "taipei",
-    "name": "關渡_金色水岸_八里左岸自行車道",
+    "name": "關渡・金色水岸・八里左岸自行車道",
     "category": "sightseeing",
     "lat": 25.113823,
     "lng": 121.480025,
@@ -10366,7 +10363,7 @@
   {
     "id": "gov-Attraction_379000000A_000045",
     "region": "taipei",
-    "name": "信義公民會館暨眷村文化公園_四四南村",
+    "name": "信義公民會館暨眷村文化公園・四四南村",
     "category": "sightseeing",
     "lat": 25.03131,
     "lng": 121.56197,
@@ -10400,7 +10397,7 @@
   {
     "id": "gov-Attraction_379000000A_000087",
     "region": "taipei",
-    "name": "台北市鄉土教育中心_剝皮寮歷史街區",
+    "name": "台北市鄉土教育中心・剝皮寮歷史街區",
     "category": "sightseeing",
     "lat": 25.03666,
     "lng": 121.50327,
@@ -10417,7 +10414,7 @@
   {
     "id": "gov-Attraction_379000000A_000093",
     "region": "taipei",
-    "name": "國立台灣大學醫學院附設醫院_西址",
+    "name": "國立台灣大學醫學院附設醫院・西址",
     "category": "sightseeing",
     "lat": 25.04199,
     "lng": 121.51722,
@@ -10434,7 +10431,7 @@
   {
     "id": "gov-Attraction_379000000A_000097",
     "region": "taipei",
-    "name": "台灣菸酒股份有限公司_菸酒專賣局",
+    "name": "台灣菸酒股份有限公司・菸酒專賣局",
     "category": "sightseeing",
     "lat": 25.03384,
     "lng": 121.51485,
@@ -10451,7 +10448,7 @@
   {
     "id": "gov-Attraction_379000000A_000180",
     "region": "taipei",
-    "name": "五指山系_白鷺鷥山_康樂山_明舉山親山步道",
+    "name": "五指山系・白鷺鷥山・康樂山・明舉山親山步道",
     "category": "sightseeing",
     "lat": 25.07526,
     "lng": 121.60137,
@@ -10468,7 +10465,7 @@
   {
     "id": "gov-Attraction_379000000A_000220",
     "region": "taipei",
-    "name": "國立台灣大學博物館群_醫學人文博物館",
+    "name": "國立台灣大學博物館群・醫學人文博物館",
     "category": "indoor_backup",
     "lat": 25.03953,
     "lng": 121.51886,
@@ -10485,7 +10482,7 @@
   {
     "id": "gov-Attraction_379000000A_000235",
     "region": "taipei",
-    "name": "西園29服飾創作基地_台北服飾文化館",
+    "name": "西園29服飾創作基地・台北服飾文化館",
     "category": "indoor_backup",
     "lat": 25.03246,
     "lng": 121.49819,
@@ -10536,7 +10533,7 @@
   {
     "id": "gov-Attraction_379000000A_001588",
     "region": "taipei",
-    "name": "捷運中山站街區_心中山線形公園",
+    "name": "捷運中山站街區・心中山線形公園",
     "category": "sightseeing",
     "lat": 25.05582,
     "lng": 121.5206,
@@ -10570,7 +10567,7 @@
   {
     "id": "gov-Attraction_379000000A_001794",
     "region": "taipei",
-    "name": "MAJI集食行樂_圓山花博爭豔館",
+    "name": "MAJI集食行樂・圓山花博爭豔館",
     "category": "sightseeing",
     "lat": 25.06966,
     "lng": 121.52173,
@@ -10638,7 +10635,7 @@
   {
     "id": "gov-Attraction_379000000A_002576",
     "region": "taipei",
-    "name": "國立台灣博物館_鐵道部園區",
+    "name": "國立台灣博物館・鐵道部園區",
     "category": "indoor_backup",
     "lat": 25.048834,
     "lng": 121.511383,

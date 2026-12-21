@@ -24,5 +24,5 @@
 
 ## 5. 價格來源說明
 - `curated`：團隊人工整理校對之精選景點（`data/curated/`，57 筆）
-- `official`：已核對官方票價頁並附上 `priceSourceUrl`（16 筆）
-- `estimated_by_category`：依景點／體驗／小吃類別之確定性規則推估，前端介面顯示時須標註為「估計」（572 筆）
+- `official`：已核對官方票價頁並附上 `priceSourceUrl`（5 筆，皆為農業部林業及自然保育署「台灣山林悠遊網」國家森林遊樂區園區頁）
+- `estimated_by_category`：依景點／體驗／小吃類別之確定性規則推估，前端介面顯示時須標註為「估計」（583 筆）
