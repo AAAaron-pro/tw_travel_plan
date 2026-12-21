@@ -228,20 +228,10 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
     };
     const spots: CuratedSpot[] = [
       {
+        ...mustVisits[0],
         id: 'p-diff-minus-1',
         name: '微調票價景點',
-        region: 'penghu',
-        category: 'sightseeing',
         estimatedCostTwd: -1,
-        stayMinutes: 60,
-        tags: ['culture_history'],
-        closedDays: [],
-        googlePlaceId: 'place-p-diff-minus-1',
-        lat: 23.571,
-        lng: 119.579,
-        isIndoor: true,
-        sourceUrl: 'https://example.com/penghu-spot',
-        wheelchairAndStrollerFriendly: true,
       },
     ];
     const proposal = proposeBudgetTradeoffs(groupInput, spots);
