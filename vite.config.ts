@@ -18,7 +18,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['pwa-icon.svg'],
+      base,
+      scope: base,
       manifest: {
         lang: 'zh-Hant-TW',
         name: '台灣國內與離島旅遊規劃',
@@ -27,8 +28,8 @@ export default defineConfig({
         theme_color: '#f4f4f0',
         background_color: '#f4f4f0',
         display: 'standalone',
-        start_url: '.',
-        scope: '.',
+        start_url: base,
+        scope: base,
         icons: [
           {
             src: 'pwa-icon.svg',
@@ -39,7 +40,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json,woff2}'],
+        globPatterns: ['**/*.{js,css,html,json,woff2}'],
+        globIgnores: ['**/registerSW.js'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: 'index.html',
       },
     }),
   ],

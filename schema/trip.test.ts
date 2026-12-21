@@ -15,6 +15,7 @@ import {
   RegionCodeSchema,
   ReviewWarningSchema,
   SeaRiskLevelSchema,
+  SpotTagSchema,
   TransportLegSchema,
   TransportPreferenceSchema,
   TravelPassOwnedSchema,
@@ -411,5 +412,68 @@ describe('v4 漸進式反問合約', () => {
     expect(
       BudgetTradeoffProposalSchema.safeParse({ ...proposal, options: [{ ...option, patch: { startDate: '2026-02-30' } }] }).success
     ).toBe(false);
+  });
+
+  it('支援 23 個地區代碼、24 個分類標籤與選填 area／sourceUrl 欄位', () => {
+    const newRegions = [
+      'new_taipei',
+      'keelung',
+      'taoyuan',
+      'hsinchu',
+      'miaoli',
+      'taichung',
+      'changhua',
+      'nantou',
+      'yunlin',
+      'chiayi',
+      'kaohsiung',
+      'pingtung',
+      'yilan',
+      'other_tw',
+    ];
+    expect(RegionCodeSchema.options).toHaveLength(23);
+    for (const r of newRegions) {
+      expect(RegionCodeSchema.safeParse(r).success).toBe(true);
+    }
+
+    const oldTags = [
+      'seafood',
+      'night_market',
+      'ocean_view',
+      'nature_walk',
+      'culture_history',
+      'paid_experience',
+      'indoor_ac',
+      'easy_walk',
+      'free_spot',
+    ];
+    expect(SpotTagSchema.options).toHaveLength(24);
+    for (const t of oldTags) {
+      expect(SpotTagSchema.safeParse(t).success).toBe(true);
+    }
+    for (const t of ['meal', 'street_food', 'afternoon_tea', 'scenic', 'photo_spot', 'temple', 'hot_spring', 'diy_experience', 'souvenir', 'old_street', 'shopping', 'night_view', 'relax', 'beach', 'family']) {
+      expect(SpotTagSchema.safeParse(t).success).toBe(true);
+    }
+
+    expect(
+      CuratedSpotSchema.safeParse({
+        ...spot,
+        region: 'yilan',
+        area: '礁溪鄉',
+        tags: ['hot_spring', 'relax', 'family'],
+        sourceUrl: 'https://data.gov.tw/dataset/7777',
+      }).success
+    ).toBe(true);
+
+    expect(CuratedSpotSchema.safeParse({ ...spot, area: '' }).success).toBe(false);
+    expect(CuratedSpotSchema.safeParse({ ...spot, sourceUrl: 'javascript:alert(1)' }).success).toBe(false);
+
+    // popularity 須為 0–100 整數
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 0 }).success).toBe(true);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 50 }).success).toBe(true);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 100 }).success).toBe(true);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: -1 }).success).toBe(false);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 101 }).success).toBe(false);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 50.5 }).success).toBe(false);
   });
 });

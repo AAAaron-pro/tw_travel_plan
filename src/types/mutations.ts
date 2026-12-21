@@ -91,3 +91,24 @@ export interface ShareClient {
   createReadOnlyShare: (plan: TripPlanResult) => Promise<ShareResult>;
   loadSharedPlan: (locationSearch: string) => Promise<TripPlanResult | null>;
 }
+
+/**
+ * 一步步自訂表單使用中的草稿狀態：未點選的欄位先維持 undefined 或空陣列，
+ * 直到使用者親自選填後才以 TripInputSchema 驗證送出。
+ */
+export type TripDraftInput = Omit<
+  TripInput,
+  | 'origin'
+  | 'destination'
+  | 'budgetPerPersonTwd'
+  | 'lodgingTier'
+  | 'roomCount'
+  | 'pace'
+> & {
+  origin?: OriginRegion;
+  destination?: RegionCode;
+  budgetPerPersonTwd?: number;
+  lodgingTier?: LodgingTier;
+  roomCount?: number;
+  pace?: TripInput['pace'];
+};

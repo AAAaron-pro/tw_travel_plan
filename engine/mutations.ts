@@ -1,42 +1,97 @@
-import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
-import { recalculateDaySchedule } from './planner';
+﻿import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
+import { FERRY_TIMETABLE_NOTE, recalculateDaySchedule, shiftHhMm } from './planner';
 import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { reviewTripPlan } from './reviewer';
 
-function mergePreservingRoundtripLegs(
+export function mergePreservingRoundtripLegs(
   day: TripPlanResult['days'][number],
   dayIdx: number,
   totalDays: number,
+  nextStops: TripPlanResult['days'][number]['stops'],
   nextLegs: TripPlanResult['days'][number]['legs'],
 ): TripPlanResult['days'][number]['legs'] {
-  const firstStopName = day.stops[0]?.spot.name;
-  const lastStopName = day.stops[day.stops.length - 1]?.spot.name;
+  const prevFirstStopName = day.stops[0]?.spot.name;
+  const prevLastStopName = day.stops[day.stops.length - 1]?.spot.name;
   const firstLeg = day.legs[0];
   const lastLeg = day.legs[day.legs.length - 1];
 
-  const stopNames = new Set(day.stops.map((s) => s.spot.name));
-  const hasLeading =
+  const isOutboundLeg =
     dayIdx === 0 &&
-    Boolean(firstLeg && firstStopName) &&
-    !stopNames.has(firstLeg.from) &&
-    firstLeg.from !== firstStopName;
+    Boolean(firstLeg) &&
+    (firstLeg.discountNotes.some((n) => n.includes('去回程')) ||
+      (Boolean(prevFirstStopName) &&
+        firstLeg.to === prevFirstStopName &&
+        firstLeg.from !== prevFirstStopName &&
+        !day.stops.some((s) => s.spot.name === firstLeg.from)));
 
-  const hasTrailing =
+  const isInboundLeg =
     dayIdx === totalDays - 1 &&
-    Boolean(lastLeg && lastStopName) &&
-    !stopNames.has(lastLeg.to) &&
-    lastLeg.to !== lastStopName;
+    Boolean(lastLeg) &&
+    (day.legs.length > 1 || !isOutboundLeg) &&
+    (lastLeg.discountNotes.some((n) => n.includes('去回程')) ||
+      (Boolean(prevLastStopName) &&
+        lastLeg.from === prevLastStopName &&
+        lastLeg.to !== prevLastStopName &&
+        !day.stops.some((s) => s.spot.name === lastLeg.to)));
 
-  const alignedLeading =
-    hasLeading && firstLeg && firstStopName
-      ? [{ ...firstLeg, to: firstStopName }]
-      : [];
-  const alignedTrailing =
-    hasTrailing && lastLeg && lastStopName
-      ? [{ ...lastLeg, from: lastStopName }]
-      : [];
+  // 照船班時刻表的去回程時間固定，景點改動只換起訖點名稱
+  const fixed = (leg?: TripPlanResult['days'][number]['legs'][number]) =>
+    Boolean(leg?.discountNotes.includes(FERRY_TIMETABLE_NOTE));
 
-  return [...alignedLeading, ...nextLegs, ...alignedTrailing];
+  const alignedOutbound =
+    isOutboundLeg && firstLeg && fixed(firstLeg)
+      ? { ...firstLeg, to: nextStops[0]?.spot.name ?? firstLeg.to }
+      : isOutboundLeg && firstLeg
+      ? (() => {
+          const arrivalTime = shiftHhMm(
+            nextStops[0]?.startTime,
+            -15,
+            firstLeg.arrivalTime ?? '08:45',
+          );
+          const departureTime = shiftHhMm(
+            arrivalTime,
+            -firstLeg.estimatedMinutes,
+            firstLeg.departureTime ?? '07:15',
+          );
+          return {
+            ...firstLeg,
+            to: nextStops[0]?.spot.name ?? firstLeg.to,
+            departureTime,
+            arrivalTime,
+          };
+        })()
+      : undefined;
+
+  const alignedInbound =
+    isInboundLeg && lastLeg && fixed(lastLeg)
+      ? { ...lastLeg, from: nextStops[nextStops.length - 1]?.spot.name ?? lastLeg.from }
+      : isInboundLeg && lastLeg
+      ? (() => {
+          const lastStop = nextStops[nextStops.length - 1];
+          const departureTime = shiftHhMm(
+            lastStop?.endTime,
+            15,
+            lastLeg.departureTime ?? '17:30',
+          );
+          const arrivalTime = shiftHhMm(
+            departureTime,
+            lastLeg.estimatedMinutes,
+            lastLeg.arrivalTime ?? '19:30',
+          );
+          return {
+            ...lastLeg,
+            from: lastStop?.spot.name ?? lastLeg.from,
+            departureTime,
+            arrivalTime,
+          };
+        })()
+      : undefined;
+
+  return [
+    ...(alignedOutbound ? [alignedOutbound] : []),
+    ...nextLegs,
+    ...(alignedInbound ? [alignedInbound] : []),
+  ];
 }
 
 function finalizePlan(plan: TripPlanResult, holidays?: HolidayMap): TripPlanResult {
@@ -89,7 +144,13 @@ export function toggleRainBackup(
     return {
       ...d,
       stops: scheduled.stops,
-      legs: mergePreservingRoundtripLegs(d, dayIdx, plan.days.length, scheduled.legs),
+      legs: mergePreservingRoundtripLegs(
+        d,
+        dayIdx,
+        plan.days.length,
+        scheduled.stops,
+        scheduled.legs,
+      ),
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
@@ -139,7 +200,13 @@ export function replaceStopWithNearbyBackup(
     return {
       ...d,
       stops: scheduled.stops,
-      legs: mergePreservingRoundtripLegs(d, dayIdx, plan.days.length, scheduled.legs),
+      legs: mergePreservingRoundtripLegs(
+        d,
+        dayIdx,
+        plan.days.length,
+        scheduled.stops,
+        scheduled.legs,
+      ),
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
@@ -178,7 +245,13 @@ export function reorderDayStops(
     return {
       ...d,
       stops: scheduled.stops,
-      legs: mergePreservingRoundtripLegs(d, dayIdx, plan.days.length, scheduled.legs),
+      legs: mergePreservingRoundtripLegs(
+        d,
+        dayIdx,
+        plan.days.length,
+        scheduled.stops,
+        scheduled.legs,
+      ),
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });

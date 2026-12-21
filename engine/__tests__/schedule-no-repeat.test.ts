@@ -95,6 +95,8 @@ describe('排程跨天不重複（#25）', () => {
       mustVisit: undefined,
     };
     const perDay = idsOf(buildDayPlans(tainanInput, sample));
-    expect(perDay[0].slice(0, 2)).toEqual(['tn-curated-1', 'tn-curated-2']);
+    // 當天順序會依遠近重排，所以只檢查兩個精選都排進第 1 天、且第 1 站是精選
+    expect(perDay[0]).toEqual(expect.arrayContaining(['tn-curated-1', 'tn-curated-2']));
+    expect(perDay[0][0]).toBe('tn-curated-1');
   });
 });

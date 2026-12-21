@@ -449,48 +449,189 @@ describe('架構師審查邊界情境驗證', () => {
   });
 });
 
-describe('PR #32 澎湖去回程、機票查表與重排保留驗證', () => {
-it('澎湖範例首日去程、末日回程與重排後去回程段保留', () => {
-const plan = generateCompleteTripPlan(
-  {
+describe('P0-2 去回程交通段、票價表、本島／離島規則與二次重排保留', () => {
+  const familyPenghuInput: TripInput = {
     origin: 'taipei_keelung',
     destination: 'penghu',
+    startDate: '2027-01-13',
     days: 3,
-    startDate: '2026-07-10',
-    budgetPerPersonTwd: 15000,
+    budgetPerPersonTwd: 9500,
     lodgingTier: 'standard',
-    pace: 'balanced',
+    roomCount: 2,
     group: {
       adult: 2,
-      senior65Plus: 0,
       collegeStudent: 0,
-      child3To12: 0,
+      senior65Plus: 0,
+      child3To12: 2,
       infantUnder3: 0,
       disabled: 0,
       disabledCompanion: 0,
       offshoreResidentCount: 0,
     },
-    passes: {
-      hsrEarlyBird: false,
-      trPass: false,
-      islandPass: false,
-    },
-    preferredTransport: ['domestic_air', 'scooter'],
-  } as never,
-  curatedSpots,
-);
+    passes: { tpassRegion: 'none' },
+    preferredTransport: ['domestic_air', 'ferry'],
+    pace: 'balanced',
+  };
 
-const day1 = plan.days[0];
-const lastDay = plan.days[plan.days.length - 1];
-expect(day1.legs[0]?.from).toBeTruthy();
-expect(day1.legs[0]?.to).toBe(day1.stops[0]?.spot.name);
-expect(lastDay.legs[lastDay.legs.length - 1]?.to).toBe(day1.legs[0]?.from);
-expect(plan.budget.transportTwd).toBeGreaterThan(0);
+  it('澎湖 2 大 2 小：去回程對齊松山機場與景點、全中文標記且交通費加總等於預算表', () => {
+    const plan = generateCompleteTripPlan(familyPenghuInput, curatedSpots);
+    const day1 = plan.days[0];
+    const lastDay = plan.days[plan.days.length - 1];
+    const outLeg = day1.legs[0];
+    const backLeg = lastDay.legs[lastDay.legs.length - 1];
 
-const reordered = reorderDayStops(plan, 1, 0, 1);
-const reorderedDay1 = reordered.days[0];
-    expect(reorderedDay1.legs[0]?.from).toBe(day1.legs[0]?.from);
-    expect(reorderedDay1.legs[0]?.to).toBeTruthy();
-    expect(reorderedDay1.legs.length).toBeGreaterThanOrEqual(2);
-});
+    expect(outLeg.mode).toBe('domestic_air');
+    expect(outLeg.from).toBe('台北松山機場 (TSA)');
+    expect(outLeg.to).toBe(day1.stops[0].spot.name);
+    expect(outLeg.discountNotes.join(' ')).toContain('去回程（時間為估計）');
+    expect(outLeg.discountNotes.join(' ')).not.toContain('roundtrip_leg');
+
+    expect(backLeg.mode).toBe('domestic_air');
+    expect(backLeg.from).toBe(lastDay.stops[lastDay.stops.length - 1].spot.name);
+    expect(backLeg.to).toBe('台北松山機場 (TSA)');
+    expect(backLeg.discountNotes.join(' ')).toContain('去回程（時間為估計）');
+    expect(backLeg.discountNotes.join(' ')).not.toContain('roundtrip_leg');
+
+    expect(plan.budget.transportTwd).toBe(13560);
+    expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(
+      plan.budget.transportTwd,
+    );
+    expect(TripPlanResultSchema.safeParse(plan).success).toBe(true);
+  });
+
+  it('首日 1 次與 2 次重排、末日 1 次與 2 次重排、替換與雨備皆保留並對齊去回程', () => {
+    const basePlan = generateCompleteTripPlan(familyPenghuInput, curatedSpots);
+    const origOrigin = basePlan.days[0].legs[0].from;
+    const origOutFare = basePlan.days[0].legs[0].groupTotalFareTwd;
+    const origBackFare =
+      basePlan.days[2].legs[basePlan.days[2].legs.length - 1].groupTotalFareTwd;
+
+    // 首日第 1 次重排
+    const r1 = reorderDayStops(basePlan, 1, 0, 1);
+    expect(r1.days[0].legs[0].from).toBe(origOrigin);
+    expect(r1.days[0].legs[0].to).toBe(r1.days[0].stops[0].spot.name);
+    expect(r1.days[0].legs[0].groupTotalFareTwd).toBe(origOutFare);
+    expect(TripPlanResultSchema.safeParse(r1).success).toBe(true);
+
+    // 首日第 2 次重排（確認不再掉段且仍對齊新第一站）
+    const r2 = reorderDayStops(r1, 1, 0, 1);
+    expect(r2.days[0].legs[0].from).toBe(origOrigin);
+    expect(r2.days[0].legs[0].to).toBe(r2.days[0].stops[0].spot.name);
+    expect(r2.days[0].legs[0].groupTotalFareTwd).toBe(origOutFare);
+    expect(TripPlanResultSchema.safeParse(r2).success).toBe(true);
+
+    // 末日第 1 次與第 2 次重排（單站時改用 replace/rain 驗證）
+    let backPlan = r2;
+    const lastDayStops = backPlan.days[2].stops;
+    if (lastDayStops.length >= 2) {
+      backPlan = reorderDayStops(backPlan, 3, 0, lastDayStops.length - 1);
+      const b1 = backPlan.days[2].legs[backPlan.days[2].legs.length - 1];
+      expect(b1.to).toBe(origOrigin);
+      expect(b1.from).toBe(
+        backPlan.days[2].stops[backPlan.days[2].stops.length - 1].spot.name,
+      );
+      expect(b1.groupTotalFareTwd).toBe(origBackFare);
+
+      backPlan = reorderDayStops(backPlan, 3, 0, lastDayStops.length - 1);
+      const b2 = backPlan.days[2].legs[backPlan.days[2].legs.length - 1];
+      expect(b2.to).toBe(origOrigin);
+      expect(b2.from).toBe(
+        backPlan.days[2].stops[backPlan.days[2].stops.length - 1].spot.name,
+      );
+      expect(b2.groupTotalFareTwd).toBe(origBackFare);
+    }
+
+    // 單點替換與一鍵切雨備後仍保留去回程並對齊站點
+    const replaced = replaceStopWithNearbyBackup(
+      backPlan,
+      1,
+      backPlan.days[0].stops[0].stopId,
+      curatedSpots,
+    );
+    expect(replaced.days[0].legs[0].from).toBe(origOrigin);
+    expect(replaced.days[0].legs[0].to).toBe(replaced.days[0].stops[0].spot.name);
+
+    const rainy = toggleRainBackup(replaced, 1, true);
+    expect(rainy.days[0].legs[0].from).toBe(origOrigin);
+    expect(rainy.days[0].legs[0].to).toBe(rainy.days[0].stops[0].spot.name);
+    expect(TripPlanResultSchema.safeParse(rainy).success).toBe(true);
+  });
+
+  it('離島必走飛機或船、本島絕不出現船；無票價表路線填 0 不編造票價', () => {
+    // 澎湖、金門只勾高鐵時，仍改走飛機或船
+    for (const dest of ['penghu', 'kinmen'] as const) {
+      const plan = generateCompleteTripPlan(
+        {
+          ...familyPenghuInput,
+          destination: dest,
+          preferredTransport: ['hsr'],
+        },
+        curatedSpots,
+      );
+      expect(['domestic_air', 'ferry']).toContain(plan.days[0].legs[0].mode);
+      expect(['domestic_air', 'ferry']).toContain(
+        plan.days[2].legs[plan.days[2].legs.length - 1].mode,
+      );
+    }
+
+    // 小琉球沒有機場，強制走船班
+    const xiao = generateCompleteTripPlan(
+      {
+        ...familyPenghuInput,
+        origin: 'kaohsiung',
+        destination: 'xiaoliuqiu',
+        preferredTransport: ['domestic_air'],
+      },
+      curatedSpots,
+    );
+    expect(xiao.days[0].legs[0].mode).toBe('ferry');
+
+    // 本島就算勾了 ferry，去回程也不得出現 ferry
+    for (const dest of ['hualien_taitung', 'tainan', 'pingtung'] as const) {
+      const plan = generateCompleteTripPlan(
+        {
+          ...familyPenghuInput,
+          origin: 'taipei_keelung',
+          destination: dest,
+          preferredTransport: ['ferry', 'hsr', 'tra'],
+        },
+        curatedSpots,
+      );
+      expect(plan.days[0].legs[0].mode).not.toBe('ferry');
+      expect(plan.days[2].legs[plan.days[2].legs.length - 1].mode).not.toBe(
+        'ferry',
+      );
+    }
+
+    // 北北基 → 花東：東部無高鐵，改走台鐵（單程 783）
+    const hl = generateCompleteTripPlan(
+      {
+        ...familyPenghuInput,
+        group: { ...familyPenghuInput.group, adult: 2, child3To12: 0 },
+        origin: 'taipei_keelung',
+        destination: 'hualien_taitung',
+        preferredTransport: ['hsr', 'tra'],
+      },
+      curatedSpots,
+    );
+    expect(hl.days[0].legs[0].mode).toBe('tra');
+    expect(hl.budget.transportTwd).toBe(783 * 2 * 2);
+
+    // 中彰投 → 屏東：票價表無路線資料，單段填 0 且備註清楚說明
+    const pt = generateCompleteTripPlan(
+      {
+        ...familyPenghuInput,
+        group: { ...familyPenghuInput.group, adult: 2, child3To12: 0 },
+        origin: 'taichung_changhua_nantou',
+        destination: 'pingtung',
+        preferredTransport: ['hsr', 'tra'],
+      },
+      curatedSpots,
+    );
+    expect(pt.days[0].legs[0].mode).not.toBe('ferry');
+    expect(pt.days[0].legs[0].groupTotalFareTwd).toBe(0);
+    expect(pt.days[0].legs[0].discountNotes.join(' ')).toContain(
+      '票價表無路線資料',
+    );
+  });
 });
