@@ -19,10 +19,11 @@ import {
   computeAdvanceDays,
   engineMutations,
   ensureRegionSpots,
+  getDefaultFutureStartDate,
   getLocalTodayDateString,
 } from '../lib/engineAdapter';
 import { buildTripIcsContent } from '../lib/takeaway';
-import type { GatewayClient, ShareClient, TripMutationHandlers } from '../types/mutations';
+import type { ShareClient, TripMutationHandlers } from '../types/mutations';
 
 // 避免 jsdom 環境載入真實 Leaflet Canvas/DOM 圖磚造成非同步雜訊，並保留互動點位與空白處關閉測試鉤子
 vi.mock('../components/TaiwanMap', () => ({
@@ -168,81 +169,122 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(submittedInput.group.disabledCompanion).toBe(1);
   });
 
-  it('2. 主機降級訊號（離線或排隊滿）時溫和引導不跳阻斷視窗，且仍可完整送出表單', async () => {
-    const degradedGateway: GatewayClient = {
-      parseInput: vi.fn().mockResolvedValue({
-        ok: false,
-        degradedReason: 'queue_full',
-        gentleMessage:
-          '目前主機排隊的人比較多，直接點下面表單也很快，優惠跟班表一樣會幫你算好！',
-      }),
-    };
-
+  it('2. 無主機輸入框與導讀字樣，離線環境表單仍可完整排程', async () => {
     const generateSpy = vi.fn(engineMutations.generatePlan);
     const mutations: TripMutationHandlers = {
       ...engineMutations,
       generatePlan: generateSpy,
     };
 
-    render(
-      <App
-        gatewayClient={degradedGateway}
-        mutations={mutations}
-        initialView="survey"
-        initialDegraded={true}
-      />
-    );
+    render(<App mutations={mutations} initialView="survey" />);
 
-    // 首頁最上方直接顯示聚焦式「一句話讓主機幫我填」輸入框與溫和降級提示
-    expect(screen.getByText(/直接點下面表單也很快/)).toBeTruthy();
+    expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /改用一句話快速填/ })).toBeNull();
+    expect(screen.queryByText(/主機導讀/)).toBeNull();
+    expect(screen.queryByText(/主機白話導讀/)).toBeNull();
 
-    // 觸發語意解析再收到 429 降級訊號，依然不阻斷操作
-    const nlInput = screen.getByLabelText(/一句話讓主機幫我填/);
-    fireEvent.change(nlInput, { target: { value: '明天去台南玩兩天' } });
-    fireEvent.click(screen.getByRole('button', { name: /^規劃/ }));
-
-    await waitFor(() => {
-      expect(degradedGateway.parseInput).toHaveBeenCalledWith('明天去台南玩兩天');
+    fireEvent.click(screen.getByRole('button', { name: /台灣本島/ }));
+    expect(screen.queryByRole('button', { name: /台灣本島其他縣市/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^台南府城・安平/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^台南府城・安平/ }));
+    fireEvent.change(screen.getByLabelText('從哪裡出發'), {
+      target: { value: 'taipei_keelung' },
     });
-    expect(
-      screen.getByText(/目前主機排隊的人比較多，直接點下面表單也很快/)
-    ).toBeTruthy();
-
-    // 降級狀態下仍可完整送出並進入結果儀表板
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+    fireEvent.change(screen.getByLabelText('每人預算上限'), {
+      target: { value: '8000' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /舒適商旅・特色民宿/ }));
+    fireEvent.click(screen.getByRole('button', { name: '增加房間數' }));
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+    fireEvent.click(screen.getByRole('button', { name: /高鐵/ }));
+    fireEvent.click(screen.getByRole('button', { name: /剛剛好/ }));
     fireEvent.click(screen.getByRole('button', { name: /開始排行程、算優惠/ }));
 
     await waitFor(() => {
       expect(generateSpy).toHaveBeenCalledTimes(1);
+      expect(generateSpy.mock.calls[0][1]?.modeUsed).toBe('rule_only');
       expect(screen.getByLabelText('預算總覽與分帳明細')).toBeTruthy();
+      expect(screen.queryByText(/主機導讀/)).toBeNull();
+      expect(screen.queryByText(/主機白話導讀/)).toBeNull();
     });
   });
 
-  it('2b. 語意解析回傳 missingFields 時只高亮缺漏欄位並自動跳至對應步驟', async () => {
-    const partialGateway: GatewayClient = {
-      parseInput: vi.fn().mockResolvedValue({
-        ok: true,
-        parsed: {
-          origin: 'taichung_changhua_nantou',
-          destination: 'tainan',
-        },
-        missingFields: ['pace'],
-      }),
+  it('2b. 試看範例改為實際呼叫引擎產生行程，出發日從今天往後推 14 天', async () => {
+    const generateSpy = vi.fn(engineMutations.generatePlan);
+    const mutations: TripMutationHandlers = {
+      ...engineMutations,
+      generatePlan: generateSpy,
     };
 
-    render(<App gatewayClient={partialGateway} initialView="survey" />);
-
-    fireEvent.change(screen.getByLabelText(/一句話讓主機幫我填/), {
-      target: { value: '台中去台南' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /^規劃/ }));
+    render(<App mutations={mutations} initialView="survey" />);
+    fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天範本' }));
 
     await waitFor(() => {
-      expect(screen.getByText(/還差「行程節奏」/)).toBeTruthy();
-      expect(screen.getByText('行程節奏偏好')).toBeTruthy();
-      // 進入第 4 層後收起上方大搜尋框，改於右上保留「改用一句話快速填」切換鈕
-      expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
-      expect(screen.getByRole('button', { name: /改用一句話快速填/ })).toBeTruthy();
+      expect(generateSpy).toHaveBeenCalledTimes(1);
+      expect(generateSpy.mock.calls[0][0].destination).toBe('penghu');
+      expect(generateSpy.mock.calls[0][0].startDate).toBe(
+        getDefaultFutureStartDate(14)
+      );
+      expect(screen.getByText(/澎湖 3 天動線規劃/)).toBeTruthy();
     });
+  });
+
+  it('2c. 景點卡片最多顯示 3 個中文分類標籤', () => {
+    const taggedPlan: TripPlanResult = structuredClone(mockPenghuTripPlan);
+    taggedPlan.days[0].stops[0].spot.tags = [
+      'ocean_view',
+      'scenic',
+      'relax',
+      'nature_walk',
+      'free_spot',
+    ];
+
+    render(<App initialPlan={taggedPlan} initialView="dashboard" />);
+    const timeline = screen.getByLabelText('每日時間軸與微調');
+    const firstCard = within(timeline).getAllByRole('article')[0];
+
+    expect(within(firstCard).getByText('海景')).toBeTruthy();
+    expect(within(firstCard).getByText('美景')).toBeTruthy();
+    expect(within(firstCard).getByText('休憩')).toBeTruthy();
+    expect(within(firstCard).queryByText('自然步道')).toBeNull();
+    expect(within(firstCard).queryByText('免費')).toBeNull();
+  });
+
+  it('2d. 交通與節奏已預填時，從第 3 步按「下一步」應停留在第 4 步而非直接送出表單', async () => {
+    const generateSpy = vi.fn(engineMutations.generatePlan);
+    const mutations: TripMutationHandlers = {
+      ...engineMutations,
+      generatePlan: generateSpy,
+    };
+
+    render(<App mutations={mutations} initialView="survey" />);
+    fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天範本' }));
+
+    await waitFor(() => {
+      expect(generateSpy).toHaveBeenCalledTimes(1);
+      expect(screen.getByText(/澎湖 3 天動線規劃/)).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: '填寫旅遊條件' }));
+    // Step 1 -> Step 2 -> Step 3 -> Step 4
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+
+    expect(
+      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-current')
+    ).toBe('step');
+
+    fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+
+    expect(
+      screen.getByRole('tab', { name: /4\. 交通・行程節奏/ }).getAttribute('aria-current')
+    ).toBe('step');
+    expect(
+      screen.getByRole('button', { name: /開始排行程、算優惠/ })
+    ).toBeTruthy();
+    expect(generateSpy).toHaveBeenCalledTimes(1);
   });
 
   it('3. 結果頁單點替換（換順路點）、單點切雨備與海象黃燈一鍵切雨備皆透過引擎正確更新', () => {
@@ -609,21 +651,13 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       within(emptySavedDialog).getByRole('button', { name: '關閉我的收藏選單' })
     );
 
-    // 2. 移除雙入口卡片，改於最上方直接顯示聚焦式搜尋輸入框、試看範例行程快捷列與第 1 步表單
+    // 2. 移除雙入口卡片與主機輸入框，改於最上方顯示試看範例行程快捷列與第 1 步表單
     expect(screen.queryByRole('button', { name: /一步步自訂條件/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /返回入口/ })).toBeNull();
-
-    const ovalBar = screen.getByTestId('nl-oval-bar');
-    expect(ovalBar.className).toContain('rounded-full');
-    expect(ovalBar.className).toContain('flex');
-    expect(ovalBar.className).toContain('items-center');
-    const searchInput = screen.getByLabelText(/一句話讓主機幫我填/) as HTMLInputElement;
-    expect(searchInput.placeholder).toBe('想去哪裡玩？輸入天數、地點...');
-    expect(searchInput.className).toContain('text-base');
+    expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
     expect(screen.getByText('試看範例')).toBeTruthy();
     expect(screen.getByRole('button', { name: /澎湖 3 天範本/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /台南 2 天範本/ })).toBeTruthy();
-    expect(screen.getByText('或一步步自訂條件')).toBeTruthy();
 
     // 3. 下半部直接顯示第 1 層（出發與目的地），預設未選出發地、本地今天日期、1 天（- 按鈕停用）
     const originSelect = screen.getByLabelText('從哪裡出發') as HTMLSelectElement;
@@ -664,29 +698,37 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(step1NextBtn.disabled).toBe(false);
     fireEvent.click(step1NextBtn);
 
-    // 4. 進入第 2 步：自動收起上方大輸入框並保留「改用一句話快速填」切換鈕（可暫時展開再收合）
-    expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
-    const toggleQuickBtn = screen.getByRole('button', { name: /改用一句話快速填/ });
-    fireEvent.click(toggleQuickBtn);
-    expect(screen.getByLabelText(/一句話讓主機幫我填/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /收起快速輸入/ }));
-    expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
-
+    // 4. 進入第 2 步：確認只有第 2 步標籤高亮
     expect(screen.getByRole('button', { name: /上一步/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
+      screen.getByRole('tab', { name: /1\. 出發與目的地/ }).getAttribute('aria-selected')
+    ).toBe('false');
+    expect(
       screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
     ).toBe('true');
+    expect(
+      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-current')
+    ).toBe('step');
     fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
     expect(screen.getByText(/目前共 3 人同行/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
 
-    // 5. 第 3 步：預算與住宿（預設空白未選，「下一步」先為 disabled，並即時顯示 3 人總預算）
+    // 5. 第 3 步：確認第 2 步已取消選取，第 3 步標籤正確高亮
     expect(screen.getByRole('button', { name: /上一步/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
+      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
+    ).toBe('false');
+    expect(
+      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-current')
+    ).toBeNull();
+    expect(
       screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-selected')
     ).toBe('true');
+    expect(
+      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-current')
+    ).toBe('step');
     expect(screen.getByText(/填寫後將自動試算 3 人全團預算/)).toBeTruthy();
 
     const budgetInput = screen.getByLabelText('每人預算上限') as HTMLInputElement;
