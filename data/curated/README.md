@@ -35,7 +35,42 @@
    - 標示：`source: 'gov_open'`
 
 4. **OpenStreetMap（Overpass API）**
-   - 來源：`https://overpass-api.de/api/interpreter`（部分地區備援使用既有 `data/static/spots-pool.json` 內之真實 OSM 紀錄）
-   - 授權條款：Open Database License（ODbL）1.0 — **© OpenStreetMap contributors**（<https://www.openstreetmap.org/copyright>）
+   - 來源：`https://overpass-api.de/api/interpreter`／`https://maps.mail.ru/osm/tools/overpass/api/interpreter`（部分地區備援使用既有 `data/static/spots-pool.json` 內之真實 OSM 紀錄）
+   - 授權條款：**Open Database License（ODbL）1.0** — **© OpenStreetMap contributors**（<https://www.openstreetmap.org/copyright>）
+   - **衍生資料庫同授權聲明（Share-Alike）**：凡包含 OpenStreetMap 資料之衍生資料庫（即本專案 `data/regions/*.json` 及重製／整合後之景點資料集），對外釋出時須同樣依 **ODbL 1.0** 授權條款釋出，並保留 **© OpenStreetMap contributors** 出處標示。
    - 標示：`source: 'osm'`
    - 說明：OSM 紀錄多無門票價格與完整營業時間，價格採分類估計（`priceSource: 'estimated_by_category'`）、`hoursVerified: false`。
+
+## 熱門程度分數（`popularity`）計算公式
+
+`CuratedSpot.popularity` 為 **0–100 整數**，由 `services/scripts/tag-classifier.ts` 的 `computeSpotPopularity()` 依**可驗證的原始資料欄位訊號**確定性計算，不硬編碼地標名稱、不憑主觀印象給分；並於 `engine/planner.ts` 取代舊版 `sourceTier()` 作為同分排序依據（無 `popularity` 欄位時自動回退舊來源層級）。
+
+1. **基礎分（依來源與分類）**：
+   - 手工精選（`curated`／`tdx_v2`）：**80**
+   - 非精選餐飲（`category === 'food'`）：**20**
+   - 交通部觀光署景點（`tourism`）：**50**
+   - 農業部休閒農場（`moa_farm`）：**42**
+   - OpenStreetMap 景點（`osm`）：**35**
+   - 文化部文化資產（`boch`）：國定古蹟（`1.1.1`）**36**、縣市定古蹟（`1.1.*`）**28**、歷史建築 **22**；名稱含 `墓／碑／塚／塔／宗祠／家廟／公廳／牌坊／祖厝` 且非 `博物館／紀念館／公園／老街` 者 **-10**。
+2. **跨來源交叉驗證加成（最強客觀訊號）**：
+   - 被 2 個以上來源同時收錄（去重合併後 `crossSourceCount >= 2`）：**+12**
+   - 同點於 OSM 具 `wikidata` 或 `wikipedia` 標記：**+12**
+   - 同點於文資局屬國定古蹟（`1.1.1`）：**+8**
+3. **觀光署結構化類別訊號**：
+   - 含 `[10 溫泉, 16 國家森林遊樂區, 20 主題樂園, 22 老街, 23 鐵道]`：**+10**
+   - 否則含 `[2 林業文化園區, 3 古蹟, 5 博物館, 6 商圈老街, 11/12 風景海岸, 24 生態瀑布]`：**+6**
+   - 否則含 `[14 觀光工廠]`：**+2**（避免填表最完整的商業工廠壓過自然與文化地標）
+4. **欄位完整度加分（上限 +12）**：
+   - 圖片 ≥ 3 張（`+4`）或 ≥ 2 張（`+2`）、有交通資訊（`+3`）、有停車／設施（`+2`）、有獨立官網（`+4`）、簡介 ≥ 150 字（`+4`）或 ≥ 40 字（`+2`）、開放時間已驗證（`+3`）、有官方票價／費用說明（`+2`）；合計封頂 **+12**。
+5. **OSM 顯著性與標籤豐富度**：
+   - OSM 自身具 `wikidata` 或 `wikipedia`：**+18**
+   - OSM `tourism` 為 `attraction／museum／theme_park／zoo／aquarium`：**+8**；`viewpoint`：**+5**
+   - 標籤數 ≥ 4（`+4`）或 ≥ 2（`+2`）
+6. **範圍裁切**：`Math.max(0, Math.min(100, Math.round(score)))`。
+
+## 品質過濾與去重規則
+
+- **無真名店家過濾**：`isGenericUnnamedSpot()` 排除僅含類別字之名稱（如 `咖啡廳`、`牛肉麵店`、`小吃店`、`早餐店`、`觀景台`、`涼亭`）；只剝除明確「縣市：」或「縣市＋空白」前綴，避免誤刪「羅東觀光夜市」「泰安溫泉區」等地標。
+- **非景點機構過濾**：`isNonAttractionEntity()` 排除社區發展協會、一般農會／漁會、銀行／分行、公所／政府機關／警消／醫院／郵局、有限公司等；具備古蹟／歷史建築／博物館／州廳／日式宿舍等明確觀光價值者保留。
+- **嚴格飲食標籤**：僅 `category === 'food'` 的項目可標註 `meal`、`street_food`、`afternoon_tea`。
+- **正規化去重與訊號合併**：`isCrossSourceDuplicate()` 先做 NFKC 正規化、去括號附註與縣市／離島前綴（如「朝日溫泉（世界級海底溫泉）」與「綠島朝日溫泉」），並搭配「150m 內名稱 bigram 相似度 ≥ 0.45」或「25m 內同類別」判斷，合併時保留優先序高者並把跨來源訊號累加至 `popularity`。

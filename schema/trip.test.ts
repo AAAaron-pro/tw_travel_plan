@@ -467,5 +467,13 @@ describe('v4 漸進式反問合約', () => {
 
     expect(CuratedSpotSchema.safeParse({ ...spot, area: '' }).success).toBe(false);
     expect(CuratedSpotSchema.safeParse({ ...spot, sourceUrl: 'javascript:alert(1)' }).success).toBe(false);
+
+    // popularity 須為 0–100 整數
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 0 }).success).toBe(true);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 50 }).success).toBe(true);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 100 }).success).toBe(true);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: -1 }).success).toBe(false);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 101 }).success).toBe(false);
+    expect(CuratedSpotSchema.safeParse({ ...spot, popularity: 50.5 }).success).toBe(false);
   });
 });
