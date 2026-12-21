@@ -569,17 +569,18 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     );
 
     expect(viaAdapter.budget).toEqual(viaEngineDirect.budget);
-    expect(viaAdapter.budget.transportTwd).toBe(7200);
+    // 松山 TSA ↔ 澎湖單程全票 NT$ 2,260（來回 NT$ 4,520／人），2 大 2 小（兒童半價）交通費合計 NT$ 13,560
+    expect(viaAdapter.budget.transportTwd).toBe(13560);
     expect(viaAdapter.budget.lodgingTwd).toBe(12800);
     expect(viaAdapter.budget.activityAndFoodTwd).toBe(10260);
     expect(
       viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'adult')
         ?.totalPerPersonTwd
-    ).toBe(8165);
+    ).toBe(10285);
     expect(
       viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'child3To12')
         ?.totalPerPersonTwd
-    ).toBe(6965);
+    ).toBe(8025);
   });
 
   it('9. Uber 風格直覺首頁：聚焦輸入框、範例快捷入口、直接展開第 1 層與第 2–4 層收合搜尋框', async () => {

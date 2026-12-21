@@ -36,7 +36,10 @@ describe('排程順路（P0-1）', () => {
   it('各區景點之間的移動不用高鐵、飛機、船，車程隨距離變長', () => {
     for (const region of REGIONS) {
       for (const d of buildDayPlans(tripTo(region), CURATED_SPOTS)) {
-        for (const leg of d.legs) {
+        const intraLegs = d.legs.filter(
+          (l) => !l.discountNotes.some((n) => n.includes('去回程')),
+        );
+        for (const leg of intraLegs) {
           expect(['hsr', 'domestic_air', 'ferry']).not.toContain(leg.mode);
         }
       }

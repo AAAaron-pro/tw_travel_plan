@@ -9,7 +9,22 @@
   type TransportPreference,
   type TripInput,
 } from '../schema/trip';
-import { type HolidayMap } from './pricing';
+import { calculateGroupTransportCost, type HolidayMap } from './pricing';
+
+export const ROUNDTRIP_LEG_NOTE = '去回程（時間為估計）';
+
+export function shiftHhMm(
+  hhmm: string | undefined,
+  deltaMinutes: number,
+  fallback: string,
+): string {
+  const base = hhmm && /^\d{2}:\d{2}$/.test(hhmm) ? hhmm : fallback;
+  const [h, m] = base.split(':').map(Number);
+  const total = Math.max(0, Math.min(MAX_DAY_MINUTES, h * 60 + m + deltaMinutes));
+  const nh = String(Math.floor(total / 60)).padStart(2, '0');
+  const nm = String(total % 60).padStart(2, '0');
+  return `${nh}:${nm}`;
+}
 
 export type SeaRiskInput = {
   level: SeaRiskLevel;
@@ -23,6 +38,7 @@ export type PlanScheduleOptions = {
   mustVisit?: MustVisitInput[];
   preferredTags?: SpotTag[];
   preferFreeSideSpots?: boolean;
+  advanceDays?: number;
 };
 
 const MAX_DAY_MINUTES = 23 * 60 + 59;
@@ -462,17 +478,99 @@ export function buildDayPlans(
       seaCondition,
     );
 
+    const legs = buildRoundtripLegs(
+      input,
+      meta.dayIdx,
+      scheduled.stops,
+      scheduled.legs,
+      options?.advanceDays ?? 7,
+    );
+
     return {
       dayIndex: meta.dayIdx + 1,
       date: meta.dateStr,
       weekday: meta.weekday,
       isHolidayOrWeekend: meta.isHolidayOrWeekend,
       seaRisk: seaCondition,
-      legs: scheduled.legs,
+      legs,
       stops: scheduled.stops,
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
+}
+
+function buildRoundtripLegs(
+  input: TripInput,
+  dayIdx: number,
+  scheduledStops: DayStop[],
+  intraLegs: TransportLeg[],
+  advanceDays: number,
+): TransportLeg[] {
+  const isFirstDay = dayIdx === 0;
+  const isLastDay = dayIdx === input.days - 1;
+  if (!isFirstDay && !isLastDay) return intraLegs;
+
+  const { resolution, discountedTransportTwd } = calculateGroupTransportCost(
+    input,
+    advanceDays,
+  );
+  // 有查到票價表時將全團優惠後交通費拆為去程＋回程，加總對齊 budget.transportTwd；查無票價表填 0 不編造數字
+  const outFare = resolution.fareFound ? Math.ceil(discountedTransportTwd / 2) : 0;
+  const backFare = resolution.fareFound ? discountedTransportTwd - outFare : 0;
+  const fareNote = resolution.fareFound
+    ? '含同團優惠，去回程合計與預算表交通費一致'
+    : '票價表無路線資料，總預算暫以預設基準估算';
+  const sourceUrlField = resolution.sourceUrl
+    ? { sourceUrl: resolution.sourceUrl }
+    : {};
+
+  const result: TransportLeg[] = [];
+  if (isFirstDay) {
+    const outArrival = shiftHhMm(scheduledStops[0]?.startTime, -15, '08:45');
+    const outDeparture = shiftHhMm(
+      outArrival,
+      -resolution.estimatedMinutes,
+      '07:15',
+    );
+    result.push({
+      mode: resolution.mode,
+      from: resolution.originPoint,
+      to: scheduledStops[0]?.spot.name ?? input.destination,
+      departureTime: outDeparture,
+      arrivalTime: outArrival,
+      estimatedMinutes: resolution.estimatedMinutes,
+      source: resolution.source,
+      ...sourceUrlField,
+      groupTotalFareTwd: outFare,
+      discountNotes: [ROUNDTRIP_LEG_NOTE, fareNote],
+    });
+  }
+
+  result.push(...intraLegs);
+
+  if (isLastDay) {
+    const lastStop = scheduledStops[scheduledStops.length - 1];
+    const backDeparture = shiftHhMm(lastStop?.endTime, 15, '17:30');
+    const backArrival = shiftHhMm(
+      backDeparture,
+      resolution.estimatedMinutes,
+      '19:30',
+    );
+    result.push({
+      mode: resolution.mode,
+      from: lastStop?.spot.name ?? input.destination,
+      to: resolution.originPoint,
+      departureTime: backDeparture,
+      arrivalTime: backArrival,
+      estimatedMinutes: resolution.estimatedMinutes,
+      source: resolution.source,
+      ...sourceUrlField,
+      groupTotalFareTwd: backFare,
+      discountNotes: [ROUNDTRIP_LEG_NOTE, fareNote],
+    });
+  }
+
+  return result;
 }
 
 function addDaysIsoSafe(dateStr: string, offsetDays: number): string {
