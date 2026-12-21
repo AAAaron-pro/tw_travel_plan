@@ -322,18 +322,19 @@
 <div class="table-scroll"><table><thead><tr><th>#</th><th>要做的事</th><th>負責</th></tr></thead><tbody>
 <tr><td>P1-1</td><td>主機已決定拿掉：首頁「一句話幫我填」輸入框和「主機導讀」「主機白話導讀」等字樣一起移除，避免試用者以為壞掉</td><td>架構師（代處理，#47 已合併）</td></tr>
 <tr><td>P1-2</td><td>表單在第 3 步時，上方步驟標籤還亮在「2.」</td><td>架構師（代處理，#47 已合併；另補修 Step 3 按下一步提前送出 bug）</td></tr>
-<tr><td>P1-3</td><td>#22 換附近景點可能換回同一個、#23 雨備切不回原景點、#21 缺少刪除單一景點的函式</td><td>優惠精算師</td></tr>
-<tr><td>P1-4</td><td>#37 必去點分帳尾差差 1 元</td><td>優惠精算師</td></tr>
+<tr><td>P1-3</td><td>#22 換附近景點可能換回同一個、#23 雨備切不回原景點、#21 缺少刪除單一景點的函式</td><td>優惠精算師（<strong>#51 已合併</strong>，<code>8208ab9</code>：雨備可切回原景點、新增 <code>removeDayStop</code>；#22 換點已於 #45 排除整趟已排景點。<strong>刪除按鈕介面尚未接上</strong>）</td></tr>
+<tr><td>P1-4</td><td>#37 必去點分帳尾差差 1 元</td><td>優惠精算師（<strong>#51 已合併</strong>修好尾差乘倍；#37 已被取代，可關閉）</td></tr>
 <tr><td>P1-5</td><td>9 區逐一用表單試排 3 天，記下不合理的行程（跳區、空白、價格怪）回報給負責角色</td><td>路線情報員（12/21 已由試用檢查員完成 22 區實排，結果見下方「上線前實測」）</td></tr>
 </tbody></table></div>
 <h3>上線前實測（22 區，2026-12-21）</h3>
 <p>試用檢查員用表單把 22 區各排一次（本島 3 天、離島 2 天），另用 375px 手機寬度看了 3 區。小琉球、金門、蘭嶼沒有問題。</p>
-<p><strong>已修（<code>feat/arch-c-findings</code>，PR 待合併）</strong>：馬祖跨島標成台灣好行（擋上線）→ 馬祖各鄉、澎湖七美與望安同一天只排同一座島；景點之間不再標台鐵（彰化、高雄、屏東、宜蘭、花東都有誤標）；景點名稱去掉「彰化：」前綴、底線改成「・」（約 190 筆）；萬善祠、義塚類降分；手機「收合明細」不再折行、天數標籤列不顯示捲軸。</p>
+<p><strong>已修（#48 已合併，<code>35ee725</code>）</strong>：馬祖跨島標成台灣好行（擋上線）→ 馬祖各鄉、澎湖七美與望安同一天只排同一座島；景點之間不再標台鐵（彰化、高雄、屏東、宜蘭、花東都有誤標）；景點名稱去掉「彰化：」前綴、底線改成「・」（約 190 筆）；萬善祠、義塚類降分；手機「收合明細」不再折行、天數標籤列不顯示捲軸。</p>
 <div class="table-scroll"><table><thead><tr><th>還沒修</th><th>嚴重度</th><th>負責</th></tr></thead><tbody>
-<tr><td>11 個本島縣市的去回程沒有官方票價，畫面顯示「票價表無路線資料」、總價用預設 NT$ 2,400（新北、基隆、桃園、新竹、苗栗、彰化、南投、雲林、嘉義、屏東、宜蘭）</td><td>影響體驗</td><td>架構師／路線情報員（<strong>PR 待審</strong>：<code>feat/arch-mainland-fares</code> 已補高鐵與台鐵 2025/06/23 新制官方單程全票；無直達站之基隆／屏東／東部不填高鐵、南投不填高鐵與台鐵）</td></tr>
+<tr><td>11 個本島縣市的去回程沒有官方票價，畫面顯示「票價表無路線資料」、總價用預設 NT$ 2,400（新北、基隆、桃園、新竹、苗栗、彰化、南投、雲林、嘉義、屏東、宜蘭）</td><td>影響體驗</td><td>架構師（<strong>#53 已合併</strong>，<code>63d5e57</code>：補高鐵與台鐵 2025/06/23 新制官方單程全票；無直達站之基隆／屏東／東部不填高鐵、南投不填高鐵與台鐵。重複的 #50 已關閉）</td></tr>
 <tr><td>同一天兩站直線距離 30–35 公里（新北第 2 天、苗栗第 3 天、台中第 2 天、雲林第 1 天、台南第 3 天、花東第 1 天）</td><td>影響體驗</td><td>架構師</td></tr>
-<tr><td>南投只勾高鐵＋台灣好行時，去程顯示「台灣好行 桃竹苗→南投」</td><td>影響體驗</td><td>優惠精算師</td></tr>
-<tr><td>宜蘭近似景點跨天重複（五峰旗瀑布／五峰旗風景區）</td><td>小問題</td><td>路線情報員</td></tr>
+<tr><td>南投只勾高鐵＋台灣好行時，去程顯示「台灣好行 桃竹苗→南投」</td><td>已修</td><td>優惠精算師（#51 已合併：改顯示「高鐵至台中站轉乘」）</td></tr>
+<tr><td>勾高鐵＋台鐵但實際排到台鐵時（如中彰投→屏東）誤套高鐵早鳥 9 折</td><td>已修</td><td>優惠精算師（#56 已合併，<code>35284d6</code>：改依實際運具判斷）</td></tr>
+<tr><td>宜蘭近似景點跨天重複（五峰旗瀑布／五峰旗風景區）</td><td>小問題</td><td>路線情報員（#52 待審）</td></tr>
 <tr><td>澎湖第 1 天白沙→馬公→西嶼繞回；屏東出發去綠島沒有屏東→富岡漁港轉乘段</td><td>小問題</td><td>架構師</td></tr>
 <tr><td>還沒測：高齡／身障／嬰兒混合身分、換點、刪除、切雨備、匯出 .ics、手機版表單與地圖頁；離線功能要用一般 Chrome 確認 <code>sw.js</code> 狀態</td><td>待測</td><td>下一輪實測</td></tr>
 </tbody></table></div>
@@ -345,19 +346,19 @@
 <li>Task 5 反問卡與方案卡；「其他縣市」補景點資料（可用 #29 景點池或觀光署開放資料）。</li>
 </ul>
 
-<h2>二、整體完成度：約 75%</h2>
+<h2>二、整體完成度：約 82%</h2>
 <div class="table-scroll"><table><thead><tr><th>部分</th><th>完成度</th><th>說明</th></tr></thead><tbody>
-<tr><td><strong>基本版</strong>（填表→排行程→算價→地圖→匯出）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 95%</td><td>P0 全部合併；22 區都排得出 3 天行程、有去回程交通段（#41–#47）；剩 11 縣市官方票價與少數跨區較遠的天數（見上方「上線前實測」）</td></tr>
-<tr><td><strong>v4 漸進式功能</strong>（Task 0–5）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 65%</td><td>Task 0、Task 1 完成；Task 2 已合併（#29）；Task 3 已合併（#13）；Task 4 已合併（#16，#37 待修）；Task 5 未開始</td></tr>
-<tr><td><strong>外部服務</strong>（主機、即時資料、Google）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 30%</td><td>即時資料 Worker 已合併並部署（天氣、航班、高鐵、海象都能回資料；海象目前是靜態備援）；前端尚未接上；主機已決定拿掉（12/21），Google 先不用</td></tr>
+<tr><td><strong>基本版</strong>（填表→排行程→算價→地圖→匯出）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 97%</td><td>P0 全部合併；22 區都排得出 3 天行程、有去回程交通段與官方票價（#41–#48、#53）；剩少數跨區較遠的天數與待測流程（見上方「上線前實測」）</td></tr>
+<tr><td><strong>v4 漸進式功能</strong>（Task 0–5）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td><td>Task 0–5 都已合併（Task 4 尾差由 #51 修好；Task 5 反問卡與預算方案卡 #49）；「偏好免費景點」方案待引擎補參數</td></tr>
+<tr><td><strong>外部服務</strong>（主機、即時資料、Google）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 35%</td><td>即時資料 Worker 已合併並部署（海象目前是靜態備援），前端尚未接上；主機已決定拿掉（12/21）；Google 不串付費 API，改用免費景點頁連結看評價與照片（#54）</td></tr>
 </tbody></table></div>
 
 <h2>三、每個角色的進度</h2>
 <div class="table-scroll"><table><thead><tr><th>角色</th><th>已合併</th><th>進行中</th><th>完成度</th></tr></thead><tbody>
-<tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20、#36</td><td>追蹤 #37、#32；#32 整合 PR 待對方修完</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td></tr>
-<tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料、#16 必去點與預算方案</td><td>#37 待修（重現餘數乘倍 bug）、#32 待架構師整合與引擎 4 項待修、問題單 #21–#24（#25 已關閉）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 75%</td></tr>
-<tr><td><strong>介面設計師</strong></td><td>#14 完整介面、#35 奶油鼠尾草綠改版</td><td>#17 保留不同用途暫不處理；可接 Task 5 反問卡與方案卡</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 70%</td></tr>
-<tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker、#29 靜態資料池</td><td>可另開小 PR 重跑同步 #36 新增的 166 筆開放資料景點</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 75%</td></tr>
+<tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20、#36、#41–#48、#53、#54</td><td>同一天 30–35 公里、澎湖第 1 天繞路、綠島轉乘段；#32 已被 #46 取代可關閉</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 95%</td></tr>
+<tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料、#16 必去點與預算方案、#51 上線修正、#56 高鐵早鳥</td><td>#37 已被 #51 取代可關閉；<code>generateCompleteTripPlan</code> 補「偏好免費景點」參數</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td></tr>
+<tr><td><strong>介面設計師</strong></td><td>#14 完整介面、#35 奶油鼠尾草綠改版、#49 反問卡與預算方案卡</td><td>刪除單點按鈕（接 <code>removeDayStop</code>）；#40、#17 待決定</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 85%</td></tr>
+<tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker、#29 靜態資料池</td><td>#52 合併相近景點、#55 景點池同步（皆待審）；#50 與 #53 重複已關閉</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 75%</td></tr>
 </tbody></table></div>
 
 <h3>架構師</h3>
@@ -374,7 +375,9 @@
 <li><strong>#45 已合併（<code>0b05fd3</code>）——每天第一站換區與手工精選修正</strong>：(1) 換日時若原本挑法會回到前幾天同一區，改找 20 公里外、離昨天收尾點 60 公里內、熱門度差不多的點（群島不套用），嘉義第 2 天改排阿里山、屏東第 3 天排墾丁；(2) 修正 #42 留下的 bug：分區資料與內建景點同編號時改以分區資料為準，手工精選不再掉到估計分數，澎湖、台北、台南的招牌景點回到第 1 天；(3) 換附近景點時排除整趟已排的景點與雨備。</li>
 <li><strong>上線前介面與 PWA 修正（#47 已合併，<code>8a4cded</code>）</strong>：完成 P0-3（隱藏 <code>other_tw</code>，文案改為本島 16 區＋6 離島）、P0-4（範本即時跑引擎、出發日 +14 天）、P1-1（移除主機一句話輸入框與導讀字樣）、P1-2（修正步驟標籤高亮，並於實測抓到與修好 Step 3 → Step 4 按鈕重複利用導致提前送出的 bug）、景點卡片最多顯示 3 個中文標籤，以及 <code>vite.config.ts</code> 的 <code>sw.js</code> 子路徑與重複預快取修正。</li>
 <li><strong>P0-2 去回程整合（#46 已合併，<code>fa5e96b</code>；#32 已被取代，可關閉）</strong>：參考 #32 並修正 4 項（全中文標記、1 次與 2 次重排保留並對齊去回程與時間、去回程 <code>groupTotalFareTwd</code> 拆分對齊 <code>budget.transportTwd</code>／查無資料填 0、未帶入與 #37 重複的 <code>clarifier.ts</code>），更新 <code>src/__tests__/App.test.tsx</code> 澎湖寫死舊金額，並補本島不出現船、離島必走飛機或船與 <code>removeStop</code>／<code>toggleStopRainBackup</code> 去回程保留。；架構師另補：船班改照 <code>ferry-fallback.json</code> 時刻表（高雄→澎湖 09:00 開、第 1 天到港後才排景點；基隆→馬祖標前一晚夜航、最後一天在回程船前 1 小時收尾），出發地涵蓋目的地又查無票價時（如台南→台南）不排去回程。</li>
-<li><strong>景點 Google 地圖連結改開景點頁（<code>feat/arch-maps-place-link</code>，PR 待審）</strong>：抽出 <code>buildGoogleMapsPlaceUrl</code> 共用（去括號、複合名稱取主點、短名稱或易撞名在名稱後補縣市名、有 <code>googlePlaceId</code> 時附 <code>query_place_id</code>）；<code>DayTimeline.tsx</code> 連結改為「看 Google 評價與照片」（44×44px 以上、外開安全屬性）；實測台北故宮、澎湖二崁聚落、台南祀典大天后宮、馬祖北海坑道 4 處皆直達正確 Google 景點頁。</li>
+<li><strong>#48 已合併（<code>35ee725</code>）</strong>：修 22 區實測回報（馬祖跨島、景點間誤標台鐵、名稱前綴與底線、手機版 2 處）。</li>
+<li><strong>#53 已合併（<code>63d5e57</code>）</strong>：補 11 個本島縣市高鐵與台鐵官方票價。</li>
+<li><strong>景點 Google 地圖連結改開景點頁（#54 已合併，<code>67a5b89</code>）</strong>：抽出 <code>buildGoogleMapsPlaceUrl</code> 共用（去括號、複合名稱取主點、短名稱或易撞名在名稱後補縣市名、有 <code>googlePlaceId</code> 時附 <code>query_place_id</code>）；<code>DayTimeline.tsx</code> 連結改為「看 Google 評價與照片」（44×44px 以上、外開安全屬性）；實測台北故宮、澎湖二崁聚落、台南祀典大天后宮、馬祖北海坑道 4 處皆直達正確 Google 景點頁。</li>
 </ul>
 
 <h3>優惠精算師</h3>
@@ -382,16 +385,18 @@
 <li><strong>已完成</strong>：票價、身分折扣、AA 分帳、排程、雨備、匯出（#11）；57 筆精選景點（#15）。</li>
 <li><strong>#16 已合併</strong>：反問出題器、預算配平方案、必去點排程（v4 Task 4）；必去點費用乘上付費人數並算進分帳，日期選項依台灣當天推算。</li>
 <li><strong>介面回報的引擎缺口</strong>：缺單點刪除函式（#21）；<code>toggleRainBackup</code> 切到雨備後切不回原點（#22）；<code>replaceStopWithNearbyBackup</code> 可能換回原景點（#23）。</li>
-<li><strong>#37 複審待修</strong>（<code>feat/fare-engine-pr16-followups</code>，#16 後續小修）：日期標籤「一週後的週一出發」正確；已在 worktree 實測重現 <code>addMustVisitToSplit</code> 在多人非整除尾差下會把餘數乘上人數（<code>2A+0C+1I</code>＋必去點差 <code>-1</code> 元），已送出「要求修改」審查，等優惠精算師修正。</li>
+<li><strong>#51 已合併（<code>8208ab9</code>）</strong>：修好分帳尾差乘倍（取代 #37，可關閉）、雨備切回原景點、新增 <code>removeDayStop</code>、南投改顯示高鐵轉乘。</li>
+<li><strong>#56 已合併（<code>35284d6</code>）</strong>：高鐵早鳥改依實際排到的運具判斷，勾高鐵＋台鐵但實際搭台鐵時不再誤打折。</li>
 <li><strong>試用時看到的問題</strong>：島內移動被標成「國內線航班」且 NT$ 0（#24）；同一景點連續兩天重複（#25，已由架構師於 #36 修好並關閉）；沒有去回程交通段（#26，已送 #32）。</li>
-<li><strong>#32 合併前要處理</strong>（#26，取代已關閉的 #30）：已合併含 #36 的 <code>main</code> 並退回 <code>src/</code> 改動；CI 紅燈原因是 <code>src/__tests__/App.test.tsx</code> 寫死舊金額（<code>7,200 / 8,165 / 6,965</code>，機票查表修好後實算為 <code>13,560 / 10,285 / 8,025</code>），需由架構師協助整合。另外 <code>engine/</code> 仍有 4 項待修：<code>discountNotes</code> 改寫中文、修重排後去回程對齊並補 1 次／2 次重排測試、補 <code>groupTotalFareTwd</code> 或說明為何為 0、退掉與 #37 重複的 <code>clarifier.ts</code> 修改。</li>
+<li><strong>#32</strong>：已由架構師 #46 整合取代，可關閉。</li>
 </ul>
 
 <h3>介面設計師</h3>
 <ul>
 <li><strong>已完成</strong>：三步驟表單、結果頁、時間軸微調、國土測繪地圖、匯出與分享，金額全部由 <code>engine/</code> 計算。</li>
 <li><strong>進行中</strong>：#35 奶油鼠尾草綠改版已核准並合併（<code>60b3f2c</code>），2 處 44px 觸控熱區已補齊。#17 與 #35 保留不同用途，先不處理 #17。</li>
-<li><strong>未開始</strong>：v4 Task 5 反問選項卡與預算方案卡（#16 已合併，可以開工）。</li>
+<li><strong>#49 已合併（<code>87080a3</code>）</strong>：v4 Task 5 反問選項卡與預算方案卡、出發日期摘要、站點進度條；同身分分帳列改顯示人數。</li>
+<li><strong>待做</strong>：時間軸加「刪除這站」按鈕（引擎 <code>removeDayStop</code> 已備好）。</li>
 </ul>
 
 <h3>路線情報員</h3>
@@ -407,30 +412,29 @@
 <tr><td>Task 2 靜態資料池</td><td>路線情報員</td><td>#29 已合併（489 筆，含 411 筆真實 OSM）</td></tr>
 <tr><td>Task 3 Worker 查點服務</td><td>路線情報員</td><td>已合併（#13），Worker 已部署</td></tr>
 <tr><td>Task 4 必去點、出題器、預算配平</td><td>優惠精算師</td><td>已合併（#16）</td></tr>
-<tr><td>Task 5 反問選項卡與方案卡</td><td>介面設計師</td><td>未開始，#16 已合併可開工</td></tr>
+<tr><td>Task 5 反問選項卡與方案卡</td><td>介面設計師</td><td>已合併（#49）</td></tr>
 </tbody></table></div>
 
 <h2>五、目前卡關的地方</h2>
 <ol>
-<li><strong>#37 小修待補</strong>：已實測重現 <code>addMustVisitToSplit</code> 餘數乘倍 bug（<code>2A+0C+1I</code> 差 <code>-1</code> 元），待通知修正並補回歸測試後再合併。</li>
-<li><strong>去回程交通段（#32／<code>feat/arch-integrate-32</code>）</strong>：已由架構師開立整合 PR 待審，修正 #32 留言 4 項問題與 <code>App.test.tsx</code> 舊金額（<code>7,200 / 8,165 / 6,965</code> → <code>13,560 / 10,285 / 8,025</code>）；原 #32 待審核決定是否關閉。表內沒有的路線（如台中→屏東）單段暫填 0 並註明無票價資料，待後續補齊官方票價。</li>
-<li><strong>介面改版（#35／#17）</strong>：#35 已合併；#17 與 #35 保留不同用途，先不處理 #17。</li>
-<li><strong>路線資料線（#29）</strong>：已合併；之後可再重跑一次併入 #36 新增的 166 筆開放資料景點。</li>
-<li><strong>Task 5 可以開工</strong>：#16 已合併，介面設計師可以接 <code>buildClarificationQuestions</code>、<code>proposeBudgetTradeoffs</code> 做反問選項卡與方案卡。</li>
+<li><strong>待審 PR</strong>：#52（合併相近景點，五峰旗）、#55（景點池同步）；#40 介面改版待決定。</li>
+<li><strong>可關閉</strong>：#37（已被 #51 取代）、#32（已被 #46 取代）；#17 保留不同用途暫不處理。</li>
+<li><strong>還沒測</strong>：高齡／身障／嬰兒混合身分、換點、刪除、切雨備、匯出 .ics、手機版表單與地圖頁；離線功能要用一般 Chrome 確認 <code>sw.js</code>。</li>
 </ol>
 
 <h2>六、提醒</h2>
 <ul>
 <li><strong>所有人</strong>：開 PR 時在右側 Reviewers 指定審查人（分工見 <code>AGENTS.md</code> 的「PR 互審分工」），至少 1 人 Approve、CI 綠燈後由架構師合併。</li>
-<li><strong>優惠精算師</strong>：問題單 #21–#24 已指派（#25 已由架構師於 #36 修好並關閉；#24 可於 #41 合併後確認）。<strong>#32</strong> 已退回 <code>src/</code>，紅燈原因是 <code>App.test.tsx</code> 寫死舊金額（將由架構師整合更新）；請先在 <code>engine/</code> 修完中文標記、二次重排對齊與測試、<code>groupTotalFareTwd</code> 說明、並退掉與 #37 重複的 <code>clarifier.ts</code>。<strong>#37</strong> 請修好非整除餘數乘倍 bug。<code>feat/arch-spot-tags</code> 合併後，未來可依 <code>meal</code>／<code>afternoon_tea</code>／<code>night_market</code> 等標籤優化午餐、下午茶與晚餐時段排程。分支一律用 <code>feat/fare-engine-</code> 開頭。</li>
-<li><strong>介面設計師</strong>：<strong>#35</strong> 已核准並合併，謝謝補齊 44px 觸控熱區；#17 與 #35 保留不同用途，先不處理 #17。硬規定是按鈕與內文對比度至少 4.5:1。<code>feat/arch-spot-tags</code> 合併後，排程已自動改用 22 區景點（架構師已在 <code>src/lib/engineAdapter.ts</code> 接好，不用再改）；你可以用 <code>SPOT_TAG_LABELS</code>／<code>SPOT_TAG_GROUPS</code> 在景點卡片顯示 24 種中文標籤。PWA 目前會預先快取全部 22 區（約 4.4 MB，離線每區都能用），若覺得太大再討論改成用到才快取。#13 與 #16 都已合併，之後可接天氣／海象燈號與做 Task 5。</li>
-<li><strong>路線情報員</strong>：<strong>11 個本島縣市官方票價</strong>已由架構師於 <code>feat/arch-mainland-fares</code> 開 PR 待審（高鐵官網標準車廂全票與台鐵 2025/06/23 新制自強號全票，無直達站與同區出發皆留空不估）。<strong>#29</strong> 已核准並合併；可另開小 PR 重跑同步 #36 新增的 166 筆開放資料景點。PR 說明內有重複一段模板文字，有空可清乾淨。</li>
+<li><strong>優惠精算師</strong>：#51、#56 已合併，謝謝。#37 已被 #51 取代，會關閉。下一步可在 <code>generateCompleteTripPlan</code> 補「偏好免費景點」參數，讓介面的預算方案改用單一呼叫。（舊紀錄：問題單 #21–#24 已指派（#25 已由架構師於 #36 修好並關閉；#24 可於 #41 合併後確認）。<strong>#32</strong> 已退回 <code>src/</code>，紅燈原因是 <code>App.test.tsx</code> 寫死舊金額（將由架構師整合更新）；請先在 <code>engine/</code> 修完中文標記、二次重排對齊與測試、<code>groupTotalFareTwd</code> 說明、並退掉與 #37 重複的 <code>clarifier.ts</code>。<strong>#37</strong> 請修好非整除餘數乘倍 bug。<code>feat/arch-spot-tags</code> 合併後，未來可依 <code>meal</code>／<code>afternoon_tea</code>／<code>night_market</code> 等標籤優化午餐、下午茶與晚餐時段排程。分支一律用 <code>feat/fare-engine-</code> 開頭。）</li>
+<li><strong>介面設計師</strong>：<strong>#49</strong> 已合併，謝謝。下一步：時間軸加「刪除這站」按鈕（接 <code>removeDayStop</code>）。（舊紀錄：<strong>#35</strong> 已核准並合併，謝謝補齊 44px 觸控熱區；#17 與 #35 保留不同用途，先不處理 #17。硬規定是按鈕與內文對比度至少 4.5:1。<code>feat/arch-spot-tags</code> 合併後，排程已自動改用 22 區景點（架構師已在 <code>src/lib/engineAdapter.ts</code> 接好，不用再改）；你可以用 <code>SPOT_TAG_LABELS</code>／<code>SPOT_TAG_GROUPS</code> 在景點卡片顯示 24 種中文標籤。PWA 目前會預先快取全部 22 區（約 4.4 MB，離線每區都能用），若覺得太大再討論改成用到才快取。#13 與 #16 都已合併，之後可接天氣／海象燈號。）</li>
+<li><strong>路線情報員</strong>：<strong>11 個本島縣市官方票價</strong>已由架構師 #53 合併，你的 #50 內容重複已關閉。#52、#55 排隊待審。<strong>#29</strong> 已核准並合併；可另開小 PR 重跑同步 #36 新增的 166 筆開放資料景點。PR 說明內有重複一段模板文字，有空可清乾淨。</li>
 <li><strong>Worker 免費額度</strong>：每天約 10 萬次請求，專題用不完；KV 寫入每天約 1,000 次比較容易先碰到，快取不要每次查詢都寫。用完只是快取失效，不會壞（數字以 Cloudflare 官方說明為準）。</li>
 <li><strong>線上版</strong>：主機已決定拿掉（12/21），線上就是純表單＋規則引擎模式，這是預期行為。</li>
 </ul>
 
 <h2>七、更新紀錄</h2>
 <ul>
+<li><strong>2026-12-21（第 15 次）</strong>：#53（11 縣市官方票價，<code>63d5e57</code>）、#51（尾差、雨備、刪除單點、南投轉乘，<code>8208ab9</code>）、#56（高鐵早鳥依實際運具，<code>35284d6</code>）、#54（Google 景點頁連結，<code>67a5b89</code>）、#49（反問卡與預算方案卡，<code>87080a3</code>）已合併並部署；#50 與 #53 重複已關閉。v4 65% → 90%、基本版 95% → 97%、外部服務 30% → 35%、整體 75% → 82%。</li>
 <li><strong>2026-12-21（第 14 次）</strong>：架構師開立 <code>feat/arch-maps-place-link</code>（PR 待審）：依 Google Maps URLs 官方文件將 <code>engine/planner.ts</code> 兩處 <code>googleMapsUrl</code> 抽出共用函式 <code>buildGoogleMapsPlaceUrl</code>，改帶景點名稱（短名稱或易撞名於名稱後方補縣市中文名，有 <code>googlePlaceId</code> 時附 <code>query_place_id</code>）；<code>src/components/DayTimeline.tsx</code> 連結文字改為「看 Google 評價與照片」（1.5px SVG 圖示、44×44px 以上、外開新分頁）；新增 <code>engine/__tests__/google-maps-place-url.test.ts</code>。實測台北故宮、澎湖二崁聚落、台南祀典大天后宮、馬祖北海坑道 4 處皆開啟正確 Google 景點頁。</li>
 <li><strong>2026-12-21（第 13 次）</strong>：架構師開立 <code>feat/arch-mainland-fares</code>（PR 待審）：補齊 8 個出發地到 11 個本島縣市的高鐵與台鐵官方單程全票（<code>data/curated/routes.json</code>），並依 2025/06/23 台鐵調價新制更新既有 4 區自強號全票；無高鐵直達站（基隆、南投、屏東、宜蘭、花東）與無台鐵自強號直達站（南投）留空不估；同步更新 <code>engine/__tests__/engine.test.ts</code>、新增 <code>services/data-contracts.test.ts</code> 票價表驗證。</li>
 <li><strong>2026-12-21（第 12 次）</strong>：#46 已合併（<code>fa5e96b</code>，船班照時刻表、同區出發不排去回程）。試用檢查員完成 22 區實排並回報；架構師開 <code>feat/arch-c-findings</code>（PR 待合併）修馬祖跨島、景點間誤標台鐵、名稱前綴與底線、手機版 2 處，並把其餘問題分派給負責角色（見「上線前實測」）。整體完成度 65% → 75%。</li>
