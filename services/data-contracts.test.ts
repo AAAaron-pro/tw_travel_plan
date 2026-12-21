@@ -1,7 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CuratedSpotSchema, TransportLegSchema } from '../schema/trip';
+import { resolveRoundtripTransport } from '../engine/pricing';
+import {
+  CuratedSpotSchema,
+  OriginRegionSchema,
+  TransportLegSchema,
+  type RegionCode,
+} from '../schema/trip';
 import { LAUNCH_REGIONS } from './scripts/build-curated-drafts';
 import { HolidaysDatasetSchema } from './scripts/sync-holidays';
 
@@ -105,6 +111,56 @@ describe('data/ JSON contracts aligned with schema/trip.ts', () => {
       for (const spot of draft.spots) {
         expect(CuratedSpotSchema.safeParse(spot).success).toBe(true);
       }
+    }
+  });
+
+  it('covers all 11 previously missing mainland counties in data/curated/routes.json', async () => {
+    const routes = await readJson<{
+      hsrOneWayFullFareTwd: Record<string, Record<string, number>>;
+      traOneWayFullFareTwd: Record<string, Record<string, number>>;
+    }>('data/curated/routes.json');
+
+    const elevenCounties: RegionCode[] = [
+      'new_taipei',
+      'keelung',
+      'taoyuan',
+      'hsinchu',
+      'miaoli',
+      'changhua',
+      'nantou',
+      'yunlin',
+      'chiayi',
+      'pingtung',
+      'yilan',
+    ];
+    const hsrCounties: RegionCode[] = [
+      'new_taipei',
+      'taoyuan',
+      'hsinchu',
+      'miaoli',
+      'changhua',
+      'yunlin',
+      'chiayi',
+      'pingtung',
+    ];
+
+    for (const origin of OriginRegionSchema.options) {
+      for (const county of elevenCounties) {
+        expect(typeof routes.traOneWayFullFareTwd[origin]?.[county]).toBe('number');
+      }
+      for (const county of hsrCounties) {
+        expect(typeof routes.hsrOneWayFullFareTwd[origin]?.[county]).toBe('number');
+      }
+    }
+
+    // Verify cross-region trips resolve with fareFound: true (no default 2400 fallback)
+    for (const county of elevenCounties) {
+      const origin = county === 'taipei' || county === 'new_taipei' || county === 'keelung'
+        ? 'kaohsiung'
+        : 'taipei_keelung';
+      const res = resolveRoundtripTransport(origin, county, ['hsr', 'tra']);
+      expect(res.fareFound).toBe(true);
+      expect(res.oneWayFullFarePerPersonTwd).toBeGreaterThan(0);
     }
   });
 });
