@@ -361,7 +361,7 @@ export function buildDayPlans(
           estimatedMinutes: outMode === "domestic_air" ? 90 : 120,
           source: "tdx_static",
           groupTotalFareTwd: 0,
-          discountNotes: ["roundtrip_leg"],
+          discountNotes: ['去回程（時間為估計）'],
         };
         const lastStopEnd = scheduled.stops[scheduled.stops.length - 1]?.endTime;
           const backDeparture = shiftHhMm(lastStopEnd, 15, "17:30");
@@ -375,7 +375,7 @@ export function buildDayPlans(
           estimatedMinutes: outMode === "domestic_air" ? 90 : 120,
           source: "tdx_static",
           groupTotalFareTwd: 0,
-          discountNotes: ["roundtrip_leg"],
+          discountNotes: ['去回程（時間為估計）'],
         };
         const withOut = dayIdx === 0 ? [outLeg, ...scheduled.legs] : scheduled.legs;
         return dayIdx === input.days - 1 ? [...withOut, backLeg] : withOut;

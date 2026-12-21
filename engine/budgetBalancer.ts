@@ -36,6 +36,8 @@ function addMustVisitToSplit<T extends IdentityShareItem[]>(split: T, perPersonA
     };
   }) as T;
 }
+
+
 export function proposeBudgetTradeoffs(
   input: TripInput,
   mustVisitSpots: CuratedSpot[] = [],

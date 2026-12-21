@@ -14,25 +14,29 @@ function mergePreservingRoundtripLegs(
   const firstLeg = day.legs[0];
   const lastLeg = day.legs[day.legs.length - 1];
 
+  const stopNames = new Set(day.stops.map((s) => s.spot.name));
   const hasLeading =
     dayIdx === 0 &&
     Boolean(firstLeg && firstStopName) &&
-    firstLeg.to === firstStopName &&
-    firstLeg.from !== firstStopName &&
-    !day.stops.some((s) => s.spot.name === firstLeg.from);
+    !stopNames.has(firstLeg.from) &&
+    firstLeg.from !== firstStopName;
 
   const hasTrailing =
     dayIdx === totalDays - 1 &&
     Boolean(lastLeg && lastStopName) &&
-    lastLeg.from === lastStopName &&
-    lastLeg.to !== lastStopName &&
-    !day.stops.some((s) => s.spot.name === lastLeg.to);
+    !stopNames.has(lastLeg.to) &&
+    lastLeg.to !== lastStopName;
 
-  return [
-    ...(hasLeading ? [firstLeg] : []),
-    ...nextLegs,
-    ...(hasTrailing ? [lastLeg] : []),
-  ];
+  const alignedLeading =
+    hasLeading && firstLeg && firstStopName
+      ? [{ ...firstLeg, to: firstStopName }]
+      : [];
+  const alignedTrailing =
+    hasTrailing && lastLeg && lastStopName
+      ? [{ ...lastLeg, from: lastStopName }]
+      : [];
+
+  return [...alignedLeading, ...nextLegs, ...alignedTrailing];
 }
 
 function finalizePlan(plan: TripPlanResult, holidays?: HolidayMap): TripPlanResult {
