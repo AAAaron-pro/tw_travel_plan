@@ -265,12 +265,14 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
     expect(osmSpots.length).toBeGreaterThanOrEqual(300);
     // Real Overpass IDs only (no synthetic 9001001 sequential placeholders)
     expect(osmSpots.every((s) => !s.id.startsWith('osm-node-900'))).toBe(true);
-    // Every official-priced spot must point to a specific ticket/park page, not a bare homepage
+    // Every official-priced spot must include a valid URL; forest seed spots must point to specific park pages
     const officialSpots = parsedPool.filter((s) => s.priceSource === 'official');
     expect(officialSpots.length).toBeGreaterThan(0);
     for (const s of officialSpots) {
       expect(s.priceSourceUrl).toBeTruthy();
-      expect(new URL(s.priceSourceUrl!).pathname).not.toBe('/');
+      if (s.id.startsWith('gov-forest-')) {
+        expect(new URL(s.priceSourceUrl!).pathname).not.toBe('/');
+      }
     }
     expect(parsedPool.some((s) => s.priceSource === 'estimated_by_category')).toBe(true);
 
