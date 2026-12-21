@@ -1,9 +1,14 @@
-﻿import {
+﻿import curatedRoutes from '../data/curated/routes.json';
+import ferryFallback from '../data/ferry-fallback.json';
+import {
   countTravelers,
   type BudgetBreakdown,
   type IdentityCostShare,
   type IdentityKey,
   type LodgingTier,
+  type OriginRegion,
+  type RegionCode,
+  type TransportPreference,
   type TripInput,
 } from '../schema/trip';
 
@@ -224,25 +229,288 @@ export function calculateLodgingCost(
   };
 }
 
-export function calculateBudgetAndSplits(
-  input: TripInput,
-  holidays?: HolidayMap,
-  advanceDays = 7,
-): BudgetBreakdown {
+type RouteFareTable = Record<string, Record<string, number | undefined> | undefined>;
+type OriginHubEntry = {
+  label?: string;
+  hsrStation?: string;
+  traStation?: string;
+  airport?: string;
+  airportCode?: string;
+  harbor?: string;
+};
+
+const OFFSHORE_REGIONS: ReadonlySet<RegionCode> = new Set([
+  'penghu',
+  'xiaoliuqiu',
+  'kinmen',
+  'matsu',
+  'green_island',
+  'orchid_island',
+]);
+
+// 東部與無高鐵直達的本島縣市，去回程與早鳥折扣都不套用高鐵
+const NO_HSR_MAINLAND: ReadonlySet<RegionCode> = new Set([
+  'hualien_taitung',
+  'yilan',
+  'keelung',
+  'nantou',
+]);
+
+export function isOffshoreRegion(region: RegionCode): boolean {
+  return OFFSHORE_REGIONS.has(region);
+}
+
+export function extractAirportCode(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const match = raw.match(/\(([A-Z]{3})\)/);
+  return match ? match[1] : raw.trim() || undefined;
+}
+
+function findFerryFallbackRoute(origin: OriginRegion, destination: RegionCode) {
+  let targetRouteId: string | undefined;
+  switch (destination) {
+    case 'penghu':
+      targetRouteId =
+        origin === 'kaohsiung' || origin === 'pingtung'
+          ? 'kaohsiung-magong-penghu-wheel'
+          : 'budai-magong-penghu';
+      break;
+    case 'xiaoliuqiu':
+      targetRouteId = 'donggang-xiaoliuqiu-joint';
+      break;
+    case 'green_island':
+      targetRouteId = 'fugang-green-island';
+      break;
+    case 'orchid_island':
+      targetRouteId =
+        origin === 'pingtung' || origin === 'kaohsiung'
+          ? 'houbihu-orchid-island'
+          : 'fugang-orchid-island';
+      break;
+    case 'matsu':
+      targetRouteId = 'keelung-nangan-matsu';
+      break;
+    default:
+      return undefined;
+  }
+  return ferryFallback.routes.find((r) => r.routeId === targetRouteId);
+}
+
+export interface RoundtripTransportResolution {
+  mode: TransportPreference;
+  originPoint: string;
+  roundtripFullFarePerPersonTwd: number;
+  oneWayFullFarePerPersonTwd: number | null;
+  fareFound: boolean;
+  estimatedMinutes: number;
+  source: 'tdx_static' | 'ferry_fallback' | 'distance_estimate';
+  sourceUrl?: string;
+  /** 船班時刻表的去程／回程時刻；有值時排程照表走，不從景點時間反推 */
+  outboundTimes?: FerryTimes;
+  returnTimes?: FerryTimes;
+  /** 船班抵達的港口，目的地當天沒排景點時拿來當起訖點 */
+  arrivalPoint?: string;
+}
+
+type FerryTimes = { departureTime: string; arrivalTime: string };
+
+// shortcut: 不分季節取時刻表第一班去程、最後一班回程，日後要依出發日挑當季班次
+function ferryResolution(
+  route: NonNullable<ReturnType<typeof findFerryFallbackRoute>>,
+): RoundtripTransportResolution {
+  const back = 'returnSchedules' in route ? route.returnSchedules : undefined;
+  const pick = (t?: FerryTimes): FerryTimes | undefined =>
+    t ? { departureTime: t.departureTime, arrivalTime: t.arrivalTime } : undefined;
+  return {
+    mode: 'ferry',
+    originPoint: route.from,
+    oneWayFullFarePerPersonTwd: route.faresTwd.adultOneWay,
+    roundtripFullFarePerPersonTwd: route.faresTwd.adultRoundTrip,
+    fareFound: true,
+    estimatedMinutes: route.estimatedMinutes,
+    source: 'ferry_fallback',
+    sourceUrl: route.sourceUrl,
+    outboundTimes: pick(route.schedules[0]),
+    returnTimes: pick(back?.[back.length - 1]),
+    arrivalPoint: route.to,
+  };
+}
+
+function resolveOriginLabelForMode(
+  hub: OriginHubEntry | undefined,
+  origin: OriginRegion,
+  mode: TransportPreference,
+): string {
+  if (mode === 'hsr') return hub?.hsrStation ?? hub?.label ?? origin;
+  if (mode === 'tra') return hub?.traStation ?? hub?.label ?? origin;
+  if (mode === 'domestic_air') return hub?.airport ?? hub?.label ?? origin;
+  if (mode === 'ferry') return hub?.harbor ?? hub?.label ?? origin;
+  return hub?.label ?? origin;
+}
+
+export function resolveRoundtripTransport(
+  origin: OriginRegion,
+  destination: RegionCode,
+  preferredTransport: readonly TransportPreference[],
+): RoundtripTransportResolution {
+  const originHubs = curatedRoutes.originHubs as Record<string, OriginHubEntry | undefined>;
+  const airTable = curatedRoutes.domesticAirOneWayFullFareTwd as RouteFareTable;
+  const hsrTable = curatedRoutes.hsrOneWayFullFareTwd as RouteFareTable;
+  const traTable = curatedRoutes.traOneWayFullFareTwd as RouteFareTable;
+  const hub = originHubs[origin];
+
+  if (isOffshoreRegion(destination)) {
+    // 第一輪：依旅客勾選順序查有票價表的飛機或船班
+    for (const mode of preferredTransport) {
+      if (mode === 'domestic_air') {
+        const airport = hub?.airportCode ?? extractAirportCode(hub?.airport);
+        const oneWay = airport ? airTable[destination]?.[airport] : undefined;
+        if (typeof oneWay === 'number' && oneWay > 0) {
+          return {
+            mode: 'domestic_air',
+            originPoint: resolveOriginLabelForMode(hub, origin, 'domestic_air'),
+            oneWayFullFarePerPersonTwd: oneWay,
+            roundtripFullFarePerPersonTwd: oneWay * 2,
+            fareFound: true,
+            estimatedMinutes: 90,
+            source: 'tdx_static',
+          };
+        }
+      }
+      if (mode === 'ferry') {
+        const route = findFerryFallbackRoute(origin, destination);
+        if (route && route.faresTwd.adultRoundTrip > 0) {
+          return ferryResolution(route);
+        }
+      }
+    }
+
+    // 第二輪：小琉球沒有機場，強制走東港船班
+    if (destination === 'xiaoliuqiu') {
+      const route = findFerryFallbackRoute(origin, 'xiaoliuqiu');
+      if (route && route.faresTwd.adultRoundTrip > 0) {
+        return ferryResolution(route);
+      }
+    }
+
+    // 旅客有勾飛機或船但查無票價表時，保留所選運具並標記無票價資料
+    const chosenOffshore = preferredTransport.find(
+      (m): m is 'domestic_air' | 'ferry' => m === 'domestic_air' || m === 'ferry',
+    );
+    if (chosenOffshore) {
+      return {
+        mode: chosenOffshore,
+        originPoint: resolveOriginLabelForMode(hub, origin, chosenOffshore),
+        oneWayFullFarePerPersonTwd: null,
+        roundtripFullFarePerPersonTwd: 2400,
+        fareFound: false,
+        estimatedMinutes: chosenOffshore === 'domestic_air' ? 90 : 120,
+        source: 'distance_estimate',
+      };
+    }
+
+    // 旅客只勾本島／市區運具時，離島仍改以飛機或船銜接，優先命中既有票價表
+    const airport = hub?.airportCode ?? extractAirportCode(hub?.airport);
+    const fallbackAirOneWay = airport ? airTable[destination]?.[airport] : undefined;
+    if (typeof fallbackAirOneWay === 'number' && fallbackAirOneWay > 0) {
+      return {
+        mode: 'domestic_air',
+        originPoint: resolveOriginLabelForMode(hub, origin, 'domestic_air'),
+        oneWayFullFarePerPersonTwd: fallbackAirOneWay,
+        roundtripFullFarePerPersonTwd: fallbackAirOneWay * 2,
+        fareFound: true,
+        estimatedMinutes: 90,
+        source: 'tdx_static',
+      };
+    }
+    const fallbackFerry = findFerryFallbackRoute(origin, destination);
+    if (fallbackFerry && fallbackFerry.faresTwd.adultRoundTrip > 0) {
+      return ferryResolution(fallbackFerry);
+    }
+
+    return {
+      mode: 'domestic_air',
+      originPoint: resolveOriginLabelForMode(hub, origin, 'domestic_air'),
+      oneWayFullFarePerPersonTwd: null,
+      roundtripFullFarePerPersonTwd: 2400,
+      fareFound: false,
+      estimatedMinutes: 90,
+      source: 'distance_estimate',
+    };
+  }
+
+  // 本島去回程不可出現船班
+  for (const mode of preferredTransport) {
+    if (mode === 'hsr' && !NO_HSR_MAINLAND.has(destination)) {
+      const oneWay = hsrTable[origin]?.[destination];
+      if (typeof oneWay === 'number' && oneWay > 0) {
+        return {
+          mode: 'hsr',
+          originPoint: resolveOriginLabelForMode(hub, origin, 'hsr'),
+          oneWayFullFarePerPersonTwd: oneWay,
+          roundtripFullFarePerPersonTwd: oneWay * 2,
+          fareFound: true,
+          estimatedMinutes: 90,
+          source: 'tdx_static',
+        };
+      }
+    }
+    if (mode === 'tra') {
+      const oneWay = traTable[origin]?.[destination];
+      if (typeof oneWay === 'number' && oneWay > 0) {
+        return {
+          mode: 'tra',
+          originPoint: resolveOriginLabelForMode(hub, origin, 'tra'),
+          oneWayFullFarePerPersonTwd: oneWay,
+          roundtripFullFarePerPersonTwd: oneWay * 2,
+          fareFound: true,
+          estimatedMinutes: 120,
+          source: 'tdx_static',
+        };
+      }
+    }
+  }
+
+  // 票價表查無路線（如中彰投→屏東）或同區出發時，維持本島合理運具並標記無票價資料
+  const fallbackMainlandMode: TransportPreference =
+    preferredTransport.find(
+      (m) =>
+        (m === 'hsr' && !NO_HSR_MAINLAND.has(destination)) ||
+        m === 'tra' ||
+        m === 'domestic_air',
+    ) ??
+    preferredTransport.find(
+      (m) => m === 'rental_car' || m === 'taiwan_tourist_shuttle',
+    ) ??
+    'tra';
+
+  return {
+    mode: fallbackMainlandMode,
+    originPoint: resolveOriginLabelForMode(hub, origin, fallbackMainlandMode),
+    oneWayFullFarePerPersonTwd: null,
+    roundtripFullFarePerPersonTwd: 1200,
+    fareFound: false,
+    estimatedMinutes:
+      fallbackMainlandMode === 'hsr' || fallbackMainlandMode === 'domestic_air'
+        ? 90
+        : 120,
+    source: 'distance_estimate',
+  };
+}
+
+export function calculateGroupTransportCost(input: TripInput, advanceDays = 7) {
   const totalTravelers = Math.max(1, countTravelers(input.group));
-  const roomCount = input.roomCount ?? Math.max(1, Math.ceil(totalTravelers / 2));
-
-  const isOffshore =
-    input.destination === 'penghu' ||
-    input.destination === 'xiaoliuqiu' ||
-    input.destination === 'kinmen' ||
-    input.destination === 'matsu' ||
-    input.destination === 'green_island' ||
-    input.destination === 'orchid_island';
-
-  const baseTransportPerPerson = isOffshore ? 2400 : 1200;
+  const isOffshore = isOffshoreRegion(input.destination);
+  const resolution = resolveRoundtripTransport(
+    input.origin,
+    input.destination,
+    input.preferredTransport,
+  );
+  const baseTransportPerPerson = resolution.roundtripFullFarePerPersonTwd;
   const canApplyHsrEarlyBird =
-    !isOffshore && input.preferredTransport.includes('hsr');
+    !isOffshore &&
+    input.preferredTransport.includes('hsr') &&
+    !NO_HSR_MAINLAND.has(input.destination);
   const earlyBirdFactor = canApplyHsrEarlyBird
     ? getHsrEarlyBirdDiscount(advanceDays)
     : 1.0;
@@ -287,6 +555,37 @@ export function calculateBudgetAndSplits(
     0,
     discountedTransportTwd - offshoreTotalDiscount,
   );
+
+  return {
+    resolution,
+    baseTransportPerPerson,
+    originalTransportTwd,
+    discountedTransportTwd,
+    earlyBirdFactor,
+    canApplyHsrEarlyBird,
+    companionCalc,
+    offshoreCount,
+    offshoreDiscountPerPerson,
+  };
+}
+
+export function calculateBudgetAndSplits(
+  input: TripInput,
+  holidays?: HolidayMap,
+  advanceDays = 7,
+): BudgetBreakdown {
+  const totalTravelers = Math.max(1, countTravelers(input.group));
+  const roomCount = input.roomCount ?? Math.max(1, Math.ceil(totalTravelers / 2));
+
+  const {
+    baseTransportPerPerson,
+    originalTransportTwd,
+    discountedTransportTwd,
+    earlyBirdFactor,
+    companionCalc,
+    offshoreCount,
+    offshoreDiscountPerPerson,
+  } = calculateGroupTransportCost(input, advanceDays);
 
   const lodgingInfo = calculateLodgingCost(
     input.startDate,

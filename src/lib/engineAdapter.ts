@@ -2,6 +2,7 @@ import { CURATED_SPOTS, loadSpotsByRegion } from '../../data/curated';
 import {
   calculateBudgetAndSplits,
   generateCompleteTripPlan,
+  mergePreservingRoundtripLegs,
   recalculateDaySchedule,
   reorderDayStops,
   replaceStopWithNearbyBackup,
@@ -174,7 +175,7 @@ export const engineMutations = {
     if (remainingStops.length === targetDay.stops.length) return plan;
 
     const startTime = targetDay.stops[0]?.startTime ?? '09:00';
-    const days = plan.days.map((d) => {
+    const days = plan.days.map((d, dayIdx) => {
       if (d.dayIndex !== dayIndex) return d;
       const scheduled = recalculateDaySchedule(
         remainingStops,
@@ -185,7 +186,13 @@ export const engineMutations = {
       return {
         ...d,
         stops: scheduled.stops,
-        legs: scheduled.legs,
+        legs: mergePreservingRoundtripLegs(
+          d,
+          dayIdx,
+          plan.days.length,
+          scheduled.stops,
+          scheduled.legs
+        ),
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
@@ -215,7 +222,7 @@ export const engineMutations = {
     if (!targetDay || !targetStop?.backupSpot) return plan;
 
     const startTime = targetDay.stops[0]?.startTime ?? '09:00';
-    const days = plan.days.map((d) => {
+    const days = plan.days.map((d, dayIdx) => {
       if (d.dayIndex !== dayIndex) return d;
       const swappedStops = d.stops.map((s) => {
         if (s.stopId !== stopId || !s.backupSpot) return s;
@@ -235,7 +242,13 @@ export const engineMutations = {
       return {
         ...d,
         stops: scheduled.stops,
-        legs: scheduled.legs,
+        legs: mergePreservingRoundtripLegs(
+          d,
+          dayIdx,
+          plan.days.length,
+          scheduled.stops,
+          scheduled.legs
+        ),
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
