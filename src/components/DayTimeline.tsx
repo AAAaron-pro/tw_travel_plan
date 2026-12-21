@@ -449,15 +449,16 @@ export function DayTimeline({
                     </div>
 
                     {/* 右側柔和文字動作 */}
-                    <div className="no-print flex shrink-0 items-center gap-2 self-start">
+                    <div className="no-print flex shrink-0 flex-wrap items-center gap-2 self-start">
                       <a
                         href={stop.googleMapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="tactile-btn inline-flex items-center gap-1 rounded-full px-3 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                        className="tactile-btn inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary-deep)]"
                       >
                         <MapPin size={14} strokeWidth={1.5} aria-hidden="true" />
-                        <span>單點地圖</span>
+                        <span>看 Google 評價與照片</span>
+                        <ExternalLink size={12} strokeWidth={1.5} aria-hidden="true" />
                       </a>
 
                       {!isReadOnlyShare && !isEditAll && (
