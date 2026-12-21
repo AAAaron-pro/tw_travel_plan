@@ -158,11 +158,19 @@
   }
 
   .editorial-tab[aria-selected="true"],
-  .editorial-tab[aria-pressed="true"] {
-    background-color: var(--accent-soft);
+  .editorial-tab[aria-pressed="true"],
+  .editorial-tab[aria-current="step"] {
+    background-color: var(--accent-primary);
     border-color: var(--accent-primary);
-    color: var(--accent-primary-deep);
+    color: #ffffff;
     font-weight: 600;
+  }
+
+  .editorial-tab[aria-selected="true"]:hover,
+  .editorial-tab[aria-pressed="true"]:hover,
+  .editorial-tab[aria-current="step"]:hover {
+    background-color: var(--accent-primary-hover);
+    color: #ffffff;
   }
 
   /* 圓潤奶油加減計數器 */

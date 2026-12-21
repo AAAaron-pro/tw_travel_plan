@@ -3,22 +3,14 @@ import {
   BookOpen,
   Bookmark,
   Compass,
-  Info,
   List,
   Map as MapIcon,
   SlidersHorizontal,
-  Sparkles,
   Wallet,
   X,
 } from 'lucide-react';
+import { mockPenghuTripPlan } from '../schema/mockTripData';
 import {
-  MOCK_TRIP_PLANS,
-  mockPenghuTripPlan,
-  mockTainanTripPlan,
-} from '../schema/mockTripData';
-import {
-  countTravelers,
-  TripInputSchema,
   type TripInput,
   type TripPlanResult,
 } from '../schema/trip';
@@ -26,22 +18,15 @@ import { BudgetOverview } from './components/BudgetOverview';
 import { DayTimeline } from './components/DayTimeline';
 import { ItineraryHeaderCard } from './components/ItineraryHeaderCard';
 import { MapTabView } from './components/MapTabView';
-import { NaturalLanguageBar } from './components/NaturalLanguageBar';
 import { PrintSheet } from './components/PrintSheet';
 import { SavedTripsModal } from './components/SavedTripsModal';
 import { SurveyWizard, type SurveyStep } from './components/SurveyWizard';
 import { TakeawayToolbar } from './components/TakeawayToolbar';
 import {
-  FIELD_FRIENDLY_LABELS,
-  ORIGIN_LABELS,
-  REGION_LABELS,
-} from './constants/labels';
-import {
   engineMutations,
+  getDefaultFutureStartDate,
   getLocalTodayDateString,
-  sanitizeGroupCounts,
 } from './lib/engineAdapter';
-import { defaultGatewayClient } from './lib/gatewayClient';
 import {
   defaultShareClient,
   deleteSavedPlan,
@@ -52,8 +37,6 @@ import {
   type SavedTripEntry,
 } from './lib/takeaway';
 import type {
-  GatewayClient,
-  ParsedPartialTripInput,
   ShareClient,
   TripDraftInput,
   TripMutationHandlers,
@@ -89,11 +72,55 @@ function createEmptyCustomDraft(): TripDraftInput {
 
 const BOTTOM_NAV_HINT_STORAGE_KEY = 'tw_trip_bottom_nav_hint_dismissed_v1';
 
-function createQuickDefaultDraft(): TripDraftInput {
-  const baseInput = structuredClone(mockPenghuTripPlan.input);
+function createExampleTripInput(region: 'penghu' | 'tainan'): TripInput {
+  const startDate = getDefaultFutureStartDate(14);
+  if (region === 'penghu') {
+    return {
+      origin: 'taipei_keelung',
+      destination: 'penghu',
+      startDate,
+      days: 3,
+      budgetPerPersonTwd: 12000,
+      lodgingTier: 'standard',
+      roomCount: 2,
+      group: {
+        adult: 2,
+        collegeStudent: 1,
+        senior65Plus: 1,
+        child3To12: 0,
+        infantUnder3: 0,
+        disabled: 0,
+        disabledCompanion: 0,
+        offshoreResidentCount: 0,
+      },
+      passes: { tpassRegion: 'none' },
+      preferredTransport: ['domestic_air', 'scooter'],
+      pace: 'balanced',
+      avoidRainOutdoor: false,
+    };
+  }
   return {
-    ...baseInput,
-    startDate: getLocalTodayDateString(),
+    origin: 'taipei_keelung',
+    destination: 'tainan',
+    startDate,
+    days: 2,
+    budgetPerPersonTwd: 8000,
+    lodgingTier: 'standard',
+    roomCount: 1,
+    group: {
+      adult: 2,
+      collegeStudent: 0,
+      senior65Plus: 0,
+      child3To12: 0,
+      infantUnder3: 0,
+      disabled: 0,
+      disabledCompanion: 0,
+      offshoreResidentCount: 0,
+    },
+    passes: { tpassRegion: 'none' },
+    preferredTransport: ['hsr', 'taiwan_tourist_shuttle'],
+    pace: 'balanced',
+    avoidRainOutdoor: false,
   };
 }
 
@@ -101,20 +128,16 @@ export type DashboardTab = 'itinerary' | 'budget' | 'map';
 
 export interface AppProps {
   mutations?: TripMutationHandlers;
-  gatewayClient?: GatewayClient;
   shareClient?: ShareClient;
   initialView?: 'survey' | 'dashboard';
   initialPlan?: TripPlanResult;
-  initialDegraded?: boolean;
 }
 
 export function App({
   mutations = engineMutations,
-  gatewayClient = defaultGatewayClient,
   shareClient = defaultShareClient,
   initialView = 'survey',
   initialPlan,
-  initialDegraded = false,
 }: AppProps = {}) {
   const [plan, setPlan] = useState<TripPlanResult | null>(() => {
     if (initialPlan) return structuredClone(initialPlan);
@@ -133,11 +156,7 @@ export function App({
 
   const [viewMode, setViewMode] = useState<'survey' | 'dashboard'>(initialView);
   const [surveyStep, setSurveyStep] = useState<SurveyStep>(1);
-  const [isQuickBarExpanded, setIsQuickBarExpanded] = useState<boolean>(false);
-  const [missingFields, setMissingFields] = useState<string[]>([]);
-  const [quickStatusBanner, setQuickStatusBanner] = useState<string | null>(null);
-  const [modePreference, setModePreference] =
-    useState<'ai_assisted' | 'rule_only'>('rule_only');
+  const [loadingExample, setLoadingExample] = useState<'penghu' | 'tainan' | null>(null);
 
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(1);
   const [dashboardTab, setDashboardTab] = useState<DashboardTab>('itinerary');
@@ -212,125 +231,8 @@ export function App({
     }
   };
 
-  const handleApplyParsedFromGateway = (
-    parsed: ParsedPartialTripInput,
-    nextMissing: string[]
-  ) => {
-    setDraftInput((prev) => {
-      const quickBase = createQuickDefaultDraft();
-      const base: TripDraftInput = {
-        ...quickBase,
-        ...prev,
-        origin:
-          prev.origin ?? (nextMissing.includes('origin') ? undefined : quickBase.origin),
-        destination: prev.destination ?? quickBase.destination,
-        budgetPerPersonTwd: prev.budgetPerPersonTwd ?? quickBase.budgetPerPersonTwd,
-        lodgingTier: prev.lodgingTier ?? quickBase.lodgingTier,
-        roomCount: prev.roomCount ?? quickBase.roomCount,
-        preferredTransport:
-          prev.preferredTransport.length > 0
-            ? prev.preferredTransport
-            : quickBase.preferredTransport,
-        pace: prev.pace ?? quickBase.pace,
-      };
-      const mergedGroup = parsed.group
-        ? sanitizeGroupCounts({
-            adult: parsed.group.adult ?? base.group.adult,
-            collegeStudent: parsed.group.collegeStudent ?? base.group.collegeStudent,
-            senior65Plus: parsed.group.senior65Plus ?? base.group.senior65Plus,
-            child3To12: parsed.group.child3To12 ?? base.group.child3To12,
-            infantUnder3: parsed.group.infantUnder3 ?? base.group.infantUnder3,
-            disabled: parsed.group.disabled ?? base.group.disabled,
-            disabledCompanion:
-              parsed.group.disabledCompanion ?? base.group.disabledCompanion,
-            offshoreResidentCount:
-              parsed.group.offshoreResidentCount ?? base.group.offshoreResidentCount,
-          })
-        : base.group;
-
-      return {
-        ...base,
-        origin: parsed.origin ?? base.origin,
-        destination: parsed.destination ?? base.destination,
-        startDate: parsed.startDate ?? base.startDate,
-        days: parsed.days ?? base.days,
-        budgetPerPersonTwd: parsed.budgetPerPersonTwd ?? base.budgetPerPersonTwd,
-        lodgingTier: parsed.lodgingTier ?? base.lodgingTier,
-        roomCount: parsed.roomCount ?? base.roomCount,
-        group: mergedGroup,
-        passes: parsed.passes
-          ? {
-              seniorCardCounty:
-                parsed.passes.seniorCardCounty ?? base.passes.seniorCardCounty,
-              tpassRegion: parsed.passes.tpassRegion ?? base.passes.tpassRegion,
-            }
-          : base.passes,
-        preferredTransport:
-          parsed.preferredTransport && parsed.preferredTransport.length > 0
-            ? parsed.preferredTransport
-            : base.preferredTransport,
-        pace: parsed.pace ?? base.pace,
-        avoidRainOutdoor: parsed.avoidRainOutdoor ?? base.avoidRainOutdoor,
-      };
-    });
-
-    setMissingFields(nextMissing);
-    if (nextMissing.length > 0) {
-      const first = nextMissing[0];
-      if (first === 'group' || first === 'passes') {
-        setSurveyStep(2);
-      } else if (['budgetPerPersonTwd', 'lodgingTier', 'roomCount'].includes(first)) {
-        setSurveyStep(3);
-      } else if (first === 'preferredTransport' || first === 'pace') {
-        setSurveyStep(4);
-      } else {
-        setSurveyStep(1);
-      }
-
-      const missingNames = nextMissing
-        .map((key) => FIELD_FRIENDLY_LABELS[key] ?? key)
-        .join('、');
-      setQuickStatusBanner(
-        `已經幫你帶入聽懂的條件囉！還差「${missingNames}」幫我們在下方標亮處點選補齊即可。`
-      );
-      setIsQuickBarExpanded(false);
-    } else {
-      setQuickStatusBanner(null);
-    }
-  };
-
-  const handleFormChange = (nextInput: TripDraftInput, clearedField?: string) => {
+  const handleFormChange = (nextInput: TripDraftInput) => {
     setDraftInput(nextInput);
-    if (clearedField && missingFields.includes(clearedField)) {
-      const nextMissing = missingFields.filter((f) => f !== clearedField);
-      setMissingFields(nextMissing);
-      if (nextMissing.length === 0) {
-        setQuickStatusBanner(null);
-      }
-    }
-  };
-
-  const handleQuickGenerate = () => {
-    const fallback = createQuickDefaultDraft();
-    const candidate: TripInput = {
-      ...fallback,
-      ...draftInput,
-      origin: draftInput.origin ?? fallback.origin!,
-      destination: draftInput.destination ?? fallback.destination!,
-      budgetPerPersonTwd:
-        draftInput.budgetPerPersonTwd ?? fallback.budgetPerPersonTwd!,
-      lodgingTier: draftInput.lodgingTier ?? fallback.lodgingTier!,
-      roomCount: draftInput.roomCount ?? fallback.roomCount,
-      preferredTransport:
-        draftInput.preferredTransport.length > 0
-          ? draftInput.preferredTransport
-          : fallback.preferredTransport,
-      pace: draftInput.pace ?? fallback.pace!,
-    };
-    const parsed = TripInputSchema.safeParse(candidate);
-    if (parsed.success) {
-      void handleSubmitSurvey(parsed.data);
-    }
   };
 
   const dismissNavHint = () => {
@@ -346,28 +248,36 @@ export function App({
 
   const handleSubmitSurvey = async (validInput: TripInput) => {
     const generated = await mutations.generatePlan(validInput, {
-      modeUsed: modePreference,
+      modeUsed: 'rule_only',
     });
     setPlan(generated);
     setSelectedDayIndex(1);
     setSeenNavTabs({ budget: false, map: false });
     setIsReadOnlyShare(false);
     setFeedbackMessage(null);
-    setQuickStatusBanner(null);
     setDashboardTab('itinerary');
     setViewMode('dashboard');
   };
 
-  const handleLoadTemplate = (template: TripPlanResult) => {
-    const cloned = structuredClone(template);
-    setPlan(cloned);
-    setDraftInput(structuredClone(cloned.input));
-    setSelectedDayIndex(1);
-    setSeenNavTabs({ budget: false, map: false });
-    setIsReadOnlyShare(false);
-    setFeedbackMessage(null);
-    setDashboardTab('itinerary');
-    setViewMode('dashboard');
+  const handleRunExample = async (region: 'penghu' | 'tainan') => {
+    if (loadingExample) return;
+    setLoadingExample(region);
+    try {
+      const exampleInput = createExampleTripInput(region);
+      const generated = await mutations.generatePlan(exampleInput, {
+        modeUsed: 'rule_only',
+      });
+      setPlan(generated);
+      setDraftInput(structuredClone(generated.input));
+      setSelectedDayIndex(1);
+      setSeenNavTabs({ budget: false, map: false });
+      setIsReadOnlyShare(false);
+      setFeedbackMessage(null);
+      setDashboardTab('itinerary');
+      setViewMode('dashboard');
+    } finally {
+      setLoadingExample(null);
+    }
   };
 
   const handleReplaceStop = (dayIndex: number, stopId: string) => {
@@ -501,14 +411,6 @@ export function App({
     }
   };
 
-  const draftSummaryLabel = `${
-    draftInput.origin ? ORIGIN_LABELS[draftInput.origin] : '尚未選擇出發地'
-  } → ${
-    draftInput.destination ? REGION_LABELS[draftInput.destination] : '尚未選擇目的地'
-  } · ${draftInput.startDate} · ${draftInput.days} 天 · 共 ${countTravelers(
-    draftInput.group
-  )} 人`;
-
   const isMobileMapTab =
     Boolean(plan) && viewMode === 'dashboard' && dashboardTab === 'map';
 
@@ -531,8 +433,6 @@ export function App({
             onClick={() => {
               setViewMode('survey');
               setSurveyStep(1);
-              setIsQuickBarExpanded(false);
-              setQuickStatusBanner(null);
             }}
             className="tactile-btn inline-flex items-center gap-3 rounded-2xl px-1 text-left"
           >
@@ -616,116 +516,55 @@ export function App({
       <main className="no-print">
         {viewMode === 'survey' || !plan || !activeDay ? (
           <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pt-5 sm:px-6 sm:pt-8">
-            {/* 第 2–4 層填寫時收合上方大搜尋欄，改於右上角提供「改用一句話快速填」切換 */}
-            {surveyStep > 1 && (
-              <div className="flex items-center justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsQuickBarExpanded((prev) => !prev)}
-                  className="tactile-btn inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--accent-primary-deep)] hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE]"
-                >
-                  <Sparkles size={14} strokeWidth={1.5} aria-hidden="true" />
-                  <span>
-                    {isQuickBarExpanded ? '收起快速輸入' : '改用一句話快速填'}
-                  </span>
-                </button>
-              </div>
-            )}
-
-            {/* Uber 首頁風格上半部：海報感置中標題＋單行橢圓搜尋膠囊＋置中輕量範本小膠囊 */}
-            {(surveyStep === 1 || isQuickBarExpanded) && (
-              <div className="flex flex-col gap-4 sm:gap-5">
-                {surveyStep === 1 && (
-                  <h2 className="pt-2 pb-1 text-center text-[25px] font-bold leading-[1.35] tracking-[0.02em] text-[var(--text-primary)] sm:pt-3 sm:pb-2 sm:text-[28px] md:text-[30px] lg:text-[32px]">
-                    把混搭票價與海象雨備，
-                    <br className="md:hidden" />
-                    溫柔排進每日步調裡
-                  </h2>
-                )}
-
-                <NaturalLanguageBar
-                  gatewayClient={gatewayClient}
-                  initialDegraded={initialDegraded}
-                  missingFields={missingFields}
-                  summaryLabel={draftSummaryLabel}
-                  onApplyParsed={handleApplyParsedFromGateway}
-                  onModeChange={setModePreference}
-                  onQuickGenerate={handleQuickGenerate}
-                />
-
-                {surveyStep === 1 && (
-                  <section
-                    aria-label="範例行程快速體驗"
-                    className="flex flex-wrap items-center justify-center gap-2 pt-0.5"
-                  >
-                    <span className="inline-flex items-center gap-1 pr-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                      <BookOpen
-                        size={14}
-                        strokeWidth={1.5}
-                        className="text-[var(--accent-primary)]"
-                        aria-hidden="true"
-                      />
-                      <span>試看範例</span>
-                    </span>
-                    {MOCK_TRIP_PLANS.map((sample) => {
-                      const isPenghu = sample.input.destination === 'penghu';
-                      const label = isPenghu ? '澎湖 3 天範本' : '台南 2 天範本';
-                      return (
-                        <button
-                          key={sample.input.destination}
-                          type="button"
-                          onClick={() =>
-                            handleLoadTemplate(
-                              isPenghu ? mockPenghuTripPlan : mockTainanTripPlan
-                            )
-                          }
-                          className="tactile-btn inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE] hover:text-[var(--accent-primary-deep)]"
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </section>
-                )}
-              </div>
-            )}
-
-            {/* 分隔線銜接下方直接展開之四步驟自訂條件表單 */}
             {surveyStep === 1 && (
-              <div className="flex items-center gap-3 pt-2">
-                <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-                <span className="text-xs font-medium text-[var(--text-secondary)]">
-                  或一步步自訂條件
-                </span>
-                <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-              </div>
-            )}
+              <div className="flex flex-col gap-4 sm:gap-5">
+                <h2 className="pt-2 pb-1 text-center text-[25px] font-bold leading-[1.35] tracking-[0.02em] text-[var(--text-primary)] sm:pt-3 sm:pb-2 sm:text-[28px] md:text-[30px] lg:text-[32px]">
+                  把混搭票價與海象雨備，
+                  <br className="md:hidden" />
+                  溫柔排進每日步調裡
+                </h2>
 
-            {quickStatusBanner && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="flex items-start gap-2.5 rounded-xl border border-[var(--accent-rose)] bg-[var(--accent-rose-soft)] px-4 py-3 text-sm text-[var(--accent-rose-text)]"
-              >
-                <Info
-                  size={18}
-                  strokeWidth={1.5}
-                  className="mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>{quickStatusBanner}</span>
+                <section
+                  aria-label="範例行程快速體驗"
+                  className="flex flex-wrap items-center justify-center gap-2 pt-0.5"
+                >
+                  <span className="inline-flex items-center gap-1 pr-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                    <BookOpen
+                      size={14}
+                      strokeWidth={1.5}
+                      className="text-[var(--accent-primary)]"
+                      aria-hidden="true"
+                    />
+                    <span>試看範例</span>
+                  </span>
+                  {(
+                    [
+                      { region: 'penghu', label: '澎湖 3 天範本' },
+                      { region: 'tainan', label: '台南 2 天範本' },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.region}
+                      type="button"
+                      disabled={loadingExample !== null}
+                      onClick={() => {
+                        void handleRunExample(item.region);
+                      }}
+                      className="tactile-btn inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE] hover:text-[var(--accent-primary-deep)]"
+                    >
+                      {loadingExample === item.region ? '產生中…' : item.label}
+                    </button>
+                  ))}
+                </section>
               </div>
             )}
 
             <SurveyWizard
               value={draftInput}
-              missingFields={missingFields}
+              missingFields={[]}
               activeStep={surveyStep}
               onStepChange={(next) => {
                 setSurveyStep(next);
-                if (next > 1) {
-                  setIsQuickBarExpanded(false);
-                }
               }}
               onChange={handleFormChange}
               onSubmit={handleSubmitSurvey}

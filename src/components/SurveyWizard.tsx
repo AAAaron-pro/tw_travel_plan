@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +20,7 @@ import {
   Wallet,
   Wand2,
 } from 'lucide-react';
+import { REGION_SPOT_COUNTS } from '../../data/regions';
 import {
   countTravelers,
   TripInputSchema,
@@ -83,6 +84,7 @@ export function SurveyWizard({
   >('root');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [autoPaceHint, setAutoPaceHint] = useState<string | null>(null);
+  const tabRefs = useRef<Partial<Record<SurveyStep, HTMLButtonElement | null>>>({});
 
   const step = controlledStep ?? internalStep;
   const setStep = (next: SurveyStep) => {
@@ -90,6 +92,14 @@ export function SurveyWizard({
     setInternalStep(next);
     onStepChange?.(next);
   };
+
+  useEffect(() => {
+    tabRefs.current[step]?.scrollIntoView?.({
+      behavior: 'smooth',
+      inline: 'nearest',
+      block: 'nearest',
+    });
+  }, [step]);
 
   const missingSet = useMemo(() => new Set(missingFields), [missingFields]);
   const totalPeople = countTravelers(value.group);
@@ -105,11 +115,17 @@ export function SurveyWizard({
   }, [value.startDate, value.destination]);
 
   const mainlandOptions = useMemo(
-    () => DESTINATION_OPTIONS.filter((d) => !d.isOffshore),
+    () =>
+      DESTINATION_OPTIONS.filter(
+        (d) => !d.isOffshore && (REGION_SPOT_COUNTS[d.value] ?? 0) > 0
+      ),
     []
   );
   const offshoreOptions = useMemo(
-    () => DESTINATION_OPTIONS.filter((d) => d.isOffshore),
+    () =>
+      DESTINATION_OPTIONS.filter(
+        (d) => d.isOffshore && (REGION_SPOT_COUNTS[d.value] ?? 0) > 0
+      ),
     []
   );
 
@@ -333,11 +349,19 @@ export function SurveyWizard({
             return (
               <button
                 key={item.step}
+                ref={(el) => {
+                  tabRefs.current[item.step] = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={isCurrent}
+                aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => setStep(item.step)}
-                className="editorial-tab tabular-nums inline-flex shrink-0 items-center px-4 py-2 text-xs sm:text-sm"
+                className={`editorial-tab tabular-nums inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center px-4 py-2 text-xs sm:text-sm ${
+                  isCurrent
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-white'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                }`}
               >
                 {item.title}
               </button>
@@ -510,8 +534,8 @@ export function SurveyWizard({
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary-deep)]">
                       <Mountain size={20} strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                    <span className="rounded-full bg-[var(--accent-oat-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-oat-text)]">
-                      6 大旅遊圈
+                    <span className="tabular-nums rounded-full bg-[var(--accent-oat-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-oat-text)]">
+                      本島 {mainlandOptions.length} 區
                     </span>
                   </div>
                   <div>
@@ -519,7 +543,7 @@ export function SurveyWizard({
                       台灣本島
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      台北、台中、台南、高雄、宜蘭與花東，高鐵台鐵接駁好行一站排齊。
+                      涵蓋台北、新北、基隆、桃園、新竹、苗栗、台中、彰化、南投、雲林、嘉義、台南、高雄、屏東、宜蘭與花東，雙鐵與台灣好行順路串聯。
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary-deep)]">
@@ -541,8 +565,8 @@ export function SurveyWizard({
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-rose-soft)] text-[var(--accent-rose-text)]">
                       <Ship size={20} strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                    <span className="rounded-full bg-[var(--accent-rose-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-rose-text)]">
-                      含海象與船機票
+                    <span className="tabular-nums rounded-full bg-[var(--accent-rose-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-rose-text)]">
+                      {offshoreOptions.length} 大離島・含海象
                     </span>
                   </div>
                   <div>
@@ -550,7 +574,7 @@ export function SurveyWizard({
                       離島跳島
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      澎湖、金門、馬祖，自動納入國內線航班、民營船班與室內雨備方案。
+                      涵蓋澎湖、小琉球、金門、馬祖、綠島與蘭嶼，自動納入航班、船班與室內雨備。
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-rose-text)]">
@@ -1227,6 +1251,7 @@ export function SurveyWizard({
         <div>
           {step < 4 ? (
             <button
+              key="wizard-next-btn"
               type="button"
               disabled={isNextOrSubmitDisabled}
               onClick={() => setStep((step + 1) as SurveyStep)}
@@ -1237,6 +1262,7 @@ export function SurveyWizard({
             </button>
           ) : (
             <button
+              key="wizard-submit-btn"
               type="submit"
               disabled={isNextOrSubmitDisabled}
               className="tactile-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-6 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-[var(--accent-primary-hover)]"
