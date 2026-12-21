@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { engineMutations } from '../lib/engineAdapter';
+import { distanceKm } from '../../engine/planner';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { RegionCode, TripInput } from '../../schema/trip';
 
@@ -16,6 +17,21 @@ const tripTo = (destination: RegionCode): TripInput => ({
   mustVisit: undefined,
   avoidRainOutdoor: false,
   preferredTransport: ['rental_car'],
+});
+
+describe('每天第一站與手工精選', () => {
+  it('嘉義市區古蹟密集時，3 天不會都留在市區（至少一天第一站離第 1 天超過 20 公里）', async () => {
+    const plan = await engineMutations.generatePlan(tripTo('chiayi'));
+    const [first, ...rest] = plan.days.map((d) => d.stops[0].spot);
+    expect(rest.some((s) => distanceKm(first, s) > 20)).toBe(true);
+  });
+
+  it.each(['penghu', 'taipei'] as RegionCode[])('%s 第 1 天排手工精選（分區資料的熱門度要蓋過內建那筆）', async (region) => {
+    const plan = await engineMutations.generatePlan(tripTo(region));
+    const stops = plan.days[0].stops;
+    for (const stop of stops) expect(stop.spot.popularity).toBeGreaterThanOrEqual(90);
+    expect(stops.filter((s) => ['curated', 'tdx_v2'].includes(s.spot.source)).length).toBeGreaterThanOrEqual(2);
+  });
 });
 
 describe('分區景點接上排程', () => {
