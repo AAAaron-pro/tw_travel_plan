@@ -314,14 +314,14 @@
 <h3>P0：不修就不能給人試用</h3>
 <div class="table-scroll"><table><thead><tr><th>#</th><th>要做的事</th><th>負責</th><th>備註</th></tr></thead><tbody>
 <tr><td>P0-1</td><td>排程改成每天集中在同一區域；點和點之間的交通工具、時間依實際距離估算，不能寫死（花東不會出現高鐵）</td><td>架構師（改由架構師處理）</td><td><strong>已合併</strong>（#41，<code>e547a6c</code>）：同一天以第一站 20 公里內為主、當天由近到遠排、車程依距離估算；區域內不再出現高鐵、飛機、船。#24 待確認關閉。島內交通車資仍是 0，之後再補</td></tr>
-<tr><td>P0-2</td><td>補出發地往返目的地的去回程交通段</td><td>架構師開整合 PR</td><td><strong>PR 待審</strong>（<code>feat/arch-integrate-32</code>）：整合 #32 並修正 4 項問題與 <code>App.test.tsx</code>，離島走飛機／船、本島不出現船；表內沒有的路線（如台中→屏東）單段填 0 不編票價，待後續補官方票價表</td></tr>
-<tr><td>P0-3</td><td>「台灣本島其他縣市」先隱藏或標「即將推出」；首頁文案改成實際有資料的地區</td><td>介面設計師</td><td>小改動，最快見效</td></tr>
-<tr><td>P0-4</td><td>首頁範本改成真的跑引擎、日期依今天往後推算，不要用寫死的資料</td><td>介面設計師</td><td></td></tr>
+<tr><td>P0-2</td><td>補出發地往返目的地的去回程交通段</td><td>架構師開整合 PR</td><td><strong>PR 待審</strong>（<code>feat/arch-integrate-32</code>）：整合 #32 並修正 4 項問題與 <code>App.test.tsx</code>，離島走飛機／船、本島不出現船；表內沒有的路線（如台中→屏東）單段填 0 不編票價，待後續補官方票價表；架構師另補：船班改照 <code>ferry-fallback.json</code> 時刻表（高雄→澎湖 09:00 開、第 1 天到港後才排景點；基隆→馬祖標前一晚夜航、最後一天在回程船前 1 小時收尾），出發地涵蓋目的地又查無票價時（如台南→台南）不排去回程</td></tr>
+<tr><td>P0-3</td><td>「台灣本島其他縣市」先隱藏或標「即將推出」；首頁文案改成實際有資料的地區</td><td>架構師（代處理）</td><td><strong>#47 已合併</strong>（<code>8a4cded</code>）：已從目的地選單隱藏 <code>other_tw</code>，文案改為實際有資料的「本島 16 區＋6 大離島」</td></tr>
+<tr><td>P0-4</td><td>首頁範本改成真的跑引擎、日期依今天往後推算，不要用寫死的資料</td><td>架構師（代處理）</td><td><strong>#47 已合併</strong>（<code>8a4cded</code>）：「澎湖 3 天」「台南 2 天」改為實際呼叫 <code>engineMutations.generatePlan</code>，出發日往後推 14 天</td></tr>
 </tbody></table></div>
 <h3>P1：體驗會打折，P0 做完接著做</h3>
 <div class="table-scroll"><table><thead><tr><th>#</th><th>要做的事</th><th>負責</th></tr></thead><tbody>
-<tr><td>P1-1</td><td>主機已決定拿掉：首頁「一句話幫我填」輸入框和「主機導讀」「主機白話導讀」等字樣一起移除，避免試用者以為壞掉</td><td>介面設計師</td></tr>
-<tr><td>P1-2</td><td>表單在第 3 步時，上方步驟標籤還亮在「2.」</td><td>介面設計師</td></tr>
+<tr><td>P1-1</td><td>主機已決定拿掉：首頁「一句話幫我填」輸入框和「主機導讀」「主機白話導讀」等字樣一起移除，避免試用者以為壞掉</td><td>架構師（代處理，#47 已合併）</td></tr>
+<tr><td>P1-2</td><td>表單在第 3 步時，上方步驟標籤還亮在「2.」</td><td>架構師（代處理，#47 已合併；另補修 Step 3 按下一步提前送出 bug）</td></tr>
 <tr><td>P1-3</td><td>#22 換附近景點可能換回同一個、#23 雨備切不回原景點、#21 缺少刪除單一景點的函式</td><td>優惠精算師</td></tr>
 <tr><td>P1-4</td><td>#37 必去點分帳尾差差 1 元</td><td>優惠精算師</td></tr>
 <tr><td>P1-5</td><td>9 區逐一用表單試排 3 天，記下不合理的行程（跳區、空白、價格怪）回報給負責角色</td><td>路線情報員</td></tr>
@@ -329,7 +329,7 @@
 <h3>P2：成品之後再做</h3>
 <ul>
 <li>天氣與海象即時資料接進前端（Worker 已經有了）。主機（AI 導讀）已決定拿掉，不排進來。</li>
-<li>離線收藏修好（瀏覽器主控台顯示 <code>sw.js</code> 載入失敗）。</li>
+<li>離線收藏修好（<code>sw.js</code> 子路徑 <code>/tw_travel_plan/</code> 與重複預快取設定已於 #47 修正並已合併；另已補齊景點卡片最多 3 個中文標籤）。</li>
 <li>Task 5 反問卡與方案卡；「其他縣市」補景點資料（可用 #29 景點池或觀光署開放資料）。</li>
 </ul>
 
@@ -360,7 +360,8 @@
 <li><strong>#43 已合併（<code>6fd0769</code>）——景點資料品質升級</strong>：強化正規化去重與跨來源訊號合併（如「綠島朝日溫泉」併入「朝日溫泉」）、過濾無真名店家（14 筆）與非景點機構（182 筆）、嚴格限制僅 <code>food</code> 可標飲食標籤（修正 589 筆誤標）、修正 <code>故宮</code> 誤標 <code>temple</code>，並新增可驗證之 <code>popularity</code>（0–100 整數）升級 <code>engine/planner.ts</code> 排序；22 區合計 <strong>6,465 筆</strong>（本島 16 區＋澎湖皆 340 筆）。完成 50 筆隨機抽查與 15 區 3 天實排驗收（0 重複、0 無名店、0 碑墓連排）。</li>
 <li><strong>#44 已合併（<code>ae56d79</code>）——景點缺項補齊</strong>：開放資料沒有的「駁二藝術特區」「四重溪溫泉公園」改由手工精選補上（<code>data/curated/mainland_extra.ts</code>）；高鐵站、轉運站、客運站不再當景點；名稱有「溫泉」的景點加分（烏來溫泉、谷關溫泉區已進入資料）；宗祠、公祠、家廟等家族祠堂一律降分。</li>
 <li><strong>#45 已合併（<code>0b05fd3</code>）——每天第一站換區與手工精選修正</strong>：(1) 換日時若原本挑法會回到前幾天同一區，改找 20 公里外、離昨天收尾點 60 公里內、熱門度差不多的點（群島不套用），嘉義第 2 天改排阿里山、屏東第 3 天排墾丁；(2) 修正 #42 留下的 bug：分區資料與內建景點同編號時改以分區資料為準，手工精選不再掉到估計分數，澎湖、台北、台南的招牌景點回到第 1 天；(3) 換附近景點時排除整趟已排的景點與雨備。</li>
-<li><strong>P0-2 去回程整合（<code>feat/arch-integrate-32</code>，PR 待審）</strong>：參考 #32 並修正 4 項（全中文標記、1 次與 2 次重排保留並對齊去回程與時間、去回程 <code>groupTotalFareTwd</code> 拆分對齊 <code>budget.transportTwd</code>／查無資料填 0、未帶入與 #37 重複的 <code>clarifier.ts</code>），更新 <code>src/__tests__/App.test.tsx</code> 澎湖寫死舊金額，並補本島不出現船、離島必走飛機或船與 <code>removeStop</code>／<code>toggleStopRainBackup</code> 去回程保留。</li>
+<li><strong>上線前介面與 PWA 修正（#47 已合併，<code>8a4cded</code>）</strong>：完成 P0-3（隱藏 <code>other_tw</code>，文案改為本島 16 區＋6 離島）、P0-4（範本即時跑引擎、出發日 +14 天）、P1-1（移除主機一句話輸入框與導讀字樣）、P1-2（修正步驟標籤高亮，並於實測抓到與修好 Step 3 → Step 4 按鈕重複利用導致提前送出的 bug）、景點卡片最多顯示 3 個中文標籤，以及 <code>vite.config.ts</code> 的 <code>sw.js</code> 子路徑與重複預快取修正。</li>
+<li><strong>P0-2 去回程整合（<code>feat/arch-integrate-32</code>，PR 待審）</strong>：參考 #32 並修正 4 項（全中文標記、1 次與 2 次重排保留並對齊去回程與時間、去回程 <code>groupTotalFareTwd</code> 拆分對齊 <code>budget.transportTwd</code>／查無資料填 0、未帶入與 #37 重複的 <code>clarifier.ts</code>），更新 <code>src/__tests__/App.test.tsx</code> 澎湖寫死舊金額，並補本島不出現船、離島必走飛機或船與 <code>removeStop</code>／<code>toggleStopRainBackup</code> 去回程保留。；架構師另補：船班改照 <code>ferry-fallback.json</code> 時刻表（高雄→澎湖 09:00 開、第 1 天到港後才排景點；基隆→馬祖標前一晚夜航、最後一天在回程船前 1 小時收尾），出發地涵蓋目的地又查無票價時（如台南→台南）不排去回程。</li>
 </ul>
 
 <h3>優惠精算師</h3>
@@ -417,7 +418,8 @@
 
 <h2>七、更新紀錄</h2>
 <ul>
-<li><strong>2026-12-21（第 10 次）</strong>：#45 已合併（<code>0b05fd3</code>）。架構師開立 P0-2 去回程整合 PR（<code>feat/arch-integrate-32</code>）：帶入 <code>data/curated/routes.json</code>、統一去回程運具與票價查表（離島必走飛機／船、本島絕不出現船、東部不套用高鐵）、修正 #32 留言 4 項（中文標記、二次重排與替換／雨備／刪除保留對齊去回程、有票價時拆分對齊 <code>budget.transportTwd</code>／無資料填 0、未帶入 <code>clarifier.ts</code> 重複修改），更新 <code>App.test.tsx</code> 澎湖寫死舊金額，205 項測試全過。已知限制：票價表尚未涵蓋台中→屏東等部分縣市組合（單段填 0 不編票價）；船班出發時間目前依首站反推估算（如澎湖輪 270 分反推至 04:15），後續可再對齊 <code>ferry-fallback.json</code> 班表。</li>
+<li><strong>2026-12-21（第 10 次）</strong>：架構師完成上線前修正分支 <code>feat/arch-ui-launch</code>（PR 待合併）：P0-3 隱藏 <code>other_tw</code> 並對齊 22 區文案（本島 16 區＋6 離島）；P0-4 試看範例改為實際呼叫 <code>engineMutations.generatePlan</code>（出發日 +14 天）；P1-1 移除主機一句話輸入框與「主機導讀」字樣；P1-2 修正表單步驟標籤高亮，並於瀏覽器實測發現與修正 Step 3 按「下一步」提前送出表單的 bug（改加獨立 React <code>key</code> 並補回歸測試）；景點卡片顯示最多 3 個中文分類標籤；修正 <code>vite.config.ts</code> 讓 GitHub Pages 子路徑 <code>/tw_travel_plan/</code> 的 <code>sw.js</code> 與 manifest scope 正確、消除重複的 <code>pwa-icon.svg</code> 預快取。</li>
+<li><strong>2026-12-21（第 11 次）</strong>：#45、#47 已合併（<code>0b05fd3</code>、<code>8a4cded</code>）。架構師開立 P0-2 去回程整合 PR（<code>feat/arch-integrate-32</code>）：帶入 <code>data/curated/routes.json</code>、統一去回程運具與票價查表（離島必走飛機／船、本島絕不出現船、東部不套用高鐵）、修正 #32 留言 4 項（中文標記、二次重排與替換／雨備／刪除保留對齊去回程、有票價時拆分對齊 <code>budget.transportTwd</code>／無資料填 0、未帶入 <code>clarifier.ts</code> 重複修改），更新 <code>App.test.tsx</code> 澎湖寫死舊金額，205 項測試全過。已知限制：票價表尚未涵蓋台中→屏東等部分縣市組合（單段填 0 不編票價）；船班出發時間目前依首站反推估算（如澎湖輪 270 分反推至 04:15），後續可再對齊 <code>ferry-fallback.json</code> 班表。；架構師另補：船班改照 <code>ferry-fallback.json</code> 時刻表（高雄→澎湖 09:00 開、第 1 天到港後才排景點；基隆→馬祖標前一晚夜航、最後一天在回程船前 1 小時收尾），出發地涵蓋目的地又查無票價時（如台南→台南）不排去回程。</li>
 <li><strong>2026-12-21（第 9 次）</strong>：#44 已合併（<code>ae56d79</code>）。架構師修排程（<code>feat/arch-day-anchors</code>）：每天第一站避免重複同一區（嘉義第 2 天阿里山）；分區資料優先於內建景點，修好手工精選被埋沒（澎湖跨海大橋、水族館，台北故宮、北投回到第 1 天）；換點不再換成行程裡已有的景點或雨備。新增測試 3 項，共 202 項通過。</li>
 <li><strong>2026-12-21（第 8 次）</strong>：#43 已合併（<code>6fd0769</code>）。架構師補資料缺項（<code>feat/arch-spot-gaps</code>）：手工補駁二、四重溪溫泉；排除高鐵站、轉運站；溫泉加分；家族祠堂降分。離線重產 22 區資料，仍 6,465 筆。已知限制：嘉義 3 天仍集中市區（第一站落在市區後依距離往外排），阿里山只排到林業鐵路；高鐵探索館寫明暫停開放但仍在資料中。</li>
 <li><strong>2026-12-21（第 7 次）</strong>：架構師完成 <code>feat/arch-spot-quality</code>（PR 待審）：#42 已合併（<code>a691e2a</code>）；新增 <code>CuratedSpot.popularity</code>（0–100 可驗證訊號，完整公式與 ODbL 1.0 同授權條款寫入 <code>data/curated/README.md</code>）並升級 <code>engine/planner.ts</code> 取代舊 <code>sourceTier()</code>；完成正規化去重與合併、過濾無真名店家（14 筆）與非景點機構（182 筆）、嚴格修正 <code>meal／street_food／afternoon_tea</code> 僅限 <code>food</code>（修正 589 筆誤標）與 <code>故宮</code> 誤標 <code>temple</code>；重產 22 區共 <strong>6,465 筆</strong>（本島 16 區＋澎湖皆 340 筆；<code>hot_spring</code> 增至 58 筆）。完成 50 筆隨機抽查與 15 區 3 天實排驗收（<code>TOTAL_DUPS: 0</code>、<code>NON_FOOD_EAT_COUNT: 0</code>）。</li>

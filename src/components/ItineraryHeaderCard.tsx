@@ -16,7 +16,7 @@ export function ItineraryHeaderCard({
 
   return (
     <section
-      aria-label="行程總覽與導讀提醒"
+      aria-label="行程總覽與行前提醒"
       className="morandi-card p-5 sm:p-7 lg:p-8"
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -31,10 +31,6 @@ export function ItineraryHeaderCard({
               共 {totalPeople} 人
             </span>
             <span>{plan.input.startDate} 出發</span>
-            <span>·</span>
-            <span>
-              {plan.modeUsed === 'ai_assisted' ? '主機導讀輔助' : '純規則引擎排程'}
-            </span>
           </div>
 
           <h2 className="mt-3 text-[20px] font-semibold tracking-wide text-[var(--text-primary)] sm:text-[22px]">
@@ -44,18 +40,6 @@ export function ItineraryHeaderCard({
 
         {actionSlot && <div className="shrink-0">{actionSlot}</div>}
       </div>
-
-      {/* 選配的 150 字主機白話導讀（僅在 aiSummary 存在時顯示） */}
-      {plan.aiSummary && (
-        <div className="mt-5 max-w-prose border-l-2 border-[var(--accent-primary)] pl-4">
-          <div className="text-xs font-semibold text-[var(--accent-primary-deep)]">
-            主機白話導讀
-          </div>
-          <p className="tabular-nums mt-1 text-[15px] leading-relaxed text-[var(--text-primary)]">
-            {plan.aiSummary}
-          </p>
-        </div>
-      )}
 
       {/* 海象與住宿雨備審查提醒 */}
       {plan.reviewWarnings.length > 0 && (

@@ -29,7 +29,6 @@ export function PrintSheet({ plan }: PrintSheetProps) {
           {plan.budget.discountedTotalTwd.toLocaleString('zh-TW')}（已省 NT${' '}
           {plan.budget.savedTotalTwd.toLocaleString('zh-TW')}）
         </p>
-        {plan.aiSummary && <p className="mt-2 text-xs">{plan.aiSummary}</p>}
       </header>
 
       <section className="mt-4 space-y-4">

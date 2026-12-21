@@ -59,7 +59,6 @@ export const DESTINATION_OPTIONS: ReadonlyArray<DestinationOption> = [
   { value: 'pingtung', label: '屏東縣', subtitle: '墾丁海岸、東港海鮮與原鄉文化聚落', isOffshore: false },
   { value: 'yilan', label: '宜蘭縣', subtitle: '礁溪溫泉、羅東夜市與龜山島海岸', isOffshore: false },
   { value: 'hualien_taitung', label: '花蓮・台東縱谷海岸', subtitle: '山海慢活、台鐵與台灣好行串聯', isOffshore: false },
-  { value: 'other_tw', label: '台灣本島其他縣市', subtitle: '跨縣市自由探索或自選路線', isOffshore: false },
   // 離島跳島
   { value: 'penghu', label: '澎湖群島', subtitle: '花火節、跨海大橋、玄武岩跳島', isOffshore: true },
   { value: 'xiaoliuqiu', label: '小琉球', subtitle: '東港搭船約 25 分鐘、四季不受東北季風直吹', isOffshore: true },

@@ -20,7 +20,7 @@ import {
   Waves,
 } from 'lucide-react';
 import type { DayPlan, TransportPreference } from '../../schema/trip';
-import { TRANSPORT_LABELS, WEEKDAY_NAMES } from '../constants/labels';
+import { SPOT_TAG_LABELS, TRANSPORT_LABELS, WEEKDAY_NAMES } from '../constants/labels';
 
 interface DayTimelineProps {
   days: DayPlan[];
@@ -391,6 +391,27 @@ export function DayTimeline({
                       <h3 className="text-[17px] font-semibold tracking-wide text-[var(--text-primary)] sm:text-[18px]">
                         {stop.spot.name}
                       </h3>
+
+                      {(() => {
+                        const visibleTags = [
+                          ...new Set(
+                            (stop.spot.tags ?? []).filter((t) => Boolean(SPOT_TAG_LABELS[t]))
+                          ),
+                        ].slice(0, 3);
+                        if (visibleTags.length === 0) return null;
+                        return (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            {visibleTags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]"
+                              >
+                                {SPOT_TAG_LABELS[tag]}
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      })()}
 
                       {(stop.spot.isIndoor || stop.spot.wheelchairAndStrollerFriendly) && (
                         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
