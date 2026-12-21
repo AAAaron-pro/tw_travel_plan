@@ -58,24 +58,24 @@
     }
   },
   "hsrOneWayFullFareTwd": {
-    "taipei_keelung": { "taipei": 0, "tainan": 1350, "kaohsiung": 1490, "chiayi": 1080, "taichung": 700 },
-    "taoyuan_hsinchu_miaoli": { "taipei": 290, "tainan": 1190, "kaohsiung": 1330, "chiayi": 920, "taichung": 540 },
-    "taichung_changhua_nantou": { "taipei": 700, "tainan": 650, "kaohsiung": 790, "chiayi": 380, "taichung": 0 },
-    "chiayi_yunlin": { "taipei": 1080, "tainan": 280, "kaohsiung": 410, "chiayi": 0, "taichung": 380 },
-    "tainan": { "taipei": 1350, "tainan": 0, "kaohsiung": 140, "chiayi": 280, "taichung": 650 },
-    "kaohsiung": { "taipei": 1490, "tainan": 140, "kaohsiung": 0, "chiayi": 410, "taichung": 790 },
+    "taipei_keelung": { "taipei": 0, "taoyuan": 160, "hsinchu": 290, "miaoli": 430, "taichung": 700, "changhua": 820, "yunlin": 930, "chiayi": 1080, "tainan": 1350, "kaohsiung": 1490 },
+    "taoyuan_hsinchu_miaoli": { "taipei": 160, "new_taipei": 130, "taichung": 540, "changhua": 670, "yunlin": 780, "chiayi": 920, "tainan": 1190, "kaohsiung": 1330 },
+    "taichung_changhua_nantou": { "taipei": 700, "new_taipei": 670, "taoyuan": 540, "hsinchu": 410, "miaoli": 270, "taichung": 0, "yunlin": 230, "chiayi": 380, "tainan": 650, "kaohsiung": 790 },
+    "chiayi_yunlin": { "taipei": 1080, "new_taipei": 1050, "taoyuan": 920, "hsinchu": 790, "miaoli": 640, "taichung": 380, "changhua": 250, "chiayi": 0, "tainan": 280, "kaohsiung": 410 },
+    "tainan": { "taipei": 1350, "new_taipei": 1320, "taoyuan": 1190, "hsinchu": 1060, "miaoli": 920, "taichung": 650, "changhua": 530, "yunlin": 420, "chiayi": 280, "tainan": 0, "kaohsiung": 140 },
+    "kaohsiung": { "taipei": 1490, "new_taipei": 1460, "taoyuan": 1330, "hsinchu": 1200, "miaoli": 1060, "taichung": 790, "changhua": 670, "yunlin": 560, "chiayi": 410, "tainan": 140, "kaohsiung": 0 },
     "pingtung": { "taipei": 1490, "tainan": 140, "kaohsiung": 0, "chiayi": 410, "taichung": 790 },
     "yilan_hualien_taitung": { "taipei": 0, "tainan": 1350, "kaohsiung": 1490, "chiayi": 1080, "taichung": 700 }
   },
   "traOneWayFullFareTwd": {
-    "taipei_keelung": { "hualien_taitung": 783, "taipei": 0, "tainan": 738, "kaohsiung": 843 },
-    "taoyuan_hsinchu_miaoli": { "hualien_taitung": 860, "taipei": 177, "tainan": 620, "kaohsiung": 720 },
-    "taichung_changhua_nantou": { "hualien_taitung": 815, "taipei": 375, "tainan": 363, "kaohsiung": 469 },
-    "chiayi_yunlin": { "hualien_taitung": 790, "taipei": 598, "tainan": 139, "kaohsiung": 245 },
-    "tainan": { "hualien_taitung": 740, "taipei": 738, "tainan": 0, "kaohsiung": 106 },
-    "kaohsiung": { "hualien_taitung": 680, "taipei": 843, "tainan": 106, "kaohsiung": 0 },
-    "pingtung": { "hualien_taitung": 620, "taipei": 890, "tainan": 145, "kaohsiung": 50 },
-    "yilan_hualien_taitung": { "hualien_taitung": 220, "taipei": 440, "tainan": 740, "kaohsiung": 680 }
+    "taipei_keelung": { "taipei": 0, "taoyuan": 99, "hsinchu": 253, "miaoli": 353, "taichung": 500, "changhua": 550, "yunlin": 676, "chiayi": 750, "tainan": 891, "kaohsiung": 994, "pingtung": 1040, "yilan": 306, "hualien_taitung": 583 },
+    "taoyuan_hsinchu_miaoli": { "taipei": 253, "new_taipei": 232, "keelung": 337, "taichung": 278, "changhua": 331, "yunlin": 470, "chiayi": 558, "tainan": 710, "kaohsiung": 821, "pingtung": 868, "yilan": 526, "hualien_taitung": 771 },
+    "taichung_changhua_nantou": { "taipei": 500, "new_taipei": 480, "keelung": 580, "taoyuan": 418, "hsinchu": 278, "miaoli": 177, "yunlin": 222, "chiayi": 315, "tainan": 487, "kaohsiung": 616, "pingtung": 665, "yilan": 743, "hualien_taitung": 966 },
+    "chiayi_yunlin": { "taipei": 750, "new_taipei": 732, "keelung": 817, "taoyuan": 681, "hsinchu": 558, "miaoli": 462, "taichung": 315, "changhua": 262, "tainan": 203, "kaohsiung": 341, "pingtung": 400, "yilan": 967, "hualien_taitung": 1097 },
+    "tainan": { "taipei": 891, "new_taipei": 875, "keelung": 954, "taoyuan": 826, "hsinchu": 710, "miaoli": 629, "taichung": 487, "changhua": 437, "yunlin": 296, "chiayi": 203, "tainan": 0, "kaohsiung": 158, "pingtung": 222, "yilan": 1102, "hualien_taitung": 962 },
+    "kaohsiung": { "taipei": 994, "new_taipei": 978, "keelung": 1056, "taoyuan": 930, "hsinchu": 821, "miaoli": 740, "taichung": 616, "changhua": 569, "yunlin": 429, "chiayi": 341, "tainan": 158, "kaohsiung": 0, "pingtung": 71, "yilan": 1075, "hualien_taitung": 859 },
+    "pingtung": { "taipei": 1040, "new_taipei": 1024, "keelung": 1102, "taoyuan": 976, "hsinchu": 868, "miaoli": 790, "taichung": 665, "changhua": 623, "yunlin": 488, "chiayi": 400, "tainan": 222, "kaohsiung": 71, "yilan": 1029, "hualien_taitung": 811 },
+    "yilan_hualien_taitung": { "taipei": 583, "new_taipei": 603, "keelung": 525, "taoyuan": 655, "hsinchu": 771, "miaoli": 851, "taichung": 966, "changhua": 1005, "yunlin": 1115, "chiayi": 1097, "tainan": 962, "kaohsiung": 859, "pingtung": 811 }
   },
   "domesticAirOneWayFullFareTwd": {
     "penghu": { "TSA": 2260, "RMQ": 1790, "KHH": 1820, "TTT": 2400 },

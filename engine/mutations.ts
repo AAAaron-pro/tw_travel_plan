@@ -113,24 +113,37 @@ export function toggleRainBackup(
   const days = plan.days.map((d, dayIdx) => {
     if (d.dayIndex !== dayNumber) return d;
     const updatedStops = d.stops.map((stop) => {
-      const backup =
-        stop.backupSpot ??
-        (stop.spot.isIndoor
-          ? stop.spot
-          : {
-              ...stop.spot,
-              id: `${stop.spot.id}-indoor-backup`,
-              name: `${stop.spot.name}（室內雨備）`,
-              category: 'indoor_backup' as const,
-              isIndoor: true,
-              stayMinutes: Math.max(60, stop.spot.stayMinutes),
-            });
+      if (enableBackup) {
+        if (stop.isUsingBackup) return stop;
+        if (stop.spot.isIndoor && !stop.backupSpot) return stop;
+        const targetBackup =
+          stop.backupSpot ?? {
+            ...stop.spot,
+            id: `${stop.spot.id}-indoor-backup`,
+            name: `${stop.spot.name}（室內雨備）`,
+            category: 'indoor_backup' as const,
+            isIndoor: true,
+            stayMinutes: Math.max(60, stop.spot.stayMinutes),
+          };
+        return {
+          ...stop,
+          spot: targetBackup,
+          backupSpot: stop.spot,
+          isUsingBackup: true,
+        };
+      }
 
+      if (stop.isUsingBackup && stop.backupSpot) {
+        return {
+          ...stop,
+          spot: stop.backupSpot,
+          backupSpot: stop.spot,
+          isUsingBackup: false,
+        };
+      }
       return {
         ...stop,
-        isUsingBackup: enableBackup,
-        backupSpot: enableBackup ? backup : stop.backupSpot,
-        spot: enableBackup ? backup : stop.spot,
+        isUsingBackup: false,
       };
     });
 
@@ -237,6 +250,43 @@ export function reorderDayStops(
 
     const scheduled = recalculateDaySchedule(
       next,
+      plan.input.preferredTransport,
+      d.stops[0]?.startTime ?? '09:00',
+      d.seaRisk,
+    );
+
+    return {
+      ...d,
+      stops: scheduled.stops,
+      legs: mergePreservingRoundtripLegs(
+        d,
+        dayIdx,
+        plan.days.length,
+        scheduled.stops,
+        scheduled.legs,
+      ),
+      googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
+    };
+  });
+
+  return finalizePlan({ ...plan, days }, holidays);
+}
+
+export function removeDayStop(
+  plan: TripPlanResult,
+  dayNumber: number,
+  targetStopId: string,
+  holidays?: HolidayMap,
+): TripPlanResult {
+  const targetDay = plan.days.find((d) => d.dayIndex === dayNumber);
+  if (!targetDay) return plan;
+  const remainingStops = targetDay.stops.filter((s) => s.stopId !== targetStopId);
+  if (remainingStops.length === targetDay.stops.length) return plan;
+
+  const days = plan.days.map((d, dayIdx) => {
+    if (d.dayIndex !== dayNumber) return d;
+    const scheduled = recalculateDaySchedule(
+      remainingStops,
       plan.input.preferredTransport,
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,

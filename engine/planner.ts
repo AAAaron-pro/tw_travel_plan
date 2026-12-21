@@ -661,6 +661,7 @@ function buildRoundtripLegs(
       discountNotes: [
         ROUNDTRIP_LEG_NOTE,
         fareNote,
+        ...(resolution.transferNote ? [resolution.transferNote] : []),
         ...(outboundTimes ? [FERRY_TIMETABLE_NOTE, ...overnight] : []),
       ],
     });
@@ -685,7 +686,12 @@ function buildRoundtripLegs(
       source: resolution.source,
       ...sourceUrlField,
       groupTotalFareTwd: backFare,
-      discountNotes: [ROUNDTRIP_LEG_NOTE, fareNote, ...(returnTimes ? [FERRY_TIMETABLE_NOTE] : [])],
+      discountNotes: [
+        ROUNDTRIP_LEG_NOTE,
+        fareNote,
+        ...(resolution.transferNote ? [resolution.transferNote] : []),
+        ...(returnTimes ? [FERRY_TIMETABLE_NOTE] : []),
+      ],
     });
   }
 
