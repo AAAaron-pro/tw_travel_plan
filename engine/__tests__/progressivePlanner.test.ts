@@ -218,12 +218,15 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
         senior65Plus: 0,
         child3To12: 0,
         infantUnder3: 1,
+        disabled: 0,
+        disabledCompanion: 0,
+        offshoreResidentCount: 0,
       },
       passes: { tpassRegion: 'none' },
       preferredTransport: ['domestic_air', 'ferry'],
       pace: 'balanced',
     };
-    const spots: CuratedSpot[] = [{ ...spots[0], id: 'p-diff-minus-1', name: '微調票價景點', estimatedCostTwd: -1 }];
+    const spots = [{ id: 'p-diff-minus-1', name: '微調票價景點', region: 'penghu', category: 'sightseeing', estimatedCostTwd: -1, stayMinutes: 60, tags: ['culture_history'], closedDays: [] }] as unknown as CuratedSpot[];
     const proposal = proposeBudgetTradeoffs(groupInput, spots);
     expect(() => BudgetTradeoffProposalSchema.parse(proposal)).not.toThrow();
     for (const opt of proposal.options) {
