@@ -7,7 +7,12 @@ import {
   replaceStopWithNearbyBackup,
   toggleRainBackup,
 } from '../mutations';
-import { distanceKm, islandKey, RAIN_BACKUP_MAX_DISTANCE_KM } from '../planner';
+import {
+  distanceKm,
+  islandKey,
+  pickRainBackupSpot,
+  RAIN_BACKUP_MAX_DISTANCE_KM,
+} from '../planner';
 
 const BASE_GROUP = {
   adult: 2,
@@ -110,6 +115,7 @@ function assertPlanRainBackupsValid(
         RAIN_BACKUP_MAX_DISTANCE_KM,
       );
       expect(islandKey(stop.backupSpot)).toBe(islandKey(stop.spot));
+      expect(stop.backupSpot.closedDays).not.toContain(day.weekday);
       expect(allSpotIds.has(stop.backupSpot.id)).toBe(false);
       expect(seenBackupIds.has(stop.backupSpot.id)).toBe(false);
       seenBackupIds.add(stop.backupSpot.id);
@@ -134,11 +140,11 @@ describe('真實室內雨備配對與切換', () => {
 
   it('中彰投→屏東 3 天：配對到的雨備皆合法不重複（恆春半島無室內點不硬湊）', async () => {
     const plan = await engineMutations.generatePlan(makePingtungInput(3));
-    // 受限於 data/regions/pingtung.json 恆春半島無標記 isIndoor 之景點，
-    // 嚴格維持 15 公里與雨備不重複規則下為 5/11，絕不放寬或捏造假雨備
+    // 受限於 data/regions/pingtung.json 恆春半島無標記 isIndoor 之景點，且須避開當天公休的室內點，
+    // 嚴格維持 15 公里與雨備不重複規則，絕不放寬或捏造假雨備
     assertPlanRainBackupsValid(plan, {
       requireAtLeastHalf: false,
-      minBackedCount: 5,
+      minBackedCount: 2,
     });
     assertRoundtripAndBudgetConsistent(plan);
 
@@ -320,5 +326,69 @@ describe('真實室內雨備配對與切換', () => {
       lastDay.stops[lastDay.stops.length - 1].stopId,
     );
     assertRoundtripAndBudgetConsistent(replaced);
+  });
+
+  it('pickRainBackupSpot 會跳過當天公休的室內點，全部公休時回傳 undefined', () => {
+    const outdoor: CuratedSpot = {
+      id: 'pt-outdoor-demo',
+      region: 'pingtung',
+      name: '測試戶外景點',
+      category: 'sightseeing',
+      lat: 22.675,
+      lng: 120.49,
+      stayMinutes: 60,
+      closedDays: [],
+      isIndoor: false,
+      wheelchairAndStrollerFriendly: true,
+      estimatedCostTwd: 0,
+      source: 'curated',
+    };
+    const closedNear: CuratedSpot = {
+      ...outdoor,
+      id: 'pt-indoor-closed',
+      name: '較近但週二公休館',
+      category: 'indoor_backup',
+      isIndoor: true,
+      closedDays: [2],
+      lat: 22.6755,
+      lng: 120.4905,
+    };
+    const openFarther: CuratedSpot = {
+      ...outdoor,
+      id: 'pt-indoor-open',
+      name: '次近且週二營業館',
+      category: 'indoor_backup',
+      isIndoor: true,
+      closedDays: [1],
+      lat: 22.69,
+      lng: 120.51,
+    };
+
+    expect(
+      pickRainBackupSpot(outdoor, [closedNear, openFarther], new Set(), 2)?.id,
+    ).toBe('pt-indoor-open');
+    expect(
+      pickRainBackupSpot(outdoor, [closedNear], new Set(), 2),
+    ).toBeUndefined();
+  });
+
+  it('2027-01-05（週二）中彰投→屏東 3 天：雨備不會挑到當天公休的屏東美術館或圖書館總館', async () => {
+    const plan = await engineMutations.generatePlan({
+      ...makePingtungInput(3),
+      startDate: '2027-01-05',
+    });
+    assertPlanRainBackupsValid(plan, {
+      requireAtLeastHalf: false,
+      minBackedCount: 2,
+    });
+    for (const day of plan.days) {
+      for (const stop of day.stops) {
+        if (!stop.backupSpot) continue;
+        expect(stop.backupSpot.closedDays).not.toContain(day.weekday);
+        expect(stop.backupSpot.name).not.toBe('屏東美術館');
+        expect(stop.backupSpot.name).not.toBe('屏東縣立圖書館總館');
+      }
+    }
+    assertRoundtripAndBudgetConsistent(plan);
   });
 });

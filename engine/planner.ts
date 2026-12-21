@@ -105,6 +105,7 @@ export function pickRainBackupSpot(
   targetSpot: CuratedSpot,
   candidatePool: CuratedSpot[],
   excludedIds: ReadonlySet<string>,
+  weekday?: number,
 ): CuratedSpot | undefined {
   if (targetSpot.isIndoor) return undefined;
   const targetIsland = islandKey(targetSpot);
@@ -115,6 +116,7 @@ export function pickRainBackupSpot(
     if (!s.isIndoor) continue;
     if (s.region !== targetSpot.region) continue;
     if (excludedIds.has(s.id)) continue;
+    if (weekday !== undefined && s.closedDays.includes(weekday)) continue;
     if (islandKey(s) !== targetIsland) continue;
     const d = distanceKm(targetSpot, s);
     if (d > RAIN_BACKUP_MAX_DISTANCE_KM) continue;
@@ -588,7 +590,7 @@ export function buildDayPlans(
     const rawStops: DayStop[] = bucket.map((spot, sIdx) => {
       const backupSpot = spot.isIndoor
         ? undefined
-        : pickRainBackupSpot(spot, regionSpots, excludedBackupIds);
+        : pickRainBackupSpot(spot, regionSpots, excludedBackupIds, meta.weekday);
       if (backupSpot) {
         excludedBackupIds.add(backupSpot.id);
       }

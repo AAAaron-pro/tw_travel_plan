@@ -211,7 +211,7 @@ export function replaceStopWithNearbyBackup(
           : spots;
       const nextBackup = candidate.isIndoor
         ? undefined
-        : pickRainBackupSpot(candidate, backupPool, backupExcluded);
+        : pickRainBackupSpot(candidate, backupPool, backupExcluded, d.weekday);
 
       const { backupSpot: _prevBackup, ...rest } = stop;
       return {
