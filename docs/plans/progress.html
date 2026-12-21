@@ -374,6 +374,7 @@
 <li><strong>#45 已合併（<code>0b05fd3</code>）——每天第一站換區與手工精選修正</strong>：(1) 換日時若原本挑法會回到前幾天同一區，改找 20 公里外、離昨天收尾點 60 公里內、熱門度差不多的點（群島不套用），嘉義第 2 天改排阿里山、屏東第 3 天排墾丁；(2) 修正 #42 留下的 bug：分區資料與內建景點同編號時改以分區資料為準，手工精選不再掉到估計分數，澎湖、台北、台南的招牌景點回到第 1 天；(3) 換附近景點時排除整趟已排的景點與雨備。</li>
 <li><strong>上線前介面與 PWA 修正（#47 已合併，<code>8a4cded</code>）</strong>：完成 P0-3（隱藏 <code>other_tw</code>，文案改為本島 16 區＋6 離島）、P0-4（範本即時跑引擎、出發日 +14 天）、P1-1（移除主機一句話輸入框與導讀字樣）、P1-2（修正步驟標籤高亮，並於實測抓到與修好 Step 3 → Step 4 按鈕重複利用導致提前送出的 bug）、景點卡片最多顯示 3 個中文標籤，以及 <code>vite.config.ts</code> 的 <code>sw.js</code> 子路徑與重複預快取修正。</li>
 <li><strong>P0-2 去回程整合（#46 已合併，<code>fa5e96b</code>；#32 已被取代，可關閉）</strong>：參考 #32 並修正 4 項（全中文標記、1 次與 2 次重排保留並對齊去回程與時間、去回程 <code>groupTotalFareTwd</code> 拆分對齊 <code>budget.transportTwd</code>／查無資料填 0、未帶入與 #37 重複的 <code>clarifier.ts</code>），更新 <code>src/__tests__/App.test.tsx</code> 澎湖寫死舊金額，並補本島不出現船、離島必走飛機或船與 <code>removeStop</code>／<code>toggleStopRainBackup</code> 去回程保留。；架構師另補：船班改照 <code>ferry-fallback.json</code> 時刻表（高雄→澎湖 09:00 開、第 1 天到港後才排景點；基隆→馬祖標前一晚夜航、最後一天在回程船前 1 小時收尾），出發地涵蓋目的地又查無票價時（如台南→台南）不排去回程。</li>
+<li><strong>景點 Google 地圖連結改開景點頁（<code>feat/arch-maps-place-link</code>，PR 待審）</strong>：抽出 <code>buildGoogleMapsPlaceUrl</code> 共用（去括號、複合名稱取主點、短名稱或易撞名在名稱後補縣市名、有 <code>googlePlaceId</code> 時附 <code>query_place_id</code>）；<code>DayTimeline.tsx</code> 連結改為「看 Google 評價與照片」（44×44px 以上、外開安全屬性）；實測台北故宮、澎湖二崁聚落、台南祀典大天后宮、馬祖北海坑道 4 處皆直達正確 Google 景點頁。</li>
 </ul>
 
 <h3>優惠精算師</h3>
@@ -430,6 +431,7 @@
 
 <h2>七、更新紀錄</h2>
 <ul>
+<li><strong>2026-12-21（第 14 次）</strong>：架構師開立 <code>feat/arch-maps-place-link</code>（PR 待審）：依 Google Maps URLs 官方文件將 <code>engine/planner.ts</code> 兩處 <code>googleMapsUrl</code> 抽出共用函式 <code>buildGoogleMapsPlaceUrl</code>，改帶景點名稱（短名稱或易撞名於名稱後方補縣市中文名，有 <code>googlePlaceId</code> 時附 <code>query_place_id</code>）；<code>src/components/DayTimeline.tsx</code> 連結文字改為「看 Google 評價與照片」（1.5px SVG 圖示、44×44px 以上、外開新分頁）；新增 <code>engine/__tests__/google-maps-place-url.test.ts</code>。實測台北故宮、澎湖二崁聚落、台南祀典大天后宮、馬祖北海坑道 4 處皆開啟正確 Google 景點頁。</li>
 <li><strong>2026-12-21（第 13 次）</strong>：架構師開立 <code>feat/arch-mainland-fares</code>（PR 待審）：補齊 8 個出發地到 11 個本島縣市的高鐵與台鐵官方單程全票（<code>data/curated/routes.json</code>），並依 2025/06/23 台鐵調價新制更新既有 4 區自強號全票；無高鐵直達站（基隆、南投、屏東、宜蘭、花東）與無台鐵自強號直達站（南投）留空不估；同步更新 <code>engine/__tests__/engine.test.ts</code>、新增 <code>services/data-contracts.test.ts</code> 票價表驗證。</li>
 <li><strong>2026-12-21（第 12 次）</strong>：#46 已合併（<code>fa5e96b</code>，船班照時刻表、同區出發不排去回程）。試用檢查員完成 22 區實排並回報；架構師開 <code>feat/arch-c-findings</code>（PR 待合併）修馬祖跨島、景點間誤標台鐵、名稱前綴與底線、手機版 2 處，並把其餘問題分派給負責角色（見「上線前實測」）。整體完成度 65% → 75%。</li>
 <li><strong>2026-12-21（第 10 次）</strong>：架構師完成上線前修正分支 <code>feat/arch-ui-launch</code>（PR 待合併）：P0-3 隱藏 <code>other_tw</code> 並對齊 22 區文案（本島 16 區＋6 離島）；P0-4 試看範例改為實際呼叫 <code>engineMutations.generatePlan</code>（出發日 +14 天）；P1-1 移除主機一句話輸入框與「主機導讀」字樣；P1-2 修正表單步驟標籤高亮，並於瀏覽器實測發現與修正 Step 3 按「下一步」提前送出表單的 bug（改加獨立 React <code>key</code> 並補回歸測試）；景點卡片顯示最多 3 個中文分類標籤；修正 <code>vite.config.ts</code> 讓 GitHub Pages 子路徑 <code>/tw_travel_plan/</code> 的 <code>sw.js</code> 與 manifest scope 正確、消除重複的 <code>pwa-icon.svg</code> 預快取。</li>
