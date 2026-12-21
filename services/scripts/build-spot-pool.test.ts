@@ -78,12 +78,40 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
       lng: 121.51,
       source: 'gov_open',
       officialPriceTwd: 100,
-      officialPriceUrl: 'https://www.nmns.edu.tw/',
+      officialPriceUrl: 'https://www.nmns.edu.tw/web/zh-tw/visit/ticket',
     });
     expect(museum.isIndoor).toBe(true);
     expect(museum.tags).toContain('indoor_ac');
     expect(museum.priceSource).toBe('official');
-    expect(museum.priceSourceUrl).toBe('https://www.nmns.edu.tw/');
+    expect(museum.priceSourceUrl).toBe('https://www.nmns.edu.tw/web/zh-tw/visit/ticket');
+
+    // Homepage or Facebook URL must NOT be marked 'official'
+    const homepageUrl = classifySpotDeterministic({
+      id: 'indoor-home',
+      region: 'tainan',
+      name: '台南：測試觀光工廠',
+      lat: 23.0,
+      lng: 120.2,
+      source: 'gov_open',
+      officialPriceTwd: 0,
+      officialPriceUrl: 'https://www.example-factory.com.tw/',
+    });
+    expect(homepageUrl.name).toBe('測試觀光工廠');
+    expect(homepageUrl.priceSource).toBe('estimated_by_category');
+    expect(homepageUrl.priceSourceUrl).toBeUndefined();
+
+    const facebookUrl = classifySpotDeterministic({
+      id: 'indoor-fb',
+      region: 'tainan',
+      name: '測試故事館',
+      lat: 23.0,
+      lng: 120.2,
+      source: 'gov_open',
+      officialPriceTwd: 0,
+      officialPriceUrl: 'https://www.facebook.com/example.story/',
+    });
+    expect(facebookUrl.priceSource).toBe('estimated_by_category');
+    expect(facebookUrl.priceSourceUrl).toBeUndefined();
 
     // Official price without URL must NOT be marked 'official'
     const missingUrl = classifySpotDeterministic({
@@ -228,6 +256,41 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
     expect(sleeps.some((ms) => ms >= MIN_OVERPASS_INTERVAL_MS)).toBe(true);
   });
 
+  it('keeps official-priced spot over estimated duplicate when deduplicating', () => {
+    const estimatedDup = normalizeGovOpenSpot({
+      id: 'gov-Attraction-dup-chihnan',
+      name: '池南國家森林遊樂區',
+      region: 'hualien_taitung',
+      lat: 23.9242,
+      lng: 121.5094,
+    });
+    expect(estimatedDup.priceSource).toBe('estimated_by_category');
+
+    const pool = buildSpotPool({
+      curatedSpots: [estimatedDup],
+      govOpenSpots: [
+        {
+          id: 'gov-forest-chihnan',
+          name: '池南國家森林遊樂區',
+          region: 'hualien_taitung',
+          lat: 23.9242,
+          lng: 121.5094,
+          officialPriceTwd: 40,
+          officialUrl: 'https://recreation.forest.gov.tw/Forest/RA?typ_id=0800002',
+        },
+      ],
+      osmElements: [],
+    });
+
+    expect(pool).toHaveLength(1);
+    expect(pool[0].id).toBe('gov-forest-chihnan');
+    expect(pool[0].priceSource).toBe('official');
+    expect(pool[0].estimatedCostTwd).toBe(40);
+    expect(pool[0].priceSourceUrl).toBe(
+      'https://recreation.forest.gov.tw/Forest/RA?typ_id=0800002'
+    );
+  });
+
   it('deduplicates spots across sources and validates data/static/spots-pool.json and ATTRIBUTION.md', async () => {
     const govSpot = normalizeGovOpenSpot({
       id: 'gov-test-1',
@@ -265,12 +328,29 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
     expect(osmSpots.length).toBeGreaterThanOrEqual(300);
     // Real Overpass IDs only (no synthetic 9001001 sequential placeholders)
     expect(osmSpots.every((s) => !s.id.startsWith('osm-node-900'))).toBe(true);
-    // Every official-priced spot must point to a specific ticket/park page, not a bare homepage
+    // Every official-priced spot must include a verified non-homepage, non-Facebook URL
     const officialSpots = parsedPool.filter((s) => s.priceSource === 'official');
     expect(officialSpots.length).toBeGreaterThan(0);
     for (const s of officialSpots) {
       expect(s.priceSourceUrl).toBeTruthy();
-      expect(new URL(s.priceSourceUrl!).pathname).not.toBe('/');
+      const parsedUrl = new URL(s.priceSourceUrl!);
+      expect(parsedUrl.pathname).not.toBe('/');
+      expect(parsedUrl.hostname.toLowerCase()).not.toMatch(/(?:^|\.)facebook\.com$/);
+    }
+
+    // All 5 national forest recreation areas must be preserved with official forest.gov.tw URLs
+    const requiredForestIds = [
+      'gov-forest-alishan',
+      'gov-forest-taipingshan',
+      'gov-forest-chihnan',
+      'gov-forest-zhiben',
+      'gov-forest-kenting',
+    ];
+    for (const forestId of requiredForestIds) {
+      const forestSpot = parsedPool.find((s) => s.id === forestId);
+      expect(forestSpot).toBeDefined();
+      expect(forestSpot?.priceSource).toBe('official');
+      expect(new URL(forestSpot!.priceSourceUrl!).hostname).toBe('recreation.forest.gov.tw');
     }
     expect(parsedPool.some((s) => s.priceSource === 'estimated_by_category')).toBe(true);
 
