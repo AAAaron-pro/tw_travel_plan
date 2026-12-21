@@ -1,4 +1,9 @@
+import type { UnresolvedSpotCostInput } from '../../engine/clarifier';
 import type {
+  BudgetTradeoffOption,
+  BudgetTradeoffProposal,
+  ClarificationQuestion,
+  CuratedSpot,
   IdentityCounts,
   LodgingTier,
   OriginRegion,
@@ -49,6 +54,23 @@ export interface TripMutationHandlers {
     plan: TripPlanResult,
     suggestedStartDate: string
   ) => TripPlanResult;
+  getClarificationQuestions?: (
+    partialInput: Partial<TripInput>,
+    options?: {
+      unresolvedSpots?: UnresolvedSpotCostInput[];
+      fallbackSpots?: CuratedSpot[];
+      round?: number;
+      baseDateStr?: string;
+    }
+  ) => ClarificationQuestion[];
+  proposeBudgetTradeoffs?: (
+    input: TripInput,
+    mustVisitSpots?: CuratedSpot[]
+  ) => BudgetTradeoffProposal;
+  applyBudgetTradeoff?: (
+    plan: TripPlanResult,
+    option: BudgetTradeoffOption
+  ) => Promise<TripPlanResult> | TripPlanResult;
 }
 
 export interface ParsedPartialTripInput {

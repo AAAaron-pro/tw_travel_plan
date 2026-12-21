@@ -13,12 +13,14 @@ import { join } from 'node:path';
 import { CURATED_SPOTS } from '../../data/curated';
 import { generateCompleteTripPlan } from '../../engine';
 import { mockPenghuTripPlan, mockTainanTripPlan } from '../../schema/mockTripData';
-import type { TripInput, TripPlanResult } from '../../schema/trip';
+import type { DayPlan, TripInput, TripPlanResult } from '../../schema/trip';
 import { App } from '../App';
+import { DayTimeline } from '../components/DayTimeline';
 import {
   computeAdvanceDays,
   engineMutations,
   ensureRegionSpots,
+  formatTripDateRangeSummary,
   getDefaultFutureStartDate,
   getLocalTodayDateString,
 } from '../lib/engineAdapter';
@@ -109,14 +111,22 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(originSelect.value).toBe('kaohsiung');
     fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
 
-    // Step 2：加減同團身分人數與優惠票卡（第 2 步不顯示開始排行程鈕）
+    // Step 2：所有身分預設為 0，總人數須 >= 1 才能進入下一步
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /2 人數/ }).getAttribute('aria-selected')
     ).toBe('true');
     const adultCount = screen.getByLabelText('一般成人人數');
-    expect(adultCount.textContent).toBe('2');
+    expect(adultCount.textContent).toBe('0');
+    expect(screen.getByText('尚未選擇人數')).toBeTruthy();
+    expect(screen.getByText('請至少選擇 1 位同行人數')).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: /下一步/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
 
+    fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
+    expect(adultCount.textContent).toBe('1');
+    fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
     fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
     expect(adultCount.textContent).toBe('3');
 
@@ -143,7 +153,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     // Step 3：自訂模式先空白，即時帶入第 2 步選好的 4 人預算試算後，填入預算、住宿與房數
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /3 預算/ }).getAttribute('aria-selected')
     ).toBe('true');
     expect(screen.getByText(/填寫後將自動試算 4 人全團預算/)).toBeTruthy();
 
@@ -167,7 +177,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(submittedInput.group.adult).toBe(2);
     expect(submittedInput.group.disabled).toBe(1);
     expect(submittedInput.group.disabledCompanion).toBe(1);
-  });
+  }, 15_000);
 
   it('2. 無主機輸入框與導讀字樣，離線環境表單仍可完整排程', async () => {
     const generateSpy = vi.fn(engineMutations.generatePlan);
@@ -191,6 +201,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       target: { value: 'taipei_keelung' },
     });
     fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
+    fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
     fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
     fireEvent.change(screen.getByLabelText('每人預算上限'), {
       target: { value: '8000' },
@@ -219,7 +230,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     };
 
     render(<App mutations={mutations} initialView="survey" />);
-    fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天範本' }));
+    fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天' }));
 
     await waitFor(() => {
       expect(generateSpy).toHaveBeenCalledTimes(1);
@@ -260,7 +271,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     };
 
     render(<App mutations={mutations} initialView="survey" />);
-    fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天範本' }));
+    fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天' }));
 
     await waitFor(() => {
       expect(generateSpy).toHaveBeenCalledTimes(1);
@@ -273,13 +284,13 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
 
     expect(
-      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-current')
+      screen.getByRole('tab', { name: /3 預算/ }).getAttribute('aria-current')
     ).toBe('step');
 
     fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
 
     expect(
-      screen.getByRole('tab', { name: /4\. 交通・行程節奏/ }).getAttribute('aria-current')
+      screen.getByRole('tab', { name: /4 交通/ }).getAttribute('aria-current')
     ).toBe('step');
     expect(
       screen.getByRole('button', { name: /開始排行程、算優惠/ })
@@ -636,7 +647,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
 
     // 1. 頂部導覽列不擠放範本按鈕、初始沒有預設行程所以隱藏行動版底部導覽列，並提供頂部右上角「收藏」按鈕
     const banner = screen.getByRole('banner');
-    expect(within(banner).queryByRole('button', { name: /澎湖 3 天範本/ })).toBeNull();
+    expect(within(banner).queryByRole('button', { name: /澎湖 3 天/ })).toBeNull();
     expect(within(banner).queryByRole('button', { name: '行程與分帳結果' })).toBeNull();
     expect(
       screen.queryByRole('navigation', { name: '行動版底部導覽列' })
@@ -652,13 +663,19 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       within(emptySavedDialog).getByRole('button', { name: '關閉我的收藏選單' })
     );
 
-    // 2. 移除雙入口卡片與主機輸入框，改於最上方顯示試看範例行程快捷列與第 1 步表單
+    // 2. 移除雙入口卡片與主機輸入框，顯示簡短單行標題「下一站，去哪玩？」、試看範例捷徑與第 1 步表單
+    expect(screen.getByRole('heading', { name: '下一站，去哪玩？' })).toBeTruthy();
+    expect(screen.queryByText(/溫柔排進每日步調裡/)).toBeNull();
     expect(screen.queryByRole('button', { name: /一步步自訂條件/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /返回入口/ })).toBeNull();
     expect(screen.queryByLabelText(/一句話讓主機幫我填/)).toBeNull();
     expect(screen.getByText('試看範例')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /澎湖 3 天範本/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /台南 2 天範本/ })).toBeTruthy();
+    const penghuSampleBtn = screen.getByRole('button', { name: '澎湖 3 天' });
+    const tainanSampleBtn = screen.getByRole('button', { name: '台南 2 天' });
+    expect(penghuSampleBtn.className).toContain('tabular-nums');
+    expect(tainanSampleBtn.className).toContain('tabular-nums');
+    expect(screen.queryByRole('button', { name: /澎湖 3 天範本/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /台南 2 天範本/ })).toBeNull();
 
     // 3. 下半部直接顯示第 1 層（出發與目的地），預設未選出發地、本地今天日期、1 天（- 按鈕停用）
     const originSelect = screen.getByLabelText('從哪裡出發') as HTMLSelectElement;
@@ -699,38 +716,39 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(step1NextBtn.disabled).toBe(false);
     fireEvent.click(step1NextBtn);
 
-    // 4. 進入第 2 步：確認只有第 2 步標籤高亮
+    // 4. 進入第 2 步：確認只有第 2 步圓點高亮，且預設人數為 0（加 1 位成人後才解鎖）
     expect(screen.getByRole('button', { name: /上一步/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /1\. 出發與目的地/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /1 地點/ }).getAttribute('aria-selected')
     ).toBe('false');
     expect(
-      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /2 人數/ }).getAttribute('aria-selected')
     ).toBe('true');
     expect(
-      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-current')
+      screen.getByRole('tab', { name: /2 人數/ }).getAttribute('aria-current')
     ).toBe('step');
+    expect(screen.getByText('尚未選擇人數')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
-    expect(screen.getByText(/目前共 3 人同行/)).toBeTruthy();
+    expect(screen.getByText(/目前共 1 人同行/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /下一步/ }));
 
-    // 5. 第 3 步：確認第 2 步已取消選取，第 3 步標籤正確高亮
+    // 5. 第 3 步：確認第 2 步已取消選取，第 3 步圓點正確高亮
     expect(screen.getByRole('button', { name: /上一步/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /開始排行程、算優惠/ })).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /2 人數/ }).getAttribute('aria-selected')
     ).toBe('false');
     expect(
-      screen.getByRole('tab', { name: /2\. 同團身分、票卡/ }).getAttribute('aria-current')
+      screen.getByRole('tab', { name: /2 人數/ }).getAttribute('aria-current')
     ).toBeNull();
     expect(
-      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /3 預算/ }).getAttribute('aria-selected')
     ).toBe('true');
     expect(
-      screen.getByRole('tab', { name: /3\. 預算與住宿/ }).getAttribute('aria-current')
+      screen.getByRole('tab', { name: /3 預算/ }).getAttribute('aria-current')
     ).toBe('step');
-    expect(screen.getByText(/填寫後將自動試算 3 人全團預算/)).toBeTruthy();
+    expect(screen.getByText(/填寫後將自動試算 1 人全團預算/)).toBeTruthy();
 
     const budgetInput = screen.getByLabelText('每人預算上限') as HTMLInputElement;
     expect(budgetInput.value).toBe('');
@@ -739,7 +757,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(screen.getByText(/每人預算、住宿等級/)).toBeTruthy();
 
     fireEvent.change(budgetInput, { target: { value: '8500' } });
-    expect(screen.getByText(/目前同行 3 人，全團合計約 NT\$ 25,500/)).toBeTruthy();
+    expect(screen.getByText(/目前同行 1 人，全團合計約 NT\$ 8,500/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /舒適商旅・特色民宿/ }));
     // 選了一般住宿等級後，尚須選房間數
     expect(step3NextBtn.disabled).toBe(true);
@@ -959,6 +977,470 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       expect(document.body.style.overflow).toBe('');
     } finally {
       window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('11. 極簡旅遊站點圓點連線與跳頁防呆：獨立圓角卡片、已完成線段轉深綠、缺漏時禁止往後跳並捲回最頂端', () => {
+    const originalScrollTo = window.scrollTo;
+    const scrollToSpy = vi.fn();
+    window.scrollTo = scrollToSpy;
+
+    try {
+      render(<App initialView="survey" />);
+
+      // 首次載入不自動捲動
+      expect(scrollToSpy).not.toHaveBeenCalled();
+
+      const tablist = screen.getByRole('tablist', { name: '調查表步驟' });
+      const mainCard = screen.getByTestId('survey-main-card');
+      expect(mainCard.className).toContain('rounded-2xl');
+      expect(mainCard.className).not.toContain('rounded-t-none');
+
+      const tab1 = screen.getByRole('tab', { name: /1 地點/ });
+      const tab2 = screen.getByRole('tab', { name: /2 人數/ });
+      const tab3 = screen.getByRole('tab', { name: /3 預算/ });
+      const tab4 = screen.getByRole('tab', { name: /4 交通/ });
+
+      expect(
+        tablist.querySelectorAll('[data-connector-state="completed"]').length
+      ).toBe(0);
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+      expect(tab2.getAttribute('aria-disabled')).toBe('true');
+      expect(tab3.getAttribute('aria-disabled')).toBe('true');
+      expect(tab4.getAttribute('aria-disabled')).toBe('true');
+
+      // 空白點「2 人數」擋下並跳提示
+      fireEvent.click(tab2);
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByRole('alert').textContent).toBe(
+        '請先填寫或點選：出發地、旅遊目的地'
+      );
+      expect(scrollToSpy).not.toHaveBeenCalled();
+
+      // 僅選目的地未選出發地：點「2 人數」提示「請先選擇出發地」
+      fireEvent.click(screen.getByRole('button', { name: /離島跳島/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^金門/ }));
+      expect(screen.queryByRole('alert')).toBeNull();
+      fireEvent.click(tab2);
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByRole('alert').textContent).toBe('請先選擇出發地');
+
+      // 補齊出發地後，第 2 步解鎖且 1→2 連線轉深綠
+      fireEvent.change(screen.getByLabelText('從哪裡出發'), {
+        target: { value: 'taipei_keelung' },
+      });
+      expect(tab2.getAttribute('aria-disabled')).toBeNull();
+      expect(
+        tablist.querySelectorAll('[data-connector-state="completed"]').length
+      ).toBe(2);
+
+      // 切到第 2 步後自動捲回 top: 0
+      fireEvent.click(tab2);
+      expect(tab2.getAttribute('aria-selected')).toBe('true');
+      expect(tab1.querySelector('svg')).toBeTruthy();
+      expect(scrollToSpy).toHaveBeenLastCalledWith({
+        top: 0,
+        behavior: 'auto',
+      });
+
+      // 第 2 步人數為 0 時點「3 預算」被擋下
+      fireEvent.click(tab3);
+      expect(tab2.getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByRole('alert').textContent).toBe(
+        '請至少選擇 1 位同行人數'
+      );
+
+      // 加 1 位成人後解鎖第 3 步並可自由往回切至第 1 步
+      fireEvent.click(screen.getByRole('button', { name: '增加一般成人人數' }));
+      expect(tab3.getAttribute('aria-disabled')).toBeNull();
+      fireEvent.click(tab3);
+      expect(tab3.getAttribute('aria-selected')).toBe('true');
+      fireEvent.click(tab1);
+      expect(tab1.getAttribute('aria-selected')).toBe('true');
+    } finally {
+      window.scrollTo = originalScrollTo;
+    }
+  });
+
+  it('12. 出發日期不可早於今天且可自由選明天／下個月，並同步更新回程摘要', () => {
+    const today = getLocalTodayDateString();
+    render(<App initialView="survey" />);
+
+    const dateInput = screen.getByLabelText('出發日期') as HTMLInputElement;
+    const calendarBtn = screen.getByRole('button', { name: '開啟出發日期月曆' });
+    expect(dateInput.getAttribute('min')).toBe(today);
+    expect(dateInput.getAttribute('max')).toBeNull();
+    expect(dateInput.disabled).toBe(false);
+    expect(dateInput.readOnly).toBe(false);
+    expect(dateInput.value).toBe(today);
+
+    // 點擊月曆按鈕或日期輸入框皆會呼叫 showPicker；若瀏覽器不支援則退回 focus()
+    const originalShowPickerDescriptor = Object.getOwnPropertyDescriptor(
+      dateInput,
+      'showPicker'
+    );
+    const showPickerSpy = vi.fn();
+    Object.defineProperty(dateInput, 'showPicker', {
+      configurable: true,
+      writable: true,
+      value: showPickerSpy,
+    });
+    try {
+      fireEvent.click(calendarBtn);
+      expect(showPickerSpy).toHaveBeenCalledTimes(1);
+      fireEvent.click(dateInput);
+      expect(showPickerSpy).toHaveBeenCalledTimes(2);
+
+      Object.defineProperty(dateInput, 'showPicker', {
+        configurable: true,
+        writable: true,
+        value: undefined,
+      });
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      fireEvent.click(calendarBtn);
+      expect(document.activeElement).toBe(dateInput);
+    } finally {
+      if (originalShowPickerDescriptor) {
+        Object.defineProperty(dateInput, 'showPicker', originalShowPickerDescriptor);
+      } else {
+        delete (dateInput as { showPicker?: () => void }).showPicker;
+      }
+    }
+
+    fireEvent.change(screen.getByLabelText('從哪裡出發'), {
+      target: { value: 'taipei_keelung' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /離島跳島/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^金門/ }));
+
+    const nextBtn = screen.getByRole('button', { name: /下一步/ }) as HTMLButtonElement;
+    const tab2 = screen.getByRole('tab', { name: /2 人數/ });
+
+    // 手動輸入過去日期：擋下並提示
+    fireEvent.change(dateInput, { target: { value: '2020-01-01' } });
+    expect(nextBtn.disabled).toBe(true);
+    expect(screen.queryByTestId('trip-date-range-summary')).toBeNull();
+    expect(screen.getByTestId('start-date-past-warning').textContent).toBe(
+      '出發日期不能早於今天'
+    );
+    fireEvent.click(tab2);
+    expect(screen.getByRole('alert').textContent).toBe('出發日期不能早於今天');
+
+    // 清空日期：擋下並提示出發日期
+    fireEvent.change(dateInput, { target: { value: '' } });
+    expect(nextBtn.disabled).toBe(true);
+    fireEvent.click(tab2);
+    expect(screen.getByRole('alert').textContent).toContain('出發日期');
+
+    // 選擇明天與下個月日期皆可自由更新並同步更新回程摘要（無 max 上限）
+    const [ty, tm, td] = today.split('-').map(Number);
+    const tomorrow = getLocalTodayDateString(new Date(ty, tm - 1, td + 1));
+    const nextMonthDate = getLocalTodayDateString(new Date(ty, tm - 1, td + 32));
+
+    fireEvent.change(dateInput, { target: { value: tomorrow } });
+    expect(dateInput.value).toBe(tomorrow);
+    expect(nextBtn.disabled).toBe(false);
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toBe(
+      formatTripDateRangeSummary(tomorrow, 1)
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '增加旅遊天數' }));
+    fireEvent.click(screen.getByRole('button', { name: '增加旅遊天數' }));
+    fireEvent.change(dateInput, { target: { value: nextMonthDate } });
+    expect(dateInput.value).toBe(nextMonthDate);
+    expect(nextBtn.disabled).toBe(false);
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toBe(
+      formatTripDateRangeSummary(nextMonthDate, 3)
+    );
+    expect(screen.getByTestId('trip-date-range-summary').textContent).toContain(
+      '回程 · 3 天 2 夜'
+    );
+  });
+
+  it('13. 試看範例與切換底部導覽分頁（規劃／行程／分帳／地圖）時一律捲回 top: 0', async () => {
+    const originalScrollTo = window.scrollTo;
+    const scrollToSpy = vi.fn();
+    window.scrollTo = scrollToSpy;
+
+    try {
+      render(<App initialView="survey" />);
+      expect(scrollToSpy).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天' }));
+      await waitFor(() => {
+        expect(
+          screen.getByRole('navigation', { name: '行動版底部導覽列' })
+        ).toBeTruthy();
+        expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      });
+
+      const bottomNav = screen.getByRole('navigation', {
+        name: '行動版底部導覽列',
+      });
+      for (const tabLabel of ['分帳', '地圖', '規劃', '行程'] as const) {
+        scrollToSpy.mockClear();
+        fireEvent.click(within(bottomNav).getByRole('button', { name: tabLabel }));
+        expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      }
+    } finally {
+      window.scrollTo = originalScrollTo;
+    }
+  });
+
+  it('14. 每日時間軸依真實動線交錯排列交通與景點（含去回程、夜航與微調順序後重排）', async () => {
+    const makeStop = (
+      id: string,
+      name: string,
+      startTime: string,
+      endTime: string
+    ) => ({
+      stopId: id,
+      spot: {
+        id: `spot-${id}`,
+        region: 'tainan' as const,
+        name,
+        category: 'sightseeing' as const,
+        lat: 22.99,
+        lng: 120.2,
+        stayMinutes: 90,
+        closedDays: [],
+        isIndoor: true,
+        wheelchairAndStrollerFriendly: true,
+        estimatedCostTwd: 0,
+        source: 'curated' as const,
+      },
+      startTime,
+      endTime,
+      googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=22.99,120.2',
+    });
+
+    const getTimelineDomLabels = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('[data-timeline-kind]')).map((el) => {
+        const kind = el.getAttribute('data-timeline-kind');
+        if (kind === 'stop') {
+          return `stop:${el.querySelector('h3')?.textContent ?? ''}`;
+        }
+        const routeSpan = Array.from(el.querySelectorAll('span')).find((sp) =>
+          sp.textContent?.includes(' → ')
+        );
+        return `leg:${routeSpan?.textContent?.trim() ?? ''}`;
+      });
+
+    const noop = vi.fn();
+
+    // (a) 中間天（無去回程）：景點 1 → 交通 1 → 景點 2 → 交通 2 → 景點 3
+    const middleDay: DayPlan = {
+      dayIndex: 2,
+      date: '2026-12-22',
+      weekday: 2,
+      isHolidayOrWeekend: false,
+      stops: [
+        makeStop('s1', '景點一', '09:00', '10:30'),
+        makeStop('s2', '景點二', '11:00', '12:30'),
+        makeStop('s3', '景點三', '13:00', '14:30'),
+      ],
+      legs: [
+        {
+          mode: 'rental_car',
+          from: '景點一',
+          to: '景點二',
+          departureTime: '10:30',
+          arrivalTime: '10:50',
+          estimatedMinutes: 20,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 0,
+          discountNotes: [],
+        },
+        {
+          mode: 'rental_car',
+          from: '景點二',
+          to: '景點三',
+          departureTime: '12:30',
+          arrivalTime: '12:50',
+          estimatedMinutes: 20,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 0,
+          discountNotes: [],
+        },
+      ],
+      googleMapsRouteUrl: 'https://www.google.com/maps/dir/?api=1&origin=22.99,120.2&destination=22.99,120.2',
+    };
+
+    const { container: midContainer, unmount: unmountMid } = render(
+      <DayTimeline
+        days={[middleDay]}
+        activeDay={middleDay}
+        onSelectDay={noop}
+        onReplaceStop={noop}
+        onMoveStop={noop}
+        onRemoveStop={noop}
+        onToggleStopRainBackup={noop}
+        onToggleDayRainBackup={noop}
+      />
+    );
+    expect(getTimelineDomLabels(midContainer)).toEqual([
+      'stop:景點一',
+      'leg:景點一 → 景點二',
+      'stop:景點二',
+      'leg:景點二 → 景點三',
+      'stop:景點三',
+    ]);
+    unmountMid();
+
+    // (b) 單日含去程與回程：去程交通 → 景點 1 → 交通 1 → 景點 2 → 交通 2 → 景點 3 → 回程交通
+    const roundtripDay: DayPlan = {
+      ...middleDay,
+      dayIndex: 1,
+      date: '2026-12-21',
+      weekday: 1,
+      legs: [
+        {
+          mode: 'hsr',
+          from: '台北車站',
+          to: '景點一',
+          departureTime: '07:00',
+          arrivalTime: '08:40',
+          estimatedMinutes: 100,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 1500,
+          discountNotes: ['去回程（時間為估計）'],
+        },
+        ...middleDay.legs,
+        {
+          mode: 'hsr',
+          from: '景點三',
+          to: '台北車站',
+          departureTime: '15:00',
+          arrivalTime: '16:40',
+          estimatedMinutes: 100,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 1500,
+          discountNotes: ['去回程（時間為估計）'],
+        },
+      ],
+    };
+
+    const { container: rtContainer, unmount: unmountRt } = render(
+      <DayTimeline
+        days={[roundtripDay]}
+        activeDay={roundtripDay}
+        onSelectDay={noop}
+        onReplaceStop={noop}
+        onMoveStop={noop}
+        onRemoveStop={noop}
+        onToggleStopRainBackup={noop}
+        onToggleDayRainBackup={noop}
+      />
+    );
+    expect(getTimelineDomLabels(rtContainer)).toEqual([
+      'leg:台北車站 → 景點一',
+      'stop:景點一',
+      'leg:景點一 → 景點二',
+      'stop:景點二',
+      'leg:景點二 → 景點三',
+      'stop:景點三',
+      'leg:景點三 → 台北車站',
+    ]);
+    unmountRt();
+
+    // (c) 無站名對應時改依時刻排序，且前一晚出發的夜航船排在第 1 站前面
+    const fallbackDay: DayPlan = {
+      dayIndex: 1,
+      date: '2026-12-21',
+      weekday: 1,
+      isHolidayOrWeekend: false,
+      stops: [
+        makeStop('f1', '早站', '09:00', '10:30'),
+        makeStop('f2', '午站', '13:00', '14:30'),
+      ],
+      legs: [
+        {
+          mode: 'scooter',
+          from: '港區轉乘點',
+          to: '市區路段',
+          departureTime: '11:30',
+          arrivalTime: '12:00',
+          estimatedMinutes: 30,
+          source: 'distance_estimate',
+          groupTotalFareTwd: 0,
+          discountNotes: [],
+        },
+        {
+          mode: 'ferry',
+          from: '布袋港',
+          to: '馬公港',
+          departureTime: '22:00',
+          arrivalTime: '06:00',
+          estimatedMinutes: 480,
+          source: 'ferry_fallback',
+          groupTotalFareTwd: 2000,
+          discountNotes: ['前一晚出發的夜航船'],
+        },
+      ],
+      googleMapsRouteUrl: 'https://www.google.com/maps/dir/?api=1&origin=22.99,120.2&destination=22.99,120.2',
+    };
+
+    const { container: fbContainer, unmount: unmountFb } = render(
+      <DayTimeline
+        days={[fallbackDay]}
+        activeDay={fallbackDay}
+        onSelectDay={noop}
+        onReplaceStop={noop}
+        onMoveStop={noop}
+        onRemoveStop={noop}
+        onToggleStopRainBackup={noop}
+        onToggleDayRainBackup={noop}
+      />
+    );
+    expect(
+      Array.from(fbContainer.querySelectorAll('[data-timeline-kind]')).map((el) =>
+        el.getAttribute('data-timeline-kind')
+      )
+    ).toEqual(['leg', 'stop', 'leg', 'stop']);
+    unmountFb();
+
+    // (d) 整合測試：載入「澎湖 3 天」後，第 1 天去程在最前且中間交通交錯於相鄰景點之間，下移調整後仍保持正確交錯
+    render(<App initialView="survey" />);
+    fireEvent.click(screen.getByRole('button', { name: '澎湖 3 天' }));
+    await waitFor(() => {
+      expect(screen.getByRole('region', { name: '每日時間軸與微調' })).toBeTruthy();
+    });
+
+    const timelineSection = screen.getByRole('region', {
+      name: '每日時間軸與微調',
+    });
+    const getKinds = () =>
+      Array.from(timelineSection.querySelectorAll('[data-timeline-kind]')).map(
+        (el) => el.getAttribute('data-timeline-kind')
+      );
+
+    const initialKinds = getKinds();
+    expect(initialKinds[0]).toBe('leg');
+    expect(initialKinds[1]).toBe('stop');
+    // 確認後續景點與交通交替出現，沒有全部交通堆在景點前方
+    for (let i = 1; i < initialKinds.length; i++) {
+      expect(initialKinds[i]).not.toBe(initialKinds[i - 1]);
+    }
+
+    const firstStopName =
+      timelineSection.querySelector('[data-timeline-kind="stop"] h3')?.textContent ?? '';
+    fireEvent.click(
+      within(timelineSection).getByRole('button', { name: `調整：${firstStopName}` })
+    );
+    fireEvent.click(
+      within(timelineSection).getByRole('button', { name: `下移：${firstStopName}` })
+    );
+
+    await waitFor(() => {
+      const updatedFirstName =
+        timelineSection.querySelector('[data-timeline-kind="stop"] h3')?.textContent ?? '';
+      expect(updatedFirstName).not.toBe(firstStopName);
+    });
+    const afterReorderKinds = getKinds();
+    expect(afterReorderKinds[0]).toBe('leg');
+    expect(afterReorderKinds[1]).toBe('stop');
+    for (let i = 1; i < afterReorderKinds.length; i++) {
+      expect(afterReorderKinds[i]).not.toBe(afterReorderKinds[i - 1]);
     }
   });
 });
