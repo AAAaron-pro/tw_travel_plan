@@ -235,7 +235,6 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
         estimatedCostTwd: -1,
         stayMinutes: 60,
         tags: ['culture_history'],
-        indoorBackup: true,
         closedDays: [],
       },
     ];
