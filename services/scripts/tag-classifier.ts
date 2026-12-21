@@ -300,10 +300,11 @@ export interface PopularityInput {
 
 const HIGH_SIGNAL_ATTR_CLASSES = new Set([10, 16, 20, 22, 23]);
 const MID_SIGNAL_ATTR_CLASSES = new Set([2, 3, 5, 6, 11, 12, 24]);
-const MONUMENT_LOW_DRAW_RE = /(?:墓|碑|塚|塔|宗祠|家廟|公廳|牌坊|祖厝)/;
+const MONUMENT_LOW_DRAW_RE = /(?:墓|墳|納骨|靈骨|碑|塚|塔|宗祠|家廟|公廳|牌坊|祖厝)/;
 const MONUMENT_DRAW_EXCEPTION_RE = /博物館|紀念館|公園|老街/;
 // 家族祠堂不分來源都降分（觀光署也收錄不少，例如「邱姓河南堂忠實第」），以免壓過一般景點
 const ANCESTRAL_HALL_RE = /宗祠|公祠|家廟|祖厝|公廳|祠堂|.姓.{0,3}堂|萬善|同歸|塚/;
+const TOMB_PENALTY_RE = /墓|墳|納骨|靈骨/;
 
 /**
  * 依可驗證之資料訊號計算景點熱門程度（0–100 整數），不硬編碼地標名稱。
@@ -311,6 +312,10 @@ const ANCESTRAL_HALL_RE = /宗祠|公祠|家廟|祖厝|公廳|祠堂|.姓.{0,3}�
  */
 export function computeSpotPopularity(input: PopularityInput): number {
   let score = 0;
+  const isDesignatedMonument = Boolean(
+    input.assetsClassifyCode?.startsWith('1.1') ||
+      input.hasMatchedNationalMonument
+  );
 
   if (input.origin === 'curated' || input.source === 'curated' || input.source === 'tdx_v2') {
     score = 80;
@@ -332,7 +337,14 @@ export function computeSpotPopularity(input: PopularityInput): number {
     }
   }
 
-  if (score < 80 && ANCESTRAL_HALL_RE.test(input.name) && !MONUMENT_DRAW_EXCEPTION_RE.test(input.name)) {
+  const isAncestralPenalty =
+    ANCESTRAL_HALL_RE.test(input.name) &&
+    !MONUMENT_DRAW_EXCEPTION_RE.test(input.name);
+  const isTombPenalty =
+    TOMB_PENALTY_RE.test(input.name) &&
+    !isDesignatedMonument &&
+    !MONUMENT_DRAW_EXCEPTION_RE.test(input.name);
+  if (score < 80 && (isAncestralPenalty || isTombPenalty)) {
     score -= 25;
   }
 

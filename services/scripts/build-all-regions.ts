@@ -458,6 +458,12 @@ function selectDiverseRegionSpots(
       matched.crossSourceOrigins.add(cand.origin);
       if (cand.popSignals.osmHasWikidataOrWikipedia) matched.hasMatchedOsmWiki = true;
       if (cand.popSignals.assetsClassifyCode === '1.1.1') matched.hasMatchedNationalMonument = true;
+      if (
+        cand.popSignals.assetsClassifyCode?.startsWith('1.1') &&
+        !matched.popSignals.assetsClassifyCode?.startsWith('1.1')
+      ) {
+        matched.popSignals.assetsClassifyCode = cand.popSignals.assetsClassifyCode;
+      }
       if (!matched.spot.sourceUrl && cand.spot.sourceUrl) matched.spot.sourceUrl = cand.spot.sourceUrl;
       if (!matched.spot.area && cand.spot.area) matched.spot.area = cand.spot.area;
       counters.duplicateNameOrSameCatDist += 1;
