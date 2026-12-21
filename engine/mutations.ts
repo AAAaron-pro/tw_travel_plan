@@ -1,5 +1,10 @@
 ﻿import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
-import { FERRY_TIMETABLE_NOTE, recalculateDaySchedule, shiftHhMm } from './planner';
+import {
+  FERRY_TIMETABLE_NOTE,
+  pickRainBackupSpot,
+  recalculateDaySchedule,
+  shiftHhMm,
+} from './planner';
 import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { reviewTripPlan } from './reviewer';
 
@@ -95,7 +100,8 @@ export function mergePreservingRoundtripLegs(
 }
 
 function finalizePlan(plan: TripPlanResult, holidays?: HolidayMap): TripPlanResult {
-  const budget = calculateBudgetAndSplits(plan.input, holidays);
+  // 未指定 holidays 時保留原預算，避免用預設 advanceDays 蓋掉原本的早鳥交通費
+  const budget = holidays ? calculateBudgetAndSplits(plan.input, holidays) : plan.budget;
   const reviewWarnings = reviewTripPlan({ ...plan, budget });
   return {
     ...plan,
@@ -115,19 +121,10 @@ export function toggleRainBackup(
     const updatedStops = d.stops.map((stop) => {
       if (enableBackup) {
         if (stop.isUsingBackup) return stop;
-        if (stop.spot.isIndoor && !stop.backupSpot) return stop;
-        const targetBackup =
-          stop.backupSpot ?? {
-            ...stop.spot,
-            id: `${stop.spot.id}-indoor-backup`,
-            name: `${stop.spot.name}（室內雨備）`,
-            category: 'indoor_backup' as const,
-            isIndoor: true,
-            stayMinutes: Math.max(60, stop.spot.stayMinutes),
-          };
+        if (!stop.backupSpot) return stop;
         return {
           ...stop,
-          spot: targetBackup,
+          spot: stop.backupSpot,
           backupSpot: stop.spot,
           isUsingBackup: true,
         };
@@ -141,10 +138,7 @@ export function toggleRainBackup(
           isUsingBackup: false,
         };
       }
-      return {
-        ...stop,
-        isUsingBackup: false,
-      };
+      return stop;
     });
 
     const scheduled = recalculateDaySchedule(
@@ -178,28 +172,53 @@ export function replaceStopWithNearbyBackup(
   spots: CuratedSpot[],
   holidays?: HolidayMap,
 ): TripPlanResult {
+  const allInPlanIds = new Set<string>(
+    plan.days.flatMap((day) =>
+      day.stops.flatMap((s) => (s.backupSpot ? [s.spot.id, s.backupSpot.id] : [s.spot.id])),
+    ),
+  );
+
   const days = plan.days.map((d, dayIdx) => {
     if (d.dayIndex !== dayNumber) return d;
-    const usedIds = new Set(d.stops.map((s) => s.spot.id));
 
     const updatedStops = d.stops.map((stop) => {
       if (stop.stopId !== targetStopId) return stop;
-      usedIds.delete(stop.spot.id);
 
       const candidate =
-        spots.find((s) => s.region === stop.spot.region && !usedIds.has(s.id)) ??
-        spots.find((s) => !usedIds.has(s.id)) ?? {
+        spots.find((s) => s.region === stop.spot.region && !allInPlanIds.has(s.id)) ??
+        spots.find((s) => !allInPlanIds.has(s.id)) ?? {
           ...stop.spot,
           id: `${stop.spot.id}-alt`,
           name: `${stop.spot.name}（替代點）`,
         };
 
-      usedIds.add(candidate.id);
+      allInPlanIds.add(candidate.id);
+
+      const backupExcluded = new Set<string>(
+        plan.days.flatMap((day) =>
+          day.stops.flatMap((s) => {
+            if (s.stopId === stop.stopId) return [];
+            return s.backupSpot ? [s.spot.id, s.backupSpot.id] : [s.spot.id];
+          }),
+        ),
+      );
+      backupExcluded.add(candidate.id);
+      backupExcluded.add(stop.spot.id);
+      // 若呼叫端已過濾掉原雨備 ID，仍允許將原本真實的室內雨備納入評比保留
+      const backupPool =
+        !stop.isUsingBackup && stop.backupSpot
+          ? [...spots, stop.backupSpot]
+          : spots;
+      const nextBackup = candidate.isIndoor
+        ? undefined
+        : pickRainBackupSpot(candidate, backupPool, backupExcluded);
+
+      const { backupSpot: _prevBackup, ...rest } = stop;
       return {
-        ...stop,
+        ...rest,
         spot: candidate,
-        isUsingBackup: true,
-        backupSpot: candidate,
+        isUsingBackup: false,
+        ...(nextBackup ? { backupSpot: nextBackup } : {}),
       };
     });
 

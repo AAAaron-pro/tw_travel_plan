@@ -96,8 +96,38 @@ export function distanceKm(a: LatLng, b: LatLng): number {
 
 // 同一天景點離當天第一站的半徑；超過就留給別天，避免一天內台東花蓮來回跑
 const DAY_CLUSTER_RADIUS_KM = 20;
+// 戶外景點配對室內雨備的直線距離上限
+export const RAIN_BACKUP_MAX_DISTANCE_KM = 15;
 // 換日時第一站最多離昨天收尾點多遠、熱門度最多可比全區最高低幾分（見 buildDayPlans 的換區邏輯）
 const DAY_HOP_MAX_KM = 60;
+
+export function pickRainBackupSpot(
+  targetSpot: CuratedSpot,
+  candidatePool: CuratedSpot[],
+  excludedIds: ReadonlySet<string>,
+): CuratedSpot | undefined {
+  if (targetSpot.isIndoor) return undefined;
+  const targetIsland = islandKey(targetSpot);
+  let best: CuratedSpot | undefined;
+  let bestDist = Infinity;
+
+  for (const s of candidatePool) {
+    if (!s.isIndoor) continue;
+    if (s.region !== targetSpot.region) continue;
+    if (excludedIds.has(s.id)) continue;
+    if (islandKey(s) !== targetIsland) continue;
+    const d = distanceKm(targetSpot, s);
+    if (d > RAIN_BACKUP_MAX_DISTANCE_KM) continue;
+    if (
+      d < bestDist ||
+      (d === bestDist && best && s.id.localeCompare(best.id) < 0)
+    ) {
+      best = s;
+      bestDist = d;
+    }
+  }
+  return best;
+}
 const SPREAD_ANCHOR_POP_MARGIN = 15;
 // 馬祖各鄉、澎湖七美與望安彼此要搭船，同一天只排同一座島
 const SEPARATE_ISLAND_AREAS: Record<string, ReadonlySet<string> | 'all'> = {
@@ -551,17 +581,27 @@ export function buildDayPlans(
   }
 
   const transport = calculateGroupTransportCost(input, options?.advanceDays ?? 7);
+  const excludedBackupIds = new Set<string>(dayBuckets.flat().map((s) => s.id));
 
   return dayMeta.map((meta) => {
     const bucket = orderByNearestNeighbor(dayBuckets[meta.dayIdx]);
-    const rawStops: DayStop[] = bucket.map((spot, sIdx) => ({
-      stopId: `d${meta.dayIdx + 1}-s${sIdx + 1}-${spot.id}`,
-      spot,
-      startTime: '09:00',
-      endTime: '10:00',
-      isUsingBackup: Boolean(input.avoidRainOutdoor && spot.isIndoor),
-      googleMapsUrl: buildGoogleMapsPlaceUrl(spot),
-    }));
+    const rawStops: DayStop[] = bucket.map((spot, sIdx) => {
+      const backupSpot = spot.isIndoor
+        ? undefined
+        : pickRainBackupSpot(spot, regionSpots, excludedBackupIds);
+      if (backupSpot) {
+        excludedBackupIds.add(backupSpot.id);
+      }
+      return {
+        stopId: `d${meta.dayIdx + 1}-s${sIdx + 1}-${spot.id}`,
+        spot,
+        ...(backupSpot ? { backupSpot } : {}),
+        startTime: '09:00',
+        endTime: '10:00',
+        isUsingBackup: Boolean(input.avoidRainOutdoor && spot.isIndoor),
+        googleMapsUrl: buildGoogleMapsPlaceUrl(spot),
+      };
+    });
 
     const outbound = meta.dayIdx === 0 ? transport.resolution.outboundTimes : undefined;
     const inbound =
