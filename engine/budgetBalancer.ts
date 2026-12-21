@@ -25,16 +25,121 @@ type IdentityShareItem = {
   appliedDiscounts: string[];
 };
 
-function addMustVisitToSplit<T extends IdentityShareItem[]>(split: T, perPersonAdd: number): T {
-  if (perPersonAdd <= 0) return split;
-  return split.map((item) => {
-    if (item.identity === "infantUnder3") return item;
+function applyDeltaToShare<T extends IdentityShareItem>(
+  item: T,
+  delta: number,
+  note?: string,
+): T | null {
+  if (delta === 0) {
+    return note
+      ? { ...item, appliedDiscounts: [...item.appliedDiscounts, note] }
+      : { ...item };
+  }
+  const fields = ['lodgingPerPersonTwd', 'activityPerPersonTwd', 'transportPerPersonTwd'] as const;
+  for (const field of fields) {
+    if (item[field] + delta >= 0) {
+      return {
+        ...item,
+        [field]: item[field] + delta,
+        totalPerPersonTwd: item.totalPerPersonTwd + delta,
+        appliedDiscounts: note ? [...item.appliedDiscounts, note] : item.appliedDiscounts,
+      };
+    }
+  }
+  return null;
+}
+
+function addMustVisitToSplit<T extends IdentityShareItem[]>(
+  split: T,
+  perPersonAdd: number,
+  targetTotalTwd?: number,
+): T {
+  const mapped: IdentityShareItem[] = split.map((item) => {
+    if (perPersonAdd <= 0 || item.identity === 'infantUnder3') {
+      return { ...item };
+    }
     return {
       ...item,
       activityPerPersonTwd: item.activityPerPersonTwd + perPersonAdd,
       totalPerPersonTwd: item.totalPerPersonTwd + perPersonAdd,
     };
-  }) as T;
+  });
+
+  if (typeof targetTotalTwd !== 'number') {
+    return mapped as T;
+  }
+
+  const splitSum = mapped.reduce((sum, item) => sum + item.count * item.totalPerPersonTwd, 0);
+  const diff = Math.round(targetTotalTwd - splitSum);
+  if (diff === 0) {
+    return mapped as T;
+  }
+
+  // 1) 優先由單人非嬰兒身分完整吸收尾差，避免多人乘倍
+  for (let i = 0; i < mapped.length; i++) {
+    const item = mapped[i];
+    if (item.identity !== 'infantUnder3' && item.count === 1) {
+      const adjusted = applyDeltaToShare(item, diff);
+      if (adjusted) {
+        mapped[i] = adjusted;
+        return mapped as T;
+      }
+    }
+  }
+
+  // 2) 若有非嬰兒身分可整除差額（優先 adult），均攤而不產生餘數
+  const adultIdx = mapped.findIndex((item) => item.identity === 'adult' && item.count > 0);
+  const evenCandidates = [
+    ...(adultIdx >= 0 ? [adultIdx] : []),
+    ...mapped.map((_, i) => i).filter((i) => i !== adultIdx && mapped[i].identity !== 'infantUnder3' && mapped[i].count > 0),
+  ];
+  for (const idx of evenCandidates) {
+    const item = mapped[idx];
+    if (diff % item.count === 0) {
+      const adjusted = applyDeltaToShare(item, diff / item.count);
+      if (adjusted) {
+        mapped[idx] = adjusted;
+        return mapped as T;
+      }
+    }
+  }
+
+  // 3) 多人且無法整除時，拆出 1 人單獨吸收餘數，確保 Σ(count × totalPerPersonTwd) 精準等於總額
+  const primaryIdx =
+    adultIdx >= 0
+      ? adultIdx
+      : mapped.findIndex((item) => item.identity !== 'infantUnder3' && item.count > 0);
+  const targetIdx = primaryIdx >= 0 ? primaryIdx : mapped.findIndex((item) => item.count > 0);
+  if (targetIdx < 0) {
+    return mapped as T;
+  }
+
+  const target = mapped[targetIdx];
+  const perUnit = Math.trunc(diff / target.count);
+  const remainder = diff - perUnit * target.count;
+  const note =
+    remainder !== 0
+      ? `尾差調整 ${remainder > 0 ? '+' : ''}${remainder} 元`
+      : undefined;
+  const oneWithRemainder = applyDeltaToShare(target, perUnit + remainder, note);
+  const restAdjusted = target.count > 1 ? applyDeltaToShare(target, perUnit) : target;
+
+  if (oneWithRemainder && restAdjusted) {
+    const next: IdentityShareItem[] = [];
+    for (let i = 0; i < mapped.length; i++) {
+      if (i !== targetIdx) {
+        next.push(mapped[i]);
+      } else {
+        next.push({ ...oneWithRemainder, count: 1 });
+        if (target.count > 1) {
+          next.push({ ...restAdjusted, count: target.count - 1 });
+        }
+      }
+    }
+    return next as T;
+  }
+
+  return mapped as T;
 }
 export function proposeBudgetTradeoffs(
   input: TripInput,
@@ -99,7 +204,7 @@ export function proposeBudgetTradeoffs(
         summary: `保留 ${keptMustVisitIds.length} 個必去點，住宿改平價並搭免費或銅板點，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(budgetLodgingCalc.perIdentitySplit, mustVisitPerPersonTwd),
+        projectedPerIdentity: addMustVisitToSplit(budgetLodgingCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
@@ -129,7 +234,7 @@ export function proposeBudgetTradeoffs(
         summary: `維持原住宿等級與必去點，改搭較平價運具，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(trainCalc.perIdentitySplit, mustVisitPerPersonTwd),
+        projectedPerIdentity: addMustVisitToSplit(trainCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
@@ -162,7 +267,7 @@ export function proposeBudgetTradeoffs(
         summary: `${hint.reason}，保住所有必去點，預估總計 NT$${projectedTotalTwd.toLocaleString()}`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(shiftedCalc.perIdentitySplit, mustVisitPerPersonTwd),
+        projectedPerIdentity: addMustVisitToSplit(shiftedCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
