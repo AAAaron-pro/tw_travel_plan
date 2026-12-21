@@ -8,6 +8,7 @@ import { TAINAN_SPOTS } from '../../data/curated/tainan';
 import { HUALIEN_TAITUNG_SPOTS } from '../../data/curated/hualien_taitung';
 import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
+import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
 import { REGION_SPOT_COUNTS, clearRegionSpotCache, loadSpotsByRegion } from '../../data/regions';
 import {
   ALL_22_REGIONS,
@@ -219,6 +220,26 @@ describe('tag-classifier 與去重／座標／截短規則', () => {
     expect(isNonAttractionEntity('大方合展有限公司')).toBe(true);
     expect(isNonAttractionEntity('合作金庫銀行台中分行(原名：台中州立圖書館)', { isHeritage: true })).toBe(false);
     expect(isNonAttractionEntity('新竹市政府(新竹州廳)')).toBe(false);
+    // 新式交通場站不是景點，但高鐵探索館、舊車站保留
+    expect(isNonAttractionEntity('台灣高鐵桃園站')).toBe(true);
+    expect(isNonAttractionEntity('新竹高鐵站')).toBe(true);
+    expect(isNonAttractionEntity('幸福轉運站')).toBe(true);
+    expect(isNonAttractionEntity('台灣高鐵探索館')).toBe(false);
+    expect(isNonAttractionEntity('台中火車站ˍ舊站')).toBe(false);
+  });
+
+  it('家族祠堂降分、名稱有溫泉的景點加分', () => {
+    const base = { origin: 'tourism' as const, category: 'sightseeing' as const, source: 'gov_open' as const };
+    const plain = computeSpotPopularity({ ...base, name: '屏東演武場' });
+    expect(computeSpotPopularity({ ...base, name: '邱姓河南堂忠實第' })).toBe(plain - 25);
+    expect(computeSpotPopularity({ ...base, name: '蘇周連宗祠' })).toBe(plain - 25);
+    expect(computeSpotPopularity({ ...base, name: '宗聖公祠' })).toBe(plain - 25);
+    expect(computeSpotPopularity({ ...base, name: '烏來溫泉', attractionClasses: [18] })).toBe(plain + 10);
+    // 手工精選不受祠堂扣分影響、餐廳名稱有溫泉不加分
+    expect(computeSpotPopularity({ ...base, origin: 'curated', source: 'curated', name: '林家宗祠' })).toBeGreaterThanOrEqual(80);
+    expect(computeSpotPopularity({ ...base, category: 'food', name: '溫泉拉麵' })).toBe(
+      computeSpotPopularity({ ...base, category: 'food', name: '拉麵' })
+    );
   });
 
   it('非 food 類別嚴格禁止標註 meal／street_food／afternoon_tea，故宮不誤標 temple', () => {
@@ -296,6 +317,7 @@ describe('全台 22 區懶載入資料集完整性驗證', () => {
     ...HUALIEN_TAITUNG_SPOTS,
     ...TAIPEI_SPOTS,
     ...OTHER_ISLANDS_SPOTS,
+    ...MAINLAND_EXTRA_SPOTS,
   ];
 
   it('全部 22 區 JSON 通過 Schema 驗證、id 全域不重複、每筆至少 1 標籤且有 area', async () => {

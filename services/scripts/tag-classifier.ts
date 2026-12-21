@@ -236,7 +236,7 @@ const HERITAGE_OR_TOURISM_EXCEPTION_RE =
   /古蹟|古厝|歷史建築|州廳|郡役所|官舍|日式宿舍|舊址|舊倉庫|文物館|博物館|紀念館|故事館|科學教育館|防災科學教育館|休閒農場|觀光工廠|文創|美術館|圖書館|園區|演藝廳|展覽館|文化館|遊客中心|風景區/;
 
 const NON_ATTRACTION_RE =
-  /社區發展協會|發展協會|農會|漁會|水利會|信用合作社|商業銀行|合作金庫|第一銀行|土地銀行|台灣銀行|華南銀行|彰化銀行|兆豐銀行|國泰世華|玉山銀行|富邦銀行|銀行|分行|辦事處|有限公司|股份有限公司|區公所|鄉公所|鎮公所|市公所|縣政府|市政府|市議會|縣議會|派出所|警察局|分局|消防局|消防隊|衛生所|醫院|診所|郵局|戶政事務所|地政事務所|稅捐|國稅局|地方法院|檢察署|監獄|看守所|公墓|墓園|納骨塔|靈骨塔|殯儀館|火葬場|資源回收|垃圾場|焚化爐|變電所|公廁|廁所|停車場|服務區|加油站/;
+  /社區發展協會|發展協會|農會|漁會|水利會|信用合作社|商業銀行|合作金庫|第一銀行|土地銀行|台灣銀行|華南銀行|彰化銀行|兆豐銀行|國泰世華|玉山銀行|富邦銀行|銀行|分行|辦事處|有限公司|股份有限公司|區公所|鄉公所|鎮公所|市公所|縣政府|市政府|市議會|縣議會|派出所|警察局|分局|消防局|消防隊|衛生所|醫院|診所|郵局|戶政事務所|地政事務所|稅捐|國稅局|地方法院|檢察署|監獄|看守所|公墓|墓園|納骨塔|靈骨塔|殯儀館|火葬場|資源回收|垃圾場|焚化爐|變電所|公廁|廁所|停車場|服務區|加油站|高鐵.{0,6}站|轉運站|客運站|轉運中心/;
 
 export function isNonAttractionEntity(name: string, opts?: { isHeritage?: boolean }): boolean {
   const normalized = normalizeTwText(name).normalize('NFKC').trim();
@@ -279,6 +279,8 @@ const HIGH_SIGNAL_ATTR_CLASSES = new Set([10, 16, 20, 22, 23]);
 const MID_SIGNAL_ATTR_CLASSES = new Set([2, 3, 5, 6, 11, 12, 24]);
 const MONUMENT_LOW_DRAW_RE = /(?:墓|碑|塚|塔|宗祠|家廟|公廳|牌坊|祖厝)/;
 const MONUMENT_DRAW_EXCEPTION_RE = /博物館|紀念館|公園|老街/;
+// 家族祠堂不分來源都降分（觀光署也收錄不少，例如「邱姓河南堂忠實第」），以免壓過一般景點
+const ANCESTRAL_HALL_RE = /宗祠|公祠|家廟|祖厝|公廳|祠堂|.姓.{0,3}堂/;
 
 /**
  * 依可驗證之資料訊號計算景點熱門程度（0–100 整數），不硬編碼地標名稱。
@@ -307,6 +309,10 @@ export function computeSpotPopularity(input: PopularityInput): number {
     }
   }
 
+  if (score < 80 && ANCESTRAL_HALL_RE.test(input.name) && !MONUMENT_DRAW_EXCEPTION_RE.test(input.name)) {
+    score -= 25;
+  }
+
   // 跨來源交叉驗證加成（最強的客觀顯著性訊號）
   if ((input.crossSourceCount ?? 1) >= 2) score += 12;
   if (input.hasMatchedOsmWiki) score += 12;
@@ -314,7 +320,8 @@ export function computeSpotPopularity(input: PopularityInput): number {
 
   // 觀光署結構化分類訊號
   const attrCodes = (input.attractionClasses ?? []).map((c) => Number(c));
-  if (attrCodes.some((c) => HIGH_SIGNAL_ATTR_CLASSES.has(c))) score += 10;
+  // 名稱有「溫泉」比照溫泉類別（觀光署部分溫泉區分類碼不是 10，例如烏來溫泉）
+  if (attrCodes.some((c) => HIGH_SIGNAL_ATTR_CLASSES.has(c)) || (input.category !== 'food' && /溫泉/.test(input.name))) score += 10;
   else if (attrCodes.some((c) => MID_SIGNAL_ATTR_CLASSES.has(c))) score += 6;
   else if (attrCodes.includes(14)) score += 2; // 觀光工廠屬商業體驗據點，避免壓過自然與文化地標
 
