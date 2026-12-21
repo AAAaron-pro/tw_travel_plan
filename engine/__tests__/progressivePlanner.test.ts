@@ -236,6 +236,12 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
         stayMinutes: 60,
         tags: ['culture_history'],
         closedDays: [],
+        googlePlaceId: 'place-p-diff-minus-1',
+        lat: 23.571,
+        lng: 119.579,
+        isIndoor: true,
+        wheelchairAccessibleFriendly: true,
+        sourceUrl: 'https://example.com/penghu-spot',
       },
     ];
     const proposal = proposeBudgetTradeoffs(groupInput, spots);
