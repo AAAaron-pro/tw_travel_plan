@@ -525,10 +525,7 @@ export function calculateGroupTransportCost(input: TripInput, advanceDays = 7) {
     input.preferredTransport,
   );
   const baseTransportPerPerson = resolution.roundtripFullFarePerPersonTwd;
-  const canApplyHsrEarlyBird =
-    !isOffshore &&
-    input.preferredTransport.includes('hsr') &&
-    !NO_HSR_MAINLAND.has(input.destination);
+  const canApplyHsrEarlyBird = resolution.mode === 'hsr';
   const earlyBirdFactor = canApplyHsrEarlyBird
     ? getHsrEarlyBirdDiscount(advanceDays)
     : 1.0;
