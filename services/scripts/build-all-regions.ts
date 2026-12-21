@@ -15,12 +15,17 @@ import {
   REGION_BBOX,
   SMALL_ISLAND_REGIONS,
   classifySpotTags,
+  computeSpotPopularity,
   haversineMeters,
   isCoordInRegion,
   isCrossSourceDuplicate,
+  isGenericUnnamedSpot,
+  isNonAttractionEntity,
   mapTaiwanRegion,
   normalizeTwText,
   type EntityRegionCode,
+  type PopularityInput,
+  type SpotOrigin,
 } from './tag-classifier';
 
 const TOURISM_ATTR_URL = 'https://data.gov.tw/dataset/7777';
@@ -120,6 +125,10 @@ type RawAttraction = {
   ServiceStatus?: number | null;
   FeeInfo?: string | null;
   WebsiteURL?: string | null;
+  Images?: unknown[] | null;
+  TrafficInfo?: string | null;
+  ParkingInfo?: string | null;
+  Facilities?: unknown[] | null;
 };
 
 type RawRestaurant = {
@@ -149,6 +158,7 @@ type RawMoaFarm = {
 type RawBochAsset = {
   caseId: string;
   caseName: string;
+  assetsClassifyCode?: string | null;
   assetsTypes?: Array<{ code?: string; name?: string }> | null;
   pastHistory?: string | null;
   addresses?: Array<{ cityName?: string; distName?: string; address?: string }> | null;
@@ -174,6 +184,8 @@ export type ExclusionCounters = {
   outsideRegions: number;
   inactiveOrClosed: number;
   emptyOrExcludedName: number;
+  genericUnnamed: number;
+  nonAttractionEntity: number;
   invalidCoord: number;
   duplicateNameOrSameCatDist: number;
   notSelectedQuota: number;
@@ -187,13 +199,27 @@ export type RegionSourceBreakdown = {
   osm: number;
 };
 
-type OriginTag = keyof RegionSourceBreakdown;
+type OriginTag = SpotOrigin;
+
+type PopSignalBase = Omit<
+  PopularityInput,
+  'crossSourceCount' | 'hasMatchedOsmWiki' | 'hasMatchedNationalMonument'
+>;
 
 type CandidateRecord = {
   spot: CuratedSpot;
   origin: OriginTag;
   priority: number; // 0=curated, 1=tourism, 2=moa_farm, 3=boch, 4=osm
-  score: number;
+  popSignals: PopSignalBase;
+  crossSourceOrigins: Set<OriginTag>;
+  hasMatchedOsmWiki: boolean;
+  hasMatchedNationalMonument: boolean;
+};
+
+type AuditLog = {
+  excludedGenericSamples: string[];
+  excludedNonAttractionSamples: string[];
+  mergedDuplicateSamples: string[];
 };
 
 function loadJsonFile<T>(filePath: string): T {
@@ -393,41 +419,80 @@ function pickNearestArea(
   return bestTown && bestDist <= 20_000 ? bestTown : fallback;
 }
 
+function recordSample(arr: string[], item: string, max = 18): void {
+  if (arr.length < max) arr.push(item);
+}
+
+function finalizePopularity(rec: CandidateRecord): number {
+  const pop = computeSpotPopularity({
+    ...rec.popSignals,
+    crossSourceCount: rec.crossSourceOrigins.size,
+    hasMatchedOsmWiki: rec.hasMatchedOsmWiki,
+    hasMatchedNationalMonument: rec.hasMatchedNationalMonument,
+  });
+  rec.spot.popularity = pop;
+  return pop;
+}
+
 function selectDiverseRegionSpots(
   region: EntityRegionCode,
   candidates: CandidateRecord[],
   targetMax: number,
-  counters: ExclusionCounters
+  counters: ExclusionCounters,
+  audit: AuditLog
 ): { selected: CuratedSpot[]; breakdown: RegionSourceBreakdown } {
-  const curated = candidates.filter((c) => c.origin === 'curated');
-  const others = candidates.filter((c) => c.origin !== 'curated');
+  // Stage A: 依來源優先序（手工精選 > 觀光署 > 休閒農場 > 文化資產 > OSM）去重並合併可驗證訊號
+  const orderedAll = [...candidates].sort((a, b) => {
+    if (a.priority !== b.priority) return a.priority - b.priority;
+    return (b.spot.popularity ?? 0) - (a.spot.popularity ?? 0) || a.spot.id.localeCompare(b.spot.id);
+  });
 
-  // 非手工精選依來源優先序＋資訊完整度排序
-  others.sort((a, b) => a.priority - b.priority || b.score - a.score || a.spot.id.localeCompare(b.spot.id));
+  const merged: CandidateRecord[] = [];
+  for (const cand of orderedAll) {
+    const matched = merged.find((kept) =>
+      isCrossSourceDuplicate(cand.spot, kept.spot, 150)
+    );
+    if (matched) {
+      matched.crossSourceOrigins.add(cand.origin);
+      if (cand.popSignals.osmHasWikidataOrWikipedia) matched.hasMatchedOsmWiki = true;
+      if (cand.popSignals.assetsClassifyCode === '1.1.1') matched.hasMatchedNationalMonument = true;
+      if (!matched.spot.sourceUrl && cand.spot.sourceUrl) matched.spot.sourceUrl = cand.spot.sourceUrl;
+      if (!matched.spot.area && cand.spot.area) matched.spot.area = cand.spot.area;
+      counters.duplicateNameOrSameCatDist += 1;
+      if (
+        cand.spot.name !== matched.spot.name &&
+        (audit.mergedDuplicateSamples.length < 18 || /朝日溫泉|羅東夜市|赤崁樓|九份|高美|奮起湖/.test(matched.spot.name))
+      ) {
+        if (audit.mergedDuplicateSamples.length < 24) {
+          audit.mergedDuplicateSamples.push(
+            `[${region}] 保留「${matched.spot.name}」(${matched.origin}) ← 併入「${cand.spot.name}」(${cand.origin})`
+          );
+        }
+      }
+      continue;
+    }
+    merged.push(cand);
+  }
+
+  for (const rec of merged) finalizePopularity(rec);
+
+  // Stage B: 保留全部手工精選，其餘依 popularity 由高到低挑選，兼顧分類均衡
+  const curated = merged.filter((c) => c.origin === 'curated');
+  const others = merged
+    .filter((c) => c.origin !== 'curated')
+    .sort((a, b) => (b.spot.popularity ?? 0) - (a.spot.popularity ?? 0) || a.spot.id.localeCompare(b.spot.id));
 
   const picked: CandidateRecord[] = [];
   const usedIds = new Set<string>();
-
-  const dupBefore = counters.duplicateNameOrSameCatDist;
-  const tryPick = (cand: CandidateRecord, allowSkipDup = true): boolean => {
+  const tryPick = (cand: CandidateRecord): boolean => {
     if (usedIds.has(cand.spot.id)) return false;
-    if (allowSkipDup) {
-      // 同類別距離閾值設為 60m（名稱包含與複合切片仍完全攔截），避免基隆廟口／馬公市區等密集街區合法店家被誤殺
-      const dup = picked.some((p) => isCrossSourceDuplicate(cand.spot, p.spot, 60));
-      if (dup) {
-        counters.duplicateNameOrSameCatDist += 1;
-        return false;
-      }
-    }
     usedIds.add(cand.spot.id);
     picked.push(cand);
     return true;
   };
 
-  // 1. 57 筆手工精選全部保留，最優先、不被覆蓋
-  for (const c of curated) tryPick(c, false);
+  for (const c of curated) tryPick(c);
 
-  // 2. 分類分桶並按配額挑選，確保餐飲／室內／景點均衡
   const sightseeingPool = others.filter((c) => c.spot.category === 'sightseeing');
   const foodPool = others.filter((c) => c.spot.category === 'food');
   const indoorPool = others.filter((c) => c.spot.category === 'indoor_backup');
@@ -435,62 +500,29 @@ function selectDiverseRegionSpots(
   const isSmallIsland = SMALL_ISLAND_REGIONS.includes(region);
   const effectiveMax = isSmallIsland ? 350 : targetMax;
 
-  // 若為本島+澎湖（目標 340），先保底多元配額（景點 180、餐飲 100、室內 45），再補到 effectiveMax
-  const quotaSight = isSmallIsland ? effectiveMax : Math.round(effectiveMax * 0.54);
-  const quotaFood = isSmallIsland ? effectiveMax : Math.round(effectiveMax * 0.30);
+  const quotaSight = isSmallIsland ? effectiveMax : Math.round(effectiveMax * 0.56);
+  const quotaFood = isSmallIsland ? effectiveMax : Math.round(effectiveMax * 0.28);
   const quotaIndoor = isSmallIsland ? effectiveMax : Math.max(30, effectiveMax - quotaSight - quotaFood);
 
-  // 第一輪：在每個分類內優先補齊稀有／高價值多元標籤（afternoon_tea, night_market, seafood, old_street, souvenir, hot_spring, diy_experience, beach, night_view, family）
   const pickFromPool = (pool: CandidateRecord[], limit: number) => {
     let added = 0;
-    // 先確保各來源都能進場：Tourism 之外保留少量 MOA 農場／BOCH 古蹟／OSM 咖啡餐廳配額
     for (const item of pool) {
       if (picked.length >= effectiveMax || added >= limit) break;
       if (tryPick(item)) added += 1;
     }
   };
 
-  // 優先各取前幾筆多樣性：MOA 農場與 OSM 咖啡廳在排序上低於觀光署，因此在「food / sightseeing」內交錯挑出
-  const interleaveDiversified = (pool: CandidateRecord[], maxTake: number): CandidateRecord[] => {
-    const byOrigin: Record<OriginTag, CandidateRecord[]> = {
-      curated: [],
-      tourism: [],
-      moa_farm: [],
-      boch: [],
-      osm: [],
-    };
-    for (const c of pool) byOrigin[c.origin].push(c);
-
-    const ordered: CandidateRecord[] = [];
-    // 優先確保文化資產與休閒農場與 OSM 多元店家都有代表，但不壓過觀光署主體
-    const capTourism = Math.round(maxTake * 0.72);
-    const capMoa = Math.min(byOrigin.moa_farm.length, Math.max(12, Math.round(maxTake * 0.1)));
-    const capBoch = Math.min(byOrigin.boch.length, Math.max(25, Math.round(maxTake * 0.16)));
-    const capOsm = Math.min(byOrigin.osm.length, Math.max(35, Math.round(maxTake * 0.25)));
-
-    ordered.push(...byOrigin.tourism.slice(0, capTourism));
-    ordered.push(...byOrigin.moa_farm.slice(0, capMoa));
-    ordered.push(...byOrigin.boch.slice(0, capBoch));
-    ordered.push(...byOrigin.osm.slice(0, capOsm));
-
-    // 後面補上剩餘候選
-    ordered.push(...byOrigin.tourism.slice(capTourism));
-    ordered.push(...byOrigin.moa_farm.slice(capMoa));
-    ordered.push(...byOrigin.boch.slice(capBoch));
-    ordered.push(...byOrigin.osm.slice(capOsm));
-    return ordered;
-  };
-
   if (isSmallIsland) {
     pickFromPool([...sightseeingPool, ...foodPool, ...indoorPool], effectiveMax);
   } else {
-    pickFromPool(interleaveDiversified(foodPool, quotaFood), quotaFood);
-    pickFromPool(interleaveDiversified(indoorPool, quotaIndoor), quotaIndoor);
-    pickFromPool(interleaveDiversified(sightseeingPool, quotaSight), quotaSight);
+    pickFromPool(indoorPool, quotaIndoor);
+    pickFromPool(sightseeingPool, quotaSight);
+    pickFromPool(foodPool, quotaFood);
 
-    // 若某些類別不足導致未達目標數，從全部剩餘候選補齊
     if (picked.length < effectiveMax) {
-      const remaining = [...sightseeingPool, ...foodPool, ...indoorPool].filter((c) => !usedIds.has(c.spot.id));
+      const remaining = [...sightseeingPool, ...indoorPool, ...foodPool]
+        .filter((c) => !usedIds.has(c.spot.id))
+        .sort((a, b) => (b.spot.popularity ?? 0) - (a.spot.popularity ?? 0) || a.spot.id.localeCompare(b.spot.id));
       for (const item of remaining) {
         if (picked.length >= effectiveMax) break;
         tryPick(item);
@@ -498,17 +530,16 @@ function selectDiverseRegionSpots(
     }
   }
 
-  const dupAdded = counters.duplicateNameOrSameCatDist - dupBefore;
-  counters.notSelectedQuota += Math.max(0, candidates.length - picked.length - dupAdded);
+  counters.notSelectedQuota += Math.max(0, merged.length - picked.length);
 
   const breakdown: RegionSourceBreakdown = { curated: 0, tourism: 0, moa_farm: 0, boch: 0, osm: 0 };
   for (const p of picked) breakdown[p.origin] += 1;
 
-  // 排序穩定化（手工精選在前，其餘依類別與 id）
+  // 排序穩定化（手工精選在前，其餘依 popularity 高→低、再依類別與 id）
   picked.sort((a, b) => {
     if (a.origin === 'curated' && b.origin !== 'curated') return -1;
     if (a.origin !== 'curated' && b.origin === 'curated') return 1;
-    return a.spot.category.localeCompare(b.spot.category) || a.spot.id.localeCompare(b.spot.id);
+    return (b.spot.popularity ?? 0) - (a.spot.popularity ?? 0) || a.spot.category.localeCompare(b.spot.category) || a.spot.id.localeCompare(b.spot.id);
   });
 
   return { selected: picked.map((p) => p.spot), breakdown };
@@ -562,9 +593,16 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
     outsideRegions: 0,
     inactiveOrClosed: 0,
     emptyOrExcludedName: 0,
+    genericUnnamed: 0,
+    nonAttractionEntity: 0,
     invalidCoord: 0,
     duplicateNameOrSameCatDist: 0,
     notSelectedQuota: 0,
+  };
+  const audit: AuditLog = {
+    excludedGenericSamples: [],
+    excludedNonAttractionSamples: [],
+    mergedDuplicateSamples: [],
   };
 
   const candidatesByRegion = new Map<EntityRegionCode, CandidateRecord[]>();
@@ -652,8 +690,28 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       priceSource: spot.priceSource,
       existingTags: spot.tags,
     });
-    const enriched = CuratedSpotSchema.parse({ ...spot, area, tags });
-    pushCandidate(region, { spot: enriched, origin: 'curated', priority: 0, score: 1000 });
+    const popSignals: PopSignalBase = {
+      name: spot.name,
+      origin: 'curated',
+      category: spot.category,
+      source: spot.source,
+      hasWebsite: Boolean(spot.sourceUrl || spot.priceSourceUrl),
+      descriptionLength: (spot.tips ?? '').length,
+      hoursVerified: spot.hoursVerified,
+      hasFeeOrOfficialPrice: spot.priceSource === 'official',
+      tagCount: tags.length,
+    };
+    const popularity = computeSpotPopularity({ ...popSignals, crossSourceCount: 1 });
+    const enriched = CuratedSpotSchema.parse({ ...spot, area, tags, popularity });
+    pushCandidate(region, {
+      spot: enriched,
+      origin: 'curated',
+      priority: 0,
+      popSignals,
+      crossSourceOrigins: new Set<OriginTag>(['curated']),
+      hasMatchedOsmWiki: false,
+      hasMatchedNationalMonument: false,
+    });
   }
 
   // --- Source 1: 交通部觀光署 V2.1 景點 + 餐飲 ---
@@ -670,6 +728,17 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
     const name = normalizeTwText(raw.AttractionName);
     if (!name || EXCLUDED_KEYWORDS_RE.test(name)) {
       counters.emptyOrExcludedName += 1;
+      continue;
+    }
+    if (isGenericUnnamedSpot(name)) {
+      counters.genericUnnamed += 1;
+      recordSample(audit.excludedGenericSamples, `[${region}/tourism] ${name}`);
+      continue;
+    }
+    const attrClasses = (raw.AttractionClasses ?? []).map((c) => Number(c));
+    if (isNonAttractionEntity(name, { isHeritage: attrClasses.includes(3) })) {
+      counters.nonAttractionEntity += 1;
+      recordSample(audit.excludedNonAttractionSamples, `[${region}/tourism] ${name}`);
       continue;
     }
     if (!isCoordInRegion(region, raw.PositionLat, raw.PositionLon)) {
@@ -716,6 +785,23 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       priceSource,
     });
 
+    const popSignals: PopSignalBase = {
+      name,
+      origin: 'tourism',
+      category,
+      source: 'gov_open',
+      attractionClasses: raw.AttractionClasses ?? [],
+      imageCount: Array.isArray(raw.Images) ? raw.Images.length : 0,
+      hasTrafficInfo: Boolean((raw.TrafficInfo ?? '').trim()),
+      hasParkingOrFacilities: Boolean((raw.ParkingInfo ?? '').trim() || (raw.Facilities?.length ?? 0) > 0),
+      hasWebsite: Boolean(officialUrl),
+      descriptionLength: (raw.Description ?? '').trim().length,
+      hoursVerified,
+      hasFeeOrOfficialPrice: Boolean((raw.FeeInfo ?? '').trim() || priceSource === 'official'),
+      tagCount: tags.length,
+    };
+    const popularity = computeSpotPopularity({ ...popSignals, crossSourceCount: 1 });
+
     const spot = CuratedSpotSchema.parse({
       id: `gov-${raw.AttractionID.trim()}`,
       region,
@@ -732,19 +818,22 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       area,
       tags,
       sourceUrl: officialUrl ?? TOURISM_ATTR_URL,
+      popularity,
       ...(tips ? { tips } : {}),
       priceSource,
       ...(priceSourceUrl ? { priceSourceUrl } : {}),
       hoursVerified,
     });
 
-    const score =
-      (tips ? 20 : 0) +
-      (officialUrl ? 15 : 0) +
-      (hoursVerified ? 20 : 0) +
-      (priceSource === 'official' ? 15 : 0) +
-      Math.min(12, tags.length * 3);
-    pushCandidate(region, { spot, origin: 'tourism', priority: 1, score });
+    pushCandidate(region, {
+      spot,
+      origin: 'tourism',
+      priority: 1,
+      popSignals,
+      crossSourceOrigins: new Set<OriginTag>(['tourism']),
+      hasMatchedOsmWiki: false,
+      hasMatchedNationalMonument: false,
+    });
   }
 
   for (const raw of restData.Restaurants) {
@@ -760,6 +849,16 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
     const name = normalizeTwText(raw.RestaurantName);
     if (!name || EXCLUDED_KEYWORDS_RE.test(name)) {
       counters.emptyOrExcludedName += 1;
+      continue;
+    }
+    if (isGenericUnnamedSpot(name)) {
+      counters.genericUnnamed += 1;
+      recordSample(audit.excludedGenericSamples, `[${region}/tourism-food] ${name}`);
+      continue;
+    }
+    if (isNonAttractionEntity(name)) {
+      counters.nonAttractionEntity += 1;
+      recordSample(audit.excludedNonAttractionSamples, `[${region}/tourism-food] ${name}`);
       continue;
     }
     if (!isCoordInRegion(region, raw.PositionLat, raw.PositionLon)) {
@@ -792,6 +891,18 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       priceSource: 'estimated_by_category',
     });
 
+    const popSignals: PopSignalBase = {
+      name,
+      origin: 'tourism',
+      category: 'food',
+      source: 'gov_open',
+      hasWebsite: Boolean(officialUrl),
+      descriptionLength: (raw.Description ?? '').trim().length,
+      hoursVerified,
+      tagCount: tags.length,
+    };
+    const popularity = computeSpotPopularity({ ...popSignals, crossSourceCount: 1 });
+
     const spot = CuratedSpotSchema.parse({
       id: `gov-${raw.RestaurantID.trim()}`,
       region,
@@ -808,17 +919,21 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       area,
       tags,
       sourceUrl: officialUrl ?? TOURISM_REST_URL,
+      popularity,
       ...(tips ? { tips } : {}),
       priceSource: 'estimated_by_category',
       hoursVerified,
     });
 
-    const score =
-      (tips ? 20 : 0) +
-      (officialUrl ? 15 : 0) +
-      (hoursVerified ? 20 : 0) +
-      Math.min(12, tags.length * 3);
-    pushCandidate(region, { spot, origin: 'tourism', priority: 1, score });
+    pushCandidate(region, {
+      spot,
+      origin: 'tourism',
+      priority: 1,
+      popSignals,
+      crossSourceOrigins: new Set<OriginTag>(['tourism']),
+      hasMatchedOsmWiki: false,
+      hasMatchedNationalMonument: false,
+    });
   }
 
   // --- Source 2: 農業部農村水保署「休閒農場名錄」 ---
@@ -836,6 +951,16 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         counters.emptyOrExcludedName += 1;
         return;
       }
+      if (isGenericUnnamedSpot(name)) {
+        counters.genericUnnamed += 1;
+        recordSample(audit.excludedGenericSamples, `[${region}/moa] ${name}`);
+        return;
+      }
+      if (isNonAttractionEntity(name)) {
+        counters.nonAttractionEntity += 1;
+        recordSample(audit.excludedNonAttractionSamples, `[${region}/moa] ${name}`);
+        return;
+      }
       const lat = Number(raw.Latitude);
       const lng = Number(raw.Longitude);
       if (!isCoordInRegion(region, lat, lng)) {
@@ -849,7 +974,8 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       }
       const area = normalizeTwText(raw.Township) || REGION_FALLBACK_AREA[region];
       const tips = truncateTips(feature, 60);
-      const url = isValidHttpUrl(raw.WebURL) ?? MOA_FARM_URL;
+      const officialFarmUrl = isValidHttpUrl(raw.WebURL);
+      const url = officialFarmUrl ?? MOA_FARM_URL;
       const tags = classifySpotTags({
         name,
         description: feature,
@@ -859,6 +985,18 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         estimatedCostTwd: 150,
         priceSource: 'estimated_by_category',
       });
+
+      const popSignals: PopSignalBase = {
+        name,
+        origin: 'moa_farm',
+        category: 'sightseeing',
+        source: 'gov_open',
+        hasWebsite: Boolean(officialFarmUrl),
+        descriptionLength: feature.trim().length,
+        hoursVerified: false,
+        tagCount: tags.length,
+      };
+      const popularity = computeSpotPopularity({ ...popSignals, crossSourceCount: 1 });
 
       const spot = CuratedSpotSchema.parse({
         id: `moa-farm-${region}-${idx + 1}`,
@@ -876,6 +1014,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         area,
         tags,
         sourceUrl: url,
+        popularity,
         ...(tips ? { tips } : {}),
         priceSource: 'estimated_by_category',
         hoursVerified: false,
@@ -885,7 +1024,10 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         spot,
         origin: 'moa_farm',
         priority: 2,
-        score: (tips ? 20 : 0) + (isValidHttpUrl(raw.WebURL) ? 15 : 0) + tags.length * 3,
+        popSignals,
+        crossSourceOrigins: new Set<OriginTag>(['moa_farm']),
+        hasMatchedOsmWiki: false,
+        hasMatchedNationalMonument: false,
       });
     });
   }
@@ -916,6 +1058,17 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         counters.emptyOrExcludedName += 1;
         continue;
       }
+      if (isGenericUnnamedSpot(name)) {
+        counters.genericUnnamed += 1;
+        recordSample(audit.excludedGenericSamples, `[${region}/boch] ${name}`);
+        continue;
+      }
+      const isMonument = Boolean(raw.assetsClassifyCode?.startsWith('1.1'));
+      if (isNonAttractionEntity(name, { isHeritage: isMonument })) {
+        counters.nonAttractionEntity += 1;
+        recordSample(audit.excludedNonAttractionSamples, `[${region}/boch] ${name}`);
+        continue;
+      }
       if (!isCoordInRegion(region, raw.latitude, raw.longitude)) {
         counters.invalidCoord += 1;
         continue;
@@ -927,7 +1080,8 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       const parsedTime = parseClosedDays(raw.openUpTime);
       const area = normalizeTwText(addr?.distName) || REGION_FALLBACK_AREA[region];
       const tips = truncateTips(raw.pastHistory, 60);
-      const url = isValidHttpUrl(raw.caseUrl) ?? bf.url;
+      const officialCaseUrl = isValidHttpUrl(raw.caseUrl);
+      const url = officialCaseUrl ?? bf.url;
       const isExplicitlyFree = raw.isCharge === false;
       const bochInitialTags: SpotTag[] = /寺|廟|教堂|宗教/.test(typeNames)
         ? ['culture_history', 'temple']
@@ -942,6 +1096,20 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         priceSource: isExplicitlyFree ? 'official' : 'estimated_by_category',
         existingTags: bochInitialTags,
       });
+
+      const popSignals: PopSignalBase = {
+        name,
+        origin: 'boch',
+        category,
+        source: 'gov_open',
+        assetsClassifyCode: raw.assetsClassifyCode ?? undefined,
+        hasWebsite: Boolean(officialCaseUrl),
+        descriptionLength: (raw.pastHistory ?? '').trim().length,
+        hoursVerified: parsedTime.confident,
+        hasFeeOrOfficialPrice: isExplicitlyFree,
+        tagCount: tags.length,
+      };
+      const popularity = computeSpotPopularity({ ...popSignals, crossSourceCount: 1 });
 
       const spot = CuratedSpotSchema.parse({
         id: `boch-${raw.caseId.trim()}`,
@@ -959,18 +1127,21 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         area,
         tags,
         sourceUrl: url,
+        popularity,
         ...(tips ? { tips } : {}),
         priceSource: isExplicitlyFree ? 'official' : 'estimated_by_category',
         ...(isExplicitlyFree ? { priceSourceUrl: url } : {}),
         hoursVerified: parsedTime.confident,
       });
 
-      const openBonus = String(raw.openVisitType) === '1' ? 25 : String(raw.openVisitType) === '2' ? 10 : 0;
       pushCandidate(region, {
         spot,
         origin: 'boch',
         priority: 3,
-        score: openBonus + (parsedTime.confident ? 15 : 0) + (tips ? 10 : 0) + tags.length * 2,
+        popSignals,
+        crossSourceOrigins: new Set<OriginTag>(['boch']),
+        hasMatchedOsmWiki: false,
+        hasMatchedNationalMonument: raw.assetsClassifyCode === '1.1.1',
       });
     }
   }
@@ -1005,6 +1176,16 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       const name = normalizeTwText(ot['name:zh-Hant'] ?? ot['name:zh'] ?? ot.name);
       if (!name || EXCLUDED_KEYWORDS_RE.test(name)) {
         counters.emptyOrExcludedName += 1;
+        continue;
+      }
+      if (isGenericUnnamedSpot(name)) {
+        counters.genericUnnamed += 1;
+        recordSample(audit.excludedGenericSamples, `[${region}/osm] ${name}`);
+        continue;
+      }
+      if (isNonAttractionEntity(name, { isHeritage: Boolean(ot.historic) })) {
+        counters.nonAttractionEntity += 1;
+        recordSample(audit.excludedNonAttractionSamples, `[${region}/osm] ${name}`);
         continue;
       }
       const rawLat = el.lat ?? el.center?.lat;
@@ -1057,6 +1238,23 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         priceSource: isFree ? 'official' : 'estimated_by_category',
       });
 
+      const osmHasWiki = Boolean(ot.wikidata || ot.wikipedia);
+      const osmWebsite = isValidHttpUrl(ot.website ?? ot['contact:website']);
+      const popSignals: PopSignalBase = {
+        name,
+        origin: 'osm',
+        category,
+        source: 'osm',
+        hasWebsite: Boolean(osmWebsite),
+        descriptionLength: (ot.description ?? '').trim().length,
+        hoursVerified: false,
+        hasFeeOrOfficialPrice: isFree,
+        osmHasWikidataOrWikipedia: osmHasWiki,
+        osmTourism: ot.tourism,
+        tagCount: tags.length,
+      };
+      const popularity = computeSpotPopularity({ ...popSignals, crossSourceCount: 1 });
+
       const spot = CuratedSpotSchema.parse({
         id: `osm-${el.type}-${el.id}`,
         region,
@@ -1073,18 +1271,21 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         area,
         tags,
         sourceUrl: url,
+        popularity,
         priceSource: isFree ? 'official' : 'estimated_by_category',
         ...(isFree ? { priceSourceUrl: url } : {}),
         hoursVerified: false,
       });
 
-      const diversityScore =
-        (ot.amenity === 'cafe' ? 25 : 0) +
-        (ot.shop === 'bakery' || ot.shop === 'gift' ? 18 : 0) +
-        (ot.tourism === 'viewpoint' || ot.tourism === 'museum' ? 20 : 0) +
-        (ot.opening_hours ? 8 : 0) +
-        tags.length * 3;
-      pushCandidate(region, { spot, origin: 'osm', priority: 4, score: diversityScore });
+      pushCandidate(region, {
+        spot,
+        origin: 'osm',
+        priority: 4,
+        popSignals,
+        crossSourceOrigins: new Set<OriginTag>(['osm']),
+        hasMatchedOsmWiki: osmHasWiki,
+        hasMatchedNationalMonument: false,
+      });
     }
   }
 
@@ -1095,6 +1296,16 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       if (s.source !== 'osm') continue;
       if (s.region === 'other_tw') continue;
       const region = s.region as EntityRegionCode;
+      if (isGenericUnnamedSpot(s.name)) {
+        counters.genericUnnamed += 1;
+        recordSample(audit.excludedGenericSamples, `[${region}/osm-pool] ${s.name}`);
+        continue;
+      }
+      if (isNonAttractionEntity(s.name)) {
+        counters.nonAttractionEntity += 1;
+        recordSample(audit.excludedNonAttractionSamples, `[${region}/osm-pool] ${s.name}`);
+        continue;
+      }
       if (!isCoordInRegion(region, s.lat, s.lng)) continue;
       if (allAnchors.length > 0) {
         let nearestRegion: EntityRegionCode | null = null;
@@ -1125,8 +1336,27 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         priceSource: s.priceSource,
         existingTags: s.tags,
       });
-      const validated = CuratedSpotSchema.parse({ ...s, area, tags });
-      pushCandidate(region, { spot: validated, origin: 'osm', priority: 4, score: 10 + tags.length * 2 });
+      const popSignals: PopSignalBase = {
+        name: s.name,
+        origin: 'osm',
+        category: s.category,
+        source: 'osm',
+        descriptionLength: (s.tips ?? '').length,
+        hoursVerified: Boolean(s.hoursVerified),
+        hasFeeOrOfficialPrice: s.priceSource === 'official',
+        tagCount: tags.length,
+      };
+      const popularity = computeSpotPopularity({ ...popSignals, crossSourceCount: 1 });
+      const validated = CuratedSpotSchema.parse({ ...s, area, tags, popularity });
+      pushCandidate(region, {
+        spot: validated,
+        origin: 'osm',
+        priority: 4,
+        popSignals,
+        crossSourceOrigins: new Set<OriginTag>(['osm']),
+        hasMatchedOsmWiki: false,
+        hasMatchedNationalMonument: false,
+      });
     }
   }
 
@@ -1165,7 +1395,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
   console.log('\n=== 各地區產出統計 ===');
   for (const region of ALL_22_REGIONS) {
     const cands = candidatesByRegion.get(region) ?? [];
-    const { selected, breakdown } = selectDiverseRegionSpots(region, cands, 340, counters);
+    const { selected, breakdown } = selectDiverseRegionSpots(region, cands, 340, counters, audit);
     counts[region] = selected.length;
     totalSpots += selected.length;
     allSelected.push(...selected);
@@ -1206,14 +1436,72 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
     console.log(`  ${tag.padEnd(18)} ${cnt}`);
   }
 
-  // 固定間隔抽樣 15 筆供人工檢查標籤合理性
-  console.log('\n=== 人工抽查樣本（15 筆）===');
-  const step = Math.max(1, Math.floor(allSelected.length / 15));
-  for (let i = 0; i < 15 && i * step < allSelected.length; i += 1) {
-    const s = allSelected[i * step];
+  console.log('\n=== 被排除的無真名店家樣本 ===');
+  for (const s of audit.excludedGenericSamples) console.log(`  - ${s}`);
+  console.log('\n=== 被排除的非景點機構樣本 ===');
+  for (const s of audit.excludedNonAttractionSamples) console.log(`  - ${s}`);
+  console.log('\n=== 合併重複樣本 ===');
+  for (const s of audit.mergedDuplicateSamples) console.log(`  - ${s}`);
+
+  // 固定種子 Mulberry32 隨機抽樣 50 筆供人工檢核（名稱｜地區｜分類｜標籤｜popularity）
+  let seed = 20261221;
+  const rand = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const shuffled = [...allSelected];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  console.log('\n=== 隨機抽查樣本（50 筆）===');
+  for (let i = 0; i < Math.min(50, shuffled.length); i += 1) {
+    const s = shuffled[i];
     console.log(
-      `#${i + 1} [${s.region}/${s.area}] (${s.category}/${s.source}) ${s.name} -> tags=[${(s.tags ?? []).join(', ')}]`
+      `| ${i + 1} | ${s.name} | ${s.region} | ${s.category} | ${(s.tags ?? []).join(', ')} | ${s.popularity ?? 0} |`
     );
+  }
+
+  // 地標與溫泉覆蓋檢查
+  const landmarks: Array<[EntityRegionCode, string]> = [
+    ['taipei', '故宮'], ['taipei', '101'], ['taipei', '北投'], ['taipei', '象山'], ['taipei', '龍山寺'], ['taipei', '中正紀念堂'],
+    ['new_taipei', '九份'], ['new_taipei', '淡水'], ['new_taipei', '野柳'], ['new_taipei', '烏來'],
+    ['keelung', '廟口'], ['keelung', '正濱'], ['keelung', '和平島'],
+    ['taoyuan', '大溪老街'], ['taoyuan', '拉拉山'],
+    ['hsinchu', '內灣'], ['hsinchu', '北埔'], ['hsinchu', '司馬庫斯'],
+    ['miaoli', '勝興'], ['miaoli', '南庄'], ['miaoli', '三義'], ['miaoli', '泰安溫泉'],
+    ['taichung', '高美濕地'], ['taichung', '谷關'],
+    ['changhua', '鹿港'], ['changhua', '扇形車庫'],
+    ['nantou', '日月潭'], ['nantou', '清境'], ['nantou', '合歡山'], ['nantou', '溪頭'],
+    ['yunlin', '朝天宮'], ['yunlin', '古坑'],
+    ['chiayi', '阿里山'], ['chiayi', '故宮博物院-南部院區'], ['chiayi', '奮起湖'],
+    ['tainan', '安平'], ['tainan', '赤崁'], ['tainan', '奇美'], ['tainan', '關子嶺'],
+    ['kaohsiung', '駁二'], ['kaohsiung', '旗津'], ['kaohsiung', '西子灣'],
+    ['pingtung', '墾丁'], ['pingtung', '東港'], ['pingtung', '四重溪'],
+    ['yilan', '礁溪'], ['yilan', '湯圍溝'], ['yilan', '羅東觀光夜市'], ['yilan', '龜山島'], ['yilan', '清水地熱'],
+    ['hualien_taitung', '太魯閣'], ['hualien_taitung', '知本'], ['hualien_taitung', '瑞穗'],
+    ['penghu', '跨海大橋'], ['penghu', '雙心石滬'], ['penghu', '奎壁山'],
+    ['kinmen', '莒光樓'], ['kinmen', '翟山坑道'],
+    ['matsu', '芹壁'], ['matsu', '北海坑道'],
+    ['green_island', '朝日溫泉'], ['xiaoliuqiu', '花瓶岩'], ['orchid_island', '青青草原'],
+  ];
+  console.log('\n=== 地標覆蓋檢查 ===');
+  for (const [r, kw] of landmarks) {
+    const hits = allSelected
+      .filter((s) => s.region === r && s.name.includes(kw))
+      .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
+    if (hits.length === 0) {
+      console.log(`  [無] ${r} / ${kw}`);
+    } else {
+      console.log(`  [有] ${r} / ${kw} -> ${hits[0].name} (pop=${hits[0].popularity}, tags=[${(hits[0].tags ?? []).join(',')}])`);
+    }
+  }
+  console.log('\n=== 溫泉區檢查 ===');
+  for (const kw of ['北投', '礁溪', '知本', '泰安', '谷關', '四重溪', '烏來', '金山', '關子嶺', '寶來', '瑞穗', '安通']) {
+    const hits = allSelected.filter((s) => (s.tags ?? []).includes('hot_spring') && (s.name + (s.area ?? '') + (s.tips ?? '')).includes(kw));
+    console.log(`  ${kw}: ${hits.length} 筆 ${hits.slice(0, 3).map((x) => `${x.name}(${x.popularity})`).join(' | ')}`);
   }
 }
 

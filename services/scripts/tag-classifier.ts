@@ -126,28 +126,65 @@ export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: 
 
 export function stripSpotNamePrefix(name: string): string {
   return normalizeTwText(name)
+    .normalize('NFKC')
     .replace(/【[^】]*】/g, '')
-    .replace(/^(?:[\u4e00-\u9fff]{2,5}(?:縣|市|鄉|鎮|區)?)\s*[:：]\s*/, '')
+    .replace(/（[^）]*）/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(
+      /^(?:(?:台北市|新北市|基隆市|桃園市|新竹縣|新竹市|苗栗縣|台中市|彰化縣|南投縣|雲林縣|嘉義縣|嘉義市|台南市|高雄市|屏東縣|宜蘭縣|花蓮縣|台東縣|澎湖縣|金門縣|連江縣|台北|新北|基隆|桃園|新竹|苗栗|台中|彰化|南投|雲林|嘉義|台南|高雄|屏東|宜蘭|花蓮|台東|澎湖|金門|馬祖|綠島|蘭嶼|小琉球|琉球)[\u4e00-\u9fff]{0,2}(?:縣|市|鄉|鎮|區)?)\s*[:：]\s*/,
+      ''
+    )
+    // 僅在無冒號前綴後仍保有足夠名稱（避免把「金門縣立」「台北101」截斷）時剝除常見地區／離島前綴
+    .replace(/^(?:綠島|蘭嶼|小琉球|澎湖|金門|馬祖|宜蘭|花蓮|台東)(?![縣市鄉鎮區立])/u, (match, _offset, full) => {
+      const rest = full.slice(match.length).trim();
+      return rest.length >= 3 ? '' : match;
+    })
     .trim();
 }
 
-function normalizeSpotName(name: string): string {
+export function normalizeSpotCoreName(name: string): string {
   return stripSpotNamePrefix(name)
     .toLowerCase()
-    .replace(/[\s\-_・·•()（）[\]【】「」『』、,，。.!！?？/／:：~～&＆+＋]/g, '');
+    .replace(/[\s\-_—–・·•()（）[\]【】「」『』、,，。.!！?？/／:：~～&＆+＋'"“”‘’]/g, '');
+}
+
+export function nameBigramSimilarity(a: string, b: string): number {
+  const s1 = normalizeSpotCoreName(a);
+  const s2 = normalizeSpotCoreName(b);
+  if (!s1 || !s2) return 0;
+  if (s1 === s2) return 1;
+  if (s1.length < 2 || s2.length < 2) return 0;
+  const bigrams = (s: string): Map<string, number> => {
+    const map = new Map<string, number>();
+    for (let i = 0; i < s.length - 1; i += 1) {
+      const bg = s.slice(i, i + 2);
+      map.set(bg, (map.get(bg) ?? 0) + 1);
+    }
+    return map;
+  };
+  const b1 = bigrams(s1);
+  const b2 = bigrams(s2);
+  let overlap = 0;
+  for (const [k, c1] of b1.entries()) {
+    const c2 = b2.get(k);
+    if (c2) overlap += Math.min(c1, c2);
+  }
+  return (2 * overlap) / (s1.length - 1 + (s2.length - 1));
 }
 
 function extractCompoundParts(name: string): string[] {
   return stripSpotNamePrefix(name)
     .split(/[、與及／/]/)
-    .map((part) => normalizeSpotName(part))
+    .map((part) => normalizeSpotCoreName(part))
     .filter((part) => part.length >= 3);
 }
 
 /**
  * 跨來源去重：
- * 1. 同地區且名稱去掉前綴後互相包含（或複合名稱切片長度 >= 3 互相包含）→ 重複
- * 2. 同地區、同 category 且距離 < 150 公尺 → 重複（不同類別如餐廳旁的景點保留，避免擋掉市區密集區）
+ * 1. 同地區且正規化核心名稱（去縣市前綴、括號附註、全半形差異）互相包含（或複合名稱切片長度 >= 3 互相包含）→ 重複
+ * 2. 同地區且距離 < maxDistanceMeters（預設 150m）且名稱 bigram 相似度 >= 0.45 → 重複
+ * 3. 同地區、同 category 且距離 < min(maxDistanceMeters, 60m) → 重複（保留密集街區 60m 以上之不同店家）
  */
 export function isCrossSourceDuplicate(
   a: Pick<CuratedSpot, 'region' | 'name' | 'category' | 'lat' | 'lng'>,
@@ -156,8 +193,8 @@ export function isCrossSourceDuplicate(
 ): boolean {
   if (a.region !== b.region) return false;
 
-  const cleanA = normalizeSpotName(a.name);
-  const cleanB = normalizeSpotName(b.name);
+  const cleanA = normalizeSpotCoreName(a.name);
+  const cleanB = normalizeSpotCoreName(b.name);
   if (cleanA && cleanB) {
     if (Math.min(cleanA.length, cleanB.length) >= 2 && (cleanA.includes(cleanB) || cleanB.includes(cleanA))) {
       return true;
@@ -169,10 +206,153 @@ export function isCrossSourceDuplicate(
     }
   }
 
-  if (a.category === b.category) {
-    return haversineMeters(a.lat, a.lng, b.lat, b.lng) < maxDistanceMeters;
+  const dist = haversineMeters(a.lat, a.lng, b.lat, b.lng);
+  if (dist < maxDistanceMeters && nameBigramSimilarity(a.name, b.name) >= 0.45) {
+    return true;
+  }
+  // 僅在極近距離（< 25m 且同類別）才視作同一座標重複釘點，避免「松山慈祐宮」吞掉相鄰的「饒河街觀光夜市」
+  if (a.category === b.category && dist < Math.min(maxDistanceMeters, 25)) {
+    return true;
   }
   return false;
+}
+
+const GENERIC_UNNAMED_RE =
+  /^(?:咖啡廳|咖啡館|咖啡店|咖啡屋|咖啡|牛肉麵店?|小吃店?|小吃部|麵店|麵攤|餐廳|餐館|早餐店|早午餐店?|冰店|冰品店|飲料店|手搖飲|茶館|茶坊|茶行|麵包店|烘焙坊|便當店|火鍋店|燒烤店|素食店?|海鮮餐廳|海產店|熱炒店?|快炒店|水果店|甜點店|蛋糕店|豆花店|公園|涼亭|觀景台|觀景平台|步道|公車站|雜貨店|書店|商店|市場|菜市場|黃昏市場|夜市|超市|超商|便利商店|民宿|飯店|旅館|旅社|旅店|cafe|café|coffee|coffee\s*shop|restaurant|bakery|park|viewpoint|shop|store|market)$/i;
+
+export function isGenericUnnamedSpot(name: string): boolean {
+  const cleaned = normalizeTwText(name).normalize('NFKC').trim();
+  if (!cleaned) return true;
+  // 只剝除明確的「縣市＋冒號」或「縣／市／鄉／鎮／區＋空白」前綴，絕不吃掉「羅東觀光夜市」「泰安溫泉區」「太武山風景區」等字尾含市/區的地標
+  const stripped = cleaned
+    .replace(/^(?:[\u4e00-\u9fff]{2,4}(?:縣|市|鄉|鎮|區))(?:\s*[:：]\s*|\s+)/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!stripped) return false;
+  return GENERIC_UNNAMED_RE.test(stripped);
+}
+
+const HERITAGE_OR_TOURISM_EXCEPTION_RE =
+  /古蹟|古厝|歷史建築|州廳|郡役所|官舍|日式宿舍|舊址|舊倉庫|文物館|博物館|紀念館|故事館|科學教育館|防災科學教育館|休閒農場|觀光工廠|文創|美術館|圖書館|園區|演藝廳|展覽館|文化館|遊客中心|風景區/;
+
+const NON_ATTRACTION_RE =
+  /社區發展協會|發展協會|農會|漁會|水利會|信用合作社|商業銀行|合作金庫|第一銀行|土地銀行|台灣銀行|華南銀行|彰化銀行|兆豐銀行|國泰世華|玉山銀行|富邦銀行|銀行|分行|辦事處|有限公司|股份有限公司|區公所|鄉公所|鎮公所|市公所|縣政府|市政府|市議會|縣議會|派出所|警察局|分局|消防局|消防隊|衛生所|醫院|診所|郵局|戶政事務所|地政事務所|稅捐|國稅局|地方法院|檢察署|監獄|看守所|公墓|墓園|納骨塔|靈骨塔|殯儀館|火葬場|資源回收|垃圾場|焚化爐|變電所|公廁|廁所|停車場|服務區|加油站/;
+
+export function isNonAttractionEntity(name: string, opts?: { isHeritage?: boolean }): boolean {
+  const normalized = normalizeTwText(name).normalize('NFKC').trim();
+  if (!normalized) return true;
+  if (!NON_ATTRACTION_RE.test(normalized)) return false;
+  // 具明確觀光／古蹟價值的例外保留（例如「合作金庫銀行台中分行(原名：台中州立圖書館)」、「新竹市政府(新竹州廳)」、「新屋農會倉庫」仍依一般規則）
+  if (opts?.isHeritage) return false;
+  if (/鄧麗君|紀念/.test(normalized) && /墓園/.test(normalized)) return false;
+  if (/農會/.test(normalized)) {
+    return !/休閒農場|觀光工廠|古蹟|歷史建築|博物館|文化館|故事館/.test(normalized);
+  }
+  return !HERITAGE_OR_TOURISM_EXCEPTION_RE.test(normalized);
+}
+
+export type SpotOrigin = 'curated' | 'tourism' | 'moa_farm' | 'boch' | 'osm';
+
+export interface PopularityInput {
+  name: string;
+  origin: SpotOrigin;
+  category: CuratedSpot['category'];
+  source: CuratedSpot['source'];
+  crossSourceCount?: number;
+  hasMatchedOsmWiki?: boolean;
+  hasMatchedNationalMonument?: boolean;
+  attractionClasses?: Array<number | string>;
+  imageCount?: number;
+  hasTrafficInfo?: boolean;
+  hasParkingOrFacilities?: boolean;
+  hasWebsite?: boolean;
+  descriptionLength?: number;
+  hoursVerified?: boolean;
+  hasFeeOrOfficialPrice?: boolean;
+  assetsClassifyCode?: string;
+  osmHasWikidataOrWikipedia?: boolean;
+  osmTourism?: string;
+  tagCount?: number;
+}
+
+const HIGH_SIGNAL_ATTR_CLASSES = new Set([10, 16, 20, 22, 23]);
+const MID_SIGNAL_ATTR_CLASSES = new Set([2, 3, 5, 6, 11, 12, 24]);
+const MONUMENT_LOW_DRAW_RE = /(?:墓|碑|塚|塔|宗祠|家廟|公廳|牌坊|祖厝)/;
+const MONUMENT_DRAW_EXCEPTION_RE = /博物館|紀念館|公園|老街/;
+
+/**
+ * 依可驗證之資料訊號計算景點熱門程度（0–100 整數），不硬編碼地標名稱。
+ * 公式詳見 data/curated/README.md。
+ */
+export function computeSpotPopularity(input: PopularityInput): number {
+  let score = 0;
+
+  if (input.origin === 'curated' || input.source === 'curated' || input.source === 'tdx_v2') {
+    score = 80;
+  } else if (input.category === 'food') {
+    score = 20;
+  } else if (input.origin === 'tourism') {
+    score = 50;
+  } else if (input.origin === 'moa_farm') {
+    score = 42;
+  } else if (input.origin === 'osm') {
+    score = 35;
+  } else if (input.origin === 'boch') {
+    if (input.assetsClassifyCode === '1.1.1') score = 36;
+    else if (input.assetsClassifyCode?.startsWith('1.1')) score = 28;
+    else score = 22;
+
+    if (MONUMENT_LOW_DRAW_RE.test(input.name) && !MONUMENT_DRAW_EXCEPTION_RE.test(input.name)) {
+      score -= 10;
+    }
+  }
+
+  // 跨來源交叉驗證加成（最強的客觀顯著性訊號）
+  if ((input.crossSourceCount ?? 1) >= 2) score += 12;
+  if (input.hasMatchedOsmWiki) score += 12;
+  if (input.hasMatchedNationalMonument) score += 8;
+
+  // 觀光署結構化分類訊號
+  const attrCodes = (input.attractionClasses ?? []).map((c) => Number(c));
+  if (attrCodes.some((c) => HIGH_SIGNAL_ATTR_CLASSES.has(c))) score += 10;
+  else if (attrCodes.some((c) => MID_SIGNAL_ATTR_CLASSES.has(c))) score += 6;
+  else if (attrCodes.includes(14)) score += 2; // 觀光工廠屬商業體驗據點，避免壓過自然與文化地標
+
+  // 欄位完整度加分上限 12 分（避免填寫表單特別齊全的觀光工廠壓過自然景觀／老街／國定古蹟）
+  let completeness = 0;
+  const imgCnt = input.imageCount ?? 0;
+  if (imgCnt >= 3) completeness += 4;
+  else if (imgCnt >= 2) completeness += 2;
+  if (input.hasTrafficInfo) completeness += 3;
+  if (input.hasParkingOrFacilities) completeness += 2;
+  if (input.hasWebsite) completeness += 4;
+  const descLen = input.descriptionLength ?? 0;
+  if (descLen >= 150) completeness += 4;
+  else if (descLen >= 40) completeness += 2;
+  if (input.hoursVerified) completeness += 3;
+  if (input.hasFeeOrOfficialPrice) completeness += 2;
+  score += Math.min(12, completeness);
+
+  // OSM 顯著性訊號
+  if (input.osmHasWikidataOrWikipedia) score += 18;
+  if (
+    input.osmTourism === 'attraction' ||
+    input.osmTourism === 'museum' ||
+    input.osmTourism === 'theme_park' ||
+    input.osmTourism === 'zoo' ||
+    input.osmTourism === 'aquarium'
+  ) {
+    score += 8;
+  } else if (input.osmTourism === 'viewpoint') {
+    score += 5;
+  }
+
+  // 多標籤豐富度
+  const tc = input.tagCount ?? 0;
+  if (tc >= 4) score += 4;
+  else if (tc >= 2) score += 2;
+
+  return Math.max(0, Math.min(100, Math.round(score)));
 }
 
 export interface TagClassifyInput {
@@ -256,9 +436,9 @@ const CUISINE_CLASS_TAG_MAP: Record<number, SpotTag[]> = {
 const NAME_ONLY_KEYWORD_RULES: ReadonlyArray<{ tag: SpotTag; pattern: RegExp }> = [
   { tag: 'night_market', pattern: /夜市/ },
   { tag: 'old_street', pattern: /老街|老聚落/ },
-  { tag: 'temple', pattern: /(?:廟|宮|寺|祠|壇|庵|教堂|天主堂|教會|佛陀|大佛|媽祖|關帝|孔廟|孔子廟|聖母廟|大殿|祖師廟|城隍廟|福德祠|土地公)/ },
+  { tag: 'temple', pattern: /(?:廟|(?<!故)宮|寺|祠|壇|庵|教堂|天主堂|教會|佛陀|大佛|媽祖|關帝|孔廟|孔子廟|聖母廟|大殿|祖師廟|城隍廟|福德祠|土地公)/ },
   { tag: 'indoor_ac', pattern: /博物館|美術館|展覽館|文化館|紀念館|文物館|遊客中心|科學館|故事館|水族館|百貨|購物中心|商場|圖書館|藝文中心|觀光工廠|演藝廳/ },
-  { tag: 'hot_spring', pattern: /溫泉|冷泉|泡湯|湯屋|風呂|湯圍/ },
+  { tag: 'hot_spring', pattern: /溫泉|冷泉|泡湯|湯屋|風呂|湯圍|地熱|地熱谷|冷水坑/ },
 ];
 
 // 比對「名稱＋簡介」但排除過度寬鬆的單字，減少雜訊
@@ -397,6 +577,13 @@ export function classifySpotTags(input: TagClassifyInput): SpotTag[] {
     if (input.category !== 'food' || /景觀|看海|海景|海邊|咖啡/.test(text)) {
       tags.add('scenic');
     }
+  }
+
+  // 嚴格守則：只有 category === 'food' 才能標註 meal、street_food、afternoon_tea
+  if (input.category !== 'food') {
+    tags.delete('meal');
+    tags.delete('street_food');
+    tags.delete('afternoon_tea');
   }
 
   // 保底：每筆至少 1 個標籤

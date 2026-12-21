@@ -28,11 +28,11 @@ const REGION_LOADERS: Partial<Record<RegionCode, () => Promise<CuratedSpot[]>>> 
 };
 
 export const REGION_SPOT_COUNTS: Record<RegionCode, number> = {
-  penghu: 330,
-  xiaoliuqiu: 70,
+  penghu: 340,
+  xiaoliuqiu: 83,
   taipei: 340,
   new_taipei: 340,
-  keelung: 301,
+  keelung: 340,
   taoyuan: 340,
   hsinchu: 340,
   miaoli: 340,
@@ -46,10 +46,10 @@ export const REGION_SPOT_COUNTS: Record<RegionCode, number> = {
   pingtung: 340,
   yilan: 340,
   hualien_taitung: 340,
-  kinmen: 281,
-  matsu: 191,
-  green_island: 61,
-  orchid_island: 26,
+  kinmen: 299,
+  matsu: 210,
+  green_island: 66,
+  orchid_island: 27,
   other_tw: 0,
 };
 
