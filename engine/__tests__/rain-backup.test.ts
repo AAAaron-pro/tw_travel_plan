@@ -372,10 +372,10 @@ describe('真實室內雨備配對與切換', () => {
     ).toBeUndefined();
   });
 
-  it('2027-01-05（週二）中彰投→屏東 3 天：雨備不會挑到當天公休的地方', async () => {
+  it('2027-01-10 中彰投→屏東 3 天（第 3 天週二在屏東市）：雨備不會挑到當天公休的地方', async () => {
     const plan = await engineMutations.generatePlan({
       ...makePingtungInput(3),
-      startDate: '2027-01-05',
+      startDate: '2027-01-10',
     });
     assertPlanRainBackupsValid(plan, {
       requireAtLeastHalf: false,

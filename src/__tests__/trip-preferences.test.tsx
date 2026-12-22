@@ -150,3 +150,23 @@ describe('表單', () => {
     expect(latest.value?.mustVisit).toBeUndefined();
   });
 });
+
+describe('知名景點可以指定', () => {
+  it.each([
+    ['tainan', ['四草', '億載金城']],
+    ['taichung', ['彩虹眷村', '國家歌劇院']],
+    ['kaohsiung', ['蓮池潭', '六合夜市']],
+    ['hualien_taitung', ['清水斷崖']],
+    ['pingtung', ['海生館', '龍磐公園', '船帆石']],
+  ] as const)('%s 的 %j 找得到，也排在有開的日子', async (region, names) => {
+    const spots = await Promise.all(names.map(async (n) => (await searchRegionSpots(region, n))[0]!));
+    const plan = await engineMutations.generatePlan(
+      tripTo(region, { days: 3, mustVisit: spots.map((s) => ({ kind: 'library', spotId: s.id })) })
+    );
+    for (const spot of spots) {
+      const day = plan.days.find((d) => d.stops.some((s) => s.spot.id === spot.id));
+      expect(day, spot.name).toBeDefined();
+      expect(spot.closedDays).not.toContain(new Date(`${day!.date}T00:00:00Z`).getUTCDay());
+    }
+  });
+});
