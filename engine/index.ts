@@ -20,8 +20,9 @@ export function generateCompleteTripPlan(
   holidays?: HolidayMap,
   seaCondition?: SeaRiskInput,
   advanceDays = 7,
+  preferFreeSideSpots = false,
 ): TripPlanResult {
-  const days = buildDayPlans(input, spots, seaCondition, holidays, { advanceDays });
+  const days = buildDayPlans(input, spots, seaCondition, holidays, { advanceDays, preferFreeSideSpots });
   const budget = calculateBudgetAndSplits(input, holidays, advanceDays);
   const draft: TripPlanResult = {
     input,
