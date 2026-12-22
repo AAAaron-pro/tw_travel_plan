@@ -2,6 +2,7 @@
 import {
   buildGoogleMapsPlaceUrl,
   distanceKm,
+  EARLIEST_DEPARTURE,
   estimateShuttleMinutes,
   FERRY_TIMETABLE_NOTE,
   islandKey,
@@ -445,7 +446,21 @@ export function insertDayStop(
   const days = plan.days.map((d, dayIdx) => {
     if (d.dayIndex !== dayNumber) return d;
     // 第一天的景點被刪光時，去程可能中午才到，不能從 09:00 排起
-    const afterArrival = shiftHhMm(dayIdx === 0 ? d.legs[0]?.arrivalTime : undefined, 30, '08:30');
+    const outbound = dayIdx === 0 ? d.legs[0] : undefined;
+    const shuttle = outbound?.discountNotes.some((n) => SHUTTLE_NOTE_RE.test(n))
+      ? estimateShuttleMinutes(
+          arrivalHubs(outbound.mode, nextStops[0].spot.region),
+          nextStops[0].spot,
+          plan.input.preferredTransport,
+        )
+      : 0;
+    // 刪景點時去程會跟著往前挪，再加回來也不能早於 06:30 出門；船班時刻固定，不受影響
+    const earliestArrival =
+      outbound && !outbound.discountNotes.includes(FERRY_TIMETABLE_NOTE)
+        ? shiftHhMm(EARLIEST_DEPARTURE, outbound.estimatedMinutes, '08:30')
+        : '00:00';
+    const arrivedAt = [outbound?.arrivalTime ?? '08:30', earliestArrival].sort()[1];
+    const afterArrival = shiftHhMm(arrivedAt, Math.max(30, shuttle + 15), '08:30');
     const scheduled = recalculateDaySchedule(
       nextStops,
       plan.input.preferredTransport,

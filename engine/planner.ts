@@ -147,7 +147,7 @@ export function islandKey(s: CuratedSpot): string {
   return rule === 'all' || rule.has(s.area) ? s.area : 'main';
 }
 // 第 1 天最早出門與當天最晚收尾、最後一天最晚到家的時間；跨區車程長時據此縮短當天行程
-const EARLIEST_DEPARTURE = '06:30';
+export const EARLIEST_DEPARTURE = '06:30';
 const LATEST_DAY_END = '21:30';
 const LATEST_HOME_ARRIVAL = '23:00';
 const ARCHIPELAGO_REGIONS: ReadonlySet<string> = new Set(['penghu', 'kinmen', 'matsu']);
