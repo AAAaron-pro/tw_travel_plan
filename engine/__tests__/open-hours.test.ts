@@ -58,6 +58,8 @@ describe('營業時間文字解析', () => {
         { days: [6], open: '10:00', close: '12:00' },
       ],
     });
+    expect(parseOsmHours('Mo-Su 17:00+')).toBeUndefined();
+    expect(parseOsmHours('18:00-26:00')?.openHours).toEqual([{ open: '18:00', close: '02:00' }]);
   });
 });
 

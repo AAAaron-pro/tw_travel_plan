@@ -109,6 +109,8 @@ describe('時間不倒退、超時要提醒', () => {
       destination: 'kaohsiung',
       days: 2,
       preferredTransport: ['tra'],
+      // 只看去程與時間銜接，不排吃飯
+      foodBalance: 'more_sights',
       mustVisit: undefined,
     });
 

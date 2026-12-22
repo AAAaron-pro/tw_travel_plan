@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { engineMutations } from '../lib/engineAdapter';
-import { distanceKm } from '../../engine/planner';
+import { distanceKm, isProperMeal } from '../../engine/planner';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { RegionCode, TripInput } from '../../schema/trip';
 
@@ -27,7 +27,7 @@ describe('每天第一站與手工精選', () => {
   });
 
   it.each(['penghu', 'taipei'] as RegionCode[])('%s 第 1 天排手工精選（分區資料的熱門度要蓋過內建那筆）', async (region) => {
-    const plan = await engineMutations.generatePlan(tripTo(region));
+    const plan = await engineMutations.generatePlan({ ...tripTo(region), foodBalance: 'more_sights' });
     const stops = plan.days[0].stops;
     for (const stop of stops) expect(stop.spot.popularity).toBeGreaterThanOrEqual(90);
     expect(stops.filter((s) => ['curated', 'tdx_v2'].includes(s.spot.source)).length).toBeGreaterThanOrEqual(2);
@@ -57,7 +57,7 @@ describe('C 實測回報', () => {
 });
 
 describe('分區景點接上排程', () => {
-  it.each(TEST_REGIONS)('%s 每天都排得出景點，無重複、且不拿文化資產碑墓或一般餐廳湊數', async (region) => {
+  it.each(TEST_REGIONS)('%s 每天都排得出景點，無重複、一天最多兩餐，且不拿文化資產碑墓湊數', async (region) => {
     const plan = await engineMutations.generatePlan(tripTo(region));
     const seen = new Set<string>();
     for (const day of plan.days) {
@@ -66,12 +66,16 @@ describe('分區景點接上排程', () => {
         expect(stop.spot.region).toBe(region);
         expect(seen.has(stop.spot.id)).toBe(false);
         seen.add(stop.spot.id);
+        // 鵝鑾鼻等燈塔熱門度低，但是真的景點
         expect(
           stop.spot.id.startsWith('boch-') &&
+            !stop.spot.name.includes('燈塔') &&
             (/墓|碑|塚|宗祠|家廟|公廳|牌坊/.test(stop.spot.name) || (stop.spot.popularity ?? 0) < 50)
         ).toBe(false);
-        expect(stop.spot.category === 'food' && stop.spot.source !== 'curated').toBe(false);
       }
+      const eats = day.stops.filter((s) => s.spot.category === 'food' && s.spot.source !== 'curated');
+      expect(eats.length).toBeLessThanOrEqual(2);
+      expect(eats.every((s) => isProperMeal(s.spot))).toBe(true);
     }
   });
 });
