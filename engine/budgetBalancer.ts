@@ -147,7 +147,7 @@ export function proposeBudgetTradeoffs(
   holidays?: HolidayMap,
   advanceDays = 7,
 ): BudgetTradeoffProposal {
-  const lockedMustVisits = mustVisitSpots.slice(0, 3);
+  const lockedMustVisits = mustVisitSpots;
   const travelers = Math.max(1, countTravelers(input.group));
   const mustVisitPerPersonTwd = lockedMustVisits.reduce(
     (sum, spot) => sum + Math.max(0, Math.round(spot.estimatedCostTwd)),

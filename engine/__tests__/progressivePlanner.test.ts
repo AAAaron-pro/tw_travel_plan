@@ -187,6 +187,12 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
       expect(opt.keptMustVisitIds).toEqual(['p-snorkel', 'p-seafood']);
     }
 
+    // 必去地點不限 3 個，第 4 個的費用也要算進去
+    const five = [1, 2, 3, 4, 5].map((n) => ({ ...mustVisits[0], id: `m${n}`, estimatedCostTwd: 100 }));
+    const total = (spots: CuratedSpot[]) =>
+      proposeBudgetTradeoffs(basePenghuInput, spots).currentProjectedTotalTwd;
+    expect(total(five) - total([])).toBe((5 * (total(five.slice(0, 3)) - total([]))) / 3);
+
     const lowBudgetInput: TripInput = {
       ...basePenghuInput,
       budgetPerPersonTwd: 1200,
