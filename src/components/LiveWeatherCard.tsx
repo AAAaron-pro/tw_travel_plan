@@ -68,7 +68,7 @@ export function LiveWeatherCard({ region, startDate, days }: LiveWeatherCardProp
   return (
     <section
       aria-label="現在的天氣"
-      className="morandi-card no-print tabular-nums p-5 text-sm text-[var(--text-primary)] sm:p-7"
+      className="no-print tabular-nums border-y border-[var(--border-strong)] py-5 text-sm text-[var(--text-primary)]"
     >
       <h2 className="flex items-center gap-2 text-base font-semibold">
         <CloudSun size={18} strokeWidth={1.5} aria-hidden="true" />

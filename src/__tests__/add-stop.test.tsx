@@ -231,10 +231,10 @@ describe('介面流程', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(within(timeline).getByRole('heading', { name })).toBeTruthy();
-    expect(within(timeline).getByRole('status').textContent).toMatch(
+    expect(screen.getByRole('status').textContent).toMatch(
       new RegExp(`^已加入「${name}」，排在第 \\d 站$`)
     );
-    fireEvent.click(within(timeline).getByRole('button', { name: '復原' }));
+    fireEvent.click(screen.getByRole('button', { name: '復原' }));
     expect(within(timeline).queryByRole('heading', { name })).toBeNull();
   }, 20_000);
 

@@ -175,7 +175,7 @@ describe('介面流程', () => {
     fireEvent.click(within(timeline).getByRole('button', { name: `調整：${name}` }));
     fireEvent.click(within(timeline).getByRole('button', { name: `刪除：${name}` }));
     expect(within(timeline).queryByRole('heading', { name })).toBeNull();
-    fireEvent.click(within(timeline).getByRole('button', { name: '復原' }));
+    fireEvent.click(screen.getByRole('button', { name: '復原' }));
     expect(within(timeline).getByRole('heading', { name })).toBeTruthy();
   });
 

@@ -204,7 +204,7 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     shouldMoveFocus.current = false;
     const target = openField ? panelTitleRef.current : submitRef.current;
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView?.({ block: 'nearest' });
+    target?.scrollIntoView?.({ block: openField ? 'center' : 'nearest' });
   }, [openField]);
 
   const goTo = (field: Field | null) => {

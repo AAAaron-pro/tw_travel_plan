@@ -818,7 +818,7 @@ export function App({
 
       <main className="no-print">
         {viewMode === 'survey' || !plan || !activeDay ? (
-          <div className="mx-auto max-w-[1400px] px-5 pt-6 sm:px-10 sm:pt-10 xl:px-16">
+          <div className="px-5 pt-6 sm:px-10 sm:pt-10 xl:px-16">
             <h2 className="sr-only">下一站，去哪玩？</h2>
             {!plan && (
               <div className="mb-8 flex flex-wrap items-center gap-x-5 text-sm sm:mb-12">
@@ -989,7 +989,8 @@ export function App({
 
       {plan && viewMode === 'dashboard' && feedbackMessage && (
         <div
-          className="no-print fixed inset-x-3 z-[1190] mx-auto flex max-w-xl items-center gap-1 rounded-[var(--radius-control)] border border-[var(--accent-sage-decor)] bg-[var(--bg-surface)] pl-4 text-sm lg:right-auto lg:left-10 xl:left-16"
+          // 手機看整天地圖時讓位給景點預覽卡
+          className={`${isMapView ? 'hidden lg:flex' : 'flex'} no-print fixed inset-x-3 z-[1190] mx-auto max-w-xl items-center gap-1 rounded-[var(--radius-control)] border border-[var(--accent-sage-decor)] bg-[var(--bg-surface)] pl-4 text-sm lg:right-auto lg:left-10 xl:left-16`}
           style={{ bottom: 'calc(80px + env(safe-area-inset-bottom))' }}
         >
           <div
