@@ -1,4 +1,6 @@
 ﻿import { type ReviewWarning, type TripPlanResult } from '../schema/trip';
+import { isOutsideKnownHours, openHoursText } from './openHours';
+import { hhMmToMinutes } from './planner';
 
 export function reviewTripPlan(plan: TripPlanResult): ReviewWarning[] {
   const warnings: ReviewWarning[] = [];
@@ -39,6 +41,13 @@ export function reviewTripPlan(plan: TripPlanResult): ReviewWarning[] {
           severity: 'red',
           code: 'CLOSED_DAY',
           message: `第 ${day.dayIndex} 天（${day.date}）排入公休景點「${stop.spot.name}」，請更換其他景點`,
+          dayIndex: day.dayIndex,
+        });
+      } else if (isOutsideKnownHours(stop.spot, hhMmToMinutes(stop.startTime), day.weekday)) {
+        warnings.push({
+          severity: 'amber',
+          code: 'CLOSED_HOURS',
+          message: `第 ${day.dayIndex} 天 ${stop.startTime} 到「${stop.spot.name}」可能沒開或快打烊（當天營業 ${openHoursText(stop.spot, day.weekday)}），可以調整順序或換點`,
           dayIndex: day.dayIndex,
         });
       }

@@ -1,4 +1,5 @@
 import type { CuratedSpot, RegionCode, SpotTag } from '../../schema/trip';
+import { parseOsmHours } from '../../engine/openHours';
 import { WEEKDAY_NAMES } from '../constants/labels';
 
 export const SPOT_KINDS = ['美食', '小吃', '咖啡點心', '夜市', '景點', '體驗活動', '展覽'] as const;
@@ -49,32 +50,6 @@ export function guessKind(name: string, osm?: { category?: string; type?: string
 
 const DAY_CODES = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
-/** 只認「We-Mo 05:00-12:00」這類寫法；看不懂就回傳 undefined，不亂猜 */
-export function closedDaysFromHours(hours: string | undefined): number[] | undefined {
-  if (!hours) return undefined;
-  const open = new Set<number>();
-  for (const rule of hours.split(';').map((r) => r.trim()).filter(Boolean)) {
-    if (/^PH\b/.test(rule)) continue;
-    const match = rule.match(/^([A-Z][a-z](?:[-,\s]+[A-Z][a-z])*)?\s*(\d{1,2}:\d{2}.*|off|closed)$/);
-    if (!match) return undefined;
-    const days = new Set<number>();
-    for (const part of (match[1] ?? 'Mo-Su').split(/\s*,\s*/)) {
-      const [from, to = from] = part.split('-').map((d) => DAY_CODES.indexOf(d.trim()));
-      if (from < 0 || to < 0) return undefined;
-      for (let d = from; ; d = (d + 1) % 7) {
-        days.add(d);
-        if (d === to) break;
-      }
-    }
-    const isOff = /^(off|closed)$/.test(match[2]);
-    for (const d of days) {
-      if (isOff) open.delete(d);
-      else open.add(d);
-    }
-  }
-  return open.size === 0 ? undefined : [0, 1, 2, 3, 4, 5, 6].filter((d) => !open.has(d));
-}
-
 // 行政區代碼對到我們的分區；離島鄉鎮另外看
 const ISO_REGIONS: Record<string, RegionCode> = {
   'TW-TPE': 'taipei', 'TW-NWT': 'new_taipei', 'TW-KEE': 'keelung', 'TW-TAO': 'taoyuan',
@@ -98,6 +73,7 @@ export interface FoundPlace {
   area?: string;
   kind?: SpotKind;
   closedDays?: number[];
+  openHours?: CuratedSpot['openHours'];
   hours?: string;
   /** 只知道在哪個鄉鎮 */
   approx?: boolean;
@@ -159,7 +135,7 @@ export async function lookupPlace(query: string): Promise<FoundPlace[]> {
           ISO_REGIONS[address['ISO3166-2-lvl4'] ?? ''],
         area,
         kind: guessKind(row.name ?? '', row),
-        closedDays: closedDaysFromHours(hours),
+        ...parseOsmHours(hours),
         hours: hours?.replace(/\b(Su|Mo|Tu|We|Th|Fr|Sa)\b/g, (d) => `週${WEEKDAY_NAMES[DAY_CODES.indexOf(d)]}`),
       },
     ];
@@ -192,10 +168,13 @@ export function buildCustomSpot(draft: {
     priceSource: 'user_input',
     hoursVerified: false,
     tags,
+    ...(place.openHours ? { openHours: place.openHours } : {}),
     ...(place.area ? { area: place.area } : {}),
     ...(kind === '體驗活動' || kind === '展覽' ? { isActivity: true } : {}),
     tips: [
-      '你自己加的地方，我們沒有營業時間，出發前先確認。',
+      place.openHours
+        ? '你自己加的地方，營業時間照地圖上的登記，出發前先確認。'
+        : '你自己加的地方，我們沒有營業時間，出發前先確認。',
       place.approx && '地圖位置只抓到鄉鎮，前後的交通時間會不準。',
     ]
       .filter(Boolean)

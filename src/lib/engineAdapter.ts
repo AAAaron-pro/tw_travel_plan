@@ -8,6 +8,7 @@ import {
   islandKey,
   mealWaitsFor,
   mergePreservingRoundtripLegs,
+  openHoursText,
   recalculateDaySchedule,
   reorderDayStops,
   replaceStopWithNearbyBackup,
@@ -373,7 +374,8 @@ export const engineMutations = {
         plan.input.preferredTransport,
         startTime,
         d.seaRisk,
-        mealWaitsFor(plan.input, d.skipMealWaits)
+        mealWaitsFor(plan.input, d.skipMealWaits),
+        d.weekday
       );
       return {
         ...d,
@@ -440,6 +442,7 @@ export const engineMutations = {
           ? { nearestKm: Math.min(...day.stops.map((d) => distanceKm(d.spot, spot))) }
           : {}),
         isClosed: spot.closedDays.includes(day.weekday),
+        hours: openHoursText(spot, day.weekday),
       }))
       .sort((a, b) => score(b) - score(a))
       .slice(0, query ? 20 : 10);
@@ -479,7 +482,8 @@ export const engineMutations = {
         plan.input.preferredTransport,
         startTime,
         d.seaRisk,
-        mealWaitsFor(plan.input, d.skipMealWaits)
+        mealWaitsFor(plan.input, d.skipMealWaits),
+        d.weekday
       );
       return {
         ...d,

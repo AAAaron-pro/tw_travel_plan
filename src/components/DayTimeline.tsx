@@ -26,6 +26,7 @@ import type {
   TransportLeg,
   TransportPreference,
 } from '../../schema/trip';
+import { openHoursText } from '../../engine/openHours';
 import { SPOT_TAG_LABELS, TRANSPORT_LABELS, WEEKDAY_NAMES } from '../constants/labels';
 
 const LazyTaiwanMap = lazy(() => import('./TaiwanMap'));
@@ -445,6 +446,7 @@ export function DayTimeline({
           const { stop, stopIndex: index } = entry;
           const { spot } = stop;
           const isHighlighted = highlightedStopId === stop.stopId;
+          const hours = openHoursText(spot, activeDay.weekday);
           const showActions = isEditAll || expandedStopId === stop.stopId;
           const tags = [
             ...new Set((spot.tags ?? []).filter((t) => Boolean(SPOT_TAG_LABELS[t]))),
@@ -481,6 +483,7 @@ export function DayTimeline({
 
                 <div className="tabular-nums mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-secondary)]">
                   <span>停 {spot.stayMinutes} 分</span>
+                  {hours && <span>當天營業 {hours}</span>}
                   <span className="font-semibold text-[var(--text-primary)]">
                     {spot.estimatedCostTwd === 0
                       ? '免門票'

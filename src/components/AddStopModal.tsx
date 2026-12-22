@@ -135,7 +135,7 @@ export function AddStopModal({ plan, dayIndex, onSearch, onAdd, onClose }: AddSt
             </p>
           ) : (
             <ul className="morandi-card divide-y divide-[var(--border-subtle)] overflow-hidden">
-              {candidates.map(({ spot, nearestKm, isClosed }) => {
+              {candidates.map(({ spot, nearestKm, isClosed, hours }) => {
                 const tags = [...new Set(spot.tags ?? [])]
                   .map((tag) => SPOT_TAG_LABELS[tag])
                   .filter(Boolean)
@@ -143,6 +143,7 @@ export function AddStopModal({ plan, dayIndex, onSearch, onAdd, onClose }: AddSt
                 const place = [
                   spot.area,
                   nearestKm !== undefined && `離當天最近的景點 ${nearestKm.toFixed(1)} 公里`,
+                  !isClosed && hours && `當天營業 ${hours}`,
                 ].filter(Boolean);
                 return (
                   <li key={spot.id}>

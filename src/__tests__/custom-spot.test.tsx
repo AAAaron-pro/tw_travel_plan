@@ -5,7 +5,8 @@ import { buildDayPlans, generateCompleteTripPlan } from '../../engine';
 import { mockTainanTripPlan } from '../../schema/mockTripData';
 import type { CuratedSpot, TripInput } from '../../schema/trip';
 import { CustomSpotForm } from '../components/CustomSpotForm';
-import { buildCustomSpot, closedDaysFromHours, guessKind, lookupPlace, parseCoords, spotKind } from '../lib/customSpot';
+import { parseOsmHours } from '../../engine/openHours';
+import { buildCustomSpot, guessKind, lookupPlace, parseCoords, spotKind } from '../lib/customSpot';
 
 afterEach(() => {
   cleanup();
@@ -45,12 +46,12 @@ describe('分類', () => {
   });
 
   it('營業時間只認看得懂的寫法', () => {
-    expect(closedDaysFromHours('We-Mo 05:00-12:00')).toEqual([2]);
-    expect(closedDaysFromHours('Mo-Fr 09:00-17:00; Sa 10:00-12:00; PH off')).toEqual([0]);
-    expect(closedDaysFromHours('Mo-Su 10:00-20:00; Tu off')).toEqual([2]);
-    expect(closedDaysFromHours('10:00-20:00')).toEqual([]);
-    expect(closedDaysFromHours('Mar-Oct Mo-Su 10:00-20:00')).toBeUndefined();
-    expect(closedDaysFromHours('看心情')).toBeUndefined();
+    expect(parseOsmHours('We-Mo 05:00-12:00')?.closedDays).toEqual([2]);
+    expect(parseOsmHours('Mo-Fr 09:00-17:00; Sa 10:00-12:00; PH off')?.closedDays).toEqual([0]);
+    expect(parseOsmHours('Mo-Su 10:00-20:00; Tu off')?.closedDays).toEqual([2]);
+    expect(parseOsmHours('10:00-20:00')?.closedDays).toEqual([]);
+    expect(parseOsmHours('Mar-Oct Mo-Su 10:00-20:00')).toBeUndefined();
+    expect(parseOsmHours('看心情')).toBeUndefined();
   });
 
   it('座標與 Google 地圖網址讀得出位置，台灣以外的不收', () => {

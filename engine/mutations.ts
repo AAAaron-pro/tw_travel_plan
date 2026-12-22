@@ -1,10 +1,11 @@
-﻿import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
+﻿import { type CuratedSpot, type DayStop, type TripPlanResult } from '../schema/trip';
 import {
   buildGoogleMapsPlaceUrl,
   distanceKm,
   EARLIEST_DEPARTURE,
   estimateShuttleMinutes,
   FERRY_TIMETABLE_NOTE,
+  hhMmToMinutes,
   islandKey,
   mealWaitsFor,
   isInSeason,
@@ -16,6 +17,7 @@ import {
   spotPopularityScore,
 } from './planner';
 import { arrivalHubs, calculateBudgetAndSplits, type HolidayMap } from './pricing';
+import { isOpenAt } from './openHours';
 import { reviewTripPlan } from './reviewer';
 
 export function mergePreservingRoundtripLegs(
@@ -196,6 +198,7 @@ export function toggleRainBackup(
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
+      d.weekday,
     );
 
     return {
@@ -223,12 +226,14 @@ export function pickNearbyReplacement(
   spots: CuratedSpot[],
   excludedIds: ReadonlySet<string>,
   weekday: number,
+  arriveMin?: number,
 ): CuratedSpot | undefined {
   const score = (s: CuratedSpot) => spotPopularityScore(s) - 2 * distanceKm(target, s);
   let best: CuratedSpot | undefined;
   for (const s of spots) {
     if (s.region !== target.region || excludedIds.has(s.id)) continue;
     if (s.category === 'lodging' || s.isActivity || s.closedDays.includes(weekday)) continue;
+    if (arriveMin !== undefined && !isOpenAt(s, arriveMin, weekday)) continue;
     if (islandKey(s) !== islandKey(target)) continue;
     if (distanceKm(target, s) > REPLACE_MAX_DISTANCE_KM) continue;
     if (!best || score(s) > score(best)) best = s;
@@ -261,6 +266,7 @@ export function replaceStopWithNearbyBackup(
           spots.filter((s) => isInSeason(s, targetDay.date) !== false),
           allInPlanIds,
           targetDay.weekday,
+          hhMmToMinutes(target.startTime),
         )
       : undefined;
   if (!candidate) return plan;
@@ -288,7 +294,7 @@ export function replaceStopWithNearbyBackup(
           : spots;
       const nextBackup = candidate.isIndoor
         ? undefined
-        : pickRainBackupSpot(candidate, backupPool, backupExcluded, d.weekday);
+        : pickRainBackupSpot(candidate, backupPool, backupExcluded, d.weekday, hhMmToMinutes(stop.startTime));
 
       const { backupSpot: _prevBackup, ...rest } = stop;
       return {
@@ -305,6 +311,7 @@ export function replaceStopWithNearbyBackup(
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
+      d.weekday,
     );
 
     return {
@@ -351,6 +358,7 @@ export function reorderDayStops(
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
+      d.weekday,
     );
 
     return {
@@ -389,6 +397,7 @@ export function removeDayStop(
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
+      d.weekday,
     );
 
     return {
@@ -409,7 +418,7 @@ export function removeDayStop(
 }
 
 /**
- * 把景點插進當天最順路的位置，原本的順序不動；已在行程中（含雨備）就原樣回傳。
+ * 把景點插進當天最順路、而且到的時候有開的位置，原本的順序不動；已在行程中（含雨備）就原樣回傳。
  */
 export function insertDayStop(
   plan: TripPlanResult,
@@ -424,30 +433,13 @@ export function insertDayStop(
   );
   if (!targetDay || usedIds.has(spot.id)) return plan;
 
-  let insertAt = 0;
-  let leastAddedKm = Infinity;
-  for (let i = 0; i <= targetDay.stops.length; i++) {
-    const prev = targetDay.stops[i - 1]?.spot;
-    const next = targetDay.stops[i]?.spot;
-    const addedKm =
-      (prev ? distanceKm(prev, spot) : 0) +
-      (next ? distanceKm(spot, next) : 0) -
-      (prev && next ? distanceKm(prev, next) : 0);
-    // 同樣順路時排在後面
-    if (addedKm <= leastAddedKm) {
-      insertAt = i;
-      leastAddedKm = addedKm;
-    }
-  }
-
   // 換順路點會沿用原本的 stopId，所以同一個景點再加回來時編號可能已被占用
   const stopIds = new Set(allStops.map((s) => s.stopId));
   let serial = 1;
   while (stopIds.has(`d${dayNumber}-add${serial}-${spot.id}`)) serial++;
 
   const backupSpot = pickRainBackupSpot(spot, spots, usedIds, targetDay.weekday);
-  const nextStops = [...targetDay.stops];
-  nextStops.splice(insertAt, 0, {
+  const added: DayStop = {
     stopId: `d${dayNumber}-add${serial}-${spot.id}`,
     spot,
     ...(backupSpot ? { backupSpot } : {}),
@@ -455,10 +447,12 @@ export function insertDayStop(
     endTime: '10:00',
     isUsingBackup: false,
     googleMapsUrl: buildGoogleMapsPlaceUrl(spot),
-  });
+  };
 
-  const days = plan.days.map((d, dayIdx) => {
-    if (d.dayIndex !== dayNumber) return d;
+  const scheduleAt = (insertAt: number) => {
+    const d = targetDay;
+    const dayIdx = plan.days.indexOf(d);
+    const nextStops = d.stops.toSpliced(insertAt, 0, added);
     // 第一天的景點被刪光時，去程可能中午才到，不能從 09:00 排起
     const outbound = dayIdx === 0 ? d.legs[0] : undefined;
     const shuttle = outbound?.discountNotes.some((n) => SHUTTLE_NOTE_RE.test(n))
@@ -475,13 +469,39 @@ export function insertDayStop(
         : '00:00';
     const arrivedAt = [outbound?.arrivalTime ?? '08:30', earliestArrival].sort()[1];
     const afterArrival = shiftHhMm(arrivedAt, Math.max(30, shuttle + 15), '08:30');
-    const scheduled = recalculateDaySchedule(
+    return recalculateDaySchedule(
       nextStops,
       plan.input.preferredTransport,
       d.stops[0]?.startTime ?? (afterArrival > '09:00' ? afterArrival : '09:00'),
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
+      d.weekday,
     );
+  };
+
+  let scheduled = scheduleAt(targetDay.stops.length);
+  let leastCost = Infinity;
+  for (let i = 0; i <= targetDay.stops.length; i++) {
+    const prev = targetDay.stops[i - 1]?.spot;
+    const next = targetDay.stops[i]?.spot;
+    const addedKm =
+      (prev ? distanceKm(prev, spot) : 0) +
+      (next ? distanceKm(spot, next) : 0) -
+      (prev && next ? distanceKm(prev, next) : 0);
+    const candidate = scheduleAt(i);
+    const closedCount = candidate.stops.filter(
+      (s) => !isOpenAt(s.spot, hhMmToMinutes(s.startTime), targetDay.weekday),
+    ).length;
+    // 沒開的站數先比，再比多繞的距離；同樣順路時排在後面
+    const cost = closedCount * 10_000 + addedKm;
+    if (cost <= leastCost) {
+      scheduled = candidate;
+      leastCost = cost;
+    }
+  }
+
+  const days = plan.days.map((d, dayIdx) => {
+    if (d.dayIndex !== dayNumber) return d;
     return {
       ...d,
       stops: scheduled.stops,
@@ -525,6 +545,7 @@ export function carryStopsOver(
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(fresh.input, d.skipMealWaits),
+      d.weekday,
     );
     return {
       ...d,
