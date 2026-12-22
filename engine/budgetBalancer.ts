@@ -201,7 +201,7 @@ export function proposeBudgetTradeoffs(
       options.push({
         optionId: 'opt-budget-lodging-free-spots',
         title: '改住平價民宿＋空檔排免費／銅板順路點',
-        summary: `保留 ${keptMustVisitIds.length} 個必去點，住宿改平價並搭免費或銅板點，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
+        summary: `${keptMustVisitIds.length > 0 ? `保留 ${keptMustVisitIds.length} 個必去點，` : ''}住宿改平價並搭免費或銅板點，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
         projectedPerIdentity: addMustVisitToSplit(budgetLodgingCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),

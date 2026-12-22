@@ -268,6 +268,66 @@ describe('tag-classifier 與去重／座標／截短規則', () => {
     );
   });
 
+  it('一般墓園降分，國定／縣市定古蹟與公園／紀念館例外不降分', () => {
+    const tourismBase = {
+      origin: 'tourism' as const,
+      category: 'sightseeing' as const,
+      source: 'gov_open' as const,
+    };
+    const plainTourism = computeSpotPopularity({ ...tourismBase, name: '海濱步道' });
+    expect(computeSpotPopularity({ ...tourismBase, name: '魯王墓園' })).toBe(plainTourism - 25);
+    expect(computeSpotPopularity({ ...tourismBase, name: '某公墓墳場' })).toBe(plainTourism - 25);
+    expect(computeSpotPopularity({ ...tourismBase, name: '某納骨塔' })).toBe(plainTourism - 25);
+    expect(computeSpotPopularity({ ...tourismBase, name: '某靈骨塔' })).toBe(plainTourism - 25);
+    // 含公園／紀念館與合併國定古蹟訊號者不套用 -25 降分
+    expect(computeSpotPopularity({ ...tourismBase, name: '某墓園公園' })).toBe(plainTourism);
+    expect(
+      computeSpotPopularity({
+        ...tourismBase,
+        name: '邱良功墓園',
+        hasMatchedNationalMonument: true,
+      })
+    ).toBe(plainTourism + 8);
+
+    // 文化部歷史建築（非 1.1 古蹟）扣 -25；1.1.1 國定與 1.1.3 縣市定古蹟維持原基準（不額外扣 -25）
+    const bochBase = {
+      origin: 'boch' as const,
+      category: 'sightseeing' as const,
+      source: 'gov_open' as const,
+    };
+    const bochHistoricPlain = computeSpotPopularity({ ...bochBase, name: '一般歷史建築' });
+    expect(
+      computeSpotPopularity({ ...bochBase, name: '大日本琉球藩民五十四名墓' })
+    ).toBe(0); // 22 - 10 - 25 鉗制至 0（遠低於一般歷史建築）
+    expect(bochHistoricPlain).toBe(22);
+
+    const nationalMonumentBase = computeSpotPopularity({
+      ...bochBase,
+      name: '一般國定古蹟',
+      assetsClassifyCode: '1.1.1',
+    });
+    expect(
+      computeSpotPopularity({
+        ...bochBase,
+        name: '王得祿墓',
+        assetsClassifyCode: '1.1.1',
+      })
+    ).toBe(nationalMonumentBase - 10); // 僅保留既有 MONUMENT_LOW_DRAW_RE，不額外扣 -25
+
+    const countyMonumentBase = computeSpotPopularity({
+      ...bochBase,
+      name: '一般縣市定古蹟',
+      assetsClassifyCode: '1.1.3',
+    });
+    expect(
+      computeSpotPopularity({
+        ...bochBase,
+        name: '林鳳池舉人墓',
+        assetsClassifyCode: '1.1.3',
+      })
+    ).toBe(countyMonumentBase - 10); // 僅保留既有 MONUMENT_LOW_DRAW_RE，不額外扣 -25
+  });
+
   it('非 food 類別嚴格禁止標註 meal／street_food／afternoon_tea，故宮不誤標 temple', () => {
     const blacksmith = classifySpotTags({
       name: '台鐵宜蘭工務段舊鐵匠房',

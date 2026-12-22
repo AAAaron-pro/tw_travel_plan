@@ -102,6 +102,21 @@ export const TransportPreferenceSchema = z.enum([
 ]);
 export type TransportPreference = z.infer<typeof TransportPreferenceSchema>;
 
+// 觀光署合法旅宿名單的一筆；房價是業者登記的房價，不是訂房網站的即時價格
+export type LodgingPlace = {
+  name: string;
+  city: string;
+  town: string;
+  lat: number;
+  lng: number;
+  kind: 'hotel' | 'homestay';
+  rooms: number;
+  lowTwd: number;
+  highTwd: number;
+  stars?: number;
+  taiwanHost?: boolean;
+};
+
 export const LodgingTierSchema = z.enum(['budget', 'standard', 'premium', 'none']);
 export type LodgingTier = z.infer<typeof LodgingTierSchema>;
 

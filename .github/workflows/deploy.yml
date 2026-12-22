@@ -39,6 +39,7 @@ jobs:
       - name: Build for GitHub Pages
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_LIVE_DATA_URL: https://tw-trip-proxy-worker.jadenchen2007.workers.dev
         run: npm run build
 
       - name: Upload Pages artifact

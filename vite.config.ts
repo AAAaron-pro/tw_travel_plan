@@ -41,7 +41,15 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,json,woff2}'],
-        globIgnores: ['**/registerSW.js'],
+        // 旅宿名單 22 區共 2.4 MB，看過的那區才快取
+        globIgnores: ['**/registerSW.js', '**/lodging-*.js'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/lodging-[^/]+\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'lodging', expiration: { maxEntries: 22 } },
+          },
+        ],
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
       },

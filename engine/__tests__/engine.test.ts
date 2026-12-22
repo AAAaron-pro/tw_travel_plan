@@ -179,9 +179,45 @@ describe('優惠精算師 Engine 核心與邊界測試', () => {
   });
 
   it('6. 海象紅燈警示與一鍵切換室內雨備', () => {
+    const spotsWithIndoorBackup: CuratedSpot[] = [
+      ...curatedSpots,
+      {
+        id: 'ph-geology-center',
+        name: '澎湖海洋地質公園中心',
+        region: 'penghu',
+        category: 'indoor_backup',
+        stayMinutes: 60,
+        isIndoor: true,
+        wheelchairAndStrollerFriendly: true,
+        closedDays: [1],
+        lat: 23.5687,
+        lng: 119.6283,
+        estimatedCostTwd: 0,
+        source: 'curated',
+      },
+      {
+        id: 'ph-aquarium',
+        name: '澎湖水族館',
+        region: 'penghu',
+        category: 'indoor_backup',
+        stayMinutes: 90,
+        isIndoor: true,
+        wheelchairAndStrollerFriendly: true,
+        closedDays: [],
+        lat: 23.6531,
+        lng: 119.6024,
+        estimatedCostTwd: 300,
+        source: 'curated',
+      },
+    ];
     const plan = generateCompleteTripPlan(
-      { ...penghuSampleInput, avoidRainOutdoor: false },
-      curatedSpots,
+      {
+        ...penghuSampleInput,
+        days: 1,
+        avoidRainOutdoor: false,
+        mustVisit: [{ kind: 'library', spotId: 'ph-guanyinting' }],
+      },
+      spotsWithIndoorBackup,
       MOCK_HOLIDAYS,
       { level: 'red', waveHeightM: 2.7, warning: '風浪過大恐停航' },
     );
@@ -191,6 +227,9 @@ describe('優惠精算師 Engine 核心與邊界測試', () => {
 
     const switched = toggleRainBackup(plan, 1, true, MOCK_HOLIDAYS);
     expect(switched.days[0].stops.some((s) => s.isUsingBackup)).toBe(true);
+    expect(
+      switched.days[0].stops.every((s) => !s.spot.name.includes('（室內雨備）')),
+    ).toBe(true);
   });
 
   it('7. 單點替換不重複且即時重算預算與 Google Maps 路線', () => {
