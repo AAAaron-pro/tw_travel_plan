@@ -3,6 +3,7 @@ import {
   buildDayPlans,
   distanceKm,
   FERRY_TIMETABLE_NOTE,
+  MORNING_MOVE_NOTE,
   orderByShortestRoute,
   SHUTTLE_NOTE_RE,
 } from '../planner';
@@ -62,7 +63,7 @@ const shuttleOf = (l: TransportLeg) => {
 function expectTimesLineUp(days: DayPlan[], label: string, edited = false) {
   for (const d of days) {
     const where = `${label} 第 ${d.dayIndex} 天`;
-    const local = d.legs.filter((l) => !isRoundtrip(l));
+    const local = d.legs.filter((l) => !isRoundtrip(l) && !l.discountNotes.some((n) => n.startsWith(MORNING_MOVE_NOTE)));
     d.stops.forEach((s, i) => {
       expect(min(s.endTime), where).toBeGreaterThan(min(s.startTime));
       if (i === 0) return;

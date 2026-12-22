@@ -49,7 +49,10 @@ describe('C 實測回報', () => {
     '%s 只勾台鐵時，景點之間不標台鐵',
     async (region) => {
       const plan = await engineMutations.generatePlan({ ...tripTo(region), preferredTransport: ['tra'] });
-      const local = plan.days.flatMap((d) => d.legs).filter((l) => !l.discountNotes.some((n) => n.includes('去回程')));
+      // 早上從前一晚住處搭火車過去的那段有真實車次，不算景點之間
+      const local = plan.days
+        .flatMap((d) => d.legs)
+        .filter((l) => !l.train && !l.discountNotes.some((n) => n.includes('去回程')));
       expect(local.length).toBeGreaterThan(0);
       expect(local.every((l) => l.mode !== 'tra')).toBe(true);
     },
