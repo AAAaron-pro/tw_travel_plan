@@ -280,7 +280,7 @@ export function DayTimeline({
   }, []);
 
   const { stops, seaRisk } = activeDay;
-  const hasDaySeaAlert = seaRisk && (seaRisk.level === 'amber' || seaRisk.level === 'red');
+  const hasDaySeaAlert = seaRisk && seaRisk.level !== 'green';
   const backupCapableStops = stops.filter((s) => Boolean(s.backupSpot));
   const allUsingBackup =
     backupCapableStops.length > 0 &&
@@ -339,14 +339,21 @@ export function DayTimeline({
           className={`mb-6 flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center ${
             seaRisk.level === 'red'
               ? 'bg-[var(--status-red-bg)] text-[var(--status-red-text)]'
-              : 'bg-[var(--status-amber-bg)] text-[var(--status-amber-text)]'
+              : seaRisk.level === 'orange'
+                ? 'bg-[var(--status-orange-bg)] text-[var(--status-orange-text)]'
+                : 'bg-[var(--status-amber-bg)] text-[var(--status-amber-text)]'
           }`}
         >
           <div className="flex items-start gap-2.5 text-sm">
             <Waves size={18} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <div className="tabular-nums font-semibold">
-                海象{seaRisk.level === 'red' ? '紅燈停航警戒' : '黃燈風浪提醒'}
+                海象
+                {seaRisk.level === 'red'
+                  ? '紅燈停航警戒'
+                  : seaRisk.level === 'orange'
+                    ? '橘燈，船班可能停開'
+                    : '黃燈風浪提醒'}
                 {seaRisk.waveHeightM !== undefined &&
                   `（預估浪高 ${seaRisk.waveHeightM} 公尺）`}
               </div>

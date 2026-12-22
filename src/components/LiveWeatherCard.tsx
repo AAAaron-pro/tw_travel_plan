@@ -22,6 +22,10 @@ const SEA_LEVELS: Record<SeaRiskLevel, { label: string; className: string }> = {
     label: '黃燈，風浪偏大',
     className: 'bg-[var(--status-amber-bg)] text-[var(--status-amber-text)]',
   },
+  orange: {
+    label: '橘燈，部分船班可能停開',
+    className: 'bg-[var(--status-orange-bg)] text-[var(--status-orange-text)]',
+  },
   red: {
     label: '紅燈，船班可能停開',
     className: 'bg-[var(--status-red-bg)] text-[var(--status-red-text)]',
