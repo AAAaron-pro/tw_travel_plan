@@ -119,19 +119,19 @@ export function evaluateSeaRiskLevel(
   }
 
   if (level === 'red') {
-    const waveNote = wave !== undefined ? `浪高約 ${wave.toFixed(1)} 公尺` : '';
-    const windNote = wind !== undefined ? `陣風達 ${wind} 級` : '';
+    const waveNote = wave !== undefined ? `浪高可達 ${wave.toFixed(1)} 公尺` : '';
+    const windNote = wind !== undefined ? `風力達 ${wind} 級` : '';
     const detail = [waveNote, windNote].filter(Boolean).join('、');
     return {
       level,
       ...(wave !== undefined ? { waveHeightM: wave } : {}),
       ...(wind !== undefined ? { windBeaufort: wind } : {}),
-      warning: `${thresholds.routeLabel}${detail ? `（${detail}）` : ''}達高風險停航標準，船班可能取消，建議預先準備室內雨備。`,
+      warning: `${thresholds.routeLabel}${detail ? `（${detail}）` : ''}風浪很大，船班可能取消，建議預先準備室內雨備。`,
     };
   }
 
   if (level === 'amber') {
-    const waveNote = wave !== undefined ? `浪高約 ${wave.toFixed(1)} 公尺` : '';
+    const waveNote = wave !== undefined ? `浪高可達 ${wave.toFixed(1)} 公尺` : '';
     const windNote = wind !== undefined ? `風力達 ${wind} 級` : '';
     const detail = [waveNote, windNote].filter(Boolean).join('、');
     return {
@@ -150,7 +150,7 @@ export function evaluateSeaRiskLevel(
 }
 
 /**
- * Extracts numeric wave height (meters) from CWA F-A0020-001 text/number payloads
+ * Extracts numeric wave height (meters) from CWA F-A0012-001 text/number payloads
  * such as "1.5" or "1至2公尺" or "1.8 公尺".
  */
 export function parseCwaWaveHeightMeters(raw: unknown): number | undefined {
@@ -167,13 +167,14 @@ export function parseCwaWaveHeightMeters(raw: unknown): number | undefined {
 
 /**
  * Extracts Beaufort wind scale integer from CWA text/number payloads such as "6至7級" or 6.
+ * 「5至6陣風8級」只取平均風力 6；門檻是以平均風力訂的，拿陣風比會天天紅燈。
  */
 export function parseCwaWindBeaufort(raw: unknown): number | undefined {
   if (typeof raw === 'number' && Number.isFinite(raw)) {
     return raw >= 0 ? raw : undefined;
   }
   if (typeof raw !== 'string') return undefined;
-  const matches = raw.match(/\d+/g);
+  const matches = raw.replace(/陣風\d+級(?:以下)?/g, '').match(/\d+/g);
   if (!matches || matches.length === 0) return undefined;
   const nums = matches.map(Number).filter((n) => Number.isFinite(n) && n >= 0);
   if (nums.length === 0) return undefined;

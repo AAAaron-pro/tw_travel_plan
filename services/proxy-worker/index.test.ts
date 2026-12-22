@@ -15,6 +15,20 @@ import {
 } from './sea-risk';
 import type { KVNamespace, KVNamespacePutOptions, ProxyWorkerEnv } from './types';
 
+// 第一個時段已經過去，要讀第二個
+const seaArea = (name: string, wave: string, wind: string) => {
+  const slots = (key: string, value: string) => ({
+    Time: [
+      { EndTime: '2020-01-01T00:00:00+08:00', ElementValue: { [key]: '9' } },
+      { EndTime: '2099-01-01T00:00:00+08:00', ElementValue: { [key]: value } },
+    ],
+  });
+  return {
+    LocationName: name,
+    WeatherElement: [slots('WaveHeightDescription', wave), slots('BeaufortScaleDescription', wind)],
+  };
+};
+
 function createMockKv(): {
   kv: KVNamespace;
   store: Map<string, { value: string; options?: KVNamespacePutOptions }>;
@@ -187,16 +201,15 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
       if (url.includes('F-A0012-001')) {
         return new Response(
           JSON.stringify({
-            records: {
-              location: [
-                {
-                  locationName: '澎湖海面',
-                  weatherElement: [
-                    { elementName: 'WaveHeight', time: [{ parameter: { parameterName: '1.8公尺' } }] },
-                    { elementName: 'WindSpeed', time: [{ parameter: { parameterName: '6至7級' } }] },
+            cwaopendata: {
+              Dataset: {
+                Locations: {
+                  Location: [
+                    seaArea('釣魚台海面', '5至6公尺', '8至9陣風11級'),
+                    seaArea('澎湖海面', '1轉2公尺', '5至6陣風8級'),
                   ],
                 },
-              ],
+              },
             },
           }),
           { status: 200 }
@@ -215,12 +228,12 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
     expect(res1.status).toBe(200);
     const data1 = (await res1.json()) as {
       source: string;
-      seaRisk: { level: string; waveHeightM?: number };
+      seaRisk: { level: string; waveHeightM?: number; windBeaufort?: number };
       tideSummary?: string;
     };
     expect(data1.source).toBe('cwa_live');
     expect(data1.seaRisk.level).toBe('amber');
-    expect(data1.seaRisk.waveHeightM).toBe(1.8);
+    expect(data1.seaRisk).toMatchObject({ waveHeightM: 2, windBeaufort: 6 });
     expect(data1.tideSummary).toContain('滿潮');
     expect(cwaCalls).toBe(3);
     expect(store.get('cwa:weather:penghu')?.options?.expirationTtl).toBe(
@@ -239,9 +252,27 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
     expect(cwaCalls).toBe(3);
   });
 
+  it('縣市對不上就回錯誤，不拿別的縣市或假天氣頂替', async () => {
+    const { kv, store } = createMockKv();
+    const mockFetch = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('F-C0032-001')
+        ? new Response(JSON.stringify({ records: { location: [{ locationName: '臺北市', weatherElement: [{ elementName: 'Wx', time: [{ parameter: { parameterName: '晴' } }] }] }] } }))
+        : new Response('{}')
+    );
+    const worker = createWorkerHandler(mockFetch as unknown as typeof fetch);
+    const res = await worker.fetch(
+      new Request('https://worker.example/api/weather?region=penghu'),
+      createTestEnv(kv)
+    );
+    expect(res.status).toBe(502);
+    expect(store.has('cwa:weather:penghu')).toBe(false);
+  });
+
   it('enforces route-specific SeaRiskLevel thresholds and CWA wave parsers', () => {
     expect(parseCwaWaveHeightMeters('1至1.8公尺')).toBe(1.8);
     expect(parseCwaWindBeaufort('6至7級')).toBe(7);
+    expect(parseCwaWindBeaufort('4級陣風6級以下晚轉4至5陣風7級')).toBe(5);
+    expect(parseCwaWindBeaufort('6至7雷雨區陣風10級')).toBe(7);
 
     // Xiaoliuqiu is stricter than Matsu at 1.9m
     expect(

@@ -28,6 +28,9 @@ const TDX_TOKEN_ENDPOINT =
   'https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token';
 const TDX_API_BASE = 'https://tdx.transportdata.tw/api';
 const CWA_API_BASE = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore';
+// 海面天氣預報不在 datastore API，只有氣象署的公開檔案，不需要金鑰
+const CWA_SEA_FORECAST_URL =
+  'https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Forecast/F-A0012-001.json';
 
 const REGION_TO_CWA_COUNTY: Record<RegionCode, string> = {
   penghu: '澎湖縣',
@@ -145,30 +148,29 @@ const REGION_MARINE_KEYWORDS: Record<RegionCode, string[]> = {
   other_tw: ['台灣', '臺灣'],
 };
 
-const REGION_TO_MARINE_AREA: Record<RegionCode, string> = {
+// 海域名稱要跟氣象署 F-A0012-001 的 LocationName 完全一致；沒有列的地區不靠海
+const REGION_TO_MARINE_AREA: Partial<Record<RegionCode, string>> = {
   penghu: '澎湖海面',
-  xiaoliuqiu: '高雄至枋寮海面',
-  taipei: '北部海面',
-  new_taipei: '北部海面',
-  keelung: '北部海面',
-  taoyuan: '新竹鹿港海面',
-  hsinchu: '新竹鹿港海面',
-  miaoli: '新竹鹿港海面',
-  taichung: '鹿港東石海面',
-  changhua: '鹿港東石海面',
-  nantou: '鹿港東石海面',
-  yunlin: '鹿港東石海面',
-  chiayi: '鹿港東石海面',
-  tainan: '嘉義至高雄海面',
-  kaohsiung: '高雄至枋寮海面',
-  pingtung: '恆春半島海面',
+  xiaoliuqiu: '高雄枋寮沿海',
+  taipei: '彭佳嶼基隆海面',
+  new_taipei: '彭佳嶼基隆海面',
+  keelung: '彭佳嶼基隆海面',
+  taoyuan: '新竹鹿港沿海',
+  hsinchu: '新竹鹿港沿海',
+  miaoli: '新竹鹿港沿海',
+  taichung: '新竹鹿港沿海',
+  changhua: '新竹鹿港沿海',
+  yunlin: '鹿港東石沿海',
+  chiayi: '鹿港東石沿海',
+  tainan: '東石安平沿海',
+  kaohsiung: '安平高雄沿海',
+  pingtung: '枋寮恆春沿海',
   yilan: '宜蘭蘇澳沿海',
-  hualien_taitung: '花東沿海',
+  hualien_taitung: '花蓮沿海',
   kinmen: '金門海面',
   matsu: '馬祖海面',
   green_island: '綠島蘭嶼海面',
   orchid_island: '綠島蘭嶼海面',
-  other_tw: '台灣海峽',
 };
 
 class SafeUpstreamError extends Error {
@@ -320,16 +322,48 @@ async function fetchTdxWithKvToken(
   return resp.json();
 }
 
+/** 讀目前這個時段的浪高與風力；海域或時段對不上就不給數字。 */
+function readSeaForecast(
+  region: RegionCode,
+  payload: unknown,
+  now = Date.now()
+): { waveHeightM?: number; windBeaufort?: number } {
+  const locations =
+    (payload as {
+      cwaopendata?: {
+        Dataset?: {
+          Locations?: {
+            Location?: Array<{
+              LocationName?: string;
+              WeatherElement?: Array<{
+                Time?: Array<{ EndTime?: string; ElementValue?: Record<string, string> }>;
+              }>;
+            }>;
+          };
+        };
+      };
+    })?.cwaopendata?.Dataset?.Locations?.Location ?? [];
+  const area = locations.find((loc) => loc.LocationName === REGION_TO_MARINE_AREA[region]);
+  const current: Record<string, string> = Object.assign(
+    {},
+    ...(area?.WeatherElement ?? []).map(
+      (el) => el.Time?.find((t) => Date.parse(t.EndTime ?? '') > now)?.ElementValue
+    )
+  );
+  return {
+    waveHeightM: parseCwaWaveHeightMeters(current.WaveHeightDescription),
+    windBeaufort: parseCwaWindBeaufort(current.BeaufortScaleDescription),
+  };
+}
+
 function extractCwaWeatherFields(
   region: RegionCode,
   townshipPayload: unknown,
   tidePayload: unknown,
   wavePayload: unknown
-): WeatherProxyPayload {
+): WeatherProxyPayload | null {
   const county = REGION_TO_CWA_COUNTY[region];
-  const marineArea = REGION_TO_MARINE_AREA[region];
-
-  let townshipSummary = `${county}晴時多雲`;
+  let townshipSummary: string | undefined;
   let minTempC: number | undefined;
   let maxTempC: number | undefined;
   let rainProbabilityPct: number | undefined;
@@ -343,9 +377,7 @@ function extractCwaWeatherFields(
       }>;
     }> } })?.records?.location ?? [];
 
-  const matchedCounty =
-    townshipLocations.find((loc) => loc.locationName === county) ??
-    townshipLocations[0];
+  const matchedCounty = townshipLocations.find((loc) => loc.locationName === county);
 
   if (matchedCounty?.weatherElement) {
     for (const el of matchedCounty.weatherElement) {
@@ -357,6 +389,8 @@ function extractCwaWeatherFields(
       if (el.elementName === 'PoP') rainProbabilityPct = Number(val);
     }
   }
+
+  if (!townshipSummary) return null;
 
   let tideSummary: string | undefined;
   const tideLocations =
@@ -378,47 +412,14 @@ function extractCwaWeatherFields(
   const matchedTide =
     tideLocations.find((entry) =>
       entry.Location?.LocationName?.includes(county.slice(0, 2))
-    ) ?? tideLocations[0];
+    );
   const firstTidePoint = matchedTide?.Location?.TimePeriods?.Daily?.[0]?.Time?.[0];
   if (firstTidePoint?.Tide) {
     const timePart = firstTidePoint.DateTime?.slice(11, 16) ?? '';
     tideSummary = `${matchedTide?.Location?.LocationName ?? county} ${firstTidePoint.Tide}${timePart ? `（${timePart}）` : ''}`;
   }
 
-  let waveHeightM: number | undefined;
-  let windBeaufort: number | undefined;
-
-  const waveLocations =
-    (wavePayload as {
-      records?: {
-        location?: Array<{
-          locationName?: string;
-          weatherElement?: Array<{
-            elementName?: string;
-            time?: Array<{ parameter?: { parameterName?: string } }>;
-          }>;
-        }>;
-      };
-    })?.records?.location ?? [];
-
-  const matchedWave =
-    waveLocations.find(
-      (loc) =>
-        loc.locationName?.includes(marineArea.slice(0, 2)) ||
-        loc.locationName?.includes(county.slice(0, 2))
-    ) ?? waveLocations[0];
-
-  if (matchedWave?.weatherElement) {
-    for (const el of matchedWave.weatherElement) {
-      const rawVal = el.time?.[0]?.parameter?.parameterName;
-      if (el.elementName === 'WaveHeight' || el.elementName === '浪高') {
-        waveHeightM = parseCwaWaveHeightMeters(rawVal);
-      }
-      if (el.elementName === 'WindSpeed' || el.elementName === '風力') {
-        windBeaufort = parseCwaWindBeaufort(rawVal);
-      }
-    }
-  }
+  const { waveHeightM, windBeaufort } = readSeaForecast(region, wavePayload);
 
   const seaRisk = evaluateSeaRiskLevel({
     region,
@@ -477,7 +478,7 @@ async function handleWeather(
   const [townshipRes, tideRes, waveRes] = await Promise.all([
     fetchFn(`${CWA_API_BASE}/F-C0032-001?Authorization=${authParam}&locationName=${county}`),
     fetchFn(`${CWA_API_BASE}/F-A0021-001?Authorization=${authParam}`),
-    fetchFn(`${CWA_API_BASE}/F-A0012-001?Authorization=${authParam}`),
+    fetchFn(CWA_SEA_FORECAST_URL).catch(() => null),
   ]);
 
   if (!townshipRes.ok) {
@@ -495,7 +496,7 @@ async function handleWeather(
 
   const townshipPayload = await townshipRes.json();
   const tidePayload = tideRes.ok ? await tideRes.json().catch(() => ({})) : {};
-  const wavePayload = waveRes.ok ? await waveRes.json().catch(() => ({})) : {};
+  const wavePayload = waveRes?.ok ? await waveRes.json().catch(() => ({})) : {};
 
   const payload = extractCwaWeatherFields(
     region,
@@ -503,6 +504,17 @@ async function handleWeather(
     tidePayload,
     wavePayload
   );
+  if (!payload) {
+    return jsonResponse(
+      {
+        error: 'cwa_upstream_error',
+        stage: 'cwa_township_empty',
+        message: '中央氣象署資料暫時無法取得，請稍後再試',
+      },
+      502,
+      corsHeaders
+    );
+  }
 
   await env.CACHE_KV.put(cacheKey, JSON.stringify(payload), {
     expirationTtl: WEATHER_KV_TTL_SECONDS,

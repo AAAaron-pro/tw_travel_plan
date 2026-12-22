@@ -439,6 +439,11 @@ describe('parseClosedDays 反解成公休 6 天修正案例', () => {
     });
   });
 
+  it('「某幾天需來電預約」不代表其他天公休', () => {
+    expect(parseClosedDays('周六、日需來電預約')).toEqual({ closedDays: [], confident: false });
+    expect(parseClosedDays('週六、週日（請先電話預約）').closedDays).toEqual([1, 2, 3, 4, 5]);
+  });
+
   it('保險機制：有公休字眼但只解析出 ≤ 2 天開放日時回 [] 不確定；明確 5 天休息照常回 [1,2,3,4,5]', () => {
     expect(parseClosedDays('週一另有休館公告，週三 09:00-17:00')).toEqual({
       closedDays: [],

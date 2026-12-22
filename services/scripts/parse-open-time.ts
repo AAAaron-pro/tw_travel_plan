@@ -129,6 +129,10 @@ export function parseClosedDays(openTime: string | null | undefined): { closedDa
   }
 
   if (open.size > 0) {
+    // 「周六、日需來電預約」是說那兩天要預約，不是其他天公休
+    if (!TIME_RE.test(text) && new RegExp(`${D}[需須]\\S{0,4}預約`).test(text)) {
+      return { closedDays: [], confident: false };
+    }
     if (weekendOpen || weekendAlwaysFine) {
       open.add(0);
       open.add(6);
