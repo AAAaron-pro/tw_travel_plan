@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
+  FileUp,
+  History,
   Bookmark,
   Compass,
   List,
@@ -31,15 +33,21 @@ import { SurveyWizard, type SurveyStep } from './components/SurveyWizard';
 import { TakeawayToolbar } from './components/TakeawayToolbar';
 import {
   applyClarificationAnswersToInput,
+  canKeepStops,
   engineMutations,
+  ensureRegionSpots,
   getDefaultFutureStartDate,
   getLocalTodayDateString,
+  isPastLocalDate,
+  keepPlanStops,
 } from './lib/engineAdapter';
+import { REGION_LABELS } from './constants/labels';
 import {
   defaultShareClient,
   deleteSavedPlan,
   loadActivePlanCache,
   loadSavedPlans,
+  parseTripFile,
   saveActivePlanCache,
   savePlanToOfflineList,
   type SavedTripEntry,
@@ -164,6 +172,13 @@ export function App({
     }
     return null;
   });
+
+  // 重開網頁時讓使用者接回上次的行程
+  const [lastPlan] = useState<TripPlanResult | null>(() => loadActivePlanCache());
+  const [undoPlan, setUndoPlan] = useState<TripPlanResult | null>(null);
+  // 使用者動過景點（或行程是匯入的）時，改日期或預算要保留景點，不整份重排
+  const [hasManualEdits, setHasManualEdits] = useState<boolean>(false);
+  const [keepStops, setKeepStops] = useState<boolean>(true);
 
   const [draftInput, setDraftInput] = useState<TripDraftInput>(() => {
     if (initialPlan) {
@@ -293,20 +308,36 @@ export function App({
 
   // 若網址帶有 ?share= 或 ?snapshot=，自動載入旅伴分享的唯讀行程並切換至結果頁
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.location.search) return;
+    if (typeof window === 'undefined') return;
     let cancelled = false;
-    shareClient.loadSharedPlan(window.location.search).then((shared) => {
-      if (cancelled || !shared) return;
-      setPlan(shared);
-      setDraftInput(structuredClone(shared.input));
-      setSelectedDayIndex(1);
-      setIsReadOnlyShare(true);
-      setViewMode('dashboard');
-    });
+    const loadFromUrl = () => {
+      const { search, hash } = window.location;
+      if (!search && !hash) return;
+      shareClient.loadSharedPlan(`${search}${hash}`).then((shared) => {
+        if (cancelled || !shared) return;
+        setPlan(shared);
+        setUndoPlan(null);
+        setDraftInput(structuredClone(shared.input));
+        setSelectedDayIndex(1);
+        setIsReadOnlyShare(true);
+        setDashboardTab('itinerary');
+        setViewMode('dashboard');
+      });
+    };
+    loadFromUrl();
+    // 已開著網頁時再點分享連結只會換 #，不會重新載入
+    window.addEventListener('hashchange', loadFromUrl);
     return () => {
       cancelled = true;
+      window.removeEventListener('hashchange', loadFromUrl);
     };
   }, [shareClient]);
+
+  // 匯入、收藏或分享的行程沒經過產生步驟，先載好那一區的景點，「換順路點」才有得挑
+  const planDestination = plan?.input.destination;
+  useEffect(() => {
+    if (planDestination) void ensureRegionSpots(planDestination);
+  }, [planDestination]);
 
   // 自動把目前排好的行程快取至 localStorage 支援離線重開
   useEffect(() => {
@@ -393,15 +424,59 @@ export function App({
     }
   };
 
+  // 重算後的行程要不要套回使用者排好的景點
+  const withStops = (next: TripPlanResult, wantKeep: boolean): TripPlanResult =>
+    plan && wantKeep && canKeepStops(next.input, plan.input)
+      ? keepPlanStops(next, plan)
+      : next;
+
+  const commitEdit = (next: TripPlanResult) => {
+    if (next === plan) return;
+    setUndoPlan(plan);
+    setPlan(next);
+    setHasManualEdits(true);
+  };
+
+  const handleUndo = () => {
+    if (!undoPlan) return;
+    setPlan(undoPlan);
+    setDraftInput(structuredClone(undoPlan.input));
+    setUndoPlan(null);
+    setHighlightedStopId(null);
+    setAppliedTradeoffOptionId(null);
+    setTradeoffFeedback(null);
+    setFeedbackMessage('已復原上一步。');
+  };
+
+  const canKeepDraftStops =
+    plan !== null && !isReadOnlyShare && canKeepStops(draftInput, plan.input);
+
   const handleSubmitSurvey = async (validInput: TripInput) => {
     const generated = await mutations.generatePlan(validInput, {
       modeUsed: 'rule_only',
     });
-    setPlan(generated);
+    setSurveyStep(1);
+    const isKeeping =
+      keepStops && !isReadOnlyShare && plan !== null && canKeepStops(validInput, plan.input);
+    if (isKeeping) {
+      const kept = keepPlanStops(generated, plan);
+      const closedCount = kept.reviewWarnings.filter((w) => w.code === 'CLOSED_DAY').length;
+      setPlan(kept);
+      setUndoPlan(plan);
+      setFeedbackMessage(
+        closedCount > 0
+          ? `已更新條件並保留景點。有 ${closedCount} 個景點當天公休，可以按「調整」換順路點。`
+          : '已更新日期、人數與費用，景點照原本的安排保留。'
+      );
+    } else {
+      setPlan(generated);
+      setUndoPlan(null);
+      setHasManualEdits(false);
+      setFeedbackMessage(null);
+    }
     setSelectedDayIndex(1);
     setSeenNavTabs({ budget: false, map: false });
     setIsReadOnlyShare(false);
-    setFeedbackMessage(null);
     resetProgressiveState();
     setDashboardTab('itinerary');
     setViewMode('dashboard');
@@ -417,6 +492,8 @@ export function App({
         modeUsed: 'rule_only',
       });
       setPlan(generated);
+      setUndoPlan(null);
+      setHasManualEdits(false);
       setDraftInput(structuredClone(generated.input));
       setSelectedDayIndex(1);
       setSeenNavTabs({ budget: false, map: false });
@@ -435,10 +512,14 @@ export function App({
     if (!plan) return;
     const prevTotal = plan.budget.discountedTotalTwd;
     const nextPlan = mutations.replaceStop(plan, dayIndex, stopId);
+    if (nextPlan === plan) {
+      setFeedbackMessage('附近 25 公里內沒有其他當天有開的景點可以換。');
+      return;
+    }
     const updatedStop = nextPlan.days
       .find((d) => d.dayIndex === dayIndex)
       ?.stops.find((s) => s.stopId === stopId);
-    setPlan(nextPlan);
+    commitEdit(nextPlan);
     setHighlightedStopId(stopId);
     applyPriceFeedback(
       updatedStop ? `已換成順路點「${updatedStop.spot.name}」` : '已更換順路景點',
@@ -454,7 +535,7 @@ export function App({
   ) => {
     if (!plan) return;
     const nextPlan = mutations.moveStop(plan, dayIndex, stopId, direction);
-    setPlan(nextPlan);
+    commitEdit(nextPlan);
     setHighlightedStopId(stopId);
     setFeedbackMessage(
       direction === 'up' ? '已將景點順序往前調動。' : '已將景點順序往後調動。'
@@ -465,7 +546,7 @@ export function App({
     if (!plan) return;
     const prevTotal = plan.budget.discountedTotalTwd;
     const nextPlan = mutations.removeStop(plan, dayIndex, stopId);
-    setPlan(nextPlan);
+    commitEdit(nextPlan);
     setHighlightedStopId(null);
     applyPriceFeedback(
       '已移除所選景點',
@@ -481,7 +562,7 @@ export function App({
     const updatedStop = nextPlan.days
       .find((d) => d.dayIndex === dayIndex)
       ?.stops.find((s) => s.stopId === stopId);
-    setPlan(nextPlan);
+    commitEdit(nextPlan);
     setHighlightedStopId(stopId);
     applyPriceFeedback(
       updatedStop?.isUsingBackup
@@ -496,7 +577,7 @@ export function App({
     if (!plan) return;
     const prevTotal = plan.budget.discountedTotalTwd;
     const nextPlan = mutations.toggleDayRainBackup(plan, dayIndex, enableBackup);
-    setPlan(nextPlan);
+    commitEdit(nextPlan);
     applyPriceFeedback(
       enableBackup
         ? `第 ${dayIndex} 天已一鍵切換為室內雨備`
@@ -509,7 +590,11 @@ export function App({
   const handleApplyWeekdayShift = (suggestedDate: string) => {
     if (!plan) return;
     const prevTotal = plan.budget.discountedTotalTwd;
-    const nextPlan = mutations.applyWeekdayShift(plan, suggestedDate);
+    const nextPlan = withStops(
+      mutations.applyWeekdayShift(plan, suggestedDate),
+      hasManualEdits
+    );
+    setUndoPlan(plan);
     setPlan(nextPlan);
     setDraftInput(structuredClone(nextPlan.input));
     applyPriceFeedback(
@@ -538,18 +623,51 @@ export function App({
     setIsSavedModalOpen(true);
   };
 
-  const handleOpenSavedTrip = (savedPlan: TripPlanResult) => {
+  const handleOpenSavedTrip = (
+    savedPlan: TripPlanResult,
+    message = '已載入離線收藏行程！'
+  ) => {
     const cloned = structuredClone(savedPlan);
+    setUndoPlan(isReadOnlyShare ? null : plan);
+    setHasManualEdits(true);
+    setKeepStops(true);
+    setSurveyStep(1);
     setPlan(cloned);
     setDraftInput(structuredClone(cloned.input));
     setSelectedDayIndex(1);
     setSeenNavTabs({ budget: false, map: false });
     setIsReadOnlyShare(false);
-    setFeedbackMessage('已載入離線收藏行程！');
+    setFeedbackMessage(
+      isPastLocalDate(cloned.input.startDate)
+        ? `${message}出發日已經過了，到「規劃」改日期，景點會照樣保留。`
+        : message
+    );
     resetProgressiveState();
+    // 排好的行程不再問偏好：回答後會整份重排，洗掉原本的景點
+    setIsClarificationDismissed(true);
     setDashboardTab('itinerary');
     setViewMode('dashboard');
     setPlanTransitionId((prev) => prev + 1);
+  };
+
+  const handleImport = async (
+    source: { fileText: string } | { link: string }
+  ): Promise<boolean> => {
+    let imported: TripPlanResult | null = null;
+    if ('fileText' in source) {
+      imported = parseTripFile(source.fileText);
+    } else {
+      const queryStart = source.link.search(/[?#]/);
+      if (queryStart >= 0) {
+        imported = await shareClient.loadSharedPlan(source.link.slice(queryStart));
+      }
+    }
+    if (!imported) return false;
+    if (window.location.search || window.location.hash) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+    handleOpenSavedTrip(imported, '已匯入行程，可以直接調整景點！');
+    return true;
   };
 
   const handleAnswerClarification = async (
@@ -571,9 +689,11 @@ export function App({
           prev.filter((item) => item.spotId !== question.targetSpotId)
         );
       }
-      const nextPlan = await mutations.generatePlan(updatedInput, {
-        modeUsed: plan.modeUsed,
-      });
+      const nextPlan = withStops(
+        await mutations.generatePlan(updatedInput, { modeUsed: plan.modeUsed }),
+        hasManualEdits
+      );
+      setUndoPlan(plan);
       setPlan(nextPlan);
       setDraftInput(structuredClone(nextPlan.input));
       setClarificationRound((prev) => Math.min(3, prev + 1));
@@ -597,7 +717,12 @@ export function App({
       const prevTotal = plan.budget.discountedTotalTwd;
       const applyFn =
         mutations.applyBudgetTradeoff ?? engineMutations.applyBudgetTradeoff;
-      const nextPlan = await applyFn(plan, option);
+      const nextPlan = withStops(
+        await applyFn(plan, option),
+        // 「多排免費景點」就是要換景點，不能套回原本的
+        hasManualEdits && !option.patch.preferFreeSideSpots
+      );
+      setUndoPlan(plan);
       setPlan(nextPlan);
       setDraftInput(structuredClone(nextPlan.input));
       setAppliedTradeoffOptionId(option.optionId);
@@ -626,9 +751,11 @@ export function App({
         ...plan.input,
         budgetPerPersonTwd,
       };
-      const nextPlan = await mutations.generatePlan(updatedInput, {
-        modeUsed: plan.modeUsed,
-      });
+      const nextPlan = withStops(
+        await mutations.generatePlan(updatedInput, { modeUsed: plan.modeUsed }),
+        hasManualEdits
+      );
+      setUndoPlan(plan);
       setPlan(nextPlan);
       setDraftInput(structuredClone(nextPlan.input));
       setAppliedTradeoffOptionId(null);
@@ -792,6 +919,51 @@ export function App({
                     </button>
                   ))}
                 </section>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {lastPlan && !plan && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenSavedTrip(lastPlan, '已接回上次的行程！')}
+                      className="tactile-btn tabular-nums inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                    >
+                      <History size={15} strokeWidth={1.5} aria-hidden="true" />
+                      <span>
+                        繼續上次：{REGION_LABELS[lastPlan.input.destination]}{' '}
+                        {lastPlan.input.days} 天
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={handleOpenSavedModal}
+                    className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[#4E6B54] hover:border-[var(--accent-primary)]"
+                  >
+                    <FileUp size={15} strokeWidth={1.5} aria-hidden="true" />
+                    <span>匯入以前的行程</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {plan && !isReadOnlyShare && (
+              <div className="rounded-[18px] bg-[var(--accent-soft)] px-4 py-2 text-sm text-[var(--accent-primary-deep)]">
+                {canKeepDraftStops ? (
+                  <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={keepStops}
+                      onChange={(e) => setKeepStops(e.target.checked)}
+                      className="h-5 w-5 shrink-0 accent-[var(--accent-primary)]"
+                    />
+                    <span>保留目前排好的景點，只更新日期、人數、預算和住宿</span>
+                  </label>
+                ) : (
+                  <p className="py-2.5">
+                    出發地、目的地、天數、交通或步調改了，送出後會重新排景點。
+                  </p>
+                )}
               </div>
             )}
 
@@ -898,6 +1070,7 @@ export function App({
                     activeDay={activeDay}
                     highlightedStopId={highlightedStopId}
                     feedbackMessage={feedbackMessage}
+                    onUndo={undoPlan ? handleUndo : undefined}
                     isReadOnlyShare={isReadOnlyShare}
                     onSelectDay={(dayIdx) => {
                       setSelectedDayIndex(dayIdx);
@@ -1170,6 +1343,7 @@ export function App({
         onClose={() => setIsSavedModalOpen(false)}
         onOpenTrip={handleOpenSavedTrip}
         onDeleteTrip={(id) => setSavedEntries(deleteSavedPlan(id))}
+        onImport={handleImport}
       />
 
       {/* 列印專用全展開行程單 */}

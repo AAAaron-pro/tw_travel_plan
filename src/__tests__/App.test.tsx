@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  configure,
   cleanup,
   fireEvent,
   render,
@@ -10,7 +11,7 @@ import {
 } from '@testing-library/react';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { CURATED_SPOTS } from '../../data/curated';
+import { loadSpotsByRegion } from '../../data/curated';
 import { generateCompleteTripPlan } from '../../engine';
 import { mockPenghuTripPlan, mockTainanTripPlan } from '../../schema/mockTripData';
 import type { DayPlan, TripInput, TripPlanResult } from '../../schema/trip';
@@ -62,6 +63,9 @@ vi.mock('../components/TaiwanMap', () => ({
     </div>
   ),
 }));
+
+// 產生行程要先載入分區景點，機器忙時會超過預設的 1 秒
+configure({ asyncUtilTimeout: 4000 });
 
 beforeEach(() => {
   localStorage.clear();
@@ -298,7 +302,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(generateSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('3. 結果頁單點替換（換順路點）、單點切雨備與海象黃燈一鍵切雨備皆透過引擎正確更新', () => {
+  it('3. 結果頁單點替換（換順路點）、單點切雨備與海象黃燈一鍵切雨備皆透過引擎正確更新', async () => {
     const replaceSpy = vi.fn(engineMutations.replaceStop);
     const toggleStopBackupSpy = vi.fn(engineMutations.toggleStopRainBackup);
     const toggleDayBackupSpy = vi.fn(engineMutations.toggleDayRainBackup);
@@ -325,7 +329,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       within(timeline).getByRole('button', { name: '調整：奎壁山摩西分海' })
     );
 
-    // 第 1 天：點擊「換順路點：奎壁山摩西分海」，應換成 data/curated 澎湖其他景點
+    // 第 1 天：點擊「換順路點：奎壁山摩西分海」，應換成澎湖景點庫的其他景點
     expect(within(timeline).getByText('奎壁山摩西分海')).toBeTruthy();
     fireEvent.click(
       within(timeline).getByRole('button', { name: '換順路點：奎壁山摩西分海' })
@@ -337,9 +341,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
       'ph-day1-stop1'
     );
     expect(within(timeline).queryByText('奎壁山摩西分海')).toBeNull();
-    const validPenghuReplacementNames = CURATED_SPOTS.filter(
-      (s) => s.region === 'penghu' && s.id !== 'ph-kuibishan'
-    ).map((s) => s.name);
+    const validPenghuReplacementNames = (await loadSpotsByRegion('penghu'))
+      .filter((s) => s.id !== 'ph-kuibishan')
+      .map((s) => s.name);
     const firstHeadingAfterReplace = within(timeline).getAllByRole('heading', {
       level: 3,
     })[0].textContent;
@@ -915,7 +919,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(
       within(bottomNav).getByRole('button', { name: '行程' }).getAttribute('aria-pressed')
     ).toBe('true');
-  });
+  }, 15_000);
 
   it('10. 彈窗開啟鎖定背景捲動並移入焦點、桌機版預設展開景點微調按鈕', () => {
     const originalMatchMedia = window.matchMedia;

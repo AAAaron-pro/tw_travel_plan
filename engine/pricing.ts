@@ -314,12 +314,88 @@ export interface RoundtripTransportResolution {
   transferNote?: string;
 }
 
+type LatLng = readonly [number, number];
+
+const ORIGIN_COORDS: Record<OriginRegion, LatLng> = {
+  taipei_keelung: [25.05, 121.52],
+  taoyuan_hsinchu_miaoli: [24.8, 120.97],
+  taichung_changhua_nantou: [24.14, 120.68],
+  chiayi_yunlin: [23.48, 120.44],
+  tainan: [23.0, 120.21],
+  kaohsiung: [22.64, 120.3],
+  pingtung: [22.67, 120.49],
+  yilan_hualien_taitung: [23.99, 121.6],
+};
+
+const MAINLAND_COORDS: Partial<Record<RegionCode, LatLng>> = {
+  taipei: [25.05, 121.52],
+  new_taipei: [25.01, 121.46],
+  keelung: [25.13, 121.74],
+  taoyuan: [24.99, 121.31],
+  hsinchu: [24.8, 120.97],
+  miaoli: [24.57, 120.82],
+  taichung: [24.14, 120.68],
+  changhua: [24.08, 120.54],
+  nantou: [23.92, 120.68],
+  yunlin: [23.71, 120.54],
+  chiayi: [23.48, 120.44],
+  tainan: [23.0, 120.21],
+  kaohsiung: [22.64, 120.3],
+  pingtung: [22.67, 120.49],
+  yilan: [24.75, 121.76],
+  hualien_taitung: [23.5, 121.4],
+};
+
+const NORTH: ReadonlySet<string> = new Set(['taipei_keelung', 'taipei', 'new_taipei', 'keelung']);
+const EAST: ReadonlySet<string> = new Set(['yilan_hualien_taitung', 'yilan', 'hualien_taitung']);
+// 台南以南往花東走南迴，不用繞台北
+const SOUTH: ReadonlySet<string> = new Set(['tainan', 'kaohsiung', 'pingtung']);
+
+const straightKm = ([lat1, lng1]: LatLng, [lat2, lng2]: LatLng) =>
+  Math.hypot((lat1 - lat2) * 111, (lng1 - lng2) * 101);
+
+/**
+ * 本島跨區單程時間，用兩地直線距離估算，中央山脈擋住的西部↔東部改繞台北計算。
+ * shortcut: 以縣市中心點估算、不查班表，接上 TDX 即時班次後改用實際時刻
+ */
+export function estimateMainlandMinutes(
+  mode: TransportPreference,
+  origin: OriginRegion,
+  destination: RegionCode,
+): number {
+  const from = ORIGIN_COORDS[origin];
+  const to = MAINLAND_COORDS[destination];
+  if (!to) return 120;
+  const crosses = EAST.has(origin) !== EAST.has(destination);
+  const west = EAST.has(origin) ? destination : origin;
+  const east = EAST.has(origin) ? origin : destination;
+  const viaTaipei =
+    crosses && !NORTH.has(west) && !(SOUTH.has(west) && east !== 'yilan');
+  const taipei = ORIGIN_COORDS.taipei_keelung;
+  const km = viaTaipei
+    ? straightKm(from, taipei) + straightKm(taipei, to)
+    : straightKm(from, to);
+  const minutesPerKm = mode === 'hsr' ? 0.32 : mode === 'domestic_air' ? 0.2 : 0.95;
+  const overhead = mode === 'domestic_air' ? 50 : 15;
+  return Math.max(20, Math.round((overhead + km * minutesPerKm) / 5) * 5);
+}
+
+const HARBOR_ORIGIN: Record<string, OriginRegion> = {
+  台東: 'yilan_hualien_taitung',
+  屏東: 'pingtung',
+  高雄: 'kaohsiung',
+  嘉義: 'chiayi_yunlin',
+  基隆: 'taipei_keelung',
+};
+
 type FerryTimes = { departureTime: string; arrivalTime: string };
 
 // shortcut: 不分季節取時刻表第一班去程、最後一班回程，日後要依出發日挑當季班次
 function ferryResolution(
   route: NonNullable<ReturnType<typeof findFerryFallbackRoute>>,
+  origin: OriginRegion,
 ): RoundtripTransportResolution {
+  const needsTransfer = HARBOR_ORIGIN[route.from.slice(0, 2)] !== origin;
   const back = 'returnSchedules' in route ? route.returnSchedules : undefined;
   const pick = (t?: FerryTimes): FerryTimes | undefined =>
     t ? { departureTime: t.departureTime, arrivalTime: t.arrivalTime } : undefined;
@@ -335,6 +411,9 @@ function ferryResolution(
     outboundTimes: pick(route.schedules[0]),
     returnTimes: pick(back?.[back.length - 1]),
     arrivalPoint: route.to,
+    ...(needsTransfer
+      ? { transferNote: `要先自行到${route.from}搭船，到碼頭的時間與車資沒有算進來` }
+      : {}),
   };
 }
 
@@ -382,7 +461,7 @@ export function resolveRoundtripTransport(
       if (mode === 'ferry') {
         const route = findFerryFallbackRoute(origin, destination);
         if (route && route.faresTwd.adultRoundTrip > 0) {
-          return ferryResolution(route);
+          return ferryResolution(route, origin);
         }
       }
     }
@@ -391,7 +470,7 @@ export function resolveRoundtripTransport(
     if (destination === 'xiaoliuqiu') {
       const route = findFerryFallbackRoute(origin, 'xiaoliuqiu');
       if (route && route.faresTwd.adultRoundTrip > 0) {
-        return ferryResolution(route);
+        return ferryResolution(route, origin);
       }
     }
 
@@ -427,7 +506,7 @@ export function resolveRoundtripTransport(
     }
     const fallbackFerry = findFerryFallbackRoute(origin, destination);
     if (fallbackFerry && fallbackFerry.faresTwd.adultRoundTrip > 0) {
-      return ferryResolution(fallbackFerry);
+      return ferryResolution(fallbackFerry, origin);
     }
 
     return {
@@ -452,7 +531,7 @@ export function resolveRoundtripTransport(
           oneWayFullFarePerPersonTwd: oneWay,
           roundtripFullFarePerPersonTwd: oneWay * 2,
           fareFound: true,
-          estimatedMinutes: 90,
+          estimatedMinutes: estimateMainlandMinutes('hsr', origin, destination),
           source: 'tdx_static',
         };
       }
@@ -466,7 +545,7 @@ export function resolveRoundtripTransport(
           oneWayFullFarePerPersonTwd: oneWay,
           roundtripFullFarePerPersonTwd: oneWay * 2,
           fareFound: true,
-          estimatedMinutes: 120,
+          estimatedMinutes: estimateMainlandMinutes('tra', origin, destination),
           source: 'tdx_static',
         };
       }
@@ -485,7 +564,8 @@ export function resolveRoundtripTransport(
       oneWayFullFarePerPersonTwd: null,
       roundtripFullFarePerPersonTwd: 1200,
       fareFound: false,
-      estimatedMinutes: 120,
+      // 高鐵到台中站後，再加約 1 小時轉乘
+      estimatedMinutes: estimateMainlandMinutes('hsr', origin, 'taichung') + 60,
       source: 'distance_estimate',
       transferNote: '高鐵至台中站轉乘台灣好行／公車往南投',
     };
@@ -497,7 +577,7 @@ export function resolveRoundtripTransport(
       (m) =>
         (m === 'hsr' && !NO_HSR_MAINLAND.has(destination)) ||
         m === 'tra' ||
-        m === 'domestic_air',
+        (m === 'domestic_air' && destination === 'hualien_taitung'),
     ) ??
     preferredTransport.find((m) => m === 'rental_car') ??
     'tra';
@@ -508,10 +588,7 @@ export function resolveRoundtripTransport(
     oneWayFullFarePerPersonTwd: null,
     roundtripFullFarePerPersonTwd: 1200,
     fareFound: false,
-    estimatedMinutes:
-      fallbackMainlandMode === 'hsr' || fallbackMainlandMode === 'domestic_air'
-        ? 90
-        : 120,
+    estimatedMinutes: estimateMainlandMinutes(fallbackMainlandMode, origin, destination),
     source: 'distance_estimate',
   };
 }

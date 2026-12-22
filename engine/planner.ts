@@ -141,6 +141,10 @@ export function islandKey(s: CuratedSpot): string {
   if (!rule || !s.area) return 'main';
   return rule === 'all' || rule.has(s.area) ? s.area : 'main';
 }
+// 第 1 天最早出門與當天最晚收尾、最後一天最晚到家的時間；跨區車程長時據此縮短當天行程
+const EARLIEST_DEPARTURE = '06:30';
+const LATEST_DAY_END = '21:30';
+const LATEST_HOME_ARRIVAL = '23:00';
 const ARCHIPELAGO_REGIONS: ReadonlySet<string> = new Set(['penghu', 'kinmen', 'matsu']);
 // 直線距離換算道路距離的繞路係數
 const ROAD_DETOUR_FACTOR = 1.3;
@@ -403,7 +407,7 @@ function legacySourceTier(spot: CuratedSpot): number {
   return 1;
 }
 
-function spotPopularityScore(spot: CuratedSpot): number {
+export function spotPopularityScore(spot: CuratedSpot): number {
   if (typeof spot.popularity === 'number') return spot.popularity;
   return legacySourceTier(spot) * 15;
 }
@@ -610,20 +614,36 @@ export function buildDayPlans(
       meta.dayIdx === input.days - 1 ? transport.resolution.returnTimes : undefined;
     // 搭白天船班時等到港後再開始排；過夜船清晨到港，照常 09:00 起
     const arrivedAt = outbound ? shiftHhMm(outbound.arrivalTime, 30, '09:00') : '09:00';
+    const travelMin = transport.resolution.estimatedMinutes;
+    const earliestStart =
+      meta.dayIdx === 0 && !outbound
+        ? shiftHhMm(EARLIEST_DEPARTURE, travelMin + 15, '09:00')
+        : '09:00';
     const startHhMm =
       outbound && outbound.arrivalTime > outbound.departureTime && arrivedAt > '09:00'
         ? arrivedAt
-        : '09:00';
+        : earliestStart > '09:00'
+          ? earliestStart
+          : '09:00';
     let scheduled = recalculateDaySchedule(
       rawStops,
       input.preferredTransport,
       startHhMm,
       seaCondition,
     );
-    if (inbound) {
-      // 回程船班前 1 小時要到港，來不及的景點直接拿掉
-      const cutoff = shiftHhMm(inbound.departureTime, -60, '17:00');
-      const keep = scheduled.stops.filter((st) => st.endTime <= cutoff).length;
+    // 回程船班前 1 小時要到港；其他交通則看幾點前要動身才來得及回家
+    const cutoffs = [
+      ...(inbound ? [shiftHhMm(inbound.departureTime, -60, '17:00')] : []),
+      ...(!inbound && meta.dayIdx === input.days - 1
+        ? [shiftHhMm(LATEST_HOME_ARRIVAL, -travelMin - 15, '17:00')]
+        : []),
+      ...(startHhMm > '09:00' ? [LATEST_DAY_END] : []),
+    ];
+    if (cutoffs.length > 0) {
+      const cutoff = cutoffs.reduce((a, b) => (a < b ? a : b));
+      const fits = scheduled.stops.filter((st) => st.endTime <= cutoff).length;
+      // 趕不上船才整天清空；搭車至少留一站
+      const keep = inbound ? fits : Math.max(1, fits);
       if (keep < rawStops.length) {
         scheduled = recalculateDaySchedule(
           rawStops.slice(0, keep),

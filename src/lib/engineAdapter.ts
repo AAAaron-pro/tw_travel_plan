@@ -2,6 +2,7 @@ import { CURATED_SPOTS, loadSpotsByRegion } from '../../data/curated';
 import {
   buildDayPlans,
   calculateBudgetAndSplits,
+  carryStopsOver,
   generateCompleteTripPlan,
   mergePreservingRoundtripLegs,
   recalculateDaySchedule,
@@ -31,7 +32,7 @@ import {
   type TripPlanResult,
 } from '../../schema/trip';
 import { SPOT_TAG_LABELS } from '../constants/labels';
-import type { TripMutationHandlers } from '../types/mutations';
+import type { TripDraftInput, TripMutationHandlers } from '../types/mutations';
 
 /**
  * 計算出發日期距離今天的天數，供高鐵早鳥窗判斷使用
@@ -170,6 +171,32 @@ export async function ensureRegionSpots(region: RegionCode): Promise<CuratedSpot
   return poolFor(region);
 }
 
+// 這次使用中按過「換順路點」換掉的景點，避免在兩個點之間來回換
+const swappedOutIds = new Set<string>();
+
+/** 只改日期、人數、預算、住宿時，原本排好的景點可以沿用 */
+export function canKeepStops(next: TripDraftInput, previous: TripInput): boolean {
+  const key = (i: TripDraftInput) =>
+    JSON.stringify([
+      i.origin,
+      i.destination,
+      i.days,
+      i.preferredTransport,
+      i.pace,
+      Boolean(i.avoidRainOutdoor),
+      i.preferredTags ?? [],
+      i.mustVisit ?? [],
+    ]);
+  return key(next) === key(previous);
+}
+
+/** 沿用舊行程的景點與順序，日期、票價與分帳用新試算的 */
+export function keepPlanStops(fresh: TripPlanResult, previous: TripPlanResult): TripPlanResult {
+  return TripPlanResultSchema.parse(
+    carryStopsOver(fresh, previous, poolFor(fresh.input.destination))
+  );
+}
+
 function generatePlanSync(
   input: TripInput,
   options?: { modeUsed?: 'ai_assisted' | 'rule_only' }
@@ -211,12 +238,21 @@ export const engineMutations = {
       plan.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id]))
     );
     const candidates = poolFor(plan.input.destination).filter((s) => !inPlan.has(s.id));
-    const updated = replaceStopWithNearbyBackup(
-      plan,
-      dayIndex,
-      stopId,
-      candidates
-    );
+    const swap = () =>
+      replaceStopWithNearbyBackup(
+        plan,
+        dayIndex,
+        stopId,
+        candidates.filter((s) => !swappedOutIds.has(s.id))
+      );
+    let updated = swap();
+    if (updated === plan && swappedOutIds.size > 0) {
+      // 附近都換過一輪了，從頭再輪
+      swappedOutIds.clear();
+      updated = swap();
+    }
+    if (updated === plan) return plan;
+    swappedOutIds.add(currentStop.spot.id);
     return TripPlanResultSchema.parse(updated);
   },
 

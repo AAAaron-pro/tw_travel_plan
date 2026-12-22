@@ -1,9 +1,12 @@
 ﻿import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
 import {
+  distanceKm,
   FERRY_TIMETABLE_NOTE,
+  islandKey,
   pickRainBackupSpot,
   recalculateDaySchedule,
   shiftHhMm,
+  spotPopularityScore,
 } from './planner';
 import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { reviewTripPlan } from './reviewer';
@@ -165,6 +168,30 @@ export function toggleRainBackup(
   return finalizePlan({ ...plan, days }, holidays);
 }
 
+// 換點只找這個距離內的景點；每遠 1 公里扣 2 分熱門度，近一點比有名一點重要
+const REPLACE_MAX_DISTANCE_KM = 25;
+
+export function pickNearbyReplacement(
+  target: CuratedSpot,
+  spots: CuratedSpot[],
+  excludedIds: ReadonlySet<string>,
+  weekday: number,
+): CuratedSpot | undefined {
+  const score = (s: CuratedSpot) => spotPopularityScore(s) - 2 * distanceKm(target, s);
+  let best: CuratedSpot | undefined;
+  for (const s of spots) {
+    if (s.region !== target.region || excludedIds.has(s.id)) continue;
+    if (s.category === 'lodging' || s.closedDays.includes(weekday)) continue;
+    if (islandKey(s) !== islandKey(target)) continue;
+    if (distanceKm(target, s) > REPLACE_MAX_DISTANCE_KM) continue;
+    if (!best || score(s) > score(best)) best = s;
+  }
+  return best;
+}
+
+/**
+ * 換成附近、當天有開的景點；找不到合適的就原樣回傳，不造假景點。
+ */
 export function replaceStopWithNearbyBackup(
   plan: TripPlanResult,
   dayNumber: number,
@@ -178,21 +205,19 @@ export function replaceStopWithNearbyBackup(
     ),
   );
 
+  const targetDay = plan.days.find((d) => d.dayIndex === dayNumber);
+  const target = targetDay?.stops.find((s) => s.stopId === targetStopId);
+  const candidate =
+    targetDay && target
+      ? pickNearbyReplacement(target.spot, spots, allInPlanIds, targetDay.weekday)
+      : undefined;
+  if (!candidate) return plan;
+
   const days = plan.days.map((d, dayIdx) => {
     if (d.dayIndex !== dayNumber) return d;
 
     const updatedStops = d.stops.map((stop) => {
       if (stop.stopId !== targetStopId) return stop;
-
-      const candidate =
-        spots.find((s) => s.region === stop.spot.region && !allInPlanIds.has(s.id)) ??
-        spots.find((s) => !allInPlanIds.has(s.id)) ?? {
-          ...stop.spot,
-          id: `${stop.spot.id}-alt`,
-          name: `${stop.spot.name}（替代點）`,
-        };
-
-      allInPlanIds.add(candidate.id);
 
       const backupExcluded = new Set<string>(
         plan.days.flatMap((day) =>
@@ -326,4 +351,47 @@ export function removeDayStop(
   });
 
   return finalizePlan({ ...plan, days }, holidays);
+}
+
+/**
+ * 把舊行程排好的景點搬進重新試算過的行程（換日期、人數、預算時用），兩份行程的天數必須相同。
+ * 當天公休的雨備會重挑；公休的景點保留，由 reviewWarnings 提醒使用者自己決定。
+ */
+export function carryStopsOver(
+  fresh: TripPlanResult,
+  previous: TripPlanResult,
+  spots: CuratedSpot[],
+): TripPlanResult {
+  const usedIds = new Set(
+    previous.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id ?? s.spot.id])),
+  );
+  const days = fresh.days.map((d, dayIdx) => {
+    const stops = (previous.days[dayIdx]?.stops ?? []).map((stop) => {
+      if (stop.isUsingBackup || !stop.backupSpot?.closedDays.includes(d.weekday)) return stop;
+      const { backupSpot: _closed, ...rest } = stop;
+      const next = pickRainBackupSpot(stop.spot, spots, usedIds, d.weekday);
+      if (!next) return rest;
+      usedIds.add(next.id);
+      return { ...rest, backupSpot: next };
+    });
+    const scheduled = recalculateDaySchedule(
+      stops,
+      fresh.input.preferredTransport,
+      d.stops[0]?.startTime ?? '09:00',
+      d.seaRisk,
+    );
+    return {
+      ...d,
+      stops: scheduled.stops,
+      legs: mergePreservingRoundtripLegs(
+        d,
+        dayIdx,
+        fresh.days.length,
+        scheduled.stops,
+        scheduled.legs,
+      ),
+      googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
+    };
+  });
+  return finalizePlan({ ...fresh, days });
 }

@@ -394,3 +394,10 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* 地圖縮放鈕加大到好按的尺寸（Leaflet 預設 30px） */
+.leaflet-container .leaflet-bar.leaflet-control a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}

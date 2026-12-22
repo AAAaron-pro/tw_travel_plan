@@ -17,6 +17,7 @@ import {
   TrainFront,
   Trash2,
   Umbrella,
+  Undo2,
   Waves,
 } from 'lucide-react';
 import type {
@@ -201,6 +202,7 @@ interface DayTimelineProps {
   activeDay: DayPlan;
   highlightedStopId?: string | null;
   feedbackMessage?: string | null;
+  onUndo?: () => void;
   isReadOnlyShare?: boolean;
   onSelectDay: (dayIndex: number) => void;
   onFocusStop?: (stopId: string) => void;
@@ -250,6 +252,7 @@ export function DayTimeline({
   activeDay,
   highlightedStopId,
   feedbackMessage,
+  onUndo,
   isReadOnlyShare = false,
   onSelectDay,
   onFocusStop,
@@ -367,12 +370,20 @@ export function DayTimeline({
 
       {/* 微調即時回饋橫條 */}
       {feedbackMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="tabular-nums rounded-[18px] border border-[#cfe0d3] bg-[var(--status-green-bg)] px-5 py-3.5 text-xs font-medium text-[var(--status-green-text)] sm:text-sm"
-        >
-          {feedbackMessage}
+        <div className="flex items-center justify-between gap-3 rounded-[18px] border border-[#cfe0d3] bg-[var(--status-green-bg)] px-5 py-2 text-xs font-medium text-[var(--status-green-text)] sm:text-sm">
+          <div role="status" aria-live="polite" className="tabular-nums py-1.5">
+            {feedbackMessage}
+          </div>
+          {onUndo && !isReadOnlyShare && (
+            <button
+              type="button"
+              onClick={onUndo}
+              className="tactile-btn inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3 font-semibold underline underline-offset-4"
+            >
+              <Undo2 size={14} strokeWidth={1.5} aria-hidden="true" />
+              <span>復原</span>
+            </button>
+          )}
         </div>
       )}
 

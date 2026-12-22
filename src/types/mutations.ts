@@ -111,6 +111,7 @@ export interface ShareResult {
 
 export interface ShareClient {
   createReadOnlyShare: (plan: TripPlanResult) => Promise<ShareResult>;
+  /** 傳入網址 ? 以後的部分（含 #），相容舊的 ?share= 與新的 #trip= */
   loadSharedPlan: (locationSearch: string) => Promise<TripPlanResult | null>;
 }
 

@@ -5,6 +5,7 @@ import {
   Check,
   ChevronRight,
   Copy,
+  FileDown,
   Navigation,
   Printer,
   Share2,
@@ -14,6 +15,7 @@ import type { DayPlan, TripPlanResult } from '../../schema/trip';
 import {
   savePlanToOfflineList,
   triggerIcsDownload,
+  triggerTripFileDownload,
   type SavedTripEntry,
 } from '../lib/takeaway';
 import { useModalA11y } from '../lib/useModalA11y';
@@ -207,6 +209,33 @@ export function TakeawayToolbar({
                       aria-hidden="true"
                     />
                     <span>下載 .ics 行事曆</span>
+                  </span>
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerTripFileDownload(plan);
+                    setStatusNotice(
+                      '已下載行程檔，之後從右上角「收藏」匯入，就能接著調整！'
+                    );
+                  }}
+                  className="tactile-btn flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[var(--bg-subtle)]"
+                >
+                  <span className="flex items-center gap-3 text-[15px] font-medium text-[var(--text-primary)]">
+                    <FileDown
+                      size={18}
+                      strokeWidth={1.5}
+                      className="text-[var(--accent-primary-deep)]"
+                      aria-hidden="true"
+                    />
+                    <span>下載行程檔（可再匯入調整）</span>
                   </span>
                   <ChevronRight
                     size={16}
