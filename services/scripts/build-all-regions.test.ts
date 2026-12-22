@@ -424,6 +424,7 @@ describe('全台 22 區懶載入資料集完整性驗證', () => {
       for (const s of EXPERIENCE_SPOTS.filter((e) => e.region === region)) {
         expect(s.sourceUrl, s.name).toMatch(/^https?:/);
         expect(names.get(s.id)?.isActivity, s.name).toBe(true);
+        expect(s.tips, s.name).toMatch(/2026\/12\/22 查/);
       }
     }
     const taipei = (await loadSpotsByRegion('taipei')).map((s) => s.name);

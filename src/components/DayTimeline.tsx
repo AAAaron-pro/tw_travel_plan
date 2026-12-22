@@ -498,7 +498,7 @@ export function DayTimeline({
                 </div>
 
                 {spot.tips && (
-                  <p className="mt-3 max-w-prose text-[15px] leading-relaxed text-[var(--text-primary)]">
+                  <p className="mt-3 max-w-prose whitespace-pre-line text-[15px] leading-relaxed text-[var(--text-primary)]">
                     {spot.tips}
                   </p>
                 )}

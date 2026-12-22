@@ -91,6 +91,28 @@ export function LodgingPicks({ input, day, nextDay }: LodgingPicksProps) {
                       <span key={text}>{text}</span>
                     ))}
                   </p>
+                  {p.intro && (
+                    <p className="mt-1 max-w-[34em] text-[15px] leading-relaxed text-[var(--text-primary)]">
+                      {p.intro}
+                    </p>
+                  )}
+                  {(p.amenities || p.website) && (
+                    <p className="flex flex-wrap items-baseline gap-x-3 text-sm text-[var(--text-secondary)]">
+                      {p.amenities && <span>{p.amenities.join('、')}</span>}
+                      {p.website && (
+                        <a
+                          href={p.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${p.name}的官網`}
+                          className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4"
+                        >
+                          官網
+                          <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
+                        </a>
+                      )}
+                    </p>
+                  )}
                 </div>
                 <p className="tabular-nums text-[15px] font-semibold text-[var(--text-primary)]">
                   NT$ {priceRange(p)}
@@ -98,7 +120,7 @@ export function LodgingPicks({ input, day, nextDay }: LodgingPicksProps) {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-[var(--text-secondary)]">資料來源：交通部觀光署開放資料</p>
+          <p className="mt-2 text-xs text-[var(--text-secondary)]">資料來源：交通部觀光署開放資料，介紹是業者自己寫的</p>
         </>
       )}
     </section>
