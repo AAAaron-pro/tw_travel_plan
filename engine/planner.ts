@@ -141,7 +141,7 @@ const SEPARATE_ISLAND_AREAS: Record<string, ReadonlySet<string> | 'all'> = {
   matsu: 'all',
   penghu: new Set(['七美鄉', '望安鄉']),
 };
-export function islandKey(s: CuratedSpot): string {
+export function islandKey(s: Pick<CuratedSpot, 'region' | 'area'>): string {
   const rule = SEPARATE_ISLAND_AREAS[s.region];
   if (!rule || !s.area) return 'main';
   return rule === 'all' || rule.has(s.area) ? s.area : 'main';

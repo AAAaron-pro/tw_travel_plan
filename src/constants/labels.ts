@@ -216,9 +216,9 @@ export const LODGING_OPTIONS: ReadonlyArray<{
   label: string;
   priceHint: string;
 }> = [
-  { value: 'budget', label: '省錢青旅・背包客棧', priceHint: '約 NT$ 800–1,600／晚' },
-  { value: 'standard', label: '舒適商旅・特色民宿', priceHint: '約 NT$ 2,400–3,800／晚' },
-  { value: 'premium', label: '星級飯店・海景度假村', priceHint: '約 NT$ 5,200+／晚' },
+  { value: 'budget', label: '省錢青旅・背包客棧', priceHint: '每間每晚約 NT$ 1,500–2,200' },
+  { value: 'standard', label: '舒適商旅・特色民宿', priceHint: '每間每晚約 NT$ 2,200–4,500' },
+  { value: 'premium', label: '星級飯店・海景度假村', priceHint: '每間每晚 NT$ 4,500 以上' },
   { value: 'none', label: '當天來回／自備借宿', priceHint: '不計算住宿費用' },
 ];
 
