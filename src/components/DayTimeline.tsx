@@ -9,6 +9,7 @@ import {
   Map as MapIcon,
   Navigation,
   Plane,
+  Plus,
   RefreshCw,
   Ship,
   SlidersHorizontal,
@@ -205,6 +206,7 @@ interface DayTimelineProps {
   onReplaceStop: (dayIndex: number, stopId: string) => void;
   onMoveStop: (dayIndex: number, stopId: string, direction: 'up' | 'down') => void;
   onRemoveStop: (dayIndex: number, stopId: string) => void;
+  onOpenAddStop?: () => void;
   onToggleStopRainBackup: (dayIndex: number, stopId: string) => void;
   onToggleDayRainBackup: (dayIndex: number, enableBackup: boolean) => void;
 }
@@ -253,6 +255,7 @@ export function DayTimeline({
   onReplaceStop,
   onMoveStop,
   onRemoveStop,
+  onOpenAddStop,
   onToggleStopRainBackup,
   onToggleDayRainBackup,
 }: DayTimelineProps) {
@@ -609,6 +612,17 @@ export function DayTimeline({
           </p>
         )}
       </div>
+
+      {!isReadOnlyShare && onOpenAddStop && (
+        <button
+          type="button"
+          onClick={onOpenAddStop}
+          className="no-print tactile-btn mt-5 inline-flex min-h-[52px] items-center gap-2 text-[19px] font-bold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent-primary)]"
+        >
+          <Plus size={18} strokeWidth={1.5} aria-hidden="true" />
+          加景點
+        </button>
+      )}
     </section>
   );
 }

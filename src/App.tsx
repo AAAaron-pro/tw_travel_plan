@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Undo2, X } from 'lucide-react';
 import { mockPenghuTripPlan } from '../schema/mockTripData';
 import {
@@ -10,11 +10,13 @@ import {
   type TripPlanResult,
 } from '../schema/trip';
 import type { UnresolvedSpotCostInput } from '../engine/clarifier';
+import { AddStopModal } from './components/AddStopModal';
 import { BudgetOverview } from './components/BudgetOverview';
 import { BudgetTradeoffCards } from './components/BudgetTradeoffCards';
 import { ClarificationCards } from './components/ClarificationCards';
 import { DayTimeline, isDesktopViewport } from './components/DayTimeline';
 import { ItineraryHeaderCard } from './components/ItineraryHeaderCard';
+import { LiveWeatherCard } from './components/LiveWeatherCard';
 import { MapTabView } from './components/MapTabView';
 import { PrintSheet } from './components/PrintSheet';
 import { SavedTripsModal } from './components/SavedTripsModal';
@@ -24,6 +26,7 @@ import { TripRail } from './components/TripRail';
 import {
   applyClarificationAnswersToInput,
   canKeepStops,
+  describeLateDay,
   engineMutations,
   ensureRegionSpots,
   getDefaultFutureStartDate,
@@ -202,6 +205,8 @@ export function App({
     loadSavedPlans()
   );
   const [isSavedModalOpen, setIsSavedModalOpen] = useState<boolean>(false);
+  const [isAddStopOpen, setIsAddStopOpen] = useState<boolean>(false);
+  const closeAddStop = useCallback(() => setIsAddStopOpen(false), []);
   const [clarificationRound, setClarificationRound] = useState<number>(1);
   const [isClarificationDismissed, setIsClarificationDismissed] =
     useState<boolean>(false);
@@ -517,6 +522,25 @@ export function App({
     );
   };
 
+  const handleAddStop = (dayIndex: number, spotId: string) => {
+    if (!plan) return;
+    closeAddStop();
+    const nextPlan = (mutations.addStop ?? engineMutations.addStop)(plan, dayIndex, spotId);
+    const day = nextPlan.days.find((d) => d.dayIndex === dayIndex);
+    const stops = day?.stops ?? [];
+    const position = stops.findIndex((s) => s.spot.id === spotId);
+    if (!day || nextPlan === plan || position < 0) {
+      setFeedbackMessage('這個景點加不進來，請換一個試試。');
+      return;
+    }
+    commitEdit(nextPlan);
+    setHighlightedStopId(stops[position].stopId);
+    const lateNotice = describeLateDay(day);
+    setFeedbackMessage(
+      `已加入「${stops[position].spot.name}」，排在第 ${position + 1} 站${lateNotice ? `。${lateNotice}` : ''}`
+    );
+  };
+
   const handleToggleStopRainBackup = (dayIndex: number, stopId: string) => {
     if (!plan) return;
     const prevTotal = plan.budget.discountedTotalTwd;
@@ -688,16 +712,12 @@ export function App({
       setAppliedTradeoffOptionId(option.optionId);
       const nextTotal = nextPlan.budget.discountedTotalTwd;
       const diff = prevTotal - nextTotal;
-      setTradeoffFeedback(
+      const message =
         diff > 0
           ? `已套用「${option.title}」，全團總計更新為 NT$ ${nextTotal.toLocaleString('zh-TW')}（省下 NT$ ${diff.toLocaleString('zh-TW')}）。`
-          : `已套用「${option.title}」，全團總計更新為 NT$ ${nextTotal.toLocaleString('zh-TW')}。`
-      );
-      applyPriceFeedback(
-        `已套用調整方案「${option.title}」`,
-        prevTotal,
-        nextTotal
-      );
+          : `已套用「${option.title}」，全團總計更新為 NT$ ${nextTotal.toLocaleString('zh-TW')}。`;
+      setTradeoffFeedback(message);
+      setFeedbackMessage(message);
     } finally {
       setIsRecalculatingProgressive(false);
     }
@@ -903,10 +923,17 @@ export function App({
                     onReplaceStop={handleReplaceStop}
                     onMoveStop={handleMoveStop}
                     onRemoveStop={handleRemoveStop}
+                    onOpenAddStop={() => setIsAddStopOpen(true)}
                     onToggleStopRainBackup={handleToggleStopRainBackup}
                     onToggleDayRainBackup={handleToggleDayRainBackup}
                   />
                 </div>
+
+                <LiveWeatherCard
+                  region={plan.input.destination}
+                  startDate={plan.input.startDate}
+                  days={plan.input.days}
+                />
 
                 {clarificationQuestions.length > 0 && (
                   <ClarificationCards
@@ -965,7 +992,11 @@ export function App({
           className="no-print fixed inset-x-3 z-[1190] mx-auto flex max-w-xl items-center gap-1 rounded-[var(--radius-control)] border border-[var(--accent-sage-decor)] bg-[var(--bg-surface)] pl-4 text-sm lg:right-auto lg:left-10 xl:left-16"
           style={{ bottom: 'calc(80px + env(safe-area-inset-bottom))' }}
         >
-          <div role="status" aria-live="polite" className="tabular-nums min-w-0 flex-1 py-3">
+          <div
+            // 同一則訊息已由預算方案區播報時不重複念
+            role={feedbackMessage === tradeoffFeedback ? undefined : 'status'}
+            className="tabular-nums min-w-0 flex-1 py-3"
+          >
             {feedbackMessage}
           </div>
           {undoPlan && !isReadOnlyShare && (
@@ -1013,6 +1044,16 @@ export function App({
         onDeleteTrip={(id) => setSavedEntries(deleteSavedPlan(id))}
         onImport={handleImport}
       />
+
+      {plan && activeDay && isAddStopOpen && (
+        <AddStopModal
+          plan={plan}
+          dayIndex={activeDay.dayIndex}
+          onSearch={mutations.findSpotsToAdd ?? engineMutations.findSpotsToAdd}
+          onAdd={(spotId) => handleAddStop(activeDay.dayIndex, spotId)}
+          onClose={closeAddStop}
+        />
+      )}
 
       {/* 列印專用全展開行程單 */}
       {plan && <PrintSheet plan={plan} />}

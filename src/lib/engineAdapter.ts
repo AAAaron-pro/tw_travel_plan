@@ -3,12 +3,16 @@ import {
   buildDayPlans,
   calculateBudgetAndSplits,
   carryStopsOver,
+  distanceKm,
   generateCompleteTripPlan,
+  insertDayStop,
+  islandKey,
   mergePreservingRoundtripLegs,
   recalculateDaySchedule,
   reorderDayStops,
   replaceStopWithNearbyBackup,
   reviewTripPlan,
+  spotPopularityScore,
   toggleRainBackup,
 } from '../../engine';
 import { proposeBudgetTradeoffs } from '../../engine/budgetBalancer';
@@ -25,6 +29,7 @@ import {
   type ClarificationOption,
   type ClarificationQuestion,
   type CuratedSpot,
+  type DayPlan,
   type IdentityCounts,
   type RegionCode,
   type SpotTag,
@@ -32,7 +37,7 @@ import {
   type TripPlanResult,
 } from '../../schema/trip';
 import { SPOT_TAG_LABELS } from '../constants/labels';
-import type { TripDraftInput, TripMutationHandlers } from '../types/mutations';
+import type { AddStopCandidate, TripDraftInput, TripMutationHandlers } from '../types/mutations';
 
 /**
  * 計算出發日期距離今天的天數，供高鐵早鳥窗判斷使用
@@ -171,8 +176,29 @@ export async function ensureRegionSpots(region: RegionCode): Promise<CuratedSpot
   return poolFor(region);
 }
 
+const normalizeKeyword = (text: string) =>
+  text.replace(/\s+/g, '').replaceAll('臺', '台').toLowerCase();
+
 // 這次使用中按過「換順路點」換掉的景點，避免在兩個點之間來回換
 const swappedOutIds = new Set<string>();
+
+/** 當天排太晚、趕不上回程或太晚到家時的提醒；沒問題回傳 null */
+export function describeLateDay(day: DayPlan): string | null {
+  const lastStop = day.stops.at(-1);
+  if (!lastStop) return null;
+  const lastLeg = day.legs.at(-1);
+  if (lastLeg?.from === lastStop.spot.name) {
+    if (lastLeg.departureTime && lastLeg.departureTime < lastStop.endTime) {
+      return `最後一站玩到 ${lastStop.endTime}，會趕不上 ${lastLeg.departureTime} 的回程，建議刪掉一站。`;
+    }
+    if (lastLeg.arrivalTime && lastLeg.arrivalTime > '23:00') {
+      return '這樣回到家會超過 23:00，建議刪掉一站。';
+    }
+  }
+  return lastStop.endTime > '21:30'
+    ? `當天會排到 ${lastStop.endTime}，有點晚，建議刪掉一站。`
+    : null;
+}
 
 /** 只改日期、人數、預算、住宿時，原本排好的景點可以沿用 */
 export function canKeepStops(next: TripDraftInput, previous: TripInput): boolean {
@@ -315,6 +341,55 @@ export const engineMutations = {
       budget,
       reviewWarnings,
     });
+  },
+
+  /** 沒打關鍵字時推薦當天附近的熱門景點；有打就比對名稱與鄉鎮 */
+  async findSpotsToAdd(
+    plan: TripPlanResult,
+    dayIndex: number,
+    keyword: string
+  ): Promise<AddStopCandidate[]> {
+    const day = plan.days.find((d) => d.dayIndex === dayIndex);
+    if (!day) return [];
+    const { destination } = plan.input;
+    const pool = await ensureRegionSpots(destination);
+    const inPlan = new Set(
+      plan.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id]))
+    );
+    const query = normalizeKeyword(keyword);
+    // 每遠 1 公里扣 2 分熱門度，和「換順路點」的算法一致
+    const score = (c: AddStopCandidate) =>
+      spotPopularityScore(c.spot) - 2 * (c.nearestKm ?? 0);
+
+    return pool
+      .filter(
+        (s) =>
+          s.region === destination &&
+          s.category !== 'lodging' &&
+          !inPlan.has(s.id) &&
+          // 同一天不跨島，中間的船班排不出來
+          (day.stops.length === 0 || day.stops.some((d) => islandKey(d.spot) === islandKey(s))) &&
+          (query
+            ? [s.name, s.area ?? ''].some((text) => normalizeKeyword(text).includes(query))
+            : !s.closedDays.includes(day.weekday))
+      )
+      .map((spot) => ({
+        spot,
+        ...(day.stops.length > 0
+          ? { nearestKm: Math.min(...day.stops.map((d) => distanceKm(d.spot, spot))) }
+          : {}),
+        isClosed: spot.closedDays.includes(day.weekday),
+      }))
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, query ? 20 : 10);
+  },
+
+  addStop(plan: TripPlanResult, dayIndex: number, spotId: string): TripPlanResult {
+    const pool = poolFor(plan.input.destination);
+    const spot = pool.find((s) => s.id === spotId);
+    if (!spot) return plan;
+    const updated = insertDayStop(plan, dayIndex, spot, pool);
+    return updated === plan ? plan : TripPlanResultSchema.parse(updated);
   },
 
   toggleStopRainBackup(
