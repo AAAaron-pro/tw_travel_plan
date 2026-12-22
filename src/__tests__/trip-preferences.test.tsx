@@ -83,7 +83,7 @@ describe('一定要去的地方', () => {
       })
     );
     expect(plan.days[1].stops.map((s) => s.spot.id)).toContain(picked.id);
-    expect(engineMutations.proposeBudgetTradeoffs!(plan.input).currentProjectedTotalTwd).toBe(
+    expect(engineMutations.proposeBudgetTradeoffs!(plan.input, undefined, plan.days).currentProjectedTotalTwd).toBe(
       plan.budget.discountedTotalTwd
     );
   });

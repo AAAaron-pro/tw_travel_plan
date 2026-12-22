@@ -1,5 +1,6 @@
-import { distanceKm } from '../../engine/planner';
+import { distanceKm, WALK_NOTE } from '../../engine/planner';
 import type { CuratedSpot, TransportLeg } from '../../schema/trip';
+import { TRANSPORT_LABELS } from '../constants/labels';
 
 const TRAVEL_MODE: Partial<Record<TransportLeg['mode'], string>> = {
   taiwan_tourist_shuttle: 'transit',
@@ -8,6 +9,16 @@ const TRAVEL_MODE: Partial<Record<TransportLeg['mode'], string>> = {
   rental_car: 'driving',
   scooter: 'driving',
   youbike: 'bicycling',
+};
+
+export const isWalk = (leg: TransportLeg) => leg.discountNotes.includes(WALK_NOTE);
+
+/** 走路、公車，或「台鐵自強 408 次」 */
+export const legLabel = (leg: TransportLeg) => {
+  if (isWalk(leg)) return '走路';
+  if (!leg.train) return TRANSPORT_LABELS[leg.mode];
+  const { trainType, trainNo } = leg.train;
+  return `${leg.mode === 'tra' && trainType !== '台鐵' ? '台鐵' : ''}${trainType} ${trainNo} 次`;
 };
 
 /** 開 Google 地圖查這一段怎麼走；飛機和船查不到，不給連結 */
@@ -19,7 +30,7 @@ export function legDirectionsUrl(leg: TransportLeg, from?: CuratedSpot, to?: Cur
     api: '1',
     origin: point(from, leg.from),
     destination: point(to, leg.to),
-    travelmode: mode,
+    travelmode: isWalk(leg) ? 'walking' : mode,
   });
   return `https://www.google.com/maps/dir/?${query}`;
 }

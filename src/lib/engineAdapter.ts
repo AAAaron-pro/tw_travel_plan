@@ -12,8 +12,9 @@ import {
   MORNING_MOVE_NOTE,
   recalculateDaySchedule,
   shiftHhMm,
-  withMorningFares,
-  withMorningMoves,
+  addLocalFares,
+  localFaresTwd,
+  withLocalFares,
   reorderDayStops,
   replaceStopWithNearbyBackup,
   reviewTripPlan,
@@ -408,9 +409,9 @@ export const engineMutations = {
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
-    const days = withMorningMoves(edited, plan.input);
+    const days = withLocalFares(edited, plan.input);
 
-    const budget = withMorningFares(
+    const budget = addLocalFares(
       calculateBudgetAndSplits(plan.input, undefined, computeAdvanceDays(plan.input.startDate)),
       plan.input,
       days
@@ -517,9 +518,9 @@ export const engineMutations = {
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
-    const days = withMorningMoves(edited, plan.input);
+    const days = withLocalFares(edited, plan.input);
 
-    const budget = withMorningFares(
+    const budget = addLocalFares(
       calculateBudgetAndSplits(plan.input, undefined, computeAdvanceDays(plan.input.startDate)),
       plan.input,
       days
@@ -579,7 +580,8 @@ export const engineMutations = {
 
   proposeBudgetTradeoffs(
     input: TripInput,
-    mustVisitSpots?: CuratedSpot[]
+    mustVisitSpots?: CuratedSpot[],
+    days: TripPlanResult['days'] = []
   ): BudgetTradeoffProposal {
     return proposeBudgetTradeoffs(
       input,
@@ -590,7 +592,8 @@ export const engineMutations = {
           mustVisit: input.mustVisit?.filter((ref) => ref.kind === 'external'),
         }),
       undefined,
-      computeAdvanceDays(input.startDate)
+      computeAdvanceDays(input.startDate),
+      localFaresTwd(days)
     );
   },
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CURATED_SPOTS } from '../../data/curated';
 import type { TripInput } from '../../schema/trip';
 import { generateCompleteTripPlan } from '../index';
+import { localFaresTwd } from '../planner';
 
 function makeTripInput(
   overrides: Pick<TripInput, 'origin' | 'destination' | 'preferredTransport'>,
@@ -49,9 +50,9 @@ describe('高鐵早鳥折扣依實際運具判斷', () => {
 
     expect(outLeg.mode).toBe('tra');
     expect(backLeg.mode).toBe('tra');
-    expect(plan.budget.transportTwd).toBe(665 * 2 * 2);
+    expect(plan.budget.transportTwd).toBe(665 * 2 * 2 + localFaresTwd(plan.days));
     expect(allDiscounts.some((d) => d.includes('高鐵早鳥'))).toBe(false);
-    // 去回程之外還有早上長途移動的車資
+    // 去回程之外還有當地車資
     expect(plan.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0)).toBe(
       plan.budget.transportTwd,
     );
@@ -79,7 +80,7 @@ describe('高鐵早鳥折扣依實際運具判斷', () => {
     expect(backLeg.mode).toBe('hsr');
     expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(Math.round(1350 * 2 * 2 * 0.65));
     expect(allDiscounts.some((d) => d.includes('高鐵早鳥 65 折'))).toBe(true);
-    // 去回程之外還有早上長途移動的車資
+    // 去回程之外還有當地車資
     expect(plan.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0)).toBe(
       plan.budget.transportTwd,
     );
@@ -107,7 +108,7 @@ describe('高鐵早鳥折扣依實際運具判斷', () => {
     expect(backLeg.mode).toBe('domestic_air');
     expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(2260 * 2 * 2);
     expect(allDiscounts.some((d) => d.includes('高鐵早鳥'))).toBe(false);
-    // 去回程之外還有早上長途移動的車資
+    // 去回程之外還有當地車資
     expect(plan.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0)).toBe(
       plan.budget.transportTwd,
     );

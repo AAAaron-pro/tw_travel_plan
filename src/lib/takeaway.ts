@@ -1,5 +1,6 @@
 import { TripPlanResultSchema, type TripPlanResult } from '../../schema/trip';
-import { tripLabel, TRANSPORT_LABELS } from '../constants/labels';
+import { tripLabel } from '../constants/labels';
+import { legLabel } from './legDirections';
 import type { ShareClient, ShareResult } from '../types/mutations';
 
 const SAVED_PLANS_STORAGE_KEY = 'tw_trip_saved_plans_v1';
@@ -53,9 +54,11 @@ export function buildTripIcsContent(plan: TripPlanResult): string {
     day.legs.forEach((leg, idx) => {
       if (!leg.departureTime || !leg.arrivalTime) return;
       const uid = `leg-${day.dayIndex}-${idx}-${day.date}@tw-trip-planner`;
-      const summary = `[${TRANSPORT_LABELS[leg.mode]}] ${leg.from} → ${leg.to}`;
+      const summary = `[${legLabel(leg)}] ${leg.from} → ${leg.to}`;
       const descParts = [
-        `全團車資／票價：NT$ ${leg.groupTotalFareTwd.toLocaleString('zh-TW')}`,
+        ...(leg.groupTotalFareTwd > 0
+          ? [`全團車資／票價：NT$ ${leg.groupTotalFareTwd.toLocaleString('zh-TW')}`]
+          : []),
         ...leg.discountNotes,
       ];
       if (leg.sourceUrl) {

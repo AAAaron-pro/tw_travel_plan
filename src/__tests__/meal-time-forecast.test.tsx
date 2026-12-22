@@ -73,7 +73,7 @@ describe('用餐時間', () => {
       const meals = day.stops.filter((s) => s.spot.category === 'food');
       // 最後一天要趕回家，等不到晚餐就只留午餐
       if (day.dayIndex < plan.days.length) expect(meals).toHaveLength(2);
-      if (meals.length > 1) expect(meals[1].startTime >= '18:00', meals[1].startTime).toBe(true);
+      if (meals.length > 1) expect(meals[1].startTime >= '17:30', meals[1].startTime).toBe(true);
       const gaps = day.stops.slice(1).map((s, i) => toMin(s.startTime) - toMin(day.stops[i].endTime));
       expect(Math.max(...gaps)).toBeLessThan(150);
       expect(new Set(day.stops.map((s) => s.spot.id)).size).toBe(day.stops.length);

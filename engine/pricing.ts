@@ -347,6 +347,14 @@ const MAINLAND_COORDS: Partial<Record<RegionCode, LatLng>> = {
   hualien_taitung: [23.5, 121.4],
 };
 
+// 沒有票價資料時，每公里抓 2.5 元估
+export const ESTIMATED_FARE_PER_KM = 2.5;
+// 從時間反推里程，繞過中央山脈的路線才不會低估
+const estimatedFare = (roadMinutes: number) =>
+  Math.max(50, Math.round(((Math.max(0, roadMinutes - 15) / 0.95) * ESTIMATED_FARE_PER_KM) / 10) * 10);
+// 台中高鐵站往南投的客運，單程抓 200 元
+const NANTOU_SHUTTLE_FARE = 200;
+
 export type ArrivalHub = { lat: number; lng: number; station?: string };
 
 // 各運具到目的地的下車點，座標核對自 OpenStreetMap 與 data/regions；沒列的組合就不估接駁
@@ -492,6 +500,18 @@ function resolveOriginLabelForMode(
   return hub?.label ?? origin;
 }
 
+/** 出發地本來就包含的縣市，不用另外算去回程 */
+export const ORIGIN_COVERS: Record<OriginRegion, readonly RegionCode[]> = {
+  taipei_keelung: ['taipei', 'new_taipei', 'keelung'],
+  taoyuan_hsinchu_miaoli: ['taoyuan', 'hsinchu', 'miaoli'],
+  taichung_changhua_nantou: ['taichung', 'changhua', 'nantou'],
+  chiayi_yunlin: ['chiayi', 'yunlin'],
+  tainan: ['tainan'],
+  kaohsiung: ['kaohsiung'],
+  pingtung: ['pingtung'],
+  yilan_hualien_taitung: ['yilan', 'hualien_taitung'],
+};
+
 export function resolveRoundtripTransport(
   origin: OriginRegion,
   destination: RegionCode,
@@ -590,8 +610,11 @@ export function resolveRoundtripTransport(
     };
   }
 
+  // 只勾機車、單車、公車的人，去回程還是搭台鐵
+  const hasLongHaul = preferredTransport.some((m) =>
+    ['hsr', 'tra', 'domestic_air', 'rental_car'].includes(m));
   // 本島去回程不可出現船班
-  for (const mode of preferredTransport) {
+  for (const mode of hasLongHaul ? preferredTransport : (['tra'] as const)) {
     if (mode === 'hsr' && !NO_HSR_MAINLAND.has(destination)) {
       const oneWay = hsrTable[origin]?.[destination];
       if (typeof oneWay === 'number' && oneWay > 0) {
@@ -632,7 +655,9 @@ export function resolveRoundtripTransport(
       mode: 'hsr',
       originPoint: resolveOriginLabelForMode(hub, origin, 'hsr'),
       oneWayFullFarePerPersonTwd: null,
-      roundtripFullFarePerPersonTwd: 1200,
+      roundtripFullFarePerPersonTwd:
+        ((hsrTable[origin]?.taichung ?? estimatedFare(estimateMainlandMinutes('tra', origin, 'taichung'))) +
+          NANTOU_SHUTTLE_FARE) * 2,
       fareFound: false,
       // 台中站之後的轉乘時間由排程依第一站距離另外估
       estimatedMinutes: estimateMainlandMinutes('hsr', origin, 'taichung'),
@@ -656,7 +681,10 @@ export function resolveRoundtripTransport(
     mode: fallbackMainlandMode,
     originPoint: resolveOriginLabelForMode(hub, origin, fallbackMainlandMode),
     oneWayFullFarePerPersonTwd: null,
-    roundtripFullFarePerPersonTwd: 1200,
+    // 開車的油錢照車數算，由排程另外加進總花費
+    roundtripFullFarePerPersonTwd: ORIGIN_COVERS[origin].includes(destination) || fallbackMainlandMode === 'rental_car'
+      ? 0
+      : estimatedFare(estimateMainlandMinutes('tra', origin, destination)) * 2,
     fareFound: false,
     estimatedMinutes: estimateMainlandMinutes(fallbackMainlandMode, origin, destination),
     source: 'distance_estimate',
@@ -675,8 +703,6 @@ const FARE_STATIONS: Record<'hsr' | 'tra', Partial<Record<RegionCode, OriginRegi
     hualien_taitung: 'yilan_hualien_taitung',
   },
 };
-// 沒有票價資料時，每公里抓 2.5 元估
-export const ESTIMATED_FARE_PER_KM = 2.5;
 
 export type RegionTransfer = {
   mode: TransportPreference;
@@ -717,11 +743,9 @@ export function resolveRegionTransfer(
       ? 'tra'
       : 'taiwan_tourist_shuttle';
   const estimatedMinutes = estimateMainlandMinutes(mode, from, to);
-  // 從時間反推里程，繞過中央山脈的路線才不會低估
-  const km = Math.max(0, estimatedMinutes - 15) / 0.95;
   return {
     mode,
-    farePerPersonTwd: Math.max(50, Math.round((km * ESTIMATED_FARE_PER_KM) / 10) * 10),
+    farePerPersonTwd: mode === 'rental_car' ? 0 : estimatedFare(estimatedMinutes),
     fareFound: false,
     estimatedMinutes,
   };
@@ -769,8 +793,8 @@ export function calculateGroupTransportCost(input: TripInput, advanceDays = 7) {
   const canApplyHsrEarlyBird = journey
     ? journey.legs.some((l) => l.mode === 'hsr')
     : resolution.mode === 'hsr';
-  const earlyBirdFactor = legWeights
-    ? sum(legWeights) / Math.max(1, baseTransportPerPerson)
+  const earlyBirdFactor = legWeights && baseTransportPerPerson > 0
+    ? sum(legWeights) / baseTransportPerPerson
     : canApplyHsrEarlyBird
       ? hsrFactor
       : 1.0;
@@ -815,12 +839,13 @@ export function calculateGroupTransportCost(input: TripInput, advanceDays = 7) {
     0,
     discountedTransportTwd - offshoreTotalDiscount,
   );
-  // 全團交通費照各段票價比例分，尾數給回程
+  // 全團交通費照各段票價比例分，尾數給最後一段要付錢的（回到自己縣市那段是 0 元，不會列出來）
   const legFares = legWeights?.map((w) =>
     Math.round((discountedTransportTwd * w) / Math.max(1, sum(legWeights))),
   );
-  if (legFares) {
-    legFares[legFares.length - 1] += discountedTransportTwd - sum(legFares);
+  if (legFares && legWeights) {
+    const lastPaid = Math.max(0, legWeights.findLastIndex((w) => w > 0));
+    legFares[lastPaid] += discountedTransportTwd - sum(legFares);
   }
 
   return {

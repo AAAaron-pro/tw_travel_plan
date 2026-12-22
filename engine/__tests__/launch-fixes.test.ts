@@ -258,13 +258,13 @@ describe('feat/fare-engine-launch-fixes 回歸測試', () => {
     expect(outLeg.mode).toBe('hsr');
     expect(outLeg.mode).not.toBe('taiwan_tourist_shuttle');
     expect(outLeg.from).toBe('高鐵桃園／新竹站');
-    expect(outLeg.groupTotalFareTwd).toBe(0);
+    expect(outLeg.groupTotalFareTwd).toBeGreaterThan(0);
     expect(outLeg.discountNotes.join(' ')).toMatch(/高鐵.*台中.*轉乘.*(?:台灣好行|公車).*南投/);
     expect(outLeg.discountNotes.join(' ')).toContain('票價表無路線資料');
 
     expect(backLeg.mode).toBe('hsr');
     expect(backLeg.to).toBe('高鐵桃園／新竹站');
-    expect(backLeg.groupTotalFareTwd).toBe(0);
+    expect(backLeg.groupTotalFareTwd).toBeGreaterThan(0);
     expect(backLeg.discountNotes.join(' ')).toMatch(/高鐵.*台中.*轉乘.*(?:台灣好行|公車).*南投/);
   });
 });
