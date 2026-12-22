@@ -93,7 +93,7 @@ export function ClarificationCards({
                         type="button"
                         disabled={isBusy}
                         onClick={() => onSubmitAnswer(question, [opt])}
-                        className="tactile-btn tabular-nums inline-flex min-h-[44px] flex-col items-start justify-center rounded-xl border border-[#E6E0D5] bg-[#FAF9F6] px-4 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] hover:border-[#4F6F56] hover:bg-[#EEF4EF] hover:text-[#3E5944]"
+                        className="tactile-btn tabular-nums inline-flex min-h-[44px] flex-col items-start justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary-hover)]"
                       >
                         <span>{opt.label}</span>
                         {opt.description && (
@@ -114,15 +114,15 @@ export function ClarificationCards({
                       onClick={() => toggleMultiOption(question.questionId, opt.optionId)}
                       className={`tactile-btn tabular-nums inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-4 py-2.5 text-left text-sm transition-colors duration-150 ${
                         isSelected
-                          ? 'border-[#4F6F56] bg-[#EEF4EF] font-semibold text-[#3E5944]'
-                          : 'border-[#E6E0D5] bg-[#FAF9F6] font-medium text-[var(--text-primary)] hover:border-[#9CB0A0] hover:bg-white'
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] font-semibold text-[var(--accent-primary-hover)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-white'
                       }`}
                     >
                       {isSelected && (
                         <Check
                           size={15}
                           strokeWidth={2}
-                          className="shrink-0 text-[#3E5944]"
+                          className="shrink-0 text-[var(--accent-primary-hover)]"
                           aria-hidden="true"
                         />
                       )}
@@ -138,7 +138,7 @@ export function ClarificationCards({
                     type="button"
                     disabled={isBusy || pickedOptions.length === 0}
                     onClick={() => onSubmitAnswer(question, pickedOptions)}
-                    className="tactile-btn tabular-nums inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#4F6F56] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#3E5944]"
+                    className="tactile-btn tabular-nums inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
                   >
                     <span>套用選擇並重排行程</span>
                     <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />

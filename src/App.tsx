@@ -936,6 +936,10 @@ export function App({
                   />
                 </div>
 
+                <p className="no-print text-xs leading-relaxed text-[var(--text-secondary)]">
+                  景點介紹與照片：交通部觀光署、文化部開放資料，照片由各單位提供。部分店家資料 &copy; OpenStreetMap contributors。
+                </p>
+
                 <LiveWeatherCard
                   region={regionOfDay(plan.input, activeDay.dayIndex)}
                   startDate={plan.input.startDate}

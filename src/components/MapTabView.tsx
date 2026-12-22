@@ -64,7 +64,7 @@ export function MapTabView({
         {/* 手機版未點選任何編號時：顯示半透明膠囊輕提示（桌機旁邊就是日程，不重複顯示） */}
         {!selectedStop && activeDay.stops.length > 0 && (
           <div className="pointer-events-none absolute inset-x-0 bottom-7 z-[1005] flex justify-center px-4 lg:hidden">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE4D9] bg-white/92 px-3.5 py-1.5 text-xs font-medium text-[#3B423B] shadow-md backdrop-blur-md">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white/92 px-3.5 py-1.5 text-xs font-medium text-[#171a18] shadow-md backdrop-blur-md">
               <MapPin
                 size={14}
                 strokeWidth={1.5}
@@ -117,7 +117,7 @@ export function MapTabView({
                 type="button"
                 aria-label="關閉景點預覽卡片"
                 onClick={onClearSelection}
-                className="tactile-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE]"
+                className="tactile-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]"
               >
                 <X size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -127,7 +127,7 @@ export function MapTabView({
               <button
                 type="button"
                 onClick={() => onViewStopInItinerary(selectedStop.stopId)}
-                className="tactile-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--accent-primary)] bg-[#EDF2EE] px-3 py-2 text-xs font-semibold text-[#3E5944] hover:bg-[#E3ECE4] sm:text-sm"
+                className="tactile-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--accent-primary)] bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent-primary-hover)] hover:bg-[var(--accent-soft)] sm:text-sm"
               >
                 <List size={15} strokeWidth={1.5} aria-hidden="true" />
                 <span>查看完整行程</span>

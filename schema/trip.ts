@@ -257,6 +257,8 @@ export const CuratedSpotSchema = z
     area: z.string().min(1).optional(),
     tags: z.array(SpotTagSchema).optional(),
     sourceUrl: HttpUrlSchema.optional(),
+    // 觀光署開放資料附的照片，直接連原網站
+    photoUrl: HttpUrlSchema.optional(),
     // 熱門程度 0–100（依可驗證的資料訊號計算，非主觀印象分）
     popularity: z.number().int().min(0).max(100).optional(),
     // 沒填視為 'curated'

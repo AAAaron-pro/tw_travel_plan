@@ -143,7 +143,7 @@ export function TakeawayToolbar({
       {/* 純粹的「匯出與分享」彈窗：僅含下載 .ics、列印行程單與分享給旅伴 */}
       {isExportOpen && (
         <div
-          className="fixed inset-0 z-[1300] flex items-end justify-center bg-[#3b423b]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          className="fixed inset-0 z-[1300] flex items-end justify-center bg-[#171a18]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
           onClick={() => setIsExportOpen(false)}
         >
           <div

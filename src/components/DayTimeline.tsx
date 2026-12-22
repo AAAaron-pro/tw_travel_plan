@@ -19,6 +19,8 @@ import {
   Waves,
 } from 'lucide-react';
 import { bookingLinks } from '../lib/bookingLinks';
+import { isFarByBus, legDirectionsUrl } from '../lib/legDirections';
+import { SpotPhoto } from './SpotPhoto';
 import { DayForecast } from './DayForecast';
 import type {
   DayPlan,
@@ -298,7 +300,7 @@ export function DayTimeline({
     <section aria-label="每日時間軸與微調">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-6">
         <div>
-          <h2 className="tabular-nums text-[34px] font-bold leading-tight text-[var(--text-primary)] sm:text-[44px]">
+          <h2 className="tabular-nums font-display text-[34px] leading-tight text-[var(--text-primary)] sm:text-[44px]">
             第 {activeDay.dayIndex} 天
           </h2>
           <p className="tabular-nums mt-1 text-sm text-[var(--text-secondary)]">
@@ -383,10 +385,13 @@ export function DayTimeline({
         {timelineEntries.map((entry, entryIndex) => {
           if (entry.kind === 'leg') {
             const { leg } = entry;
+            const prev = timelineEntries[entryIndex - 1];
+            const next = timelineEntries[entryIndex + 1];
+            const fromSpot = prev?.kind === 'stop' ? prev.stop.spot : undefined;
+            const toSpot = next?.kind === 'stop' ? next.stop.spot : undefined;
             // 夾在兩站之間的短程只寫怎麼去、多久，起訖站名留給讀屏
-            const isBetweenStops =
-              timelineEntries[entryIndex - 1]?.kind === 'stop' &&
-              timelineEntries[entryIndex + 1]?.kind === 'stop';
+            const isBetweenStops = Boolean(fromSpot && toSpot);
+            const directionsUrl = legDirectionsUrl(leg, fromSpot, toSpot);
             return (
               <div
                 key={entry.key}
@@ -421,6 +426,23 @@ export function DayTimeline({
                   </div>
                   {leg.discountNotes.length > 0 && (
                     <p className="mt-1 leading-relaxed">{leg.discountNotes.join('，')}</p>
+                  )}
+                  {isFarByBus(leg, fromSpot, toSpot) && (
+                    <p className="mt-1 leading-relaxed text-[var(--status-amber-text)]">
+                      這段路比較遠，公車班次可能很少，先查好班次，不行就叫車或租車。
+                    </p>
+                  )}
+                  {directionsUrl && (
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`查路線：${leg.from}到${leg.to}`}
+                      className={`${TEXT_ACTION} no-print mr-5`}
+                    >
+                      {leg.mode === 'taiwan_tourist_shuttle' ? '查公車怎麼搭' : '查路線'}
+                      <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
+                    </a>
                   )}
                   {leg.seaRisk?.warning && (
                     <p className="mt-1 text-[var(--status-amber-text)]">
@@ -466,7 +488,7 @@ export function DayTimeline({
               </div>
 
               <article id={`stop-card-${stop.stopId}`} className="scroll-mt-24">
-                <h3 className="text-[24px] font-bold leading-8 sm:text-[32px] sm:leading-10">
+                <h3 className="font-display text-[24px] leading-8 sm:text-[32px] sm:leading-10">
                   <button
                     type="button"
                     aria-pressed={isHighlighted}
@@ -480,6 +502,15 @@ export function DayTimeline({
                     {spot.name}
                   </button>
                 </h3>
+
+                <SpotPhoto
+                  spot={spot}
+                  className={
+                    spot.category === 'food'
+                      ? 'mt-3 aspect-[3/2] w-3/5 sm:w-2/5'
+                      : 'mt-3 aspect-[3/2] w-[calc(100%+1.25rem)] max-w-none sm:w-full'
+                  }
+                />
 
                 <div className="tabular-nums mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-secondary)]">
                   <span>停 {spot.stayMinutes} 分</span>

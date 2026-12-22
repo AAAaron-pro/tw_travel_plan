@@ -55,7 +55,7 @@ export function SavedTripsModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-[1300] flex items-end justify-center bg-[#3b423b]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="no-print fixed inset-0 z-[1300] flex items-end justify-center bg-[#171a18]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -70,7 +70,7 @@ export function SavedTripsModal({
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E3ECE4] text-[#4E6B54]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)]">
               <Bookmark size={17} strokeWidth={1.5} aria-hidden="true" />
             </span>
             <div>
@@ -113,7 +113,7 @@ export function SavedTripsModal({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="tactile-btn mt-2.5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[#4E6B54] hover:border-[var(--accent-primary)]"
+              className="tactile-btn mt-2.5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
             >
               <FileUp size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>選擇行程檔</span>
@@ -153,7 +153,7 @@ export function SavedTripsModal({
 
           {entries.length === 0 ? (
             <div className="morandi-card flex flex-col items-center px-6 py-10 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E3ECE4] text-[#4E6B54]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)]">
                 <Bookmark size={22} strokeWidth={1.5} aria-hidden="true" />
               </span>
               <p className="mt-4 text-sm font-semibold text-[var(--text-primary)]">

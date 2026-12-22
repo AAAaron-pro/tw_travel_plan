@@ -12,8 +12,8 @@ interface TripRailProps {
   onOpenBudget: () => void;
 }
 
-const ACTIVE = 'bg-[var(--bg-canvas)] text-[var(--accent-primary-deep)]';
-const IDLE = 'text-white hover:bg-[var(--accent-primary)]';
+const ACTIVE = 'bg-[var(--accent-primary)] text-white';
+const IDLE = 'text-white hover:bg-white/10';
 
 export function TripRail({
   plan,

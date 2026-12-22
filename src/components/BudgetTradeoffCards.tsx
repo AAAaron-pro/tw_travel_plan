@@ -52,7 +52,7 @@ export function BudgetTradeoffCards({
     <section
       aria-label="預算調整方案建議"
       data-testid="budget-tradeoff-cards"
-      className="rounded-2xl border border-[#E5E1D8] bg-white p-5 shadow-[0_1px_3px_rgba(59,66,59,0.04)] sm:p-7"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-[0_1px_3px_rgba(59,66,59,0.04)] sm:p-7"
     >
       <div className="flex flex-col gap-3 rounded-xl bg-[var(--status-amber-bg)] px-4 py-3.5 text-[var(--status-amber-text)] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">
@@ -75,7 +75,7 @@ export function BudgetTradeoffCards({
       </div>
 
       {proposal.belowPhysicalFloor && (
-        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#E6E0D5] bg-[#FAF9F6] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-2 text-xs text-[var(--text-primary)] sm:text-sm">
             <AlertTriangle
               size={16}
@@ -95,7 +95,7 @@ export function BudgetTradeoffCards({
               type="button"
               disabled={isBusy}
               onClick={() => onAdjustBudgetToFloor(floorPerPersonTwd)}
-              className="tactile-btn tabular-nums inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-[#4F6F56] bg-white px-4 py-2 text-xs font-semibold text-[#3E5944] hover:bg-[#EEF4EF]"
+              className="tactile-btn tabular-nums inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary)] bg-white px-4 py-2 text-xs font-semibold text-[var(--accent-primary-hover)] hover:bg-[var(--accent-soft)]"
             >
               調高每人預算至 NT$ {floorPerPersonTwd.toLocaleString('zh-TW')}
             </button>
@@ -113,8 +113,8 @@ export function BudgetTradeoffCards({
                 data-testid={`tradeoff-option-${option.optionId}`}
                 className={`flex flex-col justify-between gap-4 rounded-xl border p-4 transition-colors duration-150 ${
                   isApplied
-                    ? 'border-[#4F6F56] bg-[#EEF4EF]'
-                    : 'border-[#E6E0D5] bg-[#FAF9F6]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]'
                 }`}
               >
                 <div className="space-y-2">
@@ -161,8 +161,8 @@ export function BudgetTradeoffCards({
                   onClick={() => onApplyOption(option)}
                   className={`tactile-btn inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold ${
                     isApplied
-                      ? 'border border-[#4F6F56] bg-white text-[#3E5944]'
-                      : 'bg-[#4F6F56] text-white hover:bg-[#3E5944]'
+                      ? 'border border-[var(--accent-primary)] bg-white text-[var(--accent-primary-hover)]'
+                      : 'bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)]'
                   }`}
                 >
                   {isApplied ? (

@@ -274,7 +274,7 @@ export default function TaiwanMap({
               <Polyline
                 positions={positions}
                 pathOptions={{
-                  color: '#4f6f56',
+                  color: '#c8321a',
                   weight: 3.5,
                   opacity: 0.88,
                   dashArray:
