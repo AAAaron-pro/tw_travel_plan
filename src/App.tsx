@@ -16,6 +16,7 @@ import { BudgetTradeoffCards } from './components/BudgetTradeoffCards';
 import { ClarificationCards } from './components/ClarificationCards';
 import { DayTimeline, isDesktopViewport } from './components/DayTimeline';
 import { ItineraryHeaderCard } from './components/ItineraryHeaderCard';
+import { LodgingPicks } from './components/LodgingPicks';
 import { LiveWeatherCard } from './components/LiveWeatherCard';
 import { MapTabView } from './components/MapTabView';
 import { PrintSheet } from './components/PrintSheet';
@@ -926,6 +927,11 @@ export function App({
                     onOpenAddStop={() => setIsAddStopOpen(true)}
                     onToggleStopRainBackup={handleToggleStopRainBackup}
                     onToggleDayRainBackup={handleToggleDayRainBackup}
+                  />
+                  <LodgingPicks
+                    input={plan.input}
+                    day={activeDay}
+                    nextDay={plan.days[activeDay.dayIndex]}
                   />
                 </div>
 
