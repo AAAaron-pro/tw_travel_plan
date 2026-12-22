@@ -632,6 +632,8 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
   const globalSeenIds = new Set<string>();
   const pushCandidate = (region: EntityRegionCode, record: CandidateRecord) => {
     if (globalSeenIds.has(record.spot.id)) return;
+    // 整週公休等於暫停開放，不收
+    if (record.spot.closedDays.length === 7) return;
     globalSeenIds.add(record.spot.id);
     candidatesByRegion.get(region)!.push(record);
   };
