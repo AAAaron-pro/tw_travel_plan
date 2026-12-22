@@ -15,6 +15,17 @@
 - **授權條款**：政府資料開放授權條款第 1 版
 - **保守預設說明**：原始資料沒有固定休館日時，`closedDays` 設為 `[]` 且 `hoursVerified: false`；非明確寫「免費」的項目依分類估價並標示 `priceSource: 'estimated_by_category'`；`wheelchairAndStrollerFriendly` 保守設為 `false`。
 
+## 體驗活動出處標示（`experiences.ts`，180 筆）
+
+手作教室、水上活動、刺激體驗與私人展館，2026-12-22 逐頁查店家網站、觀光單位與報導後手動整理。
+
+- 每筆都附 `sourceUrl`；價格在來源頁對得上的標 `web_search` 並附 `priceSourceUrl`，其他一律標估價。
+- 座標用地址查自 OpenStreetMap Nominatim（**© OpenStreetMap contributors**，ODbL 1.0）；只查得到路段或村里的，`tips` 會寫「地圖位置是大概」。
+- 說明文字自行撰寫，沒有抄錄來源頁，也沒有收錄 Klook、KKday 的內容。
+- 沒有打電話確認是否營業，`hoursVerified` 一律是 `false`。
+- `isActivity: true` 的只有使用者選了對應玩法才會自動排，一天最多一個；水上活動只在 4～10 月自動排。
+- 展覽不存進資料庫：`src/lib/exhibitions.ts` 直接讀[文化部展覽資訊](https://cloud.culture.tw/)，只列行程當天有展的。
+
 ## 全台 22 區懶載入資料集出處標示（`data/regions/`）
 
 `data/regions/*.json` 由 `services/scripts/build-all-regions.ts` 自動產生（`data/regions/index.ts` 提供 `loadSpotsByRegion` 動態載入），依優先序整合以下四個合法來源（57 筆手工精選景點維持最高優先、不被覆蓋）：

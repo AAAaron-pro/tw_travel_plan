@@ -224,7 +224,7 @@ export function pickNearbyReplacement(
   let best: CuratedSpot | undefined;
   for (const s of spots) {
     if (s.region !== target.region || excludedIds.has(s.id)) continue;
-    if (s.category === 'lodging' || s.closedDays.includes(weekday)) continue;
+    if (s.category === 'lodging' || s.isActivity || s.closedDays.includes(weekday)) continue;
     if (islandKey(s) !== islandKey(target)) continue;
     if (distanceKm(target, s) > REPLACE_MAX_DISTANCE_KM) continue;
     if (!best || score(s) > score(best)) best = s;

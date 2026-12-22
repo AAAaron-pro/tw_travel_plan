@@ -415,7 +415,7 @@ describe('v4 漸進式反問合約', () => {
     ).toBe(false);
   });
 
-  it('支援 23 個地區代碼、24 個分類標籤與選填 area／sourceUrl 欄位', () => {
+  it('支援 23 個地區代碼、27 個分類標籤與選填 area／sourceUrl 欄位', () => {
     const newRegions = [
       'new_taipei',
       'keelung',
@@ -448,11 +448,11 @@ describe('v4 漸進式反問合約', () => {
       'easy_walk',
       'free_spot',
     ];
-    expect(SpotTagSchema.options).toHaveLength(24);
+    expect(SpotTagSchema.options).toHaveLength(27);
     for (const t of oldTags) {
       expect(SpotTagSchema.safeParse(t).success).toBe(true);
     }
-    for (const t of ['meal', 'street_food', 'afternoon_tea', 'scenic', 'photo_spot', 'temple', 'hot_spring', 'diy_experience', 'souvenir', 'old_street', 'shopping', 'night_view', 'relax', 'beach', 'family']) {
+    for (const t of ['meal', 'street_food', 'afternoon_tea', 'scenic', 'photo_spot', 'temple', 'hot_spring', 'diy_experience', 'water_sports', 'adventure', 'exhibition', 'souvenir', 'old_street', 'shopping', 'night_view', 'relax', 'beach', 'family']) {
       expect(SpotTagSchema.safeParse(t).success).toBe(true);
     }
 

@@ -116,6 +116,9 @@ export const SPOT_TAG_LABELS: Record<SpotTag, string> = {
   beach: '海邊玩水',
   family: '親子',
   diy_experience: '手作體驗',
+  water_sports: '水上活動',
+  adventure: '刺激體驗',
+  exhibition: '看展覽',
   culture_history: '文化古蹟',
   temple: '宗教廟宇',
   hot_spring: '溫泉',
@@ -139,7 +142,10 @@ export const SPOT_TAG_GROUPS: ReadonlyArray<SpotTagGroup> = [
   {
     id: 'play',
     label: '玩',
-    tags: ['relax', 'nature_walk', 'beach', 'family', 'diy_experience', 'culture_history', 'temple', 'hot_spring'],
+    tags: [
+      'relax', 'nature_walk', 'beach', 'family', 'diy_experience', 'water_sports', 'adventure',
+      'exhibition', 'culture_history', 'temple', 'hot_spring',
+    ],
   },
   { id: 'meta', label: '條件', tags: ['indoor_ac', 'easy_walk', 'free_spot', 'paid_experience'] },
 ];
@@ -288,6 +294,9 @@ export const INTEREST_OPTIONS: ReadonlyArray<{ label: string; tags: SpotTag[] }>
   { label: '親子同樂', tags: ['family'] },
   { label: '購物伴手禮', tags: ['shopping', 'souvenir'] },
   { label: '手作體驗', tags: ['diy_experience'] },
+  { label: '水上活動', tags: ['water_sports'] },
+  { label: '刺激體驗', tags: ['adventure'] },
+  { label: '看展覽', tags: ['exhibition'] },
   { label: '泡溫泉', tags: ['hot_spring'] },
 ];
 

@@ -38,6 +38,7 @@ import {
 } from '../../schema/trip';
 import { SPOT_TAG_LABELS } from '../constants/labels';
 import type { AddStopCandidate, TripDraftInput, TripMutationHandlers } from '../types/mutations';
+import { exhibitionsOn } from './exhibitions';
 
 /**
  * 計算出發日期距離今天的天數，供高鐵早鳥窗判斷使用
@@ -182,10 +183,13 @@ const normalizeKeyword = (text: string) =>
 // 這次使用中按過「換順路點」換掉的景點，避免在兩個點之間來回換
 const swappedOutIds = new Set<string>();
 
-/** 先找名稱或鄉鎮含關鍵字的；都沒有才接受中間隔著字的，例如「士林夜市」對到「士林觀光夜市」 */
+// 查過的展覽，加進行程時用編號找回來
+const knownExhibitions = new Map<string, CuratedSpot>();
+
+/** 先找名稱、鄉鎮或玩法含關鍵字的；都沒有才接受中間隔著字的，例如「士林夜市」對到「士林觀光夜市」 */
 function filterByKeyword(spots: CuratedSpot[], query: string): CuratedSpot[] {
   const exact = spots.filter((s) =>
-    [s.name, s.area ?? ''].some((text) => normalizeKeyword(text).includes(query))
+    [s.name, s.area ?? '', ...(s.tags ?? []).map((t) => SPOT_TAG_LABELS[t])].some((text) => normalizeKeyword(text).includes(query))
   );
   if (exact.length > 0 || query.length < 3) return exact;
   return spots.filter((s) => {
@@ -204,7 +208,7 @@ export async function searchRegionSpots(
   const spots = (await ensureRegionSpots(region)).filter(
     (s) => s.region === region && s.category !== 'lodging'
   );
-  return (query ? filterByKeyword(spots, query) : spots.filter((s) => s.category !== 'food'))
+  return (query ? filterByKeyword(spots, query) : spots.filter((s) => s.category !== 'food' && !s.isActivity))
     .sort((a, b) => spotPopularityScore(b) - spotPopularityScore(a))
     .slice(0, query ? 20 : 8);
 }
@@ -373,7 +377,7 @@ export const engineMutations = {
     });
   },
 
-  /** 沒打關鍵字時推薦當天附近的熱門景點；有打就比對名稱與鄉鎮 */
+  /** 沒打關鍵字時推薦當天附近的熱門景點；有打就連當天的展覽一起找 */
   async findSpotsToAdd(
     plan: TripPlanResult,
     dayIndex: number,
@@ -387,18 +391,20 @@ export const engineMutations = {
       plan.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id]))
     );
     const query = normalizeKeyword(keyword);
+    const exhibitions = query ? await exhibitionsOn(day.date, destination, pool) : [];
+    for (const spot of exhibitions) knownExhibitions.set(spot.id, spot);
     // 每遠 1 公里扣 2 分熱門度，和「換順路點」的算法一致
     const score = (c: AddStopCandidate) =>
       spotPopularityScore(c.spot) - 2 * (c.nearestKm ?? 0);
 
-    const addable = pool.filter(
+    const addable = [...pool, ...exhibitions].filter(
       (s) =>
         s.region === destination &&
         s.category !== 'lodging' &&
         !inPlan.has(s.id) &&
         // 同一天不跨島，中間的船班排不出來
         (day.stops.length === 0 || day.stops.some((d) => islandKey(d.spot) === islandKey(s))) &&
-        (query !== '' || !s.closedDays.includes(day.weekday))
+        (query !== '' || (!s.isActivity && !s.closedDays.includes(day.weekday)))
     );
     return (query ? filterByKeyword(addable, query) : addable)
       .map((spot) => ({
@@ -414,7 +420,7 @@ export const engineMutations = {
 
   addStop(plan: TripPlanResult, dayIndex: number, spotId: string): TripPlanResult {
     const pool = poolFor(plan.input.destination);
-    const spot = pool.find((s) => s.id === spotId);
+    const spot = pool.find((s) => s.id === spotId) ?? knownExhibitions.get(spotId);
     if (!spot) return plan;
     const updated = insertDayStop(plan, dayIndex, spot, pool);
     return updated === plan ? plan : TripPlanResultSchema.parse(updated);

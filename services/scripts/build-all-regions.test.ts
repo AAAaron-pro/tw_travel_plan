@@ -9,6 +9,7 @@ import { HUALIEN_TAITUNG_SPOTS } from '../../data/curated/hualien_taitung';
 import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
 import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
+import { EXPERIENCE_SPOTS } from '../../data/curated/experiences';
 import { REGION_SPOT_COUNTS, clearRegionSpotCache, loadSpotsByRegion } from '../../data/regions';
 import {
   ALL_22_REGIONS,
@@ -414,7 +415,20 @@ describe('全台 22 區懶載入資料集完整性驗證', () => {
     ...TAIPEI_SPOTS,
     ...OTHER_ISLANDS_SPOTS,
     ...MAINLAND_EXTRA_SPOTS,
+    ...EXPERIENCE_SPOTS,
   ];
+
+  it('體驗活動都有來源網址，進到各區資料裡，熱門景點沒有被擠掉', async () => {
+    for (const region of ALL_22_REGIONS) {
+      const names = new Map((await loadSpotsByRegion(region)).map((s) => [s.id, s]));
+      for (const s of EXPERIENCE_SPOTS.filter((e) => e.region === region)) {
+        expect(s.sourceUrl, s.name).toMatch(/^https?:/);
+        expect(names.get(s.id)?.isActivity, s.name).toBe(true);
+      }
+    }
+    const taipei = (await loadSpotsByRegion('taipei')).map((s) => s.name);
+    expect(taipei).toEqual(expect.arrayContaining(['士林觀光夜市', '饒河街觀光夜市']));
+  });
 
   it('全部 22 區 JSON 通過 Schema 驗證、id 全域不重複、每筆至少 1 標籤且有 area', async () => {
     clearRegionSpotCache();

@@ -9,6 +9,7 @@ import { HUALIEN_TAITUNG_SPOTS } from '../../data/curated/hualien_taitung';
 import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
 import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
+import { EXPERIENCE_SPOTS } from '../../data/curated/experiences';
 import { isFreeTicket, parseClosedDays } from './parse-open-time';
 import {
   ALL_22_REGIONS,
@@ -444,7 +445,9 @@ function selectDiverseRegionSpots(
   audit: AuditLog
 ): { selected: CuratedSpot[]; breakdown: RegionSourceBreakdown } {
   // Stage A: 依來源優先序（手工精選 > 觀光署 > 休閒農場 > 文化資產 > OSM）去重並合併可驗證訊號
-  const orderedAll = [...candidates].sort((a, b) => {
+  // 體驗活動最後才加：不佔一般景點的名額，也不會因為離得近就把真的景點併掉
+  const activities = candidates.filter((c) => c.spot.isActivity);
+  const orderedAll = candidates.filter((c) => !c.spot.isActivity).sort((a, b) => {
     if (a.priority !== b.priority) return a.priority - b.priority;
     return (b.spot.popularity ?? 0) - (a.spot.popularity ?? 0) || a.spot.id.localeCompare(b.spot.id);
   });
@@ -539,6 +542,8 @@ function selectDiverseRegionSpots(
   }
 
   counters.notSelectedQuota += Math.max(0, merged.length - picked.length);
+
+  picked.push(...activities);
 
   const breakdown: RegionSourceBreakdown = { curated: 0, tourism: 0, moa_farm: 0, boch: 0, osm: 0 };
   for (const p of picked) breakdown[p.origin] += 1;
@@ -647,6 +652,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
     ...TAIPEI_SPOTS,
     ...OTHER_ISLANDS_SPOTS,
     ...MAINLAND_EXTRA_SPOTS,
+    ...EXPERIENCE_SPOTS,
   ];
 
   // 先載入觀光署 JSON，以建立各地區座標 → 鄉鎮市區對照表

@@ -118,7 +118,7 @@ export function pickRainBackupSpot(
   let bestDist = Infinity;
 
   for (const s of candidatePool) {
-    if (!s.isIndoor) continue;
+    if (!s.isIndoor || s.isActivity) continue;
     if (s.region !== targetSpot.region) continue;
     if (excludedIds.has(s.id)) continue;
     if (weekday !== undefined && s.closedDays.includes(weekday)) continue;
@@ -587,9 +587,23 @@ export function spotPopularityScore(spot: CuratedSpot): number {
 
 const DRAW_TAGS: ReadonlySet<SpotTag> = new Set([
   'scenic', 'photo_spot', 'night_view', 'ocean_view', 'night_market', 'old_street',
-  'family', 'beach', 'hot_spring', 'diy_experience', 'shopping',
+  'family', 'beach', 'hot_spring', 'diy_experience', 'shopping', 'exhibition',
 ]);
 const drawCount = (spot: CuratedSpot) => (spot.tags ?? []).filter((t) => DRAW_TAGS.has(t)).length;
+
+// 水上活動多半只在這幾個月辦，其他月份不自動排；想冬天衝浪可以自己加
+const isWaterSeason = (date: string) => {
+  const month = Number(date.slice(5, 7));
+  return month >= 4 && month <= 10;
+};
+
+/** 體驗活動只在使用者選了那種玩法時才自動排 */
+const wantsActivity = (spot: CuratedSpot, preferredTags: SpotTag[], date: string) =>
+  preferredTags.some((t) => ACTIVITY_TAGS.has(t) && spot.tags?.includes(t)) &&
+  (!spot.tags?.includes('water_sports') || isWaterSeason(date));
+const ACTIVITY_TAGS: ReadonlySet<SpotTag> = new Set([
+  'diy_experience', 'water_sports', 'adventure', 'exhibition',
+]);
 
 export function buildDayPlans(
   input: TripInput,
@@ -614,10 +628,11 @@ export function buildDayPlans(
   const regionSpots = spots.filter(
     (s) => s.region === input.destination && !BREAKFAST_ONLY_RE.test(s.name),
   );
-  const basePool = regionSpots;
-
   const mustVisitInput = options.mustVisit ?? input.mustVisit;
   const preferredTags = options.preferredTags ?? input.preferredTags ?? [];
+  const basePool = regionSpots.filter(
+    (s) => !s.isActivity || wantsActivity(s, preferredTags, input.startDate),
+  );
   const preferFreeSideSpots = options.preferFreeSideSpots ?? false;
   const preferIndoor =
     input.avoidRainOutdoor ||
@@ -745,9 +760,10 @@ export function buildDayPlans(
     }
     const anchor = dayBuckets[dayIdx][0];
     if (anchor) {
-      // 夜市一天最多一個
-      const allowsMarket = (s: CuratedSpot) =>
-        !(isNightMarket(s) && dayBuckets[dayIdx].some(isNightMarket));
+      // 夜市一天最多一個，體驗活動也是
+      const allowsMore = (s: CuratedSpot) =>
+        !(isNightMarket(s) && dayBuckets[dayIdx].some(isNightMarket)) &&
+        !(s.isActivity && dayBuckets[dayIdx].some((b) => b.isActivity));
       const fill = (limit: number, allow: (s: CuratedSpot) => boolean = () => true) => {
         const remaining = () =>
           fresh.filter(
@@ -759,13 +775,13 @@ export function buildDayPlans(
         // 先照原排序挑半徑內的點，不夠再補最近的，同一天不跨區
         for (const s of remaining().filter((c) => distanceKm(anchor, c) <= DAY_CLUSTER_RADIUS_KM)) {
           if (dayBuckets[dayIdx].length >= limit) break;
-          if (!allowsMarket(s)) continue;
+          if (!allowsMore(s)) continue;
           take(s);
         }
         const byDistance = remaining().sort((a, b) => distanceKm(anchor, a) - distanceKm(anchor, b));
         for (const s of byDistance) {
           if (dayBuckets[dayIdx].length >= limit) break;
-          if (!allowsMarket(s)) continue;
+          if (!allowsMore(s)) continue;
           take(s);
         }
       };
@@ -896,6 +912,7 @@ export function buildDayPlans(
         .filter(
           (s) =>
             !usedIds.has(s.id) &&
+            !s.isActivity &&
             !s.closedDays.includes(meta.weekday) &&
             islandKey(s) === islandKey(near[0]) &&
             distanceKm(near[0], s) <= DAY_CLUSTER_RADIUS_KM &&
