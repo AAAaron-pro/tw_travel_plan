@@ -15,12 +15,14 @@
 - **授權條款**：政府資料開放授權條款第 1 版
 - **保守預設說明**：原始資料沒有固定休館日時，`closedDays` 設為 `[]` 且 `hoursVerified: false`；非明確寫「免費」的項目依分類估價並標示 `priceSource: 'estimated_by_category'`；`wheelchairAndStrollerFriendly` 保守設為 `false`。
 
-## 體驗活動出處標示（`experiences.ts`，180 筆）
+## 體驗活動出處標示（`experiences.ts`，148 筆）
 
-手作教室、水上活動、刺激體驗與私人展館，2026-12-22 逐頁查店家網站、觀光單位與報導後手動整理。
+手作教室、水上活動、刺激體驗與私人展館，2026-12-22 逐家開店家網站、預約頁或觀光單位頁面查證。原本 180 筆，找不到近期營業證據、暫停中或體驗已停的 37 筆移除，另補 5 筆。
 
-- 每筆都附 `sourceUrl`；價格在來源頁對得上的標 `web_search` 並附 `priceSourceUrl`，其他一律標估價。
-- 座標用地址查自 OpenStreetMap Nominatim（**© OpenStreetMap contributors**，ODbL 1.0）；只查得到路段或村里的，`tips` 會寫「地圖位置是大概」。
+- 每筆都附 `sourceUrl`；價格出自店家或政府頁面的標 `official`（101 筆），其他頁面的標 `web_search`（11 筆），都附 `priceSourceUrl`；查不到的標估價（36 筆），`tips` 會寫明。
+- `tips` 最後一行寫查證結果：87 筆有 2026 年的營業紀錄；其餘網頁還在，但沒看到 2026 年的日期，會請使用者先聯絡。
+- `minPeople` 是要自己湊滿的人數（跟別人併團的不填），`openMonths` 是有開的月份；湊不滿或當月沒開就不自動排。
+- 店家網頁有標位置的用店家的，其他用地址查自 OpenStreetMap Nominatim（**© OpenStreetMap contributors**，ODbL 1.0）；只查得到路段或村里的，`tips` 會寫「地圖位置是大概」。
 - 說明文字自行撰寫，沒有抄錄來源頁，也沒有收錄 Klook、KKday 的內容。
 - 沒有打電話確認是否營業，`hoursVerified` 一律是 `false`。
 - `isActivity: true` 的只有使用者選了對應玩法才會自動排，一天最多一個；水上活動只在 4～10 月自動排。

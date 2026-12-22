@@ -10,6 +10,7 @@
   type TransportLeg,
   type TransportPreference,
   type TripInput,
+  countTravelers,
 } from '../schema/trip';
 import {
   arrivalHubs,
@@ -589,18 +590,39 @@ const DRAW_TAGS: ReadonlySet<SpotTag> = new Set([
   'scenic', 'photo_spot', 'night_view', 'ocean_view', 'night_market', 'old_street',
   'family', 'beach', 'hot_spring', 'diy_experience', 'shopping', 'exhibition',
 ]);
+// 名稱看得出季節的景點只在當季推薦；標籤太粗（北投公園也標溫泉），所以看名稱
+const SEASONAL_SPOTS: Array<[RegExp, number[]]> = [
+  [/冷泉/, [5, 6, 7, 8, 9]],
+  [/溫泉(?!博物館)|足湯/, [11, 12, 1, 2, 3]],
+  [/櫻花|賞櫻|千櫻/, [1, 2, 3]],
+  [/海芋/, [3, 4]],
+  [/桐花/, [4, 5]],
+  [/金針花/, [5, 6, 7, 8, 9]],
+  [/賞楓|落羽松/, [11, 12, 1]],
+];
+const SEASON_BONUS = 10;
+
+/** true 當季、false 過季、undefined 不分季節 */
+export function isInSeason(spot: CuratedSpot, date: string): boolean | undefined {
+  if (spot.category === 'food' || spot.category === 'lodging') return undefined;
+  const months = SEASONAL_SPOTS.find(([name]) => name.test(spot.name))?.[1];
+  return months?.includes(Number(date.slice(5, 7)));
+}
+
 const drawCount = (spot: CuratedSpot) => (spot.tags ?? []).filter((t) => DRAW_TAGS.has(t)).length;
 
 // 水上活動多半只在這幾個月辦，其他月份不自動排；想冬天衝浪可以自己加
-const isWaterSeason = (date: string) => {
-  const month = Number(date.slice(5, 7));
-  return month >= 4 && month <= 10;
-};
+const WATER_MONTHS = [4, 5, 6, 7, 8, 9, 10];
 
-/** 體驗活動只在使用者選了那種玩法時才自動排 */
-const wantsActivity = (spot: CuratedSpot, preferredTags: SpotTag[], date: string) =>
-  preferredTags.some((t) => ACTIVITY_TAGS.has(t) && spot.tags?.includes(t)) &&
-  (!spot.tags?.includes('water_sports') || isWaterSeason(date));
+/** 體驗活動只在使用者選了那種玩法、人數湊得滿、當月有開時才自動排 */
+const wantsActivity = (spot: CuratedSpot, preferredTags: SpotTag[], input: TripInput) => {
+  const months = spot.openMonths ?? (spot.tags?.includes('water_sports') ? WATER_MONTHS : undefined);
+  return (
+    preferredTags.some((t) => ACTIVITY_TAGS.has(t) && spot.tags?.includes(t)) &&
+    countTravelers(input.group) >= (spot.minPeople ?? 1) &&
+    (!months || months.includes(Number(input.startDate.slice(5, 7))))
+  );
+};
 const ACTIVITY_TAGS: ReadonlySet<SpotTag> = new Set([
   'diy_experience', 'water_sports', 'adventure', 'exhibition',
 ]);
@@ -625,13 +647,20 @@ export function buildDayPlans(
         : 4;
 
   // 嚴格限定目的地所屬景點，避免跨縣市混入其他區域
-  const regionSpots = spots.filter(
-    (s) => s.region === input.destination && !BREAKFAST_ONLY_RE.test(s.name),
-  );
   const mustVisitInput = options.mustVisit ?? input.mustVisit;
   const preferredTags = options.preferredTags ?? input.preferredTags ?? [];
+  // 過季的不主動推薦；必去清單從 spots 找，不受影響，自己選了泡溫泉的也照排
+  const regionSpots = spots.filter(
+    (s) =>
+      s.region === input.destination &&
+      !BREAKFAST_ONLY_RE.test(s.name) &&
+      (isInSeason(s, input.startDate) !== false ||
+        (preferredTags.includes('hot_spring') && s.tags?.includes('hot_spring'))),
+  );
+  const popularity = (s: CuratedSpot) =>
+    spotPopularityScore(s) + (isInSeason(s, input.startDate) ? SEASON_BONUS : 0);
   const basePool = regionSpots.filter(
-    (s) => !s.isActivity || wantsActivity(s, preferredTags, input.startDate),
+    (s) => !s.isActivity || wantsActivity(s, preferredTags, input),
   );
   const preferFreeSideSpots = options.preferFreeSideSpots ?? false;
   const preferIndoor =
@@ -704,7 +733,7 @@ export function buildDayPlans(
         scoreSpotForFill(a, preferredTags, preferFreeSideSpots);
       if (scoreDiff !== 0) return scoreDiff;
       // 同分時依可驗證之 popularity（無欄位時回退來源層級），再依吸引人的標籤數
-      const popDiff = spotPopularityScore(b) - spotPopularityScore(a);
+      const popDiff = popularity(b) - popularity(a);
       if (popDiff !== 0) return popDiff;
       const drawDiff = drawCount(b) - drawCount(a);
       if (drawDiff !== 0) return drawDiff;
@@ -728,7 +757,7 @@ export function buildDayPlans(
       const prevLast = prevDay[prevDay.length - 1];
       const indoorFirst = preferIndoor;
       const rank = (s: CuratedSpot) =>
-        `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}|${Math.floor(spotPopularityScore(s) / 5)}`;
+        `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}|${Math.floor(popularity(s) / 5)}`;
       const topTier = starters.filter((s) => rank(s) === rank(starters[0]));
       let anchor = starters[0];
       if (prevLast) {
@@ -739,21 +768,21 @@ export function buildDayPlans(
         const prevAnchors = dayBuckets.slice(0, dayIdx).map((b) => b[0]).filter(Boolean);
         const prefKey = (s: CuratedSpot) =>
           `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}`;
-        const minPop = spotPopularityScore(starters[0]) - SPREAD_ANCHOR_POP_MARGIN;
+        const minPop = popularity(starters[0]) - SPREAD_ANCHOR_POP_MARGIN;
         const far = starters.filter(
           (s) =>
             prefKey(s) === prefKey(starters[0]) &&
-            spotPopularityScore(s) >= minPop &&
+            popularity(s) >= minPop &&
             distanceKm(prevLast, s) <= DAY_HOP_MAX_KM &&
             prevAnchors.every((a) => distanceKm(a, s) > DAY_CLUSTER_RADIUS_KM),
         );
-        const bestFarPop = Math.max(...far.map(spotPopularityScore));
+        const bestFarPop = Math.max(...far.map(popularity));
         const usual = nearestToPrev(topTier);
         const repeatsArea = prevAnchors.some((a) => distanceKm(a, usual) <= DAY_CLUSTER_RADIUS_KM);
         // 只有原本的挑法會回到前幾天同一區才換區；跨島要搭船、排程沒算船班，所以群島不換
         anchor =
           repeatsArea && far.length > 0 && !ARCHIPELAGO_REGIONS.has(input.destination)
-            ? nearestToPrev(far.filter((s) => spotPopularityScore(s) >= bestFarPop - 5))
+            ? nearestToPrev(far.filter((s) => popularity(s) >= bestFarPop - 5))
             : usual;
       }
       take(anchor);
@@ -906,7 +935,7 @@ export function buildDayPlans(
       const rank = (s: CuratedSpot) =>
         (input.avoidRainOutdoor && s.isIndoor ? 100 : 0) +
         scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 +
-        spotPopularityScore(s) -
+        popularity(s) -
         near.reduce((sum, n) => sum + estimateLocalLeg(n, s, input.preferredTransport).minutes, 0);
       return regionSpots
         .filter(

@@ -166,7 +166,7 @@ export function AddStopModal({ plan, dayIndex, onSearch, onAdd, onClose }: AddSt
                           </span>
                         )}
                         {(spot.isActivity || spot.tags?.includes('exhibition')) && spot.tips && (
-                          <span className="mt-1 block text-xs leading-relaxed text-[var(--text-primary)]">
+                          <span className="mt-1 block whitespace-pre-line text-xs leading-relaxed text-[var(--text-primary)]">
                             {spot.tips}
                           </span>
                         )}

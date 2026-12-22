@@ -71,12 +71,49 @@ describe('體驗活動', () => {
     expect(booked(trip({ preferredTags: ['water_sports'], startDate: '2027-01-05' })).flat()).toEqual([]);
   });
 
+  it('人數湊不滿、當月沒開的不自動排', () => {
+    // 離島居民已算在成人裡，不能重複加
+    const group = { ...trip().group, collegeStudent: 0, offshoreResidentCount: 2 };
+    const run = (patch: Partial<CuratedSpot>, date = '2027-07-06') =>
+      buildDayPlans(trip({ preferredTags: ['diy_experience'], startDate: date, group }), [
+        ...sights,
+        { ...crafts[0], ...patch },
+      ]).some((d) => d.stops.some((s) => s.spot.isActivity));
+    expect(run({ minPeople: 2 })).toBe(true);
+    expect(run({ minPeople: 3 })).toBe(false);
+    expect(run({ openMonths: [7] })).toBe(true);
+    expect(run({ openMonths: [7] }, '2027-08-03')).toBe(false);
+  });
+
   it('給介紹頁與訂購平台的搜尋連結；一般景點沒有', () => {
     const links = bookingLinks({ ...crafts[0], sourceUrl: 'https://example.com/a' });
     expect(links.map((l) => l.label)).toEqual(['活動介紹', 'Klook 找同類活動', 'KKday 找同類活動']);
     expect(decodeURIComponent(links[1].url)).toContain('台南 手作體驗');
     expect(decodeURIComponent(bookingLinks({ ...surf, name: '某某衝浪店' })[0].url)).toContain('台南 衝浪');
     expect(bookingLinks(sights[0])).toEqual([]);
+  });
+});
+
+describe('依季節推薦', () => {
+  const sights = Array.from({ length: 8 }, (_, i) => spot(`s${i + 1}`));
+  const spring = spot('h41', { name: '某某溫泉', popularity: 95, tags: ['hot_spring'] });
+  const museum = spot('m42', { name: '溫泉博物館', popularity: 95, tags: ['hot_spring'] });
+  const cold = spot('c43', { name: '某某冷泉', popularity: 95 });
+  const planned = (patch: Partial<TripInput>) =>
+    buildDayPlans(trip(patch), [...sights, spring, museum, cold]).flatMap((d) => d.stops.map((s) => s.spot.id));
+
+  it('溫泉天冷才推薦、冷泉夏天才推薦，博物館不分季節', () => {
+    const summer = planned({ startDate: '2027-07-06' });
+    expect(summer).toEqual(expect.arrayContaining(['m42', 'c43']));
+    expect(summer).not.toContain('h41');
+    const winter = planned({ startDate: '2027-01-05' });
+    expect(winter).toEqual(expect.arrayContaining(['m42', 'h41']));
+    expect(winter).not.toContain('c43');
+  });
+
+  it('加進必去清單或自己選了泡溫泉，夏天也照排', () => {
+    expect(planned({ mustVisit: [{ kind: 'library', spotId: 'h41' }] })).toContain('h41');
+    expect(planned({ preferredTags: ['hot_spring'] })).toContain('h41');
   });
 });
 

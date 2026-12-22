@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadLodgingByRegion } from '../../data/lodging';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import { RegionCodeSchema, type DayPlan, type LodgingPlace } from '../../schema/trip';
-import { toLodgingPlace } from '../../services/scripts/build-lodging';
+import { lodgingIntro, toLodgingPlace } from '../../services/scripts/build-lodging';
 import { pickLodging } from '../lodging';
 
 const spotAt = (lat: number, lng: number, area = '馬公市'): DayPlan => {
@@ -66,5 +66,22 @@ describe('旅宿名單', () => {
       expect(places.length, region).toBeGreaterThan(30);
       expect(places.every((p) => p.name && p.town && p.rooms > 0 && p.lowTwd >= 500 && p.highTwd >= p.lowTwd), region).toBe(true);
     }
+  });
+});
+
+describe('旅宿介紹', () => {
+  it('挑第一句有實際內容的，空話和誇口的不收', () => {
+    expect(lodgingIntro('位於南投縣的民宿')).toBeUndefined();
+    expect(lodgingIntro('給您最溫馨浪漫的美好回憶，期待您的光臨！')).toBeUndefined();
+    expect(lodgingIntro('全世界最漂亮的頂級總統套房，步行就到海邊。')).toBeUndefined();
+    expect(lodgingIntro('歡迎光臨！<br>距離火車站步行約 5 分鐘，樓下就是夜市。')).toBe(
+      '距離火車站步行約 5 分鐘，樓下就是夜市'
+    );
+  });
+
+  it('太長就斷在標點並加刪節號', () => {
+    const intro = lodgingIntro(`鄰近海邊的老屋民宿有五間房，${'每間都看得到海景而且有大窗'.repeat(5)}`)!;
+    expect(intro).toMatch(/…$/);
+    expect(intro.length).toBeLessThanOrEqual(60);
   });
 });

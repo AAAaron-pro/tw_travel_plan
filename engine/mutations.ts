@@ -7,6 +7,7 @@ import {
   FERRY_TIMETABLE_NOTE,
   islandKey,
   mealWaitsFor,
+  isInSeason,
   pickRainBackupSpot,
   recalculateDaySchedule,
   shiftHhMm,
@@ -252,7 +253,12 @@ export function replaceStopWithNearbyBackup(
   const target = targetDay?.stops.find((s) => s.stopId === targetStopId);
   const candidate =
     targetDay && target
-      ? pickNearbyReplacement(target.spot, spots, allInPlanIds, targetDay.weekday)
+      ? pickNearbyReplacement(
+          target.spot,
+          spots.filter((s) => isInSeason(s, targetDay.date) !== false),
+          allInPlanIds,
+          targetDay.weekday,
+        )
       : undefined;
   if (!candidate) return plan;
 

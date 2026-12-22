@@ -115,6 +115,10 @@ export type LodgingPlace = {
   highTwd: number;
   stars?: number;
   taiwanHost?: boolean;
+  // 業者登記的介紹（只留前一兩句）、設施與官網
+  intro?: string;
+  amenities?: string[];
+  website?: string;
 };
 
 export const LodgingTierSchema = z.enum(['budget', 'standard', 'premium', 'none']);
@@ -251,6 +255,10 @@ export const CuratedSpotSchema = z
     hoursVerified: z.boolean().optional(),
     // 私人體驗活動，多半要預約；使用者選了那種玩法才會自動排進行程
     isActivity: z.boolean().optional(),
+    // 要自己湊滿幾人才開；跟別人併團的不填
+    minPeople: z.number().int().min(1).optional(),
+    // 只在這幾個月開（1–12）；沒填就是全年
+    openMonths: z.array(z.number().int().min(1).max(12)).min(1).optional(),
     // Google 條款：長期只存 place_id，其他欄位不落地
     googlePlaceId: z.string().min(1).optional(),
   })
