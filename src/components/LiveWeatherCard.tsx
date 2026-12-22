@@ -13,7 +13,7 @@ interface LiveWeatherCardProps {
 
 const HIGH_RAIN_PCT = 60;
 
-const SEA_LEVELS: Record<SeaRiskLevel, { label: string; className: string }> = {
+export const SEA_LEVELS: Record<SeaRiskLevel, { label: string; className: string }> = {
   green: {
     label: '綠燈，風浪較小',
     className: 'bg-[var(--status-green-bg)] text-[var(--status-green-text)]',

@@ -239,7 +239,7 @@ export function classifySpotDeterministic(candidate: RawSpotCandidate): CuratedS
       tags.add('seafood');
       estimatedCostTwd = NIGHT_MARKET_SNACK_RE.test(combinedText) ? 250 : 450;
     } else {
-      tags.add('night_market');
+      tags.add('street_food');
       estimatedCostTwd = /冰店|豆花|仙草|粉圓/.test(combinedText) ? 100 : 200;
     }
     priceSource = 'estimated_by_category';
@@ -249,7 +249,7 @@ export function classifySpotDeterministic(candidate: RawSpotCandidate): CuratedS
     estimatedCostTwd = 0;
     priceSource = 'estimated_by_category';
   } else if (category === 'food') {
-    tags.add('night_market');
+    tags.add('meal');
     estimatedCostTwd = 200;
     priceSource = 'estimated_by_category';
   } else if (isIndoor) {

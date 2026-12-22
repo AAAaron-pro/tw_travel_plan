@@ -318,8 +318,17 @@ export function buildGoogleMapsRouteUrl(stops: DayStop[]): string {
 
 type MealTimes = NonNullable<TripInput['mealTimes']>;
 export const DEFAULT_MEAL_TIMES: MealTimes = { lunch: '12:00', dinner: '18:00' };
-// 早到餐廳最多等這麼久；差更多就當成早餐或點心，不硬等
+// 早到餐廳最多等這麼久；差更多就當成早餐或點心，不硬等（當天最後的晚餐例外）
 const MAX_MEAL_WAIT_MIN = 90;
+// 空檔有這麼長就在附近多排一站；慢步調和已經補過兩站的，長到休息也嫌久才補
+const MIN_FILL_GAP_MIN = 75;
+const LONG_FILL_GAP_MIN = 150;
+const MAX_FILL_STOPS = 3;
+// 沒有營業時間資料，室內景點補在這之前結束，免得到了已經關門
+const INDOOR_FILL_END = '17:00';
+const MAX_FILL_TRIES = 12;
+// 早餐店過中午多半打烊，自動排的正餐從中午開始；要去可以自己加
+const BREAKFAST_ONLY_RE = /早餐|早點/;
 
 const gapText = (minutes: number) =>
   minutes < 60 ? `${minutes} 分鐘` : `${Math.round(minutes / 30) / 2} 小時`;
@@ -332,6 +341,7 @@ function mealWaitMinutes(
   spot: CuratedSpot,
   arriveMin: number,
   isLast: boolean,
+  hasEaten: boolean,
   mealTimes: MealTimes | undefined,
 ): number {
   if (!mealTimes) return 0;
@@ -342,6 +352,8 @@ function mealWaitMinutes(
     return isLast && arriveMin > lunch ? Math.max(0, dinner - arriveMin) : 0;
   }
   if (!isProperMeal(spot)) return 0;
+  // 吃過一餐、又排在最後一站，就是晚餐
+  if (isLast && hasEaten) return Math.max(0, dinner - arriveMin);
   const wait = (arriveMin < lunch ? lunch : dinner) - arriveMin;
   return wait > 0 && wait <= MAX_MEAL_WAIT_MIN ? wait : 0;
 }
@@ -379,7 +391,7 @@ function alignMeals(
         ? estimateLocalLeg(last, next, input.preferredTransport).minutes
         : hop(starts, next);
       const arrive = clock + (last ? travel : 0);
-      const wait = mealWaitMinutes(next, arrive, others.length === 0, mealTimes);
+      const wait = mealWaitMinutes(next, arrive, others.length === 0, meals > 0, mealTimes);
       let miss = 0;
       if (isProperMeal(next)) {
         const eatAt = arrive + wait;
@@ -418,7 +430,14 @@ export function recalculateDaySchedule(
       const prev = updatedStops[idx - 1];
       const local = estimateLocalLeg(prev.spot, stop.spot, preferredTransport);
       // 空檔留在出發前，到餐廳就能吃
-      const wait = mealWaitMinutes(stop.spot, cursorMin + local.minutes, isLast, mealTimes);
+      const hasEaten = stops.slice(0, idx).some((s) => isProperMeal(s.spot));
+      const wait = mealWaitMinutes(
+        stop.spot,
+        cursorMin + local.minutes,
+        isLast,
+        hasEaten,
+        mealTimes,
+      );
       cursorMin += wait;
       const depTime = minutesToHhMm(cursorMin);
       const remainingBeforeArrival = Math.max(0, MAX_DAY_MINUTES - cursorMin);
@@ -463,6 +482,10 @@ export function recalculateDaySchedule(
     googleMapsRouteUrl: buildGoogleMapsRouteUrl(updatedStops),
   };
 }
+
+/** 每一段交通出發前空著的分鐘數 */
+const idleMinutes = (stops: DayStop[], legs: TransportLeg[]): number[] =>
+  legs.map((leg, i) => hhMmToMinutes(leg.departureTime ?? stops[i].endTime) - hhMmToMinutes(stops[i].endTime));
 
 function resolveMustVisitSpots(
   rawMustVisit: MustVisitInput[] | undefined,
@@ -588,7 +611,9 @@ export function buildDayPlans(
         : 4;
 
   // 嚴格限定目的地所屬景點，避免跨縣市混入其他區域
-  const regionSpots = spots.filter((s) => s.region === input.destination);
+  const regionSpots = spots.filter(
+    (s) => s.region === input.destination && !BREAKFAST_ONLY_RE.test(s.name),
+  );
   const basePool = regionSpots;
 
   const mustVisitInput = options.mustVisit ?? input.mustVisit;
@@ -748,7 +773,10 @@ export function buildDayPlans(
         const bucket = dayBuckets[dayIdx];
         const mealsLeft = Math.max(0, mealTarget - bucket.filter(isMealSpot).length);
         const mealLimit = Math.min(targetCount, bucket.length + mealsLeft);
-        fill(mealLimit, isProperMeal);
+        // 一天兩頓正餐，再多的就排咖啡點心
+        const properLeft = Math.max(0, 2 - bucket.filter(isProperMeal).length);
+        fill(Math.min(mealLimit, bucket.length + properLeft), isProperMeal);
+        fill(mealLimit, (s) => isMealSpot(s) && !isProperMeal(s));
         fill(mealLimit, isMealSpot);
         fill(targetCount, (s) => !isMealSpot(s));
       }
@@ -808,7 +836,7 @@ export function buildDayPlans(
       const mealTimes = mealWaitsFor(input, skipMealWaits);
       const readyAt = startFor(route[0]);
       const firstWait = route[0]
-        ? mealWaitMinutes(route[0], hhMmToMinutes(readyAt), route.length === 1, mealTimes)
+        ? mealWaitMinutes(route[0], hhMmToMinutes(readyAt), route.length === 1, false, mealTimes)
         : 0;
       const startHhMm = minutesToHhMm(hhMmToMinutes(readyAt) + firstWait);
       // 回程船班前 1 小時要到港；其他交通則看幾點前要動身才來得及回家
@@ -835,7 +863,12 @@ export function buildDayPlans(
         mealTimes,
       );
       const lastEnd = scheduled.stops[scheduled.stops.length - 1]?.endTime ?? '';
-      return { ...scheduled, skipMealWaits, fits: cutoffs.every((c) => lastEnd <= c) };
+      return {
+        ...scheduled,
+        skipMealWaits,
+        idle: idleMinutes(scheduled.stops, scheduled.legs),
+        fits: cutoffs.every((c) => lastEnd <= c),
+      };
     };
 
     // 來不及就從最後才補進來的點開始刪並重排；趕不上船才整天清空，搭車至少留一站
@@ -850,6 +883,72 @@ export function buildDayPlans(
     while (!scheduled.fits && bucket.length > (inbound ? 0 : 1)) {
       bucket = bucket.slice(0, -1);
       scheduled = layOutToFit(bucket);
+    }
+
+    // 附近還沒排過、當天有開的點；越熱門、離得越近越前面
+    const nearbyUnused = (near: CuratedSpot[], allow: (s: CuratedSpot) => boolean) => {
+      const rank = (s: CuratedSpot) =>
+        (input.avoidRainOutdoor && s.isIndoor ? 100 : 0) +
+        scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 +
+        spotPopularityScore(s) -
+        near.reduce((sum, n) => sum + estimateLocalLeg(n, s, input.preferredTransport).minutes, 0);
+      return regionSpots
+        .filter(
+          (s) =>
+            !usedIds.has(s.id) &&
+            !s.closedDays.includes(meta.weekday) &&
+            islandKey(s) === islandKey(near[0]) &&
+            distanceKm(near[0], s) <= DAY_CLUSTER_RADIUS_KM &&
+            allow(s),
+        )
+        .sort((a, b) => rank(b) - rank(a) || a.id.localeCompare(b.id))
+        .slice(0, MAX_FILL_TRIES);
+    };
+    const accept = (spot: CuratedSpot, spotsOfDay: CuratedSpot[], next: typeof scheduled) => {
+      usedIds.add(spot.id);
+      excludedBackupIds.add(spot.id);
+      bucket = spotsOfDay;
+      scheduled = next;
+    };
+
+    // 趕船或趕回家、等不到晚餐的那天只留一頓正餐，另一頓換成附近的點心或景點
+    const surplus = bucket.filter(isProperMeal).slice(1).findLast((s) => !lockedIds.has(s.id));
+    if (scheduled.skipMealWaits && surplus) {
+      const options = nearbyUnused([surplus], (s) => !isProperMeal(s) && !isNightMarket(s));
+      for (const spot of [...options.filter(isMealSpot), ...options.filter((s) => !isMealSpot(s))]) {
+        const swapped = bucket.map((s) => (s === surplus ? spot : s));
+        const next = layOutToFit(swapped);
+        if (!next.fits) continue;
+        accept(spot, swapped, next);
+        break;
+      }
+    }
+
+    // 等晚餐或夜市的空檔太長，就在附近多排景點
+    for (let extra = 0; extra < MAX_FILL_STOPS; extra++) {
+      const idle = Math.max(0, ...scheduled.idle);
+      const at = scheduled.idle.indexOf(idle);
+      if (idle < (maxStopsPerDay === 3 || extra >= 2 ? LONG_FILL_GAP_MIN : MIN_FILL_GAP_MIN)) break;
+      const before = scheduled.stops[at].spot;
+      const after = scheduled.stops[at + 1].spot;
+      const travel = (a: CuratedSpot, b: CuratedSpot) =>
+        estimateLocalLeg(a, b, input.preferredTransport).minutes;
+      const options = nearbyUnused(
+        [before, after],
+        (s) =>
+          !isMealSpot(s) &&
+          !isNightMarket(s) &&
+          travel(before, s) + s.stayMinutes + travel(s, after) <= idle + travel(before, after),
+      );
+      const filled = options.some((spot) => {
+        const next = layOut([...bucket, spot], scheduled.skipMealWaits);
+        const added = next.stops.find((s) => s.spot.id === spot.id);
+        const isOpen = !spot.isIndoor || (added !== undefined && added.endTime <= INDOOR_FILL_END);
+        if (!next.fits || !isOpen || Math.max(0, ...next.idle) >= idle) return false;
+        accept(spot, [...bucket, spot], next);
+        return true;
+      });
+      if (!filled) break;
     }
     prevLast = scheduled.stops[scheduled.stops.length - 1]?.spot ?? prevLast;
 

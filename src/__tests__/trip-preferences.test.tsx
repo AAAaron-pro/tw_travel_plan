@@ -31,14 +31,16 @@ describe('美食與景點比例', () => {
     ['more_food', 2],
     ['balanced', 1],
     ['more_sights', 0],
-  ] as const)('台南、台北選 %s 時，每天 4 站裡有 %i 站是吃的', async (foodBalance, meals) => {
+  ] as const)('台南、台北選 %s 時，每天有 %i 站是吃的', async (foodBalance, meals) => {
     for (const region of ['tainan', 'taipei'] as const) {
       const plan = await engineMutations.generatePlan(tripTo(region, { foodBalance }));
       for (const day of plan.days) {
-        expect(day.stops).toHaveLength(4);
-        expect(
-          day.stops.filter((s) => s.spot.category === 'food' && !isMarket(s.spot.tags))
-        ).toHaveLength(meals);
+        // 補下午空檔會多排景點；最後一天要趕回家，等不到晚餐就只留午餐
+        expect(day.stops.length).toBeGreaterThanOrEqual(4);
+        const eaten = day.stops.filter((s) => s.spot.category === 'food' && !isMarket(s.spot.tags));
+        const isLastDay = day.dayIndex === plan.days.length;
+        expect(eaten.length).toBeGreaterThanOrEqual(isLastDay ? Math.min(meals, 1) : meals);
+        expect(eaten.length).toBeLessThanOrEqual(meals);
       }
     }
   });

@@ -275,7 +275,7 @@ export const FOOD_BALANCE_OPTIONS: ReadonlyArray<{
   label: string;
   description: string;
 }> = [
-  { value: 'more_food', label: '美食多一點', description: '一天大約一半的站是吃的' },
+  { value: 'more_food', label: '美食多一點', description: '午餐、晚餐都排餐廳，中間穿插景點' },
   { value: 'balanced', label: '吃玩平均', description: '一天排 1 家吃的，其他是景點' },
   { value: 'more_sights', label: '景點多一點', description: '全部排景點，吃飯自己找' },
 ];
