@@ -11,6 +11,7 @@ import {
   Home,
   MapPin,
   Plane,
+  Plus,
   RefreshCw,
   Ship,
   SlidersHorizontal,
@@ -202,6 +203,8 @@ interface DayTimelineProps {
   activeDay: DayPlan;
   highlightedStopId?: string | null;
   feedbackMessage?: string | null;
+  /** 同一則訊息已由別的區塊播報時設為 false，避免讀屏念兩次 */
+  announceFeedback?: boolean;
   onUndo?: () => void;
   isReadOnlyShare?: boolean;
   onSelectDay: (dayIndex: number) => void;
@@ -209,6 +212,7 @@ interface DayTimelineProps {
   onReplaceStop: (dayIndex: number, stopId: string) => void;
   onMoveStop: (dayIndex: number, stopId: string, direction: 'up' | 'down') => void;
   onRemoveStop: (dayIndex: number, stopId: string) => void;
+  onOpenAddStop?: () => void;
   onToggleStopRainBackup: (dayIndex: number, stopId: string) => void;
   onToggleDayRainBackup: (dayIndex: number, enableBackup: boolean) => void;
 }
@@ -252,6 +256,7 @@ export function DayTimeline({
   activeDay,
   highlightedStopId,
   feedbackMessage,
+  announceFeedback = true,
   onUndo,
   isReadOnlyShare = false,
   onSelectDay,
@@ -259,6 +264,7 @@ export function DayTimeline({
   onReplaceStop,
   onMoveStop,
   onRemoveStop,
+  onOpenAddStop,
   onToggleStopRainBackup,
   onToggleDayRainBackup,
 }: DayTimelineProps) {
@@ -371,7 +377,7 @@ export function DayTimeline({
       {/* 微調即時回饋橫條 */}
       {feedbackMessage && (
         <div className="flex items-center justify-between gap-3 rounded-[18px] border border-[#cfe0d3] bg-[var(--status-green-bg)] px-5 py-2 text-xs font-medium text-[var(--status-green-text)] sm:text-sm">
-          <div role="status" aria-live="polite" className="tabular-nums py-1.5">
+          <div role={announceFeedback ? 'status' : undefined} className="tabular-nums py-1.5">
             {feedbackMessage}
           </div>
           {onUndo && !isReadOnlyShare && (
@@ -748,6 +754,17 @@ export function DayTimeline({
           </div>
         )}
       </div>
+
+      {!isReadOnlyShare && onOpenAddStop && (
+        <button
+          type="button"
+          onClick={onOpenAddStop}
+          className="no-print tactile-btn ml-12 inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--accent-primary-deep)] hover:border-[var(--accent-primary)]"
+        >
+          <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
+          <span>加景點</span>
+        </button>
+      )}
     </section>
   );
 }

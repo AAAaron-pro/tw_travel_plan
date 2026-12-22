@@ -14,6 +14,13 @@ import type {
   TripPlanResult,
 } from '../../schema/trip';
 
+export interface AddStopCandidate {
+  spot: CuratedSpot;
+  /** 離當天最近景點的直線距離；當天沒有景點時不填 */
+  nearestKm?: number;
+  isClosed: boolean;
+}
+
 /**
  * 預留串接 engine/mutations 的標準回呼介面。
  * 由 src/lib/engineAdapter.ts 呼叫 engine/ 確定性實作，
@@ -40,6 +47,12 @@ export interface TripMutationHandlers {
     dayIndex: number,
     stopId: string
   ) => TripPlanResult;
+  addStop?: (plan: TripPlanResult, dayIndex: number, spotId: string) => TripPlanResult;
+  findSpotsToAdd?: (
+    plan: TripPlanResult,
+    dayIndex: number,
+    keyword: string
+  ) => Promise<AddStopCandidate[]>;
   toggleStopRainBackup: (
     plan: TripPlanResult,
     dayIndex: number,

@@ -1,5 +1,6 @@
 ﻿import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
 import {
+  buildGoogleMapsPlaceUrl,
   distanceKm,
   FERRY_TIMETABLE_NOTE,
   islandKey,
@@ -351,6 +352,81 @@ export function removeDayStop(
   });
 
   return finalizePlan({ ...plan, days }, holidays);
+}
+
+/**
+ * 把景點插進當天最順路的位置，原本的順序不動；已在行程中（含雨備）就原樣回傳。
+ */
+export function insertDayStop(
+  plan: TripPlanResult,
+  dayNumber: number,
+  spot: CuratedSpot,
+  spots: CuratedSpot[],
+): TripPlanResult {
+  const targetDay = plan.days.find((d) => d.dayIndex === dayNumber);
+  const allStops = plan.days.flatMap((d) => d.stops);
+  const usedIds = new Set(
+    allStops.flatMap((s) => (s.backupSpot ? [s.spot.id, s.backupSpot.id] : [s.spot.id])),
+  );
+  if (!targetDay || usedIds.has(spot.id)) return plan;
+
+  let insertAt = 0;
+  let leastAddedKm = Infinity;
+  for (let i = 0; i <= targetDay.stops.length; i++) {
+    const prev = targetDay.stops[i - 1]?.spot;
+    const next = targetDay.stops[i]?.spot;
+    const addedKm =
+      (prev ? distanceKm(prev, spot) : 0) +
+      (next ? distanceKm(spot, next) : 0) -
+      (prev && next ? distanceKm(prev, next) : 0);
+    // 同樣順路時排在後面
+    if (addedKm <= leastAddedKm) {
+      insertAt = i;
+      leastAddedKm = addedKm;
+    }
+  }
+
+  // 換順路點會沿用原本的 stopId，所以同一個景點再加回來時編號可能已被占用
+  const stopIds = new Set(allStops.map((s) => s.stopId));
+  let serial = 1;
+  while (stopIds.has(`d${dayNumber}-add${serial}-${spot.id}`)) serial++;
+
+  const backupSpot = pickRainBackupSpot(spot, spots, usedIds, targetDay.weekday);
+  const nextStops = [...targetDay.stops];
+  nextStops.splice(insertAt, 0, {
+    stopId: `d${dayNumber}-add${serial}-${spot.id}`,
+    spot,
+    ...(backupSpot ? { backupSpot } : {}),
+    startTime: '09:00',
+    endTime: '10:00',
+    isUsingBackup: false,
+    googleMapsUrl: buildGoogleMapsPlaceUrl(spot),
+  });
+
+  const days = plan.days.map((d, dayIdx) => {
+    if (d.dayIndex !== dayNumber) return d;
+    // 第一天的景點被刪光時，去程可能中午才到，不能從 09:00 排起
+    const afterArrival = shiftHhMm(dayIdx === 0 ? d.legs[0]?.arrivalTime : undefined, 30, '08:30');
+    const scheduled = recalculateDaySchedule(
+      nextStops,
+      plan.input.preferredTransport,
+      d.stops[0]?.startTime ?? (afterArrival > '09:00' ? afterArrival : '09:00'),
+      d.seaRisk,
+    );
+    return {
+      ...d,
+      stops: scheduled.stops,
+      legs: mergePreservingRoundtripLegs(
+        d,
+        dayIdx,
+        plan.days.length,
+        scheduled.stops,
+        scheduled.legs,
+      ),
+      googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
+    };
+  });
+  return finalizePlan({ ...plan, days });
 }
 
 /**

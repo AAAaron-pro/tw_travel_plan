@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   FileUp,
@@ -21,6 +21,7 @@ import {
   type TripPlanResult,
 } from '../schema/trip';
 import type { UnresolvedSpotCostInput } from '../engine/clarifier';
+import { AddStopModal } from './components/AddStopModal';
 import { BudgetOverview } from './components/BudgetOverview';
 import { BudgetTradeoffCards } from './components/BudgetTradeoffCards';
 import { ClarificationCards } from './components/ClarificationCards';
@@ -34,6 +35,7 @@ import { TakeawayToolbar } from './components/TakeawayToolbar';
 import {
   applyClarificationAnswersToInput,
   canKeepStops,
+  describeLateDay,
   engineMutations,
   ensureRegionSpots,
   getDefaultFutureStartDate,
@@ -226,6 +228,8 @@ export function App({
     loadSavedPlans()
   );
   const [isSavedModalOpen, setIsSavedModalOpen] = useState<boolean>(false);
+  const [isAddStopOpen, setIsAddStopOpen] = useState<boolean>(false);
+  const closeAddStop = useCallback(() => setIsAddStopOpen(false), []);
   const [clarificationRound, setClarificationRound] = useState<number>(1);
   const [isClarificationDismissed, setIsClarificationDismissed] =
     useState<boolean>(false);
@@ -555,6 +559,25 @@ export function App({
     );
   };
 
+  const handleAddStop = (dayIndex: number, spotId: string) => {
+    if (!plan) return;
+    closeAddStop();
+    const nextPlan = (mutations.addStop ?? engineMutations.addStop)(plan, dayIndex, spotId);
+    const day = nextPlan.days.find((d) => d.dayIndex === dayIndex);
+    const stops = day?.stops ?? [];
+    const position = stops.findIndex((s) => s.spot.id === spotId);
+    if (!day || nextPlan === plan || position < 0) {
+      setFeedbackMessage('這個景點加不進來，請換一個試試。');
+      return;
+    }
+    commitEdit(nextPlan);
+    setHighlightedStopId(stops[position].stopId);
+    const lateNotice = describeLateDay(day);
+    setFeedbackMessage(
+      `已加入「${stops[position].spot.name}」，排在第 ${position + 1} 站${lateNotice ? `。${lateNotice}` : ''}`
+    );
+  };
+
   const handleToggleStopRainBackup = (dayIndex: number, stopId: string) => {
     if (!plan) return;
     const prevTotal = plan.budget.discountedTotalTwd;
@@ -728,16 +751,12 @@ export function App({
       setAppliedTradeoffOptionId(option.optionId);
       const nextTotal = nextPlan.budget.discountedTotalTwd;
       const diff = prevTotal - nextTotal;
-      setTradeoffFeedback(
+      const message =
         diff > 0
           ? `已套用「${option.title}」，全團總計更新為 NT$ ${nextTotal.toLocaleString('zh-TW')}（省下 NT$ ${diff.toLocaleString('zh-TW')}）。`
-          : `已套用「${option.title}」，全團總計更新為 NT$ ${nextTotal.toLocaleString('zh-TW')}。`
-      );
-      applyPriceFeedback(
-        `已套用調整方案「${option.title}」`,
-        prevTotal,
-        nextTotal
-      );
+          : `已套用「${option.title}」，全團總計更新為 NT$ ${nextTotal.toLocaleString('zh-TW')}。`;
+      setTradeoffFeedback(message);
+      setFeedbackMessage(message);
     } finally {
       setIsRecalculatingProgressive(false);
     }
@@ -1070,6 +1089,7 @@ export function App({
                     activeDay={activeDay}
                     highlightedStopId={highlightedStopId}
                     feedbackMessage={feedbackMessage}
+                    announceFeedback={feedbackMessage !== tradeoffFeedback}
                     onUndo={undoPlan ? handleUndo : undefined}
                     isReadOnlyShare={isReadOnlyShare}
                     onSelectDay={(dayIdx) => {
@@ -1080,6 +1100,7 @@ export function App({
                     onReplaceStop={handleReplaceStop}
                     onMoveStop={handleMoveStop}
                     onRemoveStop={handleRemoveStop}
+                    onOpenAddStop={() => setIsAddStopOpen(true)}
                     onToggleStopRainBackup={handleToggleStopRainBackup}
                     onToggleDayRainBackup={handleToggleDayRainBackup}
                   />
@@ -1345,6 +1366,16 @@ export function App({
         onDeleteTrip={(id) => setSavedEntries(deleteSavedPlan(id))}
         onImport={handleImport}
       />
+
+      {plan && activeDay && isAddStopOpen && (
+        <AddStopModal
+          plan={plan}
+          dayIndex={activeDay.dayIndex}
+          onSearch={mutations.findSpotsToAdd ?? engineMutations.findSpotsToAdd}
+          onAdd={(spotId) => handleAddStop(activeDay.dayIndex, spotId)}
+          onClose={closeAddStop}
+        />
+      )}
 
       {/* 列印專用全展開行程單 */}
       {plan && <PrintSheet plan={plan} />}
