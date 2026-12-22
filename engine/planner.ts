@@ -351,7 +351,7 @@ export const DEFAULT_MEAL_TIMES: MealTimes = { lunch: '12:00', dinner: '18:00' }
 const MAX_MEAL_WAIT_MIN = 90;
 // 空檔有這麼長就在附近多排一站；慢步調和已經補過兩站的，長到休息也嫌久才補
 const MIN_FILL_GAP_MIN = 75;
-const LONG_FILL_GAP_MIN = 150;
+const LONG_FILL_GAP_MIN = 105;
 const MAX_FILL_STOPS = 3;
 // 當天第一站可以晚點出門等開門，不必在門口等
 const MAX_FIRST_OPEN_WAIT_MIN = 120;
@@ -361,6 +361,9 @@ const MAX_ALIGN_STEPS = 20_000;
 const CLOSED_COST = 300;
 const MAX_FILL_TRIES = 12;
 const MAX_MEAL_TRIES = 6;
+// 到處都有的連鎖店排後面；偏遠地方可能只剩這些，所以不刪掉
+export const CHAIN_RE =
+  /肯德基|麥當勞|漢堡王|必勝客|達美樂|拿坡里|頂呱呱|丹丹漢堡|SUBWAY|石二鍋|鬍[鬚須]張|八方雲集|四海遊龍|吉野家|すき家|爭鮮|薩莉亞|貴族世家|我家牛排|三商巧福|摩斯|路易莎|星巴克/i;
 // 早餐店過中午多半打烊，自動排的正餐從中午開始；要去可以自己加
 const BREAKFAST_ONLY_RE = /早餐|早點/;
 
@@ -1094,7 +1097,8 @@ export function buildDayPlans(
       const rank = (s: CuratedSpot) =>
         (input.avoidRainOutdoor && s.isIndoor ? 100 : 0) +
         // 餐廳先挑確定有開的
-        (isProperMeal(s) && openPeriodsOn(s, meta.weekday) ? 10 : 0) +
+        (isProperMeal(s) && openPeriodsOn(s, meta.weekday) ? 10 : 0) -
+        (s.category === 'food' && CHAIN_RE.test(s.name) ? 40 : 0) +
         scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 +
         popularity(s) -
         near.reduce((sum, n) => sum + estimateLocalLeg(n, s, input.preferredTransport).minutes, 0);

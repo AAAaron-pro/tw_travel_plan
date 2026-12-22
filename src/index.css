@@ -105,7 +105,7 @@
     outline: 2px solid var(--accent-soft);
     outline-offset: 1px;
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(79, 111, 86, 0.2);
+    box-shadow: 0 0 0 3px rgba(200, 50, 26, 0.2);
   }
 
   .tactile-field:disabled {
@@ -125,6 +125,12 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-cream);
+  }
+
+  /* 地名和景點名用明體，其他都用系統黑體 */
+  .font-display {
+    font-family: "Noto Serif TC", "Songti TC", "Source Han Serif TC", serif;
+    font-weight: 900;
   }
 
   /* 雜誌式大標：行程頁的地名 */
@@ -236,7 +242,7 @@
   }
 }
 
-/* 深鼠尾草綠地圖景點圓點標記（外框 44×44px 觸控熱區＋置中編號圓點） */
+/* 地圖景點圓點標記（外框 44×44px 觸控熱區＋置中編號圓點） */
 .tw-map-pin-wrapper {
   display: flex;
   align-items: center;
@@ -266,10 +272,10 @@
 }
 
 .tw-map-pin--active {
-  background-color: #2e4634;
+  background-color: #171a18;
   transform: scale(1.2);
   box-shadow:
-    0 0 0 6px rgba(79, 111, 86, 0.28),
+    0 0 0 6px rgba(200, 50, 26, 0.28),
     0 6px 16px rgba(59, 66, 59, 0.28);
 }
 
@@ -310,7 +316,7 @@
   html,
   body {
     background-color: #ffffff !important;
-    color: #3b423b !important;
+    color: #171a18 !important;
     font-size: 11pt;
   }
 

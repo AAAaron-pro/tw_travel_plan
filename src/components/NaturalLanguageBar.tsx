@@ -84,7 +84,7 @@ export function NaturalLanguageBar({
         {/* Uber 首頁單行橢圓膠囊搜尋列（約 56px 高，手機與桌機皆維持左右單行並排） */}
         <div
           data-testid="nl-oval-bar"
-          className="flex min-h-[56px] items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#FFFFFF] p-1.5 pl-4 shadow-[0_10px_28px_rgba(59,66,59,0.08)] transition-all duration-150 focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[#4F6F56]/15"
+          className="flex min-h-[56px] items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#FFFFFF] p-1.5 pl-4 shadow-[0_10px_28px_rgba(59,66,59,0.08)] transition-all duration-150 focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/15"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Search

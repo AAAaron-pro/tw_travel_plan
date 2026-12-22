@@ -12,6 +12,7 @@ import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
 import { EXPERIENCE_SPOTS } from '../../data/curated/experiences';
 import { parseOsmHours, toOpenHours } from '../../engine/openHours';
 import { pickMealTopUps } from './meal-coverage';
+import { canBorrowPhoto, withoutPlaceholders } from './photo-match';
 import { isFreeTicket, parseClosedDays, parseOpenHours } from './parse-open-time';
 import {
   ALL_22_REGIONS,
@@ -503,6 +504,13 @@ function selectDiverseRegionSpots(
       }
       if (!matched.spot.sourceUrl && cand.spot.sourceUrl) matched.spot.sourceUrl = cand.spot.sourceUrl;
       if (!matched.spot.openHours && cand.spot.openHours) matched.spot.openHours = cand.spot.openHours;
+      if (
+        !matched.spot.photoUrl &&
+        cand.spot.photoUrl &&
+        canBorrowPhoto(matched.spot.name, cand.spot.name, matched.spot.category === 'food')
+      ) {
+        matched.spot.photoUrl = cand.spot.photoUrl;
+      }
       if (!matched.spot.area && cand.spot.area) matched.spot.area = cand.spot.area;
       counters.duplicateNameOrSameCatDist += 1;
       if (
@@ -782,6 +790,9 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
   }
 
   // --- Source 1: 交通部觀光署 V2.1 景點 + 餐飲 ---
+  const photosPath = path.join(extraDir, 'photos.json');
+  const photos = fs.existsSync(photosPath) ? withoutPlaceholders(loadJsonFile<Record<string, string>>(photosPath)) : {};
+
   for (const raw of attrData.Attractions) {
     const region = mapTaiwanRegion(raw.PostalAddress?.City, raw.PostalAddress?.Town);
     if (!region) {
@@ -889,6 +900,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       area,
       tags,
       sourceUrl: officialUrl ?? TOURISM_ATTR_URL,
+      photoUrl: photos[raw.AttractionID.trim()],
       popularity,
       ...(tips ? { tips } : {}),
       priceSource,
@@ -994,6 +1006,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       area,
       tags,
       sourceUrl: officialUrl ?? TOURISM_REST_URL,
+      photoUrl: photos[raw.RestaurantID.trim()],
       popularity,
       ...(tips ? { tips } : {}),
       priceSource: 'estimated_by_category',

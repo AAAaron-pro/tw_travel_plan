@@ -43,7 +43,7 @@ export function AddStopModal({ plan, dayIndex, onSearch, onAdd, onClose }: AddSt
 
   return (
     <div
-      className="no-print fixed inset-0 z-[1300] flex items-end justify-center bg-[#3b423b]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="no-print fixed inset-0 z-[1300] flex items-end justify-center bg-[#171a18]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -58,7 +58,7 @@ export function AddStopModal({ plan, dayIndex, onSearch, onAdd, onClose }: AddSt
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E3ECE4] text-[#4E6B54]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)]">
               <MapPin size={17} strokeWidth={1.5} aria-hidden="true" />
             </span>
             <div>
