@@ -26,6 +26,7 @@ import { BudgetTradeoffCards } from './components/BudgetTradeoffCards';
 import { ClarificationCards } from './components/ClarificationCards';
 import { DayTimeline } from './components/DayTimeline';
 import { ItineraryHeaderCard } from './components/ItineraryHeaderCard';
+import { LiveWeatherCard } from './components/LiveWeatherCard';
 import { MapTabView } from './components/MapTabView';
 import { PrintSheet } from './components/PrintSheet';
 import { SavedTripsModal } from './components/SavedTripsModal';
@@ -1059,10 +1060,10 @@ export function App({
                 <div
                   className={
                     dashboardTab === 'itinerary'
-                      ? 'block'
+                      ? 'block space-y-6'
                       : dashboardTab === 'map'
                         ? 'hidden'
-                        : 'hidden lg:block'
+                        : 'hidden space-y-6 lg:block'
                   }
                 >
                   <DayTimeline
@@ -1082,6 +1083,11 @@ export function App({
                     onRemoveStop={handleRemoveStop}
                     onToggleStopRainBackup={handleToggleStopRainBackup}
                     onToggleDayRainBackup={handleToggleDayRainBackup}
+                  />
+                  <LiveWeatherCard
+                    region={plan.input.destination}
+                    startDate={plan.input.startDate}
+                    days={plan.input.days}
                   />
                 </div>
 
