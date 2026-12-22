@@ -3,6 +3,7 @@ import { Undo2, X } from 'lucide-react';
 import { mockPenghuTripPlan } from '../schema/mockTripData';
 import {
   countTravelers,
+  regionOfDay,
   type BudgetTradeoffOption,
   type ClarificationOption,
   type ClarificationQuestion,
@@ -29,13 +30,13 @@ import {
   canKeepStops,
   describeLateDay,
   engineMutations,
-  ensureRegionSpots,
+  ensureTripSpots,
   getDefaultFutureStartDate,
   getLocalTodayDateString,
   isPastLocalDate,
   keepPlanStops,
 } from './lib/engineAdapter';
-import { REGION_LABELS } from './constants/labels';
+import { tripLabel } from './constants/labels';
 import {
   defaultShareClient,
   deleteSavedPlan,
@@ -316,10 +317,10 @@ export function App({
   }, [shareClient]);
 
   // 匯入、收藏或分享的行程沒經過產生步驟，先載好那一區的景點，「換順路點」才有得挑
-  const planDestination = plan?.input.destination;
+  const planInput = plan?.input;
   useEffect(() => {
-    if (planDestination) void ensureRegionSpots(planDestination);
-  }, [planDestination]);
+    if (planInput) void ensureTripSpots(planInput);
+  }, [planInput]);
 
   // 自動把目前排好的行程快取至 localStorage 支援離線重開
   useEffect(() => {
@@ -829,7 +830,7 @@ export function App({
                     onClick={() => handleOpenSavedTrip(lastPlan, '已接回上次的行程！')}
                     className={`${QUIET_LINK} tabular-nums`}
                   >
-                    繼續上次：{REGION_LABELS[lastPlan.input.destination]} {lastPlan.input.days} 天
+                    繼續上次：{tripLabel(lastPlan.input)} {lastPlan.input.days} 天
                   </button>
                 )}
                 <button
@@ -936,7 +937,7 @@ export function App({
                 </div>
 
                 <LiveWeatherCard
-                  region={plan.input.destination}
+                  region={regionOfDay(plan.input, activeDay.dayIndex)}
                   startDate={plan.input.startDate}
                   days={plan.input.days}
                 />

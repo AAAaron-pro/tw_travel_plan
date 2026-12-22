@@ -1,5 +1,5 @@
 import { TripPlanResultSchema, type TripPlanResult } from '../../schema/trip';
-import { REGION_LABELS, TRANSPORT_LABELS } from '../constants/labels';
+import { tripLabel, TRANSPORT_LABELS } from '../constants/labels';
 import type { ShareClient, ShareResult } from '../types/mutations';
 
 const SAVED_PLANS_STORAGE_KEY = 'tw_trip_saved_plans_v1';
@@ -33,7 +33,7 @@ function toLocalIcsDateTime(dateIso: string, hhmm: string): string {
  * 產生符合 RFC 5545 標準的台灣旅遊 .ics 行事曆內容（Asia/Taipei 本地時間）
  */
 export function buildTripIcsContent(plan: TripPlanResult): string {
-  const destLabel = REGION_LABELS[plan.input.destination];
+  const destLabel = tripLabel(plan.input);
   const stamp = new Date()
     .toISOString()
     .replace(/[-:]/g, '')
@@ -198,7 +198,7 @@ export function savePlanToOfflineList(
   customLabel?: string
 ): SavedTripEntry[] {
   const existing = loadSavedPlans();
-  const destLabel = REGION_LABELS[plan.input.destination];
+  const destLabel = tripLabel(plan.input);
   const label =
     customLabel ?? `${destLabel} ${plan.input.days} 天（${plan.input.startDate} 出發）`;
   // generatedAt 在微調景點時不會變：同一份行程再按收藏就更新原本那筆，不重複新增

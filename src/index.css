@@ -135,6 +135,13 @@
     margin-left: -0.05em;
   }
 
+  /* 好幾個縣市時縮小，手機第一屏才看得到行程 */
+  .trip-title--route {
+    font-size: clamp(44px, 12vw, 112px);
+    line-height: 1.15;
+    word-break: keep-all;
+  }
+
   /* 一句話表單：底線的詞可以點 */
   .trip-sentence {
     font-size: clamp(32px, 4.6vw, 68px);

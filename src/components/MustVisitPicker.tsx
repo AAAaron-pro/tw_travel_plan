@@ -10,7 +10,7 @@ import { CustomSpotForm } from './CustomSpotForm';
 const STOPS_PER_DAY = 4;
 
 interface MustVisitPickerProps {
-  destination: RegionCode;
+  regions: RegionCode[];
   days?: number;
   value: MustVisitRef[];
   onChange: (next: MustVisitRef[]) => void;
@@ -18,12 +18,19 @@ interface MustVisitPickerProps {
 
 const refId = (ref: MustVisitRef) => (ref.kind === 'external' ? ref.spot.id : ref.spotId);
 
-function describe(spot: CuratedSpot): string {
+function describeSpot(spot: CuratedSpot): string {
   const closed = spot.closedDays.map((d) => WEEKDAY_NAMES[d]).join('、');
   return [spotKind(spot), spot.area, closed && `週${closed}公休`].filter(Boolean).join('，');
 }
 
-export function MustVisitPicker({ destination, days, value, onChange }: MustVisitPickerProps) {
+// 跨縣市時各縣市輪流列，不會整排都是同一個縣市
+const interleave = (lists: CuratedSpot[][]) =>
+  Array.from({ length: Math.max(...lists.map((l) => l.length)) }, (_, i) =>
+    lists.flatMap((l) => l.slice(i, i + 1))
+  ).flat();
+
+export function MustVisitPicker({ regions, days, value, onChange }: MustVisitPickerProps) {
+  const regionKey = regions.join(',');
   const [keyword, setKeyword] = useState('');
   const [found, setFound] = useState<CuratedSpot[] | null>(null);
   const [adding, setAdding] = useState(false);
@@ -31,23 +38,28 @@ export function MustVisitPicker({ destination, days, value, onChange }: MustVisi
 
   useEffect(() => {
     let cancelled = false;
-    void ensureRegionSpots(destination).then((spots) => {
-      if (!cancelled) setPool(spots);
+    void Promise.all(regionKey.split(',').map((r) => ensureRegionSpots(r as RegionCode))).then((pools) => {
+      if (!cancelled) setPool(pools.flat());
     });
     return () => {
       cancelled = true;
     };
-  }, [destination]);
+  }, [regionKey]);
 
   useEffect(() => {
     let cancelled = false;
-    void searchRegionSpots(destination, keyword).then((spots) => {
-      if (!cancelled) setFound(spots);
+    void Promise.all(
+      regionKey.split(',').map((r) => searchRegionSpots(r as RegionCode, keyword))
+    ).then((lists) => {
+      if (!cancelled) setFound(interleave(lists));
     });
     return () => {
       cancelled = true;
     };
-  }, [destination, keyword]);
+  }, [regionKey, keyword]);
+
+  const describe = (spot: CuratedSpot) =>
+    regions.length > 1 ? `${REGION_LABELS[spot.region]}，${describeSpot(spot)}` : describeSpot(spot);
 
   const query = keyword.trim();
   const pickedIds = new Set(value.map(refId));
@@ -110,7 +122,7 @@ export function MustVisitPicker({ destination, days, value, onChange }: MustVisi
 
       {adding ? (
         <CustomSpotForm
-          regions={[destination]}
+          regions={regions}
           pool={pool}
           initialName={query}
           onAdd={(spot) => {
@@ -143,7 +155,7 @@ export function MustVisitPicker({ destination, days, value, onChange }: MustVisi
             />
           </div>
           <h4 className="mt-5 border-b border-[var(--border-strong)] pb-2 text-sm text-[var(--text-secondary)]">
-            {query ? '搜尋結果' : `${REGION_LABELS[destination]}的熱門景點`}
+            {query ? '搜尋結果' : `${regions.map((r) => REGION_LABELS[r]).join('、')}的熱門景點`}
           </h4>
           {!candidates ? (
             <p className="py-3 text-sm text-[var(--text-secondary)]">正在找景點…</p>

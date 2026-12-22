@@ -2,7 +2,7 @@ import { countTravelers, type TripPlanResult } from '../../schema/trip';
 import {
   IDENTITY_LABELS,
   ORIGIN_LABELS,
-  REGION_LABELS,
+  tripLabel,
   TRANSPORT_LABELS,
   WEEKDAY_NAMES,
 } from '../constants/labels';
@@ -21,7 +21,7 @@ export function PrintSheet({ plan }: PrintSheetProps) {
     <div aria-hidden="true" className="print-only hidden text-[#3b423b]">
       <header className="border-b border-[#3b423b] pb-3">
         <h1 className="tabular-nums text-xl font-bold">
-          {ORIGIN_LABELS[plan.input.origin]} → {REGION_LABELS[plan.input.destination]}{' '}
+          {ORIGIN_LABELS[plan.input.origin]} → {tripLabel(plan.input)}{' '}
           {plan.input.days} 天旅遊行程單
         </h1>
         <p className="tabular-nums mt-1 text-xs text-[#5d645b]">

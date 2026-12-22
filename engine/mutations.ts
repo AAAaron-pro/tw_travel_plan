@@ -10,6 +10,7 @@ import {
   isInSeason,
   pickRainBackupSpot,
   recalculateDaySchedule,
+  REGION_TRANSFER_NOTE,
   shiftHhMm,
   SHUTTLE_NOTE_RE,
   spotPopularityScore,
@@ -29,14 +30,16 @@ export function mergePreservingRoundtripLegs(
   const firstLeg = day.legs[0];
   const lastLeg = day.legs[day.legs.length - 1];
 
+  // 跨縣市那天早上的移動和去程一樣，改景點時要留著
   const isOutboundLeg =
-    dayIdx === 0 &&
     Boolean(firstLeg) &&
+    (firstLeg.discountNotes.includes(REGION_TRANSFER_NOTE) ||
+      (dayIdx === 0 &&
     (firstLeg.discountNotes.some((n) => n.includes('去回程')) ||
       (Boolean(prevFirstStopName) &&
         firstLeg.to === prevFirstStopName &&
         firstLeg.from !== prevFirstStopName &&
-        !day.stops.some((s) => s.spot.name === firstLeg.from)));
+        !day.stops.some((s) => s.spot.name === firstLeg.from)))));
 
   const isInboundLeg =
     dayIdx === totalDays - 1 &&

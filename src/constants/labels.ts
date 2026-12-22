@@ -7,6 +7,7 @@ import type {
   TransportPreference,
   TripInput,
 } from '../../schema/trip';
+import { tripSegments } from '../../schema/trip';
 
 export const ORIGIN_OPTIONS: ReadonlyArray<{
   value: OriginRegion;
@@ -93,6 +94,12 @@ export const REGION_LABELS: Record<RegionCode, string> = {
   orchid_island: '蘭嶼',
   other_tw: '台灣其他地區',
 };
+
+/** 「台中、南投」，單一縣市就只有一個名字 */
+export const tripLabel = (input: Pick<TripInput, 'destination' | 'days' | 'route'>): string =>
+  tripSegments(input)
+    .map((s) => REGION_LABELS[s.region])
+    .join('、');
 
 export const SPOT_TAG_LABELS: Record<SpotTag, string> = {
   // 吃
