@@ -2,6 +2,7 @@
 import ferryFallback from '../data/ferry-fallback.json';
 import {
   countTravelers,
+  tripSegments,
   type BudgetBreakdown,
   type IdentityCostShare,
   type IdentityKey,
@@ -422,10 +423,10 @@ const straightKm = ([lat1, lng1]: LatLng, [lat2, lng2]: LatLng) =>
  */
 export function estimateMainlandMinutes(
   mode: TransportPreference,
-  origin: OriginRegion,
+  origin: OriginRegion | RegionCode,
   destination: RegionCode,
 ): number {
-  const from = ORIGIN_COORDS[origin];
+  const from = ORIGIN_COORDS[origin as OriginRegion] ?? MAINLAND_COORDS[origin as RegionCode] ?? ORIGIN_COORDS.taipei_keelung;
   const to = MAINLAND_COORDS[destination];
   if (!to) return 120;
   const crosses = EAST.has(origin) !== EAST.has(destination);
@@ -655,7 +656,95 @@ export function resolveRoundtripTransport(
   };
 }
 
+// 票價表是照出發地分區查的，只有這些縣市就是表上那一站
+const FARE_STATIONS: Record<'hsr' | 'tra', Partial<Record<RegionCode, OriginRegion>>> = {
+  hsr: {
+    taipei: 'taipei_keelung', taoyuan: 'taoyuan_hsinchu_miaoli', taichung: 'taichung_changhua_nantou',
+    chiayi: 'chiayi_yunlin', tainan: 'tainan', kaohsiung: 'kaohsiung',
+  },
+  tra: {
+    taipei: 'taipei_keelung', hsinchu: 'taoyuan_hsinchu_miaoli', taichung: 'taichung_changhua_nantou',
+    chiayi: 'chiayi_yunlin', tainan: 'tainan', kaohsiung: 'kaohsiung', pingtung: 'pingtung',
+    hualien_taitung: 'yilan_hualien_taitung',
+  },
+};
+// 沒有票價資料時，每公里抓 2.5 元估
+const ESTIMATED_FARE_PER_KM = 2.5;
+
+export type RegionTransfer = {
+  mode: TransportPreference;
+  farePerPersonTwd: number;
+  fareFound: boolean;
+  estimatedMinutes: number;
+};
+
+/** 兩個縣市之間怎麼移動：照勾選的順序找有票價的，沒有就開車或搭客運估 */
+export function resolveRegionTransfer(
+  from: RegionCode,
+  to: RegionCode,
+  preferredTransport: readonly TransportPreference[],
+): RegionTransfer {
+  for (const mode of preferredTransport) {
+    if (mode === 'rental_car') break;
+    if (mode !== 'hsr' && mode !== 'tra') continue;
+    const table = (mode === 'hsr'
+      ? curatedRoutes.hsrOneWayFullFareTwd
+      : curatedRoutes.traOneWayFullFareTwd) as RouteFareTable;
+    const stations = FARE_STATIONS[mode];
+    const [start, end] = [stations[from], stations[to]];
+    const fare = (start && table[start]?.[to]) || (end && table[end]?.[from]);
+    if (typeof fare === 'number' && fare > 0) {
+      return {
+        mode,
+        farePerPersonTwd: fare,
+        fareFound: true,
+        estimatedMinutes: estimateMainlandMinutes(mode, from, to),
+      };
+    }
+  }
+  // 南投市區沒有台鐵，其他縣市勾了台鐵就搭台鐵，只是票價要估
+  const hasRail = from !== 'nantou' && to !== 'nantou';
+  const mode = preferredTransport.includes('rental_car')
+    ? 'rental_car'
+    : hasRail && preferredTransport.includes('tra')
+      ? 'tra'
+      : 'taiwan_tourist_shuttle';
+  const estimatedMinutes = estimateMainlandMinutes(mode, from, to);
+  // 從時間反推里程，繞過中央山脈的路線才不會低估
+  const km = Math.max(0, estimatedMinutes - 15) / 0.95;
+  return {
+    mode,
+    farePerPersonTwd: Math.max(50, Math.round((km * ESTIMATED_FARE_PER_KM) / 10) * 10),
+    fareFound: false,
+    estimatedMinutes,
+  };
+}
+
+/**
+ * 跨縣市每一段的單程票價，依序是去程、縣市間、回程
+ * shortcut: 縣市間只算本島，離島之間或本島接離島要另外查船班飛機，畫面上先不給選
+ */
+function resolveJourney(input: TripInput) {
+  const segments = tripSegments(input);
+  const roundtrip = (region: RegionCode) =>
+    resolveRoundtripTransport(input.origin, region, input.preferredTransport);
+  const outbound = roundtrip(segments[0].region);
+  const inbound = roundtrip(segments[segments.length - 1].region);
+  const transfers = segments
+    .slice(1)
+    .map((s, i) => resolveRegionTransfer(segments[i].region, s.region, input.preferredTransport));
+  const oneWay = (r: RoundtripTransportResolution) =>
+    r.oneWayFullFarePerPersonTwd ?? r.roundtripFullFarePerPersonTwd / 2;
+  const legs = [
+    { mode: outbound.mode, fare: oneWay(outbound) },
+    ...transfers.map((t) => ({ mode: t.mode, fare: t.farePerPersonTwd })),
+    { mode: inbound.mode, fare: oneWay(inbound) },
+  ];
+  return { segments, outbound, inbound, transfers, legs };
+}
+
 export function calculateGroupTransportCost(input: TripInput, advanceDays = 7) {
+  const journey = tripSegments(input).length > 1 ? resolveJourney(input) : undefined;
   const totalTravelers = Math.max(1, countTravelers(input.group));
   const isOffshore = isOffshoreRegion(input.destination);
   const resolution = resolveRoundtripTransport(
@@ -663,11 +752,21 @@ export function calculateGroupTransportCost(input: TripInput, advanceDays = 7) {
     input.destination,
     input.preferredTransport,
   );
-  const baseTransportPerPerson = resolution.roundtripFullFarePerPersonTwd;
-  const canApplyHsrEarlyBird = resolution.mode === 'hsr';
-  const earlyBirdFactor = canApplyHsrEarlyBird
-    ? getHsrEarlyBirdDiscount(advanceDays)
-    : 1.0;
+  const hsrFactor = getHsrEarlyBirdDiscount(advanceDays);
+  // 早鳥只打高鐵那幾段，跨縣市時換算成整趟的平均折扣
+  const legWeights = journey?.legs.map((l) => l.fare * (l.mode === 'hsr' ? hsrFactor : 1));
+  const sum = (values: number[]) => values.reduce((total, v) => total + v, 0);
+  const baseTransportPerPerson = journey
+    ? sum(journey.legs.map((l) => l.fare))
+    : resolution.roundtripFullFarePerPersonTwd;
+  const canApplyHsrEarlyBird = journey
+    ? journey.legs.some((l) => l.mode === 'hsr')
+    : resolution.mode === 'hsr';
+  const earlyBirdFactor = legWeights
+    ? sum(legWeights) / Math.max(1, baseTransportPerPerson)
+    : canApplyHsrEarlyBird
+      ? hsrFactor
+      : 1.0;
 
   const companionCalc = calculateDisabledCompanionFares(
     input.group.disabled,
@@ -709,8 +808,16 @@ export function calculateGroupTransportCost(input: TripInput, advanceDays = 7) {
     0,
     discountedTransportTwd - offshoreTotalDiscount,
   );
+  // 全團交通費照各段票價比例分，尾數給回程
+  const legFares = legWeights?.map((w) =>
+    Math.round((discountedTransportTwd * w) / Math.max(1, sum(legWeights))),
+  );
+  if (legFares) {
+    legFares[legFares.length - 1] += discountedTransportTwd - sum(legFares);
+  }
 
   return {
+    journey: journey && legFares ? { ...journey, legFares } : undefined,
     resolution,
     baseTransportPerPerson,
     originalTransportTwd,
@@ -796,7 +903,11 @@ export function calculateBudgetAndSplits(
     }
 
     if (effectiveEarlyBird < 1) {
-      discounts.push(`高鐵早鳥 ${formatDiscountLabel(effectiveEarlyBird)}`);
+      discounts.push(
+        tripSegments(input).length > 1
+          ? '高鐵早鳥（只算高鐵那幾段）'
+          : `高鐵早鳥 ${formatDiscountLabel(effectiveEarlyBird)}`,
+      );
     }
 
     const assignedOffshoreCount = Math.min(count, remainingOffshoreResidents);

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { loadLodgingByRegion } from '../../data/lodging';
 import { pickLodging, type LodgingPick } from '../../engine/lodging';
-import type { DayPlan, LodgingPlace, RegionCode, TripPlanResult } from '../../schema/trip';
+import { regionOfDay, type DayPlan, type LodgingPlace, type RegionCode, type TripPlanResult } from '../../schema/trip';
 
 interface LodgingPicksProps {
   input: TripPlanResult['input'];
@@ -24,7 +24,8 @@ const priceRange = (p: LodgingPick) =>
     : `${p.lowTwd.toLocaleString('zh-TW')}–${p.highTwd.toLocaleString('zh-TW')}`;
 
 export function LodgingPicks({ input, day, nextDay }: LodgingPicksProps) {
-  const { destination, lodgingTier, roomCount } = input;
+  const { lodgingTier, roomCount } = input;
+  const destination = regionOfDay(input, day.dayIndex);
   const isNeeded = lodgingTier !== 'none' && nextDay !== undefined;
   const [loaded, setLoaded] = useState<{ region: RegionCode; places: LodgingPlace[] | null }>();
 

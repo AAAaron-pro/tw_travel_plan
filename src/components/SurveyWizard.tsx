@@ -4,6 +4,7 @@ import { REGION_SPOT_COUNTS } from '../../data/regions';
 import { DEFAULT_MEAL_TIMES } from '../../engine';
 import {
   countTravelers,
+  tripSegments,
   TripInputSchema,
   type IdentityKey,
   type LodgingTier,
@@ -11,6 +12,7 @@ import {
   type SpotTag,
   type TransportPreference,
   type TripInput,
+  type TripSegment,
 } from '../../schema/trip';
 import {
   DESTINATION_OPTIONS,
@@ -34,7 +36,9 @@ import {
   getLocalTodayDateString,
   isPastLocalDate,
   sanitizeGroupCounts,
+  withoutRegionMustVisit,
 } from '../lib/engineAdapter';
+import { addRegion, removeRegion, resizeSegments, toRoutePatch } from '../lib/tripRoute';
 import type { TripDraftInput } from '../types/mutations';
 import { MustVisitPicker } from './MustVisitPicker';
 
@@ -74,6 +78,7 @@ const FIELD_TITLES: Record<Field, string> = {
 const ISSUE_FIELDS: Record<string, Field> = {
   origin: 'origin',
   destination: 'destination',
+  route: 'destination',
   startDate: 'dates',
   days: 'dates',
   group: 'people',
@@ -210,6 +215,8 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
   const dateInputRef = useRef<HTMLInputElement>(null);
   const panelTitleRef = useRef<HTMLHeadingElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
+  const [wantsMulti, setIsMulti] = useState(false);
+  const isMulti = wantsMulti || value.route !== undefined;
   const shouldMoveFocus = useRef(false);
 
   // 換欄位後原本按的選項會消失，把焦點帶到新的面板或送出鈕
@@ -264,6 +271,49 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
       }
     }
     input.focus();
+  };
+
+  const segments: TripSegment[] = value.destination
+    ? tripSegments({ ...value, destination: value.destination })
+    : [];
+  const regionNames = segments.map((s) => REGION_LABELS[s.region]);
+  const destinationWord =
+    regionNames.length === 0
+      ? '哪裡'
+      : regionNames.length <= 2
+        ? regionNames.join('、')
+        : `${regionNames[0]}等 ${regionNames.length} 個縣市`;
+
+  const setDays = (days: number) =>
+    update(segments.length > 1 ? toRoutePatch(resizeSegments(segments, days)) : { days });
+
+  const setSegmentDays = (region: RegionCode, delta: number) =>
+    update(toRoutePatch(segments.map((s) => (s.region === region ? { ...s, days: s.days + delta } : s))));
+
+  /** 跨縣市時點一下加進來，再點一下拿掉 */
+  const toggleRegion = (region: RegionCode) => {
+    if (segments.length === 0) {
+      update({ destination: region });
+    } else if (!segments.some((s) => s.region === region)) {
+      update(toRoutePatch(addRegion(segments, region)));
+    } else if (segments.length > 1) {
+      update({
+        ...toRoutePatch(removeRegion(segments, region)),
+        mustVisit: withoutRegionMustVisit(value.mustVisit, region),
+      });
+    }
+  };
+
+  const toggleMulti = (on: boolean) => {
+    setIsMulti(on);
+    if (on || segments.length < 2) return;
+    // 改回單一縣市：留第一個，總天數不變
+    update({
+      route: undefined,
+      mustVisit: segments
+        .slice(1)
+        .reduce((kept, s) => withoutRegionMustVisit(kept, s.region), value.mustVisit),
+    });
   };
 
   const pickDestination = (destination: RegionCode) => {
@@ -396,7 +446,54 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     ),
     destination: () => (
       <div className="space-y-8">
-        {[false, true].map((offshore) => (
+        {!(value.destination && isOffshoreDestination(value.destination)) && (
+          <div>
+            <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 border-b border-[var(--border-strong)] py-3">
+              <span>
+                <span className="block font-semibold">一趟跑好幾個縣市</span>
+                <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
+                  照點選的順序走，每個縣市各玩幾天可以調
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                checked={isMulti}
+                onChange={(e) => toggleMulti(e.target.checked)}
+                className="h-6 w-6 shrink-0 accent-[var(--accent-primary)]"
+              />
+            </label>
+            {isMulti && segments.length > 0 && (
+              <div aria-label="縣市順序與天數" role="group">
+                {segments.map((s, i) => (
+                  <StepperRow
+                    key={s.region}
+                    label={`${i + 1}. ${REGION_LABELS[s.region]}`}
+                    name={`${REGION_LABELS[s.region]}天數`}
+                    text={`${s.days} 天`}
+                    canDecrease={s.days > 1}
+                    canIncrease={value.days < 30}
+                    onStep={(delta) => setSegmentDays(s.region, delta)}
+                  />
+                ))}
+                <p className="tabular-nums mt-3 text-sm text-[var(--text-secondary)]">
+                  {segments.length === 1
+                    ? '再點下面的縣市，加進這趟行程。'
+                    : `全程 ${value.days} 天。想換順序，先點掉再重新點選。`}
+                </p>
+                {segments.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => goTo(missing[0]?.field ?? null)}
+                    className="tactile-btn mt-3 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-6 font-bold text-white hover:bg-[var(--accent-primary-hover)]"
+                  >
+                    就去這 {segments.length} 個縣市
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {(isMulti ? [false] : [false, true]).map((offshore) => (
           <section key={String(offshore)} aria-label={offshore ? '離島' : '台灣本島'}>
             <h4 className="border-b border-[var(--border-strong)] pb-2 text-sm text-[var(--text-secondary)]">
               {offshore ? '離島' : '台灣本島'}
@@ -408,11 +505,11 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
                   <button
                     key={d.value}
                     type="button"
-                    aria-pressed={value.destination === d.value}
+                    aria-pressed={segments.some((s) => s.region === d.value)}
                     aria-label={REGION_LABELS[d.value]}
-                    onClick={() => pickDestination(d.value)}
+                    onClick={() => (isMulti ? toggleRegion(d.value) : pickDestination(d.value))}
                     className={`tactile-btn border-b border-[var(--border-strong)] px-3 py-3 text-left ${
-                      value.destination === d.value
+                      segments.some((s) => s.region === d.value)
                         ? 'bg-[var(--accent-primary)] text-white'
                         : 'hover:bg-[var(--bg-muted)] hover:text-[var(--accent-primary-deep)]'
                     }`}
@@ -428,6 +525,11 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
             </div>
           </section>
         ))}
+        {isMulti && (
+          <p className="text-sm text-[var(--text-secondary)]">
+            離島要搭船或飛機，目前不能和其他縣市排在同一趟，請另外規劃。
+          </p>
+        )}
       </div>
     ),
     dates: () => (
@@ -459,10 +561,15 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
           label="玩幾天"
           name="旅遊天數"
           text={`${value.days} 天`}
-          canDecrease={value.days > 1}
+          canDecrease={value.days > Math.max(1, segments.length)}
           canIncrease={value.days < 30}
-          onStep={(delta) => update({ days: value.days + delta })}
+          onStep={(delta) => setDays(value.days + delta)}
         />
+        {segments.length > 1 && (
+          <p className="tabular-nums mt-3 text-sm text-[var(--text-secondary)]">
+            {segments.map((s) => `${REGION_LABELS[s.region]} ${s.days} 天`).join('、')}
+          </p>
+        )}
         {isStartDatePast ? (
           <p
             data-testid="start-date-past-warning"
@@ -668,8 +775,8 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     mustVisit: () =>
       value.destination ? (
         <MustVisitPicker
-          key={value.destination}
-          destination={value.destination}
+          key={segments.map((s) => s.region).join()}
+          regions={segments.map((s) => s.region)}
           days={value.days}
           value={value.mustVisit ?? []}
           onChange={(next) => update({ mustVisit: next.length > 0 ? next : undefined })}
@@ -761,7 +868,7 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
           {word(
             'destination',
             '目的地',
-            value.destination ? REGION_LABELS[value.destination] : '哪裡',
+            destinationWord,
             !value.destination
           )}
           玩{word('dates', '天數', `${value.days} 天`, false, '，')}

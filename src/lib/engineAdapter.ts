@@ -23,6 +23,8 @@ import {
 } from '../../engine/clarifier';
 import {
   countTravelers,
+  regionOfDay,
+  tripSegments,
   TripPlanResultSchema,
   type BudgetTradeoffOption,
   type BudgetTradeoffProposal,
@@ -39,6 +41,7 @@ import {
 import { SPOT_TAG_LABELS } from '../constants/labels';
 import type { AddStopCandidate, TripDraftInput, TripMutationHandlers } from '../types/mutations';
 import { exhibitionsOn } from './exhibitions';
+import { resizeSegments, toRoutePatch } from './tripRoute';
 
 /**
  * 計算出發日期距離今天的天數，供高鐵早鳥窗判斷使用
@@ -163,6 +166,29 @@ export function sanitizeGroupCounts(next: IdentityCounts): IdentityCounts {
 const spotPools = new Map<RegionCode, CuratedSpot[]>();
 const poolFor = (region: RegionCode): CuratedSpot[] => spotPools.get(region) ?? CURATED_SPOTS;
 
+/** 這趟會去的縣市的景點全部合在一起 */
+const poolForTrip = (input: TripInput): CuratedSpot[] => {
+  const pools = tripSegments(input).map((s) => poolFor(s.region));
+  if (pools.length === 1) return pools[0];
+  return [...new Map(pools.flat().map((s) => [s.id, s])).values()];
+};
+
+export async function ensureTripSpots(input: TripInput): Promise<void> {
+  await Promise.all(tripSegments(input).map((s) => ensureRegionSpots(s.region)));
+}
+
+/** 拿掉一個縣市後，那裡的必去地點也一起拿掉 */
+export function withoutRegionMustVisit(
+  mustVisit: TripInput['mustVisit'],
+  removed: RegionCode
+): TripInput['mustVisit'] {
+  const ids = new Set(poolFor(removed).filter((s) => s.region === removed).map((s) => s.id));
+  const kept = mustVisit?.filter((ref) =>
+    ref.kind === 'external' ? ref.spot.region !== removed : !ids.has(ref.spotId)
+  );
+  return kept?.length ? kept : undefined;
+}
+
 export async function ensureRegionSpots(region: RegionCode): Promise<CuratedSpot[]> {
   if (!spotPools.has(region)) {
     try {
@@ -237,6 +263,7 @@ export function canKeepStops(next: TripDraftInput, previous: TripInput): boolean
     JSON.stringify([
       i.origin,
       i.destination,
+      i.route ?? [],
       i.days,
       i.preferredTransport,
       i.pace,
@@ -252,7 +279,7 @@ export function canKeepStops(next: TripDraftInput, previous: TripInput): boolean
 /** 沿用舊行程的景點與順序，日期、票價與分帳用新試算的 */
 export function keepPlanStops(fresh: TripPlanResult, previous: TripPlanResult): TripPlanResult {
   return TripPlanResultSchema.parse(
-    carryStopsOver(fresh, previous, poolFor(fresh.input.destination))
+    carryStopsOver(fresh, previous, poolForTrip(fresh.input))
   );
 }
 
@@ -263,7 +290,7 @@ function generatePlanSync(
   const advanceDays = computeAdvanceDays(input.startDate);
   const result = generateCompleteTripPlan(
     input,
-    poolFor(input.destination),
+    poolForTrip(input),
     undefined,
     undefined,
     advanceDays
@@ -283,7 +310,7 @@ export const engineMutations = {
     input: TripInput,
     options?: { modeUsed?: 'ai_assisted' | 'rule_only' }
   ): Promise<TripPlanResult> {
-    await ensureRegionSpots(input.destination);
+    await ensureTripSpots(input);
     return generatePlanSync(input, options);
   },
 
@@ -296,7 +323,7 @@ export const engineMutations = {
     const inPlan = new Set(
       plan.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id]))
     );
-    const candidates = poolFor(plan.input.destination).filter((s) => !inPlan.has(s.id));
+    const candidates = poolForTrip(plan.input).filter((s) => !inPlan.has(s.id));
     const swap = () =>
       replaceStopWithNearbyBackup(
         plan,
@@ -385,7 +412,7 @@ export const engineMutations = {
   ): Promise<AddStopCandidate[]> {
     const day = plan.days.find((d) => d.dayIndex === dayIndex);
     if (!day) return [];
-    const { destination } = plan.input;
+    const destination = regionOfDay(plan.input, dayIndex);
     const pool = await ensureRegionSpots(destination);
     const inPlan = new Set(
       plan.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id]))
@@ -419,7 +446,7 @@ export const engineMutations = {
   },
 
   addStop(plan: TripPlanResult, dayIndex: number, spotId: string): TripPlanResult {
-    const pool = poolFor(plan.input.destination);
+    const pool = poolForTrip(plan.input);
     const spot = pool.find((s) => s.id === spotId) ?? knownExhibitions.get(spotId);
     if (!spot) return plan;
     const updated = insertDayStop(plan, dayIndex, spot, pool);
@@ -561,8 +588,8 @@ export const engineMutations = {
         : {}),
     };
 
-    await ensureRegionSpots(patchedInput.destination);
-    const spots = poolFor(patchedInput.destination);
+    await ensureTripSpots(patchedInput);
+    const spots = poolForTrip(patchedInput);
     const advanceDays = computeAdvanceDays(patchedInput.startDate);
     const result = generateCompleteTripPlan(
       patchedInput,
@@ -612,8 +639,9 @@ export function getRegionSpotTagCandidates(
 export function resolveMustVisitSpotsForInput(input: TripInput): CuratedSpot[] {
   if (!input.mustVisit || input.mustVisit.length === 0) return [];
   const poolById = new Map<string, CuratedSpot>();
-  for (const spot of poolFor(input.destination)) {
-    if (spot.region === input.destination && !poolById.has(spot.id)) {
+  const regions = new Set(tripSegments(input).map((s) => s.region));
+  for (const spot of poolForTrip(input)) {
+    if (regions.has(spot.region) && !poolById.has(spot.id)) {
       poolById.set(spot.id, spot);
     }
   }
@@ -647,12 +675,13 @@ export function applyClarificationAnswersToInput(
         break;
       case 'destination':
         next.destination = opt.value;
+        next.route = undefined;
         break;
       case 'startDate':
         next.startDate = opt.value;
         break;
       case 'days':
-        next.days = opt.value;
+        Object.assign(next, toRoutePatch(resizeSegments(tripSegments(next), opt.value)));
         break;
       case 'group':
         next.group = sanitizeGroupCounts(opt.value);

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { countTravelers, type TripPlanResult } from '../../schema/trip';
-import { ORIGIN_LABELS, REGION_LABELS } from '../constants/labels';
+import { ORIGIN_LABELS, tripLabel } from '../constants/labels';
 
 interface ItineraryHeaderCardProps {
   plan: TripPlanResult;
@@ -37,8 +37,8 @@ export function ItineraryHeaderCard({
         </button>
       </div>
 
-      <h2 className="trip-title font-bold text-[var(--accent-primary-deep)]">
-        {REGION_LABELS[plan.input.destination]}
+      <h2 className={`trip-title ${plan.input.route ? 'trip-title--route' : ''} font-bold text-[var(--accent-primary-deep)]`}>
+        {tripLabel(plan.input)}
         <span className="sr-only"> {plan.input.days} 天行程</span>
       </h2>
 

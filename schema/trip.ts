@@ -279,9 +279,22 @@ export const MustVisitRefSchema = z.discriminatedUnion('kind', [
 ]);
 export type MustVisitRef = z.infer<typeof MustVisitRefSchema>;
 
+// 跨縣市行程的一段：在這個縣市玩幾天
+export const TripSegmentSchema = z.object({
+  region: RegionCodeSchema,
+  days: z.number().int().min(1),
+});
+export type TripSegment = z.infer<typeof TripSegmentSchema>;
+
 export const TripInputSchema = z.object({
   origin: OriginRegionSchema,
   destination: RegionCodeSchema,
+  // 跨縣市才填，照順序走；第一段等於 destination，天數加起來等於 days
+  route: z
+    .array(TripSegmentSchema)
+    .min(2)
+    .refine((r) => new Set(r.map((s) => s.region)).size === r.length, '同一個縣市不能重複')
+    .optional(),
   startDate: calendarDateSchema('出發日期格式須為 YYYY-MM-DD'),
   days: z.number().int().min(1).max(30),
   budgetPerPersonTwd: z.number().int().min(0),
@@ -305,6 +318,27 @@ export const TripInputSchema = z.object({
     .optional(),
 });
 export type TripInput = z.infer<typeof TripInputSchema>;
+
+/** 每個縣市各玩幾天；route 和目的地、天數對不上時當成單一縣市 */
+export function tripSegments(input: Pick<TripInput, 'destination' | 'days' | 'route'>): TripSegment[] {
+  const { route, destination, days } = input;
+  const isValid =
+    route !== undefined &&
+    route.length > 1 &&
+    route[0].region === destination &&
+    route.reduce((sum, s) => sum + s.days, 0) === days;
+  return isValid ? route : [{ region: destination, days }];
+}
+
+/** 第幾天在哪個縣市（從 1 算起） */
+export function regionOfDay(input: Pick<TripInput, 'destination' | 'days' | 'route'>, dayIndex: number): RegionCode {
+  let passed = 0;
+  for (const segment of tripSegments(input)) {
+    passed += segment.days;
+    if (dayIndex <= passed) return segment.region;
+  }
+  return input.destination;
+}
 
 // ============================================================================
 // 2. Output Contract Types & Zod Schemas

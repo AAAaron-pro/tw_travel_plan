@@ -5,7 +5,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { countTravelers, type TripPlanResult } from '../../schema/trip';
-import { IDENTITY_LABELS, ORIGIN_LABELS, REGION_LABELS } from '../constants/labels';
+import { IDENTITY_LABELS, ORIGIN_LABELS, tripLabel } from '../constants/labels';
 
 interface BudgetOverviewProps {
   plan: TripPlanResult;
@@ -37,7 +37,7 @@ export function BudgetOverview({
           花費與分帳
         </h2>
         <p className="tabular-nums mt-1 text-sm text-[var(--text-secondary)]">
-          {ORIGIN_LABELS[plan.input.origin]} → {REGION_LABELS[plan.input.destination]}，{totalPeople} 人
+          {ORIGIN_LABELS[plan.input.origin]} → {tripLabel(plan.input)}，{totalPeople} 人
         </p>
 
         <p className="tabular-nums mt-8 text-[48px] font-bold leading-none tracking-tight text-[var(--accent-primary-deep)] sm:text-[88px]">

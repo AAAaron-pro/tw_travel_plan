@@ -11,15 +11,19 @@
   type TransportPreference,
   type TripInput,
   countTravelers,
+  tripSegments,
 } from '../schema/trip';
 import {
   arrivalHubs,
   calculateGroupTransportCost,
   type ArrivalHub,
   type HolidayMap,
+  type RegionTransfer,
+  type RoundtripTransportResolution,
 } from './pricing';
 
 export const ROUNDTRIP_LEG_NOTE = '去回程（時間為估計）';
+export const REGION_TRANSFER_NOTE = '跨縣市移動（時間為估計）';
 export const FERRY_TIMETABLE_NOTE = '依船班時刻表，出發前請再確認';
 
 // 出發地本身就涵蓋目的地時（如台南→台南），沒有票價表也不該排一段跨區去回程
@@ -60,6 +64,14 @@ export type PlanScheduleOptions = {
   preferredTags?: SpotTag[];
   preferFreeSideSpots?: boolean;
   advanceDays?: number;
+  /** 跨縣市行程的其中一段；由 buildDayPlans 自己填 */
+  segment?: {
+    dayOffset: number;
+    /** 第一段從出發地來，最後一段回出發地 */
+    outbound?: { resolution: RoundtripTransportResolution; fareTwd: number };
+    inbound?: { resolution: RoundtripTransportResolution; fareTwd: number };
+    transferIn?: RegionTransfer & { fareTwd: number; from?: CuratedSpot };
+  };
 };
 
 const MAX_DAY_MINUTES = 23 * 60 + 59;
@@ -224,6 +236,9 @@ export function orderByShortestRoute(
   return best;
 }
 
+const LONG_SHUTTLE_KM = 30;
+const LONG_SHUTTLE_KMH = 55;
+
 /** 車站／機場／港口到景點的接駁分鐘數；沒有下車點資料時為 0 */
 export function estimateShuttleMinutes(
   hubs: ArrivalHub[],
@@ -232,7 +247,16 @@ export function estimateShuttleMinutes(
 ): number {
   if (!spot || hubs.length === 0) return 0;
   const nearest = hubs.reduce((a, b) => (distanceKm(b, spot) < distanceKm(a, spot) ? b : a));
-  return estimateLocalLeg(nearest, spot, preferredTransport).minutes;
+  const { mode, minutes } = estimateLocalLeg(nearest, spot, preferredTransport);
+  // 左營到墾丁這種長程接駁有走快速道路的客運，用市區公車的速度算會多出一倍
+  const roadKm = distanceKm(nearest, spot) * ROAD_DETOUR_FACTOR;
+  if (mode !== 'taiwan_tourist_shuttle' || roadKm <= LONG_SHUTTLE_KM) return minutes;
+  const spec = LOCAL_MODES[mode];
+  const raw =
+    spec.overheadMin +
+    (LONG_SHUTTLE_KM / spec.kmh) * 60 +
+    ((roadKm - LONG_SHUTTLE_KM) / LONG_SHUTTLE_KMH) * 60;
+  return Math.round(raw / 5) * 5;
 }
 
 export const SHUTTLE_NOTE_RE = /接駁約 \d+ 分鐘（估計）$/;
@@ -684,6 +708,10 @@ export function buildDayPlans(
   holidays?: HolidayMap,
   options: PlanScheduleOptions = {},
 ): DayPlan[] {
+  const { segment } = options;
+  if (!segment && tripSegments(input).length > 1) {
+    return buildMultiRegionDays(input, spots, seaCondition, holidays, options);
+  }
   const hasVulnerableTraveler =
     input.group.senior65Plus > 0 ||
     input.group.child3To12 > 0 ||
@@ -879,45 +907,67 @@ export function buildDayPlans(
     }
   }
 
-  const transport = calculateGroupTransportCost(input, options?.advanceDays ?? 7);
+  const single = segment ? undefined : calculateGroupTransportCost(input, options.advanceDays ?? 7);
+  const fareSplit = single ? Math.ceil(single.discountedTransportTwd / 2) : 0;
+  const outboundTrip =
+    segment?.outbound ?? (single && { resolution: single.resolution, fareTwd: fareSplit });
+  const inboundTrip =
+    segment?.inbound ??
+    (single && { resolution: single.resolution, fareTwd: single.discountedTransportTwd - fareSplit });
+  const transferIn = segment?.transferIn;
   const excludedBackupIds = new Set<string>(dayBuckets.flat().map((s) => s.id));
 
-  const { resolution } = transport;
-  const { outboundTimes, returnTimes, estimatedMinutes: travelMin } = resolution;
+  const outboundTimes = outboundTrip?.resolution.outboundTimes;
+  const returnTimes = inboundTrip?.resolution.returnTimes;
   // 同區出發不算接駁；開車沒有下車點，arrivalHubs 會回空陣列
-  const hubs = ORIGIN_COVERS[input.origin].includes(input.destination)
-    ? []
-    : arrivalHubs(resolution.mode, input.destination);
-  let prevLast: CuratedSpot | undefined;
+  const hubsFor = (trip?: { resolution: RoundtripTransportResolution }) =>
+    !trip || ORIGIN_COVERS[input.origin].includes(input.destination)
+      ? []
+      : arrivalHubs(trip.resolution.mode, input.destination);
+  const arriveHubs = transferIn ? arrivalHubs(transferIn.mode, input.destination) : hubsFor(outboundTrip);
+  const leaveHubs = hubsFor(inboundTrip);
+  let prevLast: CuratedSpot | undefined = transferIn?.from;
 
   return dayMeta.map((meta) => {
     const isFirstDay = meta.dayIdx === 0;
-    const isLastDay = meta.dayIdx === input.days - 1;
+    const isLastDay = meta.dayIdx === input.days - 1 && inboundTrip !== undefined;
     const inbound = isLastDay ? returnTimes : undefined;
+    // 開車看實際兩點距離，縣市中心的估計只當下限
+    const transferMinutes = (first?: CuratedSpot) =>
+      !transferIn
+        ? 0
+        : arriveHubs.length > 0 || !transferIn.from || !first
+          ? transferIn.estimatedMinutes
+          : Math.max(
+              transferIn.estimatedMinutes,
+              Math.round((15 + distanceKm(transferIn.from, first) * 1.3) / 5) * 5,
+            );
 
     const layOut = (spotsOfDay: CuratedSpot[], skipMealWaits: boolean) => {
-      const starts = isFirstDay ? hubs : prevLast ? [prevLast] : [];
-      const ends = isLastDay ? hubs : [];
+      const starts = isFirstDay && arriveHubs.length > 0 ? arriveHubs : prevLast ? [prevLast] : [];
+      const ends = isLastDay ? leaveHubs : [];
       const shortest = orderByShortestRoute(spotsOfDay, starts, ends);
       // 夜市白天沒開，排在當天最後
       const marketLast = [
         ...shortest.filter((s) => !isNightMarket(s)),
         ...shortest.filter(isNightMarket),
       ];
-      const shuttleTo = (spot?: CuratedSpot) =>
+      const shuttleTo = (hubs: ArrivalHub[], spot?: CuratedSpot) =>
         estimateShuttleMinutes(hubs, spot, input.preferredTransport);
       const startFor = (first?: CuratedSpot) => {
-        const shuttleIn = isFirstDay ? shuttleTo(first) : 0;
+        const shuttleIn = isFirstDay ? shuttleTo(arriveHubs, first) : 0;
         const arrivedAt = !isFirstDay
           ? '09:00'
+          : transferIn
+            ? shiftHhMm('09:00', transferMinutes(first) + shuttleIn + 15, '09:00')
           : outboundTimes
             ? shiftHhMm(outboundTimes.arrivalTime, Math.max(30, shuttleIn + 15), '09:00')
-            : shiftHhMm(EARLIEST_DEPARTURE, travelMin + shuttleIn + 15, '09:00');
+            : shiftHhMm(EARLIEST_DEPARTURE, (outboundTrip?.resolution.estimatedMinutes ?? 0) + shuttleIn + 15, '09:00');
         // 過夜船清晨到港，照常 09:00 起
         return arrivedAt > '09:00' ? arrivedAt : '09:00';
       };
       const route = alignMeals(marketLast, startFor(marketLast[0]), input, starts, ends);
-      const shuttleOut = isLastDay ? shuttleTo(route[route.length - 1]) : 0;
+      const shuttleOut = isLastDay ? shuttleTo(leaveHubs, route[route.length - 1]) : 0;
       const mealTimes = mealWaitsFor(input, skipMealWaits);
       const readyAt = startFor(route[0]);
       const firstWait = route[0]
@@ -928,12 +978,12 @@ export function buildDayPlans(
       const cutoffs = [
         ...(inbound ? [shiftHhMm(inbound.departureTime, -60 - shuttleOut, '17:00')] : []),
         ...(!inbound && isLastDay
-          ? [shiftHhMm(LATEST_HOME_ARRIVAL, -travelMin - shuttleOut - 15, '17:00')]
+          ? [shiftHhMm(LATEST_HOME_ARRIVAL, -(inboundTrip?.resolution.estimatedMinutes ?? 0) - shuttleOut - 15, '17:00')]
           : []),
         ...(startHhMm > '09:00' ? [LATEST_DAY_END] : []),
       ];
       const rawStops: DayStop[] = route.map((spot, sIdx) => ({
-        stopId: `d${meta.dayIdx + 1}-s${sIdx + 1}-${spot.id}`,
+        stopId: `d${(segment?.dayOffset ?? 0) + meta.dayIdx + 1}-s${sIdx + 1}-${spot.id}`,
         spot,
         startTime: '09:00',
         endTime: '10:00',
@@ -1052,15 +1102,37 @@ export function buildDayPlans(
 
     const legs = buildRoundtripLegs(
       input,
-      meta.dayIdx,
       stops,
       scheduled.legs,
-      transport,
-      hubs,
+      isFirstDay ? outboundTrip : undefined,
+      isLastDay ? inboundTrip : undefined,
+      arriveHubs,
+      leaveHubs,
+      segment !== undefined,
     );
+    if (isFirstDay && transferIn && stops[0]) {
+      const shuttle = estimateShuttleMinutes(arriveHubs, stops[0].spot, input.preferredTransport);
+      const minutes = transferMinutes(stops[0].spot);
+      const arrivalTime = shiftHhMm(stops[0].startTime, -15 - shuttle, '10:00');
+      legs.unshift({
+        mode: transferIn.mode,
+        from: transferIn.from?.name ?? '前一個縣市',
+        to: stops[0].spot.name,
+        departureTime: shiftHhMm(arrivalTime, -minutes, '09:00'),
+        arrivalTime,
+        estimatedMinutes: minutes,
+        source: transferIn.fareFound ? 'tdx_static' : 'distance_estimate',
+        groupTotalFareTwd: transferIn.fareTwd,
+        discountNotes: [
+          REGION_TRANSFER_NOTE,
+          transferIn.fareFound ? '含同團優惠' : '查不到票價，費用依距離估',
+          ...shuttleNotes('到站後', shuttle),
+        ],
+      });
+    }
 
     return {
-      dayIndex: meta.dayIdx + 1,
+      dayIndex: (segment?.dayOffset ?? 0) + meta.dayIdx + 1,
       date: meta.dateStr,
       weekday: meta.weekday,
       isHolidayOrWeekend: meta.isHolidayOrWeekend,
@@ -1073,27 +1145,81 @@ export function buildDayPlans(
   });
 }
 
+/** 一段一段各自排，再接起來；每段的第一天早上先移動到下一個縣市 */
+function buildMultiRegionDays(
+  input: TripInput,
+  spots: CuratedSpot[],
+  seaCondition: SeaRiskInput | undefined,
+  holidays: HolidayMap | undefined,
+  options: PlanScheduleOptions,
+): DayPlan[] {
+  const { journey } = calculateGroupTransportCost(input, options.advanceDays ?? 7);
+  if (!journey) return [];
+  const { segments, outbound, inbound, transfers, legFares } = journey;
+  const days: DayPlan[] = [];
+  segments.forEach(({ region, days: length }, i) => {
+    const transfer = transfers[i - 1];
+    days.push(
+      ...buildDayPlans(
+        {
+          ...input,
+          destination: region,
+          days: length,
+          startDate: addDaysIsoSafe(input.startDate, days.length),
+          route: undefined,
+        },
+        spots,
+        seaCondition,
+        holidays,
+        {
+          ...options,
+          segment: {
+            dayOffset: days.length,
+            ...(i === 0 ? { outbound: { resolution: outbound, fareTwd: legFares[0] } } : {}),
+            ...(i === segments.length - 1
+              ? { inbound: { resolution: inbound, fareTwd: legFares[legFares.length - 1] } }
+              : {}),
+            ...(transfer
+              ? {
+                  transferIn: {
+                    ...transfer,
+                    fareTwd: legFares[i],
+                    from: days.flatMap((d) => d.stops).at(-1)?.spot,
+                  },
+                }
+              : {}),
+          },
+        },
+      ),
+    );
+  });
+  return days;
+}
+
 function buildRoundtripLegs(
   input: TripInput,
-  dayIdx: number,
   scheduledStops: DayStop[],
   intraLegs: TransportLeg[],
-  transport: ReturnType<typeof calculateGroupTransportCost>,
-  hubs: ArrivalHub[],
+  outboundTrip: { resolution: RoundtripTransportResolution; fareTwd: number } | undefined,
+  inboundTrip: { resolution: RoundtripTransportResolution; fareTwd: number } | undefined,
+  arriveHubs: ArrivalHub[],
+  leaveHubs: ArrivalHub[],
+  isMultiRegion: boolean,
 ): TransportLeg[] {
-  const isFirstDay = dayIdx === 0;
-  const isLastDay = dayIdx === input.days - 1;
-  if (!isFirstDay && !isLastDay) return intraLegs;
-
-  const { resolution, discountedTransportTwd } = transport;
+  const resolution = (outboundTrip ?? inboundTrip)?.resolution;
+  if (!resolution) return [...intraLegs];
+  const isFirstDay = outboundTrip !== undefined;
+  const isLastDay = inboundTrip !== undefined;
   if (!resolution.fareFound && ORIGIN_COVERS[input.origin].includes(input.destination)) {
-    return intraLegs;
+    return [...intraLegs];
   }
-  // 有查到票價表時將全團優惠後交通費拆為去程＋回程，加總對齊 budget.transportTwd；查無票價表填 0 不編造數字
-  const outFare = resolution.fareFound ? Math.ceil(discountedTransportTwd / 2) : 0;
-  const backFare = resolution.fareFound ? discountedTransportTwd - outFare : 0;
+  // 有查到票價表時把全團優惠後交通費分到各段，加總對齊 budget.transportTwd；查無票價表填 0 不編造數字
+  const outFare = resolution.fareFound ? (outboundTrip?.fareTwd ?? 0) : 0;
+  const backFare = resolution.fareFound ? (inboundTrip?.fareTwd ?? 0) : 0;
   const fareNote = resolution.fareFound
-    ? '含同團優惠，去回程合計與預算表交通費一致'
+    ? isMultiRegion
+      ? '含同團優惠，去回程加上跨縣市各段，合計與預算表交通費一致'
+      : '含同團優惠，去回程合計與預算表交通費一致'
     : '票價表無路線資料，總預算暫以預設基準估算';
   const sourceUrlField = resolution.sourceUrl
     ? { sourceUrl: resolution.sourceUrl }
@@ -1103,7 +1229,7 @@ function buildRoundtripLegs(
   const endPoint = resolution.arrivalPoint ?? input.destination;
   const result: TransportLeg[] = [];
   if (isFirstDay) {
-    const shuttleIn = estimateShuttleMinutes(hubs, scheduledStops[0]?.spot, input.preferredTransport);
+    const shuttleIn = estimateShuttleMinutes(arriveHubs, scheduledStops[0]?.spot, input.preferredTransport);
     const outArrival =
       outboundTimes?.arrivalTime ??
       shiftHhMm(scheduledStops[0]?.startTime, -15 - shuttleIn, '08:45');
@@ -1135,7 +1261,7 @@ function buildRoundtripLegs(
 
   if (isLastDay) {
     const lastStop = scheduledStops[scheduledStops.length - 1];
-    const shuttleOut = estimateShuttleMinutes(hubs, lastStop?.spot, input.preferredTransport);
+    const shuttleOut = estimateShuttleMinutes(leaveHubs, lastStop?.spot, input.preferredTransport);
     const backDeparture =
       returnTimes?.departureTime ?? shiftHhMm(lastStop?.endTime, 15 + shuttleOut, '17:30');
     const backArrival =
