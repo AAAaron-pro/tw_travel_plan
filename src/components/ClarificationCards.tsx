@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Check, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import type {
   ClarificationOption,
   ClarificationQuestion,
@@ -44,28 +44,22 @@ export function ClarificationCards({
     <section
       aria-label="反問偏好補充選項卡"
       data-testid="clarification-cards"
-      className="rounded-2xl border border-[#E5E1D8] bg-white p-5 shadow-[0_1px_3px_rgba(59,66,59,0.04)] sm:p-7"
-    >
+          >
       <div className="flex flex-wrap items-start justify-between gap-3 pb-4">
-        <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary-deep)]">
-            <SlidersHorizontal size={17} strokeWidth={1.5} aria-hidden="true" />
-          </span>
           <div>
-            <h2 className="text-[16px] font-semibold tracking-wide text-[var(--text-primary)] sm:text-[18px]">
-              補充偏好，讓排程更貼近需求
+            <h2 className="text-[22px] font-bold text-[var(--text-primary)]">
+              想再調整一下嗎
             </h2>
             <p className="tabular-nums mt-0.5 text-xs text-[var(--text-secondary)]">
               第 {round} / 3 輪 · 點選後立即重新排程與試算
             </p>
           </div>
-        </div>
 
         <button
           type="button"
           disabled={isBusy}
           onClick={onDismiss}
-          className="tactile-btn inline-flex min-h-[44px] items-center rounded-full border border-[var(--border-subtle)] bg-[#FAF9F6] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[#4F6F56] hover:bg-[#EEF4EF] hover:text-[#3E5944]"
+          className="tactile-btn inline-flex min-h-[44px] items-center text-sm font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4"
         >
           先略過，維持目前排程
         </button>

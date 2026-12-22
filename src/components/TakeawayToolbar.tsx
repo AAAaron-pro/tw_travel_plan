@@ -5,15 +5,16 @@ import {
   Check,
   ChevronRight,
   Copy,
-  Navigation,
+  FileDown,
   Printer,
   Share2,
   X,
 } from 'lucide-react';
-import type { DayPlan, TripPlanResult } from '../../schema/trip';
+import type { TripPlanResult } from '../../schema/trip';
 import {
   savePlanToOfflineList,
   triggerIcsDownload,
+  triggerTripFileDownload,
   type SavedTripEntry,
 } from '../lib/takeaway';
 import { useModalA11y } from '../lib/useModalA11y';
@@ -21,7 +22,6 @@ import type { ShareClient } from '../types/mutations';
 
 interface TakeawayToolbarProps {
   plan: TripPlanResult;
-  activeDay: DayPlan;
   shareClient: ShareClient;
   isReadOnlyShare?: boolean;
   onSavedTripsChange?: (entries: SavedTripEntry[]) => void;
@@ -30,7 +30,6 @@ interface TakeawayToolbarProps {
 
 export function TakeawayToolbar({
   plan,
-  activeDay,
   shareClient,
   isReadOnlyShare = false,
   onSavedTripsChange,
@@ -90,7 +89,7 @@ export function TakeawayToolbar({
     <div aria-label="行程結果外帶與收藏操作列" className="no-print">
       {/* 唯讀分享模式提示橫條 */}
       {isReadOnlyShare && (
-        <div className="mb-3 flex flex-col justify-between gap-3 rounded-[18px] bg-[var(--accent-soft)] px-4 py-3 sm:flex-row sm:items-center">
+        <div className="mb-3 flex flex-col justify-between gap-3 bg-[var(--accent-soft)] px-4 py-3 sm:flex-row sm:items-center">
           <div className="text-sm text-[var(--accent-primary-deep)]">
             <strong className="font-semibold">旅伴唯讀分享模式：</strong>
             <span>目前檢視的是旅伴排好的行程，不會改動到對方的原稿。</span>
@@ -108,22 +107,11 @@ export function TakeawayToolbar({
         </div>
       )}
 
-      {/* 結果頁三合一操作列：Google 路線 ＋ 加入收藏 ＋ 匯出與分享 */}
-      <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
-        <a
-          href={activeDay.googleMapsRouteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="tactile-btn col-span-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[var(--accent-primary-hover)] sm:col-auto sm:px-5"
-        >
-          <Navigation size={16} strokeWidth={1.5} aria-hidden="true" />
-          <span className="tabular-nums">第 {activeDay.dayIndex} 天 Google 路線</span>
-        </a>
-
+      <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={handleSaveOffline}
-          className="tactile-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[#EDF2EE] px-3.5 py-2.5 text-sm font-semibold text-[#4E6B54] hover:border-[var(--accent-primary)] sm:px-4"
+          className="tactile-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
         >
           <Bookmark size={16} strokeWidth={1.5} aria-hidden="true" />
           <span>加入收藏</span>
@@ -134,7 +122,7 @@ export function TakeawayToolbar({
           aria-expanded={isExportOpen}
           aria-haspopup="dialog"
           onClick={() => setIsExportOpen(true)}
-          className="tactile-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-subtle)] sm:px-4"
+          className="tactile-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--accent-primary-deep)] hover:bg-[var(--accent-soft)]"
         >
           <Share2 size={16} strokeWidth={1.5} aria-hidden="true" />
           <span>匯出與分享</span>
@@ -207,6 +195,33 @@ export function TakeawayToolbar({
                       aria-hidden="true"
                     />
                     <span>下載 .ics 行事曆</span>
+                  </span>
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerTripFileDownload(plan);
+                    setStatusNotice(
+                      '已下載行程檔，之後從右上角「收藏」匯入，就能接著調整！'
+                    );
+                  }}
+                  className="tactile-btn flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-[var(--bg-subtle)]"
+                >
+                  <span className="flex items-center gap-3 text-[15px] font-medium text-[var(--text-primary)]">
+                    <FileDown
+                      size={18}
+                      strokeWidth={1.5}
+                      className="text-[var(--accent-primary-deep)]"
+                      aria-hidden="true"
+                    />
+                    <span>下載行程檔（可再匯入調整）</span>
                   </span>
                   <ChevronRight
                     size={16}

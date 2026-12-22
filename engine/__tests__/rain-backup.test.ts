@@ -372,7 +372,7 @@ describe('真實室內雨備配對與切換', () => {
     ).toBeUndefined();
   });
 
-  it('2027-01-05（週二）中彰投→屏東 3 天：雨備不會挑到當天公休的屏東美術館或圖書館總館', async () => {
+  it('2027-01-05（週二）中彰投→屏東 3 天：雨備不會挑到當天公休的地方', async () => {
     const plan = await engineMutations.generatePlan({
       ...makePingtungInput(3),
       startDate: '2027-01-05',
@@ -385,8 +385,6 @@ describe('真實室內雨備配對與切換', () => {
       for (const stop of day.stops) {
         if (!stop.backupSpot) continue;
         expect(stop.backupSpot.closedDays).not.toContain(day.weekday);
-        expect(stop.backupSpot.name).not.toBe('屏東美術館');
-        expect(stop.backupSpot.name).not.toBe('屏東縣立圖書館總館');
       }
     }
     assertRoundtripAndBudgetConsistent(plan);

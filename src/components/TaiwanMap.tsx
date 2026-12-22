@@ -9,7 +9,7 @@ import {
   useMap,
   useMapEvents,
 } from 'react-leaflet';
-import { MapPin, WifiOff } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
 import type { DayPlan } from '../../schema/trip';
 
 const NLSC_WMTS_EMAP_URL =
@@ -237,26 +237,8 @@ export default function TaiwanMap({
   return (
     <section
       aria-label="台灣通用電子地圖路線預覽"
-      className="no-print morandi-card relative z-0 isolate flex h-full w-full flex-col overflow-hidden"
+      className="no-print relative z-0 isolate flex h-full w-full flex-col overflow-hidden bg-[var(--bg-muted)]"
     >
-      {/* 桌機保留路線標題列；手機版保留最大地圖視野 */}
-      <div className="hidden items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-3.5 lg:flex">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-          <MapPin
-            size={17}
-            strokeWidth={1.5}
-            className="text-[var(--accent-primary-deep)]"
-            aria-hidden="true"
-          />
-          <span className="tabular-nums">
-            第 {day.dayIndex} 天路線圖（共 {day.stops.length} 站）
-          </span>
-        </div>
-        <span className="text-xs text-[var(--text-secondary)]">
-          滾輪／兩指可縮放・點編號看詳情
-        </span>
-      </div>
-
       {isOffline && (
         <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--status-amber-bg)] px-5 py-2.5 text-xs text-[var(--status-amber-text)]">
           <WifiOff size={15} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />

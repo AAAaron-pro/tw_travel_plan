@@ -22,6 +22,11 @@
 - **資料來源**：TDX Tourism V2.1 觀光景點（`https://tdx.transportdata.tw/`）。
 - **目前狀態**：`build-spot-pool.ts` 已內建符合免費限流（請求間隔 `>= 15 秒` ＋ HTTP 429 退避重試）之 `fetchTdxTourismBatch`，本機執行時帶入 `TDX_CLIENT_ID`、`TDX_CLIENT_SECRET` 並加上 `--live-tdx` 即可併入真實 TDX 觀光批次資料。
 
+## 旅宿名單（`data/lodging/`，共 15,660 筆）
+- **資料來源**：交通部觀光署[「旅館民宿 - 觀光資訊資料庫」](https://data.gov.tw/dataset/7780)，2026-12-22 版，由 `services/scripts/build-lodging.ts` 產生；沒有登記房價，或房價低於 500 元、高於 60,000 元的不收。
+- **授權條款**：[政府資料開放授權條款－第 1 版](https://data.gov.tw/license)。
+- **房價**：業者登記的最低與最高房價，不是即時房價。
+
 ## 5. 價格來源說明
 - `curated`：團隊人工整理校對之精選景點（`data/curated/`，57 筆）
 - `official`：已核對官方票價頁並附上 `priceSourceUrl`（5 筆，皆為農業部林業及自然保育署「台灣山林悠遊網」國家森林遊樂區園區頁）
