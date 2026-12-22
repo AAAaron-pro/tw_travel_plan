@@ -181,6 +181,33 @@ const normalizeKeyword = (text: string) =>
 // 這次使用中按過「換順路點」換掉的景點，避免在兩個點之間來回換
 const swappedOutIds = new Set<string>();
 
+/** 先找名稱或鄉鎮含關鍵字的；都沒有才接受中間隔著字的，例如「士林夜市」對到「士林觀光夜市」 */
+function filterByKeyword(spots: CuratedSpot[], query: string): CuratedSpot[] {
+  const exact = spots.filter((s) =>
+    [s.name, s.area ?? ''].some((text) => normalizeKeyword(text).includes(query))
+  );
+  if (exact.length > 0 || query.length < 3) return exact;
+  return spots.filter((s) => {
+    let matched = 0;
+    for (const char of normalizeKeyword(s.name)) if (char === query[matched]) matched++;
+    return matched === query.length;
+  });
+}
+
+/** 填條件時找「一定要去的地方」：沒打關鍵字就列最熱門的 */
+export async function searchRegionSpots(
+  region: RegionCode,
+  keyword: string
+): Promise<CuratedSpot[]> {
+  const query = normalizeKeyword(keyword);
+  const spots = (await ensureRegionSpots(region)).filter(
+    (s) => s.region === region && s.category !== 'lodging'
+  );
+  return (query ? filterByKeyword(spots, query) : spots.filter((s) => s.category !== 'food'))
+    .sort((a, b) => spotPopularityScore(b) - spotPopularityScore(a))
+    .slice(0, query ? 20 : 8);
+}
+
 /** 當天排太晚、趕不上回程或太晚到家時的提醒；沒問題回傳 null */
 export function describeLateDay(day: DayPlan): string | null {
   const lastStop = day.stops.at(-1);
@@ -211,6 +238,7 @@ export function canKeepStops(next: TripDraftInput, previous: TripInput): boolean
       Boolean(i.avoidRainOutdoor),
       i.preferredTags ?? [],
       i.mustVisit ?? [],
+      i.foodBalance,
     ]);
   return key(next) === key(previous);
 }
@@ -360,18 +388,16 @@ export const engineMutations = {
     const score = (c: AddStopCandidate) =>
       spotPopularityScore(c.spot) - 2 * (c.nearestKm ?? 0);
 
-    return pool
-      .filter(
-        (s) =>
-          s.region === destination &&
-          s.category !== 'lodging' &&
-          !inPlan.has(s.id) &&
-          // 同一天不跨島，中間的船班排不出來
-          (day.stops.length === 0 || day.stops.some((d) => islandKey(d.spot) === islandKey(s))) &&
-          (query
-            ? [s.name, s.area ?? ''].some((text) => normalizeKeyword(text).includes(query))
-            : !s.closedDays.includes(day.weekday))
-      )
+    const addable = pool.filter(
+      (s) =>
+        s.region === destination &&
+        s.category !== 'lodging' &&
+        !inPlan.has(s.id) &&
+        // 同一天不跨島，中間的船班排不出來
+        (day.stops.length === 0 || day.stops.some((d) => islandKey(d.spot) === islandKey(s))) &&
+        (query !== '' || !s.closedDays.includes(day.weekday))
+    );
+    return (query ? filterByKeyword(addable, query) : addable)
       .map((spot) => ({
         spot,
         ...(day.stops.length > 0
@@ -496,7 +522,12 @@ export const engineMutations = {
   ): BudgetTradeoffProposal {
     return proposeBudgetTradeoffs(
       input,
-      mustVisitSpots ?? resolveMustVisitSpotsForInput(input),
+      mustVisitSpots ??
+        // 庫內景點的門票和餐費已含在每天的估算裡，只另外加庫外景點，總價才會和行程一致
+        resolveMustVisitSpotsForInput({
+          ...input,
+          mustVisit: input.mustVisit?.filter((ref) => ref.kind === 'external'),
+        }),
       undefined,
       computeAdvanceDays(input.startDate)
     );

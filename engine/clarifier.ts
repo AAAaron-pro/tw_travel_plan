@@ -206,8 +206,9 @@ export function buildClarificationQuestions(
 
   // 優先 3：空檔風格偏好（最多取當地前 4 個熱門標籤，可複選）
   const hasPreferredTags =
-    Array.isArray(partialInput.preferredTags) &&
-    partialInput.preferredTags.length > 0;
+    partialInput.foodBalance !== undefined ||
+    (Array.isArray(partialInput.preferredTags) &&
+      partialInput.preferredTags.length > 0);
 
   if (!hasPreferredTags && topTagCandidates.length > 0 && questions.length < MAX_QUESTIONS_PER_ROUND) {
     const topFour = [...topTagCandidates]

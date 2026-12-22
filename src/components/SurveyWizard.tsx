@@ -7,13 +7,16 @@ import {
   type IdentityKey,
   type LodgingTier,
   type RegionCode,
+  type SpotTag,
   type TransportPreference,
   type TripInput,
 } from '../../schema/trip';
 import {
   DESTINATION_OPTIONS,
+  FOOD_BALANCE_OPTIONS,
   getEarlyBirdHint,
   IDENTITY_META_LIST,
+  INTEREST_OPTIONS,
   isOffshoreDestination,
   LODGING_OPTIONS,
   ORIGIN_LABELS,
@@ -31,6 +34,7 @@ import {
   sanitizeGroupCounts,
 } from '../lib/engineAdapter';
 import type { TripDraftInput } from '../types/mutations';
+import { MustVisitPicker } from './MustVisitPicker';
 
 interface SurveyWizardProps {
   value: TripDraftInput;
@@ -47,6 +51,8 @@ type Field =
   | 'lodging'
   | 'transport'
   | 'pace'
+  | 'style'
+  | 'mustVisit'
   | 'more';
 
 const FIELD_TITLES: Record<Field, string> = {
@@ -58,6 +64,8 @@ const FIELD_TITLES: Record<Field, string> = {
   lodging: '住哪一種',
   transport: '想搭哪些交通工具',
   pace: '步調要多快',
+  style: '想怎麼玩',
+  mustVisit: '一定要去的地方',
   more: '更多條件',
 };
 
@@ -72,6 +80,9 @@ const ISSUE_FIELDS: Record<string, Field> = {
   roomCount: 'lodging',
   preferredTransport: 'transport',
   pace: 'pace',
+  foodBalance: 'style',
+  preferredTags: 'style',
+  mustVisit: 'mustVisit',
 };
 
 /** 還缺的欄位與提示，順序就是句子裡的順序 */
@@ -261,6 +272,8 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
       !modes.includes('ferry');
     pick({
       destination,
+      // 換目的地後，原本指定的景點就不在那裡了
+      mustVisit: destination === value.destination ? value.mustVisit : undefined,
       preferredTransport: needsCrossing ? ['domestic_air', 'ferry', ...modes] : modes,
     });
   };
@@ -279,6 +292,15 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
         ? value.preferredTransport.filter((m) => m !== mode)
         : [...value.preferredTransport, mode],
     });
+
+  const hasInterest = (tags: SpotTag[]) =>
+    tags.every((tag) => value.preferredTags?.includes(tag));
+
+  const toggleInterest = (tags: SpotTag[]) => {
+    const others = (value.preferredTags ?? []).filter((tag) => !tags.includes(tag));
+    const next = hasInterest(tags) ? others : [...others, ...tags];
+    update({ preferredTags: next.length > 0 ? next : undefined });
+  };
 
   const handleSmartDecidePace = () => {
     const needsSlowPace =
@@ -334,6 +356,18 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     : value.lodgingTier === 'none'
       ? '不訂房'
       : `${shortName(lodging.label)} ${value.roomCount ? `${value.roomCount} 間` : '幾間'}`;
+
+  const styleNames = [
+    FOOD_BALANCE_OPTIONS.find((o) => o.value === value.foodBalance)?.label,
+    ...INTEREST_OPTIONS.filter((o) => hasInterest(o.tags)).map((o) => o.label),
+  ].filter((name) => name !== undefined);
+  const styleWord =
+    styleNames.length === 0
+      ? '都可以'
+      : styleNames.length <= 2
+        ? styleNames.join('、')
+        : `${styleNames[0]}等 ${styleNames.length} 項`;
+  const mustVisitCount = value.mustVisit?.length ?? 0;
 
   const panels: Record<Field, () => ReactNode> = {
     origin: () => (
@@ -565,6 +599,57 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
         )}
       </>
     ),
+    style: () => (
+      <>
+        <p className="mb-3 text-sm text-[var(--text-secondary)]">不選也可以，會照熱門度排。</p>
+        <div role="group" aria-label="美食和景點的比例" className="grid">
+          {FOOD_BALANCE_OPTIONS.map((opt) => (
+            <Choice
+              key={opt.value}
+              label={opt.label}
+              hint={opt.description}
+              selected={value.foodBalance === opt.value}
+              onClick={() =>
+                update({ foodBalance: value.foodBalance === opt.value ? undefined : opt.value })
+              }
+            />
+          ))}
+        </div>
+        <h4
+          id="trip-interest-title"
+          className="mt-8 border-b border-[var(--border-strong)] pb-2 text-sm text-[var(--text-secondary)]"
+        >
+          喜歡哪幾類，可以選好幾個，會優先排
+        </h4>
+        <div role="group" aria-labelledby="trip-interest-title" className="grid grid-cols-2">
+          {INTEREST_OPTIONS.map((opt) => (
+            <Choice
+              key={opt.label}
+              label={opt.label}
+              selected={hasInterest(opt.tags)}
+              onClick={() => toggleInterest(opt.tags)}
+            />
+          ))}
+        </div>
+      </>
+    ),
+    mustVisit: () =>
+      value.destination ? (
+        <MustVisitPicker
+          key={value.destination}
+          destination={value.destination}
+          value={value.mustVisit ?? []}
+          onChange={(next) => update({ mustVisit: next.length > 0 ? next : undefined })}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => goTo('destination')}
+          className="tactile-btn font-semibold text-[var(--accent-primary-deep)] underline underline-offset-4"
+        >
+          先選目的地，才找得到景點
+        </button>
+      ),
     more: () => (
       <>
         <StepperRow
@@ -679,6 +764,16 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
             '步調',
             PACE_OPTIONS.find((p) => p.value === value.pace)?.label ?? '快或慢',
             isMissing('pace'),
+            '。'
+          )}
+        </p>
+        <p className="trip-sentence trip-sentence--small mt-2 font-bold">
+          玩法{word('style', '玩法', styleWord, false, '，')}一定要去
+          {word(
+            'mustVisit',
+            '一定要去的地方',
+            mustVisitCount > 0 ? `${mustVisitCount} 個地方` : '（還沒指定）',
+            false,
             '。'
           )}
         </p>

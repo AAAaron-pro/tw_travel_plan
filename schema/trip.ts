@@ -281,6 +281,8 @@ export const TripInputSchema = z.object({
   avoidRainOutdoor: z.boolean().optional(),
   mustVisit: z.array(MustVisitRefSchema).max(3).optional(),
   preferredTags: z.array(SpotTagSchema).min(1).optional(),
+  // 沒填就照熱門度排，不管餐廳與景點的比例
+  foodBalance: z.enum(['more_food', 'balanced', 'more_sights']).optional(),
 });
 export type TripInput = z.infer<typeof TripInputSchema>;
 

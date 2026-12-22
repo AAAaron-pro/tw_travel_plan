@@ -33,6 +33,18 @@ export function generateCompleteTripPlan(
     generatedAt: new Date().toISOString(),
   };
   const reviewWarnings = reviewTripPlan(draft);
+  const scheduledIds = new Set(days.flatMap((d) => d.stops.map((s) => s.spot.id)));
+  for (const ref of input.mustVisit ?? []) {
+    const spotId = ref.kind === 'external' ? ref.spot.id : ref.spotId;
+    if (scheduledIds.has(spotId)) continue;
+    const name =
+      ref.kind === 'external' ? ref.spot.name : spots.find((s) => s.id === spotId)?.name;
+    reviewWarnings.push({
+      severity: 'amber',
+      code: 'TIGHT_TRANSFER',
+      message: `一定要去的${name ? `「${name}」` : '景點有 1 個'}這次排不進去，可以多排一天，或按「編輯行程」自己加`,
+    });
+  }
 
   return TripPlanResultSchema.parse({
     ...draft,

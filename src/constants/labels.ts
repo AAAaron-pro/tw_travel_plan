@@ -270,6 +270,27 @@ export const PACE_OPTIONS: ReadonlyArray<{
   },
 ];
 
+export const FOOD_BALANCE_OPTIONS: ReadonlyArray<{
+  value: NonNullable<TripInput['foodBalance']>;
+  label: string;
+  description: string;
+}> = [
+  { value: 'more_food', label: '美食多一點', description: '一天大約一半的站是吃的' },
+  { value: 'balanced', label: '吃玩平均', description: '一天排 1 家吃的，其他是景點' },
+  { value: 'more_sights', label: '景點多一點', description: '全部排景點，吃飯自己找' },
+];
+
+export const INTEREST_OPTIONS: ReadonlyArray<{ label: string; tags: SpotTag[] }> = [
+  { label: '老街夜市', tags: ['old_street', 'night_market'] },
+  { label: '山林步道', tags: ['nature_walk'] },
+  { label: '海景玩水', tags: ['ocean_view', 'beach'] },
+  { label: '文化古蹟', tags: ['culture_history'] },
+  { label: '親子同樂', tags: ['family'] },
+  { label: '購物伴手禮', tags: ['shopping', 'souvenir'] },
+  { label: '手作體驗', tags: ['diy_experience'] },
+  { label: '泡溫泉', tags: ['hot_spring'] },
+];
+
 export const TPASS_OPTIONS: ReadonlyArray<{
   value: NonNullable<TripInput['passes']['tpassRegion']>;
   label: string;
