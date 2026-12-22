@@ -1,6 +1,6 @@
 import ferryFallbackData from '../../data/ferry-fallback.json';
 import { RegionCodeSchema, type RegionCode } from '../../schema/trip';
-import { REGION_TO_CWA_COUNTY } from './counties';
+import { REGION_TO_CWA_COUNTY, REGION_TO_MARINE_AREA } from './counties';
 import {
   evaluateSeaRiskLevel,
   parseCwaWaveHeightMeters,
@@ -124,30 +124,6 @@ const REGION_MARINE_KEYWORDS: Record<RegionCode, string[]> = {
   other_tw: ['台灣', '臺灣'],
 };
 
-// 海域名稱要跟氣象署 F-A0012-001 的 LocationName 完全一致；沒有列的地區不靠海
-const REGION_TO_MARINE_AREA: Partial<Record<RegionCode, string>> = {
-  penghu: '澎湖海面',
-  xiaoliuqiu: '高雄枋寮沿海',
-  taipei: '彭佳嶼基隆海面',
-  new_taipei: '彭佳嶼基隆海面',
-  keelung: '彭佳嶼基隆海面',
-  taoyuan: '新竹鹿港沿海',
-  hsinchu: '新竹鹿港沿海',
-  miaoli: '新竹鹿港沿海',
-  taichung: '新竹鹿港沿海',
-  changhua: '新竹鹿港沿海',
-  yunlin: '鹿港東石沿海',
-  chiayi: '鹿港東石沿海',
-  tainan: '東石安平沿海',
-  kaohsiung: '安平高雄沿海',
-  pingtung: '枋寮恆春沿海',
-  yilan: '宜蘭蘇澳沿海',
-  hualien_taitung: '花蓮沿海',
-  kinmen: '金門海面',
-  matsu: '馬祖海面',
-  green_island: '綠島蘭嶼海面',
-  orchid_island: '綠島蘭嶼海面',
-};
 
 class SafeUpstreamError extends Error {
   readonly stage: string;

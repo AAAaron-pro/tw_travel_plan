@@ -452,7 +452,7 @@ const CUISINE_CLASS_TAG_MAP: Record<number, SpotTag[]> = {
   97: ['meal'],
   98: ['meal'],
   99: ['meal'],
-  100: ['night_market', 'street_food'],
+  100: ['street_food', 'meal'],
   101: ['afternoon_tea'],
   102: ['afternoon_tea'],
   103: ['afternoon_tea'],
@@ -626,6 +626,11 @@ export function classifySpotTags(input: TagClassifyInput): SpotTag[] {
     tags.delete('meal');
     tags.delete('street_food');
     tags.delete('afternoon_tea');
+  }
+
+  // 單一店家不是夜市；標成夜市會被排到晚上，也不算正餐
+  if (input.source !== 'curated' && !/夜市/.test(name) && tags.delete('night_market')) {
+    if (!tags.has('afternoon_tea')) tags.add('meal');
   }
 
   // 保底：每筆至少 1 個標籤

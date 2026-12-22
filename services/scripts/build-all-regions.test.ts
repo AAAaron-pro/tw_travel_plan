@@ -80,6 +80,16 @@ describe('tag-classifier 與去重／座標／截短規則', () => {
     expect(nightMarket).toContain('night_market');
     expect(nightMarket).toContain('street_food');
 
+    const stall = classifySpotTags({
+      name: '阿章肉圓',
+      category: 'food',
+      source: 'gov_open',
+      cuisineClasses: [100],
+      existingTags: ['night_market'],
+    });
+    expect(stall).toContain('street_food');
+    expect(stall).not.toContain('night_market');
+
     const hotSpring = classifySpotTags({
       name: '湯圍溝溫泉公園',
       category: 'sightseeing',

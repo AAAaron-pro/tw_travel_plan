@@ -53,7 +53,7 @@ describe('v4 Task 2: build-spot-pool deterministic classifier & multi-source bui
       source: 'osm',
     });
     expect(beefSoup.category).toBe('food');
-    expect(beefSoup.tags).toContain('night_market');
+    expect(beefSoup.tags).toContain('street_food');
     expect(beefSoup.estimatedCostTwd).toBeGreaterThanOrEqual(100);
     expect(beefSoup.estimatedCostTwd).toBeLessThanOrEqual(250);
     expect(beefSoup.priceSource).toBe('estimated_by_category');
