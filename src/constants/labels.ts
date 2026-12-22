@@ -356,3 +356,8 @@ export function getEarlyBirdHint(startDate: string, destination: RegionCode, now
   }
   return `距離出發剩 ${diffDays} 天：建議提早劃位熱門時段車次，或善用台灣好行套票免找車位。`;
 }
+
+export const MEAL_TIME_FIELDS = [
+  { meal: 'lunch', label: '午餐', times: ['11:00', '11:30', '12:00', '12:30', '13:00', '13:30'] },
+  { meal: 'dinner', label: '晚餐', times: ['17:00', '17:30', '18:00', '18:30', '19:00', '19:30'] },
+] as const;

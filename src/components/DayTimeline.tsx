@@ -18,6 +18,7 @@ import {
   Umbrella,
   Waves,
 } from 'lucide-react';
+import { DayForecast } from './DayForecast';
 import type {
   DayPlan,
   DayStop,
@@ -303,6 +304,7 @@ export function DayTimeline({
             {stops.length > 1 &&
               `，${stops.length} 站，從${stops[0].spot.name}走到${stops[stops.length - 1].spot.name}`}
           </p>
+          <DayForecast day={activeDay} />
         </div>
         <div className="no-print flex flex-wrap items-center gap-x-5">
           <a

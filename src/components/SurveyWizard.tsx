@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Calendar, Minus, Plus } from 'lucide-react';
 import { REGION_SPOT_COUNTS } from '../../data/regions';
+import { DEFAULT_MEAL_TIMES } from '../../engine';
 import {
   countTravelers,
   TripInputSchema,
@@ -17,6 +18,7 @@ import {
   getEarlyBirdHint,
   IDENTITY_META_LIST,
   INTEREST_OPTIONS,
+  MEAL_TIME_FIELDS,
   isOffshoreDestination,
   LODGING_OPTIONS,
   ORIGIN_LABELS,
@@ -81,6 +83,7 @@ const ISSUE_FIELDS: Record<string, Field> = {
   preferredTransport: 'transport',
   pace: 'pace',
   foodBalance: 'style',
+  mealTimes: 'style',
   preferredTags: 'style',
   mustVisit: 'mustVisit',
 };
@@ -357,9 +360,17 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
       ? '不訂房'
       : `${shortName(lodging.label)} ${value.roomCount ? `${value.roomCount} 間` : '幾間'}`;
 
+  const mealTimes = value.mealTimes ?? DEFAULT_MEAL_TIMES;
+  const setMealTime = (meal: 'lunch' | 'dinner', time: string) => {
+    const next = { ...mealTimes, [meal]: time };
+    const isDefault =
+      next.lunch === DEFAULT_MEAL_TIMES.lunch && next.dinner === DEFAULT_MEAL_TIMES.dinner;
+    update({ mealTimes: isDefault ? undefined : next });
+  };
   const styleNames = [
     FOOD_BALANCE_OPTIONS.find((o) => o.value === value.foodBalance)?.label,
     ...INTEREST_OPTIONS.filter((o) => hasInterest(o.tags)).map((o) => o.label),
+    value.mealTimes && `${mealTimes.lunch} 午餐、${mealTimes.dinner} 晚餐`,
   ].filter((name) => name !== undefined);
   const styleWord =
     styleNames.length === 0
@@ -629,6 +640,27 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
               selected={hasInterest(opt.tags)}
               onClick={() => toggleInterest(opt.tags)}
             />
+          ))}
+        </div>
+        <h4 className="mt-8 border-b border-[var(--border-strong)] pb-2 text-sm text-[var(--text-secondary)]">
+          幾點吃飯，餐廳會盡量排在這個時間
+        </h4>
+        <div className="mt-3 grid grid-cols-2 gap-4">
+          {MEAL_TIME_FIELDS.map(({ meal, label, times }) => (
+            <label key={meal} className="block font-semibold">
+              {label}
+              <select
+                value={mealTimes[meal]}
+                onChange={(e) => setMealTime(meal, e.target.value)}
+                className="tactile-field tabular-nums mt-2 w-full px-3 text-base font-normal"
+              >
+                {times.map((time) => (
+                  <option key={time} value={time}>
+                    {time}
+                  </option>
+                ))}
+              </select>
+            </label>
           ))}
         </div>
       </>
