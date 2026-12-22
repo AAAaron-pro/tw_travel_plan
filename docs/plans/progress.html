@@ -363,7 +363,7 @@
 
 <h2>三、每個角色的進度</h2>
 <div class="table-scroll"><table><thead><tr><th>角色</th><th>已合併</th><th>進行中</th><th>完成度</th></tr></thead><tbody>
-<tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20、#36、#41–#48、#53、#54、#65（新介面、加景點、天氣、動線與接駁）</td><td>合併 #62、#59</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 95%</td></tr>
+<tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20、#36、#41–#48、#53、#54、#65（新介面、加景點、天氣、動線與接駁）、#67（旅宿推薦）</td><td>合併 #62、#59</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 95%</td></tr>
 <tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料、#16 必去點與預算方案、#51 上線修正、#56 高鐵早鳥、#60 雨備配對</td><td>#59「偏好免費景點」參數（待審）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td></tr>
 <tr><td><strong>介面設計師</strong></td><td>#14 完整介面、#35 奶油鼠尾草綠改版、#49 反問卡與預算方案卡</td><td>架構師的新介面 #65 已上線；#40、#17 是舊方向，待決定要不要關</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 85%</td></tr>
 <tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker、#29 靜態資料池、#52 合併相近景點、#55 景點池同步、#61 墓園降分</td><td>#62 公休日解析（待審）；之後前端接上即時資料（天氣、海象）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 85%</td></tr>
@@ -426,7 +426,7 @@
 
 <h2>五、目前卡關的地方</h2>
 <ol>
-<li><strong>待合併</strong>：#67（旅宿推薦，含 #66 進度頁）→ #62（更新到最新 <code>main</code> 後重跑檢查）→ #59。</li>
+<li><strong>待合併</strong>：#62（更新到最新 <code>main</code> 後重跑檢查）→ #59。</li>
 <li><strong>待決定</strong>：#40 介面改版；#17 保留不同用途暫不處理。</li>
 <li><strong>還沒測</strong>：離線功能要用一般 Chrome 斷網確認。</li>
 </ol>
@@ -443,7 +443,7 @@
 
 <h2>七、更新紀錄</h2>
 <ul>
-<li><strong>2026-12-22（第 20 次）</strong>：架構師 #67（待合併，含 #66）：每晚推薦 3 間附近的合法旅宿，22 區共 15,660 間，資料來自觀光署開放資料，附登記房價與 Google 地圖連結；住宿選項的價格說明改成和估價一致。</li>
+<li><strong>2026-12-22（第 20 次）</strong>：架構師 #67 已合併（<code>fef1fe9</code>），#66 內容已包含、已關閉：每晚推薦 3 間附近的合法旅宿，22 區共 15,660 間，資料來自觀光署開放資料，附登記房價與 Google 地圖連結；住宿選項的價格說明改成和估價一致。</li>
 <li><strong>2026-12-22（第 19 次）</strong>：架構師 #65 已合併並部署（<code>719c658</code>），#64、#63 內容已包含、已關閉：介面改成雜誌式日程加地圖，底部列放日期與每人花費，填條件改成一句話點著改；可以在某一天加景點；旅程當天顯示天氣；每天的順路排法與車站接駁時間重做。已在 375px、320px 與 1440px 走過。#59、#62 已審。</li>
 <li><strong>2026-12-22（第 18 次）</strong>：架構師的內容已隨 #65 合併：可匯入以前的行程（行程檔或分享連結）再調整、重開網頁可接回上次行程、改日期／人數／預算／住宿時保留排好的景點、每次調整可復原；同時修好分享連結、換順路點與跨區車程。收藏上限 6 → 30 筆，同一份行程再收藏會更新原本那筆。</li>
 <li><strong>2026-12-22（第 17 次）</strong>：#60（雨備配對，<code>3becf1a</code>）、#61（墓園降分，<code>0478bd4</code>）已合併並部署；#37、#32 已關閉。架構師在線上版實測澎湖範例與中彰投→屏東 3 天，結果與新發現的問題記在「上線前實測」。刪除單站的按鈕原本就有且可用，更正先前「尚未接上」的紀錄。完成度不變。</li>
