@@ -1,6 +1,5 @@
 import { CURATED_SPOTS, loadSpotsByRegion } from '../../data/curated';
 import {
-  buildDayPlans,
   calculateBudgetAndSplits,
   carryStopsOver,
   distanceKm,
@@ -524,39 +523,16 @@ export const engineMutations = {
     await ensureRegionSpots(patchedInput.destination);
     const spots = poolFor(patchedInput.destination);
     const advanceDays = computeAdvanceDays(patchedInput.startDate);
-    const basePlan = generateCompleteTripPlan(
+    const result = generateCompleteTripPlan(
       patchedInput,
       spots,
       undefined,
       undefined,
-      advanceDays
+      advanceDays,
+      option.patch.preferFreeSideSpots
     );
 
-    if (!option.patch.preferFreeSideSpots) {
-      return TripPlanResultSchema.parse({
-        ...basePlan,
-        modeUsed: plan.modeUsed,
-      });
-    }
-
-    // shortcut: generateCompleteTripPlan 尚未收 preferFreeSideSpots，且 feat/ui-* 不能改 engine/，待引擎補參數後可收斂成單一呼叫
-    const days = buildDayPlans(patchedInput, spots, undefined, undefined, {
-      mustVisit: patchedInput.mustVisit,
-      preferredTags: patchedInput.preferredTags,
-      preferFreeSideSpots: true,
-      advanceDays,
-    });
-    const draft: TripPlanResult = {
-      ...basePlan,
-      days,
-      reviewWarnings: [],
-      modeUsed: plan.modeUsed,
-    };
-
-    return TripPlanResultSchema.parse({
-      ...draft,
-      reviewWarnings: reviewTripPlan(draft),
-    });
+    return TripPlanResultSchema.parse({ ...result, modeUsed: plan.modeUsed });
   },
 } satisfies TripMutationHandlers;
 
