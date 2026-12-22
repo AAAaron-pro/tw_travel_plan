@@ -141,7 +141,10 @@ describe('改條件保留景點', () => {
     const kept = keepPlanStops(fresh, edited);
     expect(stopIds(kept)).toEqual(stopIds(edited));
     expect(kept.days[0].date).toBe('2027-03-02');
-    expect(kept.budget).toEqual(fresh.budget);
+    // 景點不同，早上移動的車資會不同，其他花費要跟新條件一樣
+    const legFares = (p: typeof kept) => p.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0);
+    expect(kept.budget.discountedTotalTwd - legFares(kept)).toBe(fresh.budget.discountedTotalTwd - legFares(fresh));
+    expect(kept.budget.lodgingTwd).toBe(fresh.budget.lodgingTwd);
     expect(kept.days[0].legs[0].to).toBe(kept.days[0].stops[0].spot.name);
     for (const d of kept.days)
       for (const s of d.stops) expect(s.backupSpot?.closedDays ?? []).not.toContain(d.weekday);

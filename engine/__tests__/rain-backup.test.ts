@@ -76,7 +76,7 @@ function assertRoundtripAndBudgetConsistent(plan: TripPlanResult) {
   if (lastDay.stops.length > 0) {
     expect(backLeg.from).toBe(lastDay.stops[lastDay.stops.length - 1].spot.name);
   }
-  expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(
+  expect(plan.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0)).toBe(
     plan.budget.transportTwd,
   );
 

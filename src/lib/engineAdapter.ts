@@ -12,6 +12,7 @@ import {
   MORNING_MOVE_NOTE,
   recalculateDaySchedule,
   shiftHhMm,
+  withMorningFares,
   withMorningMoves,
   reorderDayStops,
   replaceStopWithNearbyBackup,
@@ -407,12 +408,12 @@ export const engineMutations = {
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
-    const days = withMorningMoves(edited, plan.input.preferredTransport);
+    const days = withMorningMoves(edited, plan.input);
 
-    const budget = calculateBudgetAndSplits(
+    const budget = withMorningFares(
+      calculateBudgetAndSplits(plan.input, undefined, computeAdvanceDays(plan.input.startDate)),
       plan.input,
-      undefined,
-      computeAdvanceDays(plan.input.startDate)
+      days
     );
     const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
 
@@ -516,12 +517,12 @@ export const engineMutations = {
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
-    const days = withMorningMoves(edited, plan.input.preferredTransport);
+    const days = withMorningMoves(edited, plan.input);
 
-    const budget = calculateBudgetAndSplits(
+    const budget = withMorningFares(
+      calculateBudgetAndSplits(plan.input, undefined, computeAdvanceDays(plan.input.startDate)),
       plan.input,
-      undefined,
-      computeAdvanceDays(plan.input.startDate)
+      days
     );
     const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
 

@@ -355,7 +355,7 @@ describe('v4 Task 5：反問選項卡與預算方案卡整合測試', () => {
     const backLeg = updated.days[updated.days.length - 1].legs.at(-1);
     expect(outLeg?.mode).toBe('hsr');
     expect(backLeg?.mode).toBe('hsr');
-    expect((outLeg?.groupTotalFareTwd ?? 0) + (backLeg?.groupTotalFareTwd ?? 0)).toBe(
+    expect(updated.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0)).toBe(
       updated.budget.transportTwd
     );
     expect(updated.budget.transportTwd).toBe(initialPlan.budget.transportTwd);

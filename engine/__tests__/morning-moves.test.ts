@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { loadSpotsByRegion } from '../../data/curated/index';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
-import type { DayPlan, RegionCode, TransportPreference } from '../../schema/trip';
+import { TripPlanResultSchema, type DayPlan, RegionCode, TransportPreference } from '../../schema/trip';
 import { generateCompleteTripPlan } from '../index';
 import { reorderDayStops } from '../mutations';
 import { distanceKm, estimateShuttleMinutes, MORNING_MOVE_NOTE } from '../planner';
+import { calculateBudgetAndSplits } from '../pricing';
 
 const plan = async (destination: RegionCode, preferredTransport: TransportPreference[], days = 4) =>
   generateCompleteTripPlan(
@@ -57,4 +58,32 @@ describe('隔天早上的長途移動', () => {
     if (distanceKm(newLast, target.stops[0].spot) > 30) expect(leg?.from).toBe(newLast.name);
     expect(reorderDayStops(after, prev.dayIndex, last - 1, last).days).toEqual(before.days);
   });
+
+  const morningFares = (days: DayPlan[]) => days.reduce((sum, d) => sum + (morningLeg(d)?.groupTotalFareTwd ?? 0), 0);
+
+  it.each([['tra', 'taiwan_tourist_shuttle'], ['rental_car']] as TransportPreference[][])(
+    '早上移動的車資算進總花費，改景點只補差額（%s）',
+    async (...pref) => {
+      const input = {
+        ...mockPenghuTripPlan.input, origin: 'taipei_keelung' as const, destination: 'hualien_taitung' as const, days: 4,
+        startDate: '2027-01-12', mustVisit: undefined, preferredTransport: pref,
+        group: { ...mockPenghuTripPlan.input.group, adult: 2, senior65Plus: 1, infantUnder3: 1, disabled: 1, disabledCompanion: 1 },
+      };
+      const before = generateCompleteTripPlan(input, await loadSpotsByRegion('hualien_taitung'), undefined, undefined, 30);
+      const base = calculateBudgetAndSplits(input, undefined, 30);
+      const fares = morningFares(before.days);
+      expect(fares).toBeGreaterThan(0);
+      expect(before.budget.transportTwd).toBe(base.transportTwd + fares);
+      expect(before.budget.discountedTotalTwd).toBe(base.discountedTotalTwd + fares);
+      const infant = (b: typeof base) => b.perIdentitySplit.find((s) => s.identity === 'infantUnder3')!.transportPerPersonTwd;
+      expect(infant(before.budget)).toBe(infant(base));
+
+      const day = before.days.find((d, i) => i > 0 && morningLeg(d))!.dayIndex - 1;
+      const last = before.days[day - 1].stops.length - 1;
+      const after = reorderDayStops(before, day, last, 0);
+      TripPlanResultSchema.parse(after);
+      expect(after.budget.transportTwd).toBe(base.transportTwd + morningFares(after.days));
+      expect(reorderDayStops(after, day, 0, last).budget).toEqual(before.budget);
+    },
+  );
 });
