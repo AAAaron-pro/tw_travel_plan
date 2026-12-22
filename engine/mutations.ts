@@ -6,6 +6,7 @@ import {
   estimateShuttleMinutes,
   FERRY_TIMETABLE_NOTE,
   islandKey,
+  mealWaitsFor,
   pickRainBackupSpot,
   recalculateDaySchedule,
   shiftHhMm,
@@ -190,6 +191,7 @@ export function toggleRainBackup(
       plan.input.preferredTransport,
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
+      mealWaitsFor(plan.input, d.skipMealWaits),
     );
 
     return {
@@ -293,6 +295,7 @@ export function replaceStopWithNearbyBackup(
       plan.input.preferredTransport,
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
+      mealWaitsFor(plan.input, d.skipMealWaits),
     );
 
     return {
@@ -338,6 +341,7 @@ export function reorderDayStops(
       plan.input.preferredTransport,
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
+      mealWaitsFor(plan.input, d.skipMealWaits),
     );
 
     return {
@@ -375,6 +379,7 @@ export function removeDayStop(
       plan.input.preferredTransport,
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
+      mealWaitsFor(plan.input, d.skipMealWaits),
     );
 
     return {
@@ -466,6 +471,7 @@ export function insertDayStop(
       plan.input.preferredTransport,
       d.stops[0]?.startTime ?? (afterArrival > '09:00' ? afterArrival : '09:00'),
       d.seaRisk,
+      mealWaitsFor(plan.input, d.skipMealWaits),
     );
     return {
       ...d,
@@ -509,6 +515,7 @@ export function carryStopsOver(
       fresh.input.preferredTransport,
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
+      mealWaitsFor(fresh.input, d.skipMealWaits),
     );
     return {
       ...d,

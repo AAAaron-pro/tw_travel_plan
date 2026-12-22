@@ -316,22 +316,112 @@ export function buildGoogleMapsRouteUrl(stops: DayStop[]): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}${wpParam}`;
 }
 
+type MealTimes = NonNullable<TripInput['mealTimes']>;
+export const DEFAULT_MEAL_TIMES: MealTimes = { lunch: '12:00', dinner: '18:00' };
+// 早到餐廳最多等這麼久；差更多就當成早餐或點心，不硬等
+const MAX_MEAL_WAIT_MIN = 90;
+
+const gapText = (minutes: number) =>
+  minutes < 60 ? `${minutes} 分鐘` : `${Math.round(minutes / 30) / 2} 小時`;
+
+export function mealWaitsFor(input: TripInput, skip: boolean | undefined): MealTimes | undefined {
+  return skip ? undefined : (input.mealTimes ?? DEFAULT_MEAL_TIMES);
+}
+
+function mealWaitMinutes(
+  spot: CuratedSpot,
+  arriveMin: number,
+  isLast: boolean,
+  mealTimes: MealTimes | undefined,
+): number {
+  if (!mealTimes) return 0;
+  const lunch = hhMmToMinutes(mealTimes.lunch);
+  const dinner = hhMmToMinutes(mealTimes.dinner);
+  // 夜市白天沒開，排最後一站時一定等到晚餐時間
+  if (isNightMarket(spot)) {
+    return isLast && arriveMin > lunch ? Math.max(0, dinner - arriveMin) : 0;
+  }
+  if (!isProperMeal(spot)) return 0;
+  const wait = (arriveMin < lunch ? lunch : dinner) - arriveMin;
+  return wait > 0 && wait <= MAX_MEAL_WAIT_MIN ? wait : 0;
+}
+
+/** 把餐廳移到接近用餐時間的順位；多繞的車程和離用餐時間的差距一起比 */
+function alignMeals(
+  route: CuratedSpot[],
+  startHhMm: string,
+  input: TripInput,
+  starts: LatLng[],
+  ends: LatLng[],
+): CuratedSpot[] {
+  if (!route.some(isProperMeal)) return route;
+  const mealTimes = input.mealTimes ?? DEFAULT_MEAL_TIMES;
+  const targets = [hhMmToMinutes(mealTimes.lunch), hhMmToMinutes(mealTimes.dinner)];
+  const hop = (hubs: LatLng[], spot: CuratedSpot) =>
+    estimateShuttleMinutes(hubs as ArrivalHub[], spot, input.preferredTransport);
+  let best = route;
+  let bestCost = Infinity;
+  const visit = (done: CuratedSpot[], rest: CuratedSpot[], clock: number, cost: number, meals: number) => {
+    if (cost >= bestCost) return;
+    const last = done[done.length - 1];
+    if (rest.length === 0) {
+      const total = cost + hop(ends, last);
+      if (total < bestCost) {
+        best = done;
+        bestCost = total;
+      }
+      return;
+    }
+    rest.forEach((next, i) => {
+      const others = rest.filter((_, j) => j !== i);
+      if (isNightMarket(next) && others.some((s) => !isNightMarket(s))) return;
+      const travel = last
+        ? estimateLocalLeg(last, next, input.preferredTransport).minutes
+        : hop(starts, next);
+      const arrive = clock + (last ? travel : 0);
+      const wait = mealWaitMinutes(next, arrive, others.length === 0, mealTimes);
+      let miss = 0;
+      if (isProperMeal(next)) {
+        const eatAt = arrive + wait;
+        // 第一餐當午餐，下一餐當晚餐，兩餐才不會連著吃
+        const isLunch = meals === 0 && clock <= targets[0] + MAX_MEAL_WAIT_MIN;
+        miss = Math.abs(eatAt - targets[isLunch ? 0 : 1]);
+      }
+      visit(
+        [...done, next],
+        others,
+        arrive + wait + Math.max(15, next.stayMinutes),
+        cost + travel + (miss + wait) / 2,
+        meals + Number(isProperMeal(next)),
+      );
+    });
+  };
+  visit([], route, hhMmToMinutes(startHhMm), 0, 0);
+  return best;
+}
+
 export function recalculateDaySchedule(
   stops: DayStop[],
   preferredTransport: TransportPreference[],
   startHhMm = '09:00',
   seaRisk?: SeaRiskInput,
+  mealTimes?: MealTimes,
 ): { stops: DayStop[]; legs: TransportLeg[]; googleMapsRouteUrl: string } {
   let cursorMin = Math.min(MAX_DAY_MINUTES, hhMmToMinutes(startHhMm));
   const updatedStops: DayStop[] = [];
   const legs: TransportLeg[] = [];
 
   stops.forEach((stop, idx) => {
+    const isLast = idx === stops.length - 1;
+    // 第一站照傳入的時間開始，上下移再移回來時間才會一樣
     if (idx > 0) {
       const prev = updatedStops[idx - 1];
+      const local = estimateLocalLeg(prev.spot, stop.spot, preferredTransport);
+      // 空檔留在出發前，到餐廳就能吃
+      const wait = mealWaitMinutes(stop.spot, cursorMin + local.minutes, isLast, mealTimes);
+      cursorMin += wait;
       const depTime = minutesToHhMm(cursorMin);
       const remainingBeforeArrival = Math.max(0, MAX_DAY_MINUTES - cursorMin);
-      const local = estimateLocalLeg(prev.spot, stop.spot, preferredTransport);
       const travelMin = Math.min(local.minutes, remainingBeforeArrival);
       cursorMin = Math.min(MAX_DAY_MINUTES, cursorMin + travelMin);
       const arrTime = minutesToHhMm(cursorMin);
@@ -345,7 +435,7 @@ export function recalculateDaySchedule(
         estimatedMinutes: Math.max(1, travelMin),
         source: 'distance_estimate',
         groupTotalFareTwd: 0,
-        discountNotes: [],
+        discountNotes: wait >= 15 ? [`出發前有約 ${gapText(wait)}空檔，可以多逛一會或休息`] : [],
         seaRisk,
       });
     }
@@ -692,28 +782,35 @@ export function buildDayPlans(
     const isLastDay = meta.dayIdx === input.days - 1;
     const inbound = isLastDay ? returnTimes : undefined;
 
-    const layOut = (spotsOfDay: CuratedSpot[]) => {
-      const shortest = orderByShortestRoute(
-        spotsOfDay,
-        isFirstDay ? hubs : prevLast ? [prevLast] : [],
-        isLastDay ? hubs : [],
-      );
+    const layOut = (spotsOfDay: CuratedSpot[], skipMealWaits: boolean) => {
+      const starts = isFirstDay ? hubs : prevLast ? [prevLast] : [];
+      const ends = isLastDay ? hubs : [];
+      const shortest = orderByShortestRoute(spotsOfDay, starts, ends);
       // 夜市白天沒開，排在當天最後
-      const route = [
+      const marketLast = [
         ...shortest.filter((s) => !isNightMarket(s)),
         ...shortest.filter(isNightMarket),
       ];
       const shuttleTo = (spot?: CuratedSpot) =>
         estimateShuttleMinutes(hubs, spot, input.preferredTransport);
-      const shuttleIn = isFirstDay ? shuttleTo(route[0]) : 0;
+      const startFor = (first?: CuratedSpot) => {
+        const shuttleIn = isFirstDay ? shuttleTo(first) : 0;
+        const arrivedAt = !isFirstDay
+          ? '09:00'
+          : outboundTimes
+            ? shiftHhMm(outboundTimes.arrivalTime, Math.max(30, shuttleIn + 15), '09:00')
+            : shiftHhMm(EARLIEST_DEPARTURE, travelMin + shuttleIn + 15, '09:00');
+        // 過夜船清晨到港，照常 09:00 起
+        return arrivedAt > '09:00' ? arrivedAt : '09:00';
+      };
+      const route = alignMeals(marketLast, startFor(marketLast[0]), input, starts, ends);
       const shuttleOut = isLastDay ? shuttleTo(route[route.length - 1]) : 0;
-      const arrivedAt = !isFirstDay
-        ? '09:00'
-        : outboundTimes
-          ? shiftHhMm(outboundTimes.arrivalTime, Math.max(30, shuttleIn + 15), '09:00')
-          : shiftHhMm(EARLIEST_DEPARTURE, travelMin + shuttleIn + 15, '09:00');
-      // 過夜船清晨到港，照常 09:00 起
-      const startHhMm = arrivedAt > '09:00' ? arrivedAt : '09:00';
+      const mealTimes = mealWaitsFor(input, skipMealWaits);
+      const readyAt = startFor(route[0]);
+      const firstWait = route[0]
+        ? mealWaitMinutes(route[0], hhMmToMinutes(readyAt), route.length === 1, mealTimes)
+        : 0;
+      const startHhMm = minutesToHhMm(hhMmToMinutes(readyAt) + firstWait);
       // 回程船班前 1 小時要到港；其他交通則看幾點前要動身才來得及回家
       const cutoffs = [
         ...(inbound ? [shiftHhMm(inbound.departureTime, -60 - shuttleOut, '17:00')] : []),
@@ -735,17 +832,24 @@ export function buildDayPlans(
         input.preferredTransport,
         startHhMm,
         seaCondition,
+        mealTimes,
       );
       const lastEnd = scheduled.stops[scheduled.stops.length - 1]?.endTime ?? '';
-      return { ...scheduled, fits: cutoffs.every((c) => lastEnd <= c) };
+      return { ...scheduled, skipMealWaits, fits: cutoffs.every((c) => lastEnd <= c) };
     };
 
     // 來不及就從最後才補進來的點開始刪並重排；趕不上船才整天清空，搭車至少留一站
+    // 寧可不留用餐空檔，也不要因此少排一站
+    const layOutToFit = (spotsOfDay: CuratedSpot[]) => {
+      // 船班時間固定，留空檔可能趕不上船
+      const relaxed = layOut(spotsOfDay, Boolean(inbound));
+      return relaxed.fits ? relaxed : layOut(spotsOfDay, true);
+    };
     let bucket = dayBuckets[meta.dayIdx];
-    let scheduled = layOut(bucket);
+    let scheduled = layOutToFit(bucket);
     while (!scheduled.fits && bucket.length > (inbound ? 0 : 1)) {
       bucket = bucket.slice(0, -1);
-      scheduled = layOut(bucket);
+      scheduled = layOutToFit(bucket);
     }
     prevLast = scheduled.stops[scheduled.stops.length - 1]?.spot ?? prevLast;
 
@@ -778,6 +882,7 @@ export function buildDayPlans(
       seaRisk: seaCondition,
       legs,
       stops,
+      ...(scheduled.skipMealWaits ? { skipMealWaits: true } : {}),
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });

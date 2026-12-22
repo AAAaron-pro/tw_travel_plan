@@ -6,6 +6,7 @@ import {
   generateCompleteTripPlan,
   insertDayStop,
   islandKey,
+  mealWaitsFor,
   mergePreservingRoundtripLegs,
   recalculateDaySchedule,
   reorderDayStops,
@@ -239,6 +240,7 @@ export function canKeepStops(next: TripDraftInput, previous: TripInput): boolean
       i.preferredTags ?? [],
       i.mustVisit ?? [],
       i.foodBalance,
+      i.mealTimes,
     ]);
   return key(next) === key(previous);
 }
@@ -339,7 +341,8 @@ export const engineMutations = {
         remainingStops,
         plan.input.preferredTransport,
         startTime,
-        d.seaRisk
+        d.seaRisk,
+        mealWaitsFor(plan.input, d.skipMealWaits)
       );
       return {
         ...d,
@@ -442,7 +445,8 @@ export const engineMutations = {
         swappedStops,
         plan.input.preferredTransport,
         startTime,
-        d.seaRisk
+        d.seaRisk,
+        mealWaitsFor(plan.input, d.skipMealWaits)
       );
       return {
         ...d,

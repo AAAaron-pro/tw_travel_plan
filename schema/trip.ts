@@ -283,6 +283,13 @@ export const TripInputSchema = z.object({
   preferredTags: z.array(SpotTagSchema).min(1).optional(),
   // 沒填就照熱門度排，不管餐廳與景點的比例
   foodBalance: z.enum(['more_food', 'balanced', 'more_sights']).optional(),
+  // 沒填就用中午 12 點、晚上 6 點
+  mealTimes: z
+    .object({
+      lunch: z.string().regex(TIME_HH_MM_RE, '午餐時間格式須為 HH:MM'),
+      dinner: z.string().regex(TIME_HH_MM_RE, '晚餐時間格式須為 HH:MM'),
+    })
+    .optional(),
 });
 export type TripInput = z.infer<typeof TripInputSchema>;
 
@@ -333,6 +340,8 @@ export const DayPlanSchema = z.object({
   seaRisk: SeaRiskInfoSchema.optional(),
   legs: z.array(TransportLegSchema),
   stops: z.array(DayStopSchema),
+  // 趕船或趕著回家的那天不留用餐空檔，之後調整行程也照這個設定
+  skipMealWaits: z.boolean().optional(),
   googleMapsRouteUrl: HttpUrlSchema,
 }).refine((d) => new Date(`${d.date}T00:00:00Z`).getUTCDay() === d.weekday, {
   message: 'weekday 須與 date 的星期一致（0 = 週日）',
