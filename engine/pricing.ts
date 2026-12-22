@@ -495,8 +495,15 @@ function resolveOriginLabelForMode(
 export function resolveRoundtripTransport(
   origin: OriginRegion,
   destination: RegionCode,
-  preferredTransport: readonly TransportPreference[],
+  chosenTransport: readonly TransportPreference[],
 ): RoundtripTransportResolution {
+  // 高雄和屏東的高鐵都在左營站上下車，互相往來只能搭台鐵
+  const isSameHsrStation =
+    (origin === 'kaohsiung' && destination === 'pingtung') ||
+    (origin === 'pingtung' && destination === 'kaohsiung');
+  const preferredTransport = isSameHsrStation
+    ? chosenTransport.map((m) => (m === 'hsr' ? 'tra' : m))
+    : chosenTransport;
   const originHubs = curatedRoutes.originHubs as Record<string, OriginHubEntry | undefined>;
   const airTable = curatedRoutes.domesticAirOneWayFullFareTwd as RouteFareTable;
   const hsrTable = curatedRoutes.hsrOneWayFullFareTwd as RouteFareTable;
