@@ -3,8 +3,6 @@ import {
   CalendarCheck2,
   ChevronDown,
   ChevronUp,
-  Users,
-  Wallet,
 } from 'lucide-react';
 import { countTravelers, type TripPlanResult } from '../../schema/trip';
 import { IDENTITY_LABELS, ORIGIN_LABELS, REGION_LABELS } from '../constants/labels';
@@ -33,60 +31,49 @@ export function BudgetOverview({
   return (
     <section
       aria-label="預算總覽與分帳明細"
-      className="morandi-card p-6 sm:p-8"
     >
-      {/* 預算卡片頂部：路線標籤、總金額與優惠省下金額 */}
       <div>
-        <div className="tabular-nums flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[18px] font-semibold tracking-wide text-[var(--text-primary)] sm:text-[20px]">
-            預算總覽與分帳明細
-          </h2>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-oat-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-oat-text)]">
-            <span>
-              {ORIGIN_LABELS[plan.input.origin]} → {REGION_LABELS[plan.input.destination]}
-            </span>
-            <span>·</span>
-            <Users size={12} strokeWidth={1.5} aria-hidden="true" />
-            <span>共 {totalPeople} 人</span>
-          </span>
-        </div>
+        <h2 className="text-[34px] font-bold leading-tight sm:text-[44px]">
+          花費與分帳
+        </h2>
+        <p className="tabular-nums mt-1 text-sm text-[var(--text-secondary)]">
+          {ORIGIN_LABELS[plan.input.origin]} → {REGION_LABELS[plan.input.destination]}，{totalPeople} 人
+        </p>
 
-        <div className="tabular-nums mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2">
-          <span className="inline-flex items-center gap-2.5 text-[30px] font-bold leading-none tracking-tight text-[var(--text-primary)] sm:text-[36px]">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary-deep)]">
-              <Wallet size={20} strokeWidth={1.5} aria-hidden="true" />
-            </span>
-            <span>NT$ {budget.discountedTotalTwd.toLocaleString('zh-TW')}</span>
-          </span>
+        <p className="tabular-nums mt-8 text-[48px] font-bold leading-none tracking-tight text-[var(--accent-primary-deep)] sm:text-[88px]">
+          NT$ {budget.discountedTotalTwd.toLocaleString('zh-TW')}
+        </p>
+        <p className="tabular-nums mt-3 flex flex-wrap gap-x-4 text-sm">
+          <span>全團合計</span>
           {budget.savedTotalTwd > 0 && (
-            <span className="text-sm text-[var(--text-muted)] line-through">
-              原價 NT$ {budget.originalTotalTwd.toLocaleString('zh-TW')}
-            </span>
+            <>
+              <span className="text-[var(--text-secondary)] line-through">
+                原價 NT$ {budget.originalTotalTwd.toLocaleString('zh-TW')}
+              </span>
+              <span className="font-semibold text-[var(--status-green-text)]">
+                套用優惠省下 NT$ {budget.savedTotalTwd.toLocaleString('zh-TW')}
+              </span>
+            </>
           )}
-          {budget.savedTotalTwd > 0 && (
-            <span className="inline-flex items-center rounded-full bg-[var(--status-green-bg)] px-3 py-1 text-xs font-semibold text-[var(--status-green-text)]">
-              套用優惠省下 NT$ {budget.savedTotalTwd.toLocaleString('zh-TW')}
-            </span>
-          )}
-        </div>
+        </p>
 
         {/* 三大類花費統計（交通／住宿／門票餐飲） */}
-        <dl className="tabular-nums mt-5 grid grid-cols-3 gap-3 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
-            <dt className="text-xs text-[var(--text-secondary)] sm:text-sm">交通船機票</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+        <dl className="tabular-nums mt-8 border-t border-[var(--border-strong)]">
+          <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-strong)] py-3.5">
+            <dt>交通船機票</dt>
+            <dd className="text-[20px] font-bold">
               NT$ {budget.transportTwd.toLocaleString('zh-TW')}
             </dd>
           </div>
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2 sm:border-l sm:border-[var(--border-subtle)] sm:pl-6">
-            <dt className="text-xs text-[var(--text-secondary)] sm:text-sm">旅宿房費</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+          <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-strong)] py-3.5">
+            <dt>旅宿房費</dt>
+            <dd className="text-[20px] font-bold">
               NT$ {budget.lodgingTwd.toLocaleString('zh-TW')}
             </dd>
           </div>
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2 sm:border-l sm:border-[var(--border-subtle)] sm:pl-6">
-            <dt className="text-xs text-[var(--text-secondary)] sm:text-sm">門票與餐飲估算</dt>
-            <dd className="font-semibold text-[var(--text-primary)]">
+          <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-strong)] py-3.5">
+            <dt>門票與餐飲估算</dt>
+            <dd className="text-[20px] font-bold">
               NT$ {budget.activityAndFoodTwd.toLocaleString('zh-TW')}
             </dd>
           </div>
@@ -95,7 +82,7 @@ export function BudgetOverview({
 
       {/* 改平日省更多提示 */}
       {budget.weekdayShiftSavingHint && (
-        <div className="mt-6 flex flex-col justify-between gap-3 rounded-[18px] bg-[var(--status-amber-bg)] px-4 py-3.5 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col justify-between gap-3 bg-[var(--status-amber-bg)] px-4 py-3.5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-2.5 text-sm text-[var(--status-amber-text)]">
             <CalendarCheck2
               size={18}

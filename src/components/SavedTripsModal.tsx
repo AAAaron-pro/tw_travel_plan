@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { Bookmark, Trash2, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Bookmark, FileUp, Trash2, X } from 'lucide-react';
 import type { TripPlanResult } from '../../schema/trip';
 import type { SavedTripEntry } from '../lib/takeaway';
 import { useModalA11y } from '../lib/useModalA11y';
@@ -10,6 +10,8 @@ interface SavedTripsModalProps {
   onClose: () => void;
   onOpenTrip: (plan: TripPlanResult) => void;
   onDeleteTrip: (id: string) => void;
+  /** 傳入行程檔內容或分享連結；成功回傳 true */
+  onImport: (source: { fileText: string } | { link: string }) => Promise<boolean>;
 }
 
 export function SavedTripsModal({
@@ -18,9 +20,36 @@ export function SavedTripsModal({
   onClose,
   onOpenTrip,
   onDeleteTrip,
+  onImport,
 }: SavedTripsModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [link, setLink] = useState('');
+  const [importError, setImportError] = useState<string | null>(null);
   useModalA11y(isOpen, dialogRef, onClose);
+
+  const runImport = async (
+    source: { fileText: string } | { link: string },
+    errorMessage: string
+  ) => {
+    setImportError(null);
+    if (await onImport(source)) {
+      setLink('');
+      onClose();
+    } else {
+      setImportError(errorMessage);
+    }
+  };
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    // 正常行程檔不到 200KB，擋掉誤選的大檔
+    const fileText = file.size > 2_000_000 ? '' : await file.text();
+    await runImport(
+      { fileText },
+      '這不是本網站的行程檔。請選從「匯出與分享」下載的 .json 檔（.ics 行事曆檔不能匯入）。'
+    );
+  };
 
   if (!isOpen) return null;
 
@@ -64,7 +93,64 @@ export function SavedTripsModal({
           </button>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="space-y-5 p-5 sm:p-6">
+          <section aria-label="匯入以前排的行程">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              匯入以前排的行程
+            </h3>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              aria-label="選擇行程檔"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                void handleFile(file);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="tactile-btn mt-2.5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[#4E6B54] hover:border-[var(--accent-primary)]"
+            >
+              <FileUp size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>選擇行程檔</span>
+            </button>
+            <form
+              className="mt-2.5 flex items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runImport(
+                  { link: link.trim() },
+                  '讀不到這個連結的行程，請確認有複製完整網址。'
+                );
+              }}
+            >
+              <input
+                type="text"
+                aria-label="貼上分享連結"
+                placeholder="或貼上分享連結"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                className="tactile-field min-h-[44px] min-w-0 flex-1 px-3 text-base text-[var(--text-primary)] sm:text-sm"
+              />
+              <button
+                type="submit"
+                disabled={!link.trim()}
+                className="tactile-btn min-h-[44px] shrink-0 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+              >
+                匯入
+              </button>
+            </form>
+            {importError && (
+              <p role="alert" className="mt-2 text-xs text-[var(--status-red-text)]">
+                {importError}
+              </p>
+            )}
+          </section>
+
           {entries.length === 0 ? (
             <div className="morandi-card flex flex-col items-center px-6 py-10 text-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E3ECE4] text-[#4E6B54]">

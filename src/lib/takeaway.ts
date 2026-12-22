@@ -5,7 +5,7 @@ import type { ShareClient, ShareResult } from '../types/mutations';
 const SAVED_PLANS_STORAGE_KEY = 'tw_trip_saved_plans_v1';
 const ACTIVE_PLAN_STORAGE_KEY = 'tw_trip_active_plan_v1';
 const SHARED_CACHE_PREFIX = 'tw_trip_shared_doc_';
-const MAX_SAVED_PLANS = 6;
+const MAX_SAVED_PLANS = 30;
 const MAX_FIRESTORE_BYTES = 50_000;
 
 export interface SavedTripEntry {
@@ -104,17 +104,38 @@ export function buildTripIcsContent(plan: TripPlanResult): string {
   return `${lines.join('\r\n')}\r\n`;
 }
 
-export function triggerIcsDownload(plan: TripPlanResult): void {
-  const ics = buildTripIcsContent(plan);
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+function downloadTextFile(content: string, type: string, filename: string): void {
+  const blob = new Blob([content], { type: `${type};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `tw-trip-${plan.input.destination}-${plan.input.startDate}.ics`;
+  anchor.download = filename;
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);
   URL.revokeObjectURL(url);
+}
+
+const tripFileName = (plan: TripPlanResult, ext: string) =>
+  `tw-trip-${plan.input.destination}-${plan.input.startDate}.${ext}`;
+
+export function triggerIcsDownload(plan: TripPlanResult): void {
+  downloadTextFile(buildTripIcsContent(plan), 'text/calendar', tripFileName(plan, 'ics'));
+}
+
+/** 下載行程檔，之後可從「收藏」匯入再調整 */
+export function triggerTripFileDownload(plan: TripPlanResult): void {
+  downloadTextFile(JSON.stringify(plan), 'application/json', tripFileName(plan, 'json'));
+}
+
+/** 解析使用者選的行程檔內容；不是本網站的行程檔就回傳 null */
+export function parseTripFile(text: string): TripPlanResult | null {
+  try {
+    const checked = TripPlanResultSchema.safeParse(JSON.parse(text));
+    return checked.success ? checked.data : null;
+  } catch {
+    return null;
+  }
 }
 
 // ============================================================================
@@ -180,13 +201,15 @@ export function savePlanToOfflineList(
   const destLabel = REGION_LABELS[plan.input.destination];
   const label =
     customLabel ?? `${destLabel} ${plan.input.days} 天（${plan.input.startDate} 出發）`;
+  // generatedAt 在微調景點時不會變：同一份行程再按收藏就更新原本那筆，不重複新增
+  const same = existing.find((e) => e.plan.generatedAt === plan.generatedAt);
   const nextEntry: SavedTripEntry = {
-    id: `saved-${Date.now().toString(36)}`,
+    id: same?.id ?? `saved-${Date.now().toString(36)}`,
     label,
     savedAt: new Date().toISOString(),
     plan,
   };
-  const updated = [nextEntry, ...existing].slice(0, MAX_SAVED_PLANS);
+  const updated = [nextEntry, ...existing.filter((e) => e !== same)].slice(0, MAX_SAVED_PLANS);
   try {
     localStorage.setItem(SAVED_PLANS_STORAGE_KEY, JSON.stringify(updated));
   } catch {
@@ -209,8 +232,7 @@ export function deleteSavedPlan(id: string): SavedTripEntry[] {
 // 免登入唯讀分享（支援 Firebase Firestore Spark REST API + 網址快照雙層備援）
 // ============================================================================
 
-function encodeBase64UrlUtf8(json: string): string {
-  const bytes = new TextEncoder().encode(json);
+function encodeBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) {
     binary += String.fromCharCode(byte);
@@ -218,7 +240,7 @@ function encodeBase64UrlUtf8(json: string): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
-function decodeBase64UrlUtf8(encoded: string): string {
+function decodeBase64Url(encoded: string): Uint8Array<ArrayBuffer> {
   const base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
   const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
   const binary = atob(padded);
@@ -226,7 +248,32 @@ function decodeBase64UrlUtf8(encoded: string): string {
   for (let i = 0; i < binary.length; i += 1) {
     bytes[i] = binary.charCodeAt(i);
   }
-  return new TextDecoder().decode(bytes);
+  return bytes;
+}
+
+async function pipeBytes(
+  bytes: Uint8Array<ArrayBuffer>,
+  transform: CompressionStream | DecompressionStream
+): Promise<Uint8Array<ArrayBuffer>> {
+  const writer = transform.writable.getWriter();
+  // 壓縮內容損毀時錯誤會從讀取端拋出，這裡不用重複處理
+  writer.write(bytes).catch(() => undefined);
+  writer.close().catch(() => undefined);
+  return new Uint8Array(await new Response(transform.readable).arrayBuffer());
+}
+
+// 開頭 z 是壓縮過、j 是沒壓縮（舊瀏覽器沒有 CompressionStream）
+async function encodeSnapshot(json: string): Promise<string> {
+  const bytes = new TextEncoder().encode(json);
+  if (typeof CompressionStream === 'undefined') return `j${encodeBase64Url(bytes)}`;
+  return `z${encodeBase64Url(await pipeBytes(bytes, new CompressionStream('deflate-raw')))}`;
+}
+
+async function decodeSnapshot(encoded: string): Promise<string> {
+  const bytes = decodeBase64Url(encoded.slice(1));
+  const raw =
+    encoded[0] === 'z' ? await pipeBytes(bytes, new DecompressionStream('deflate-raw')) : bytes;
+  return new TextDecoder().decode(raw);
 }
 
 async function fetchAnonymousIdToken(apiKey: string): Promise<string | null> {
@@ -265,16 +312,13 @@ export function createDefaultShareClient(): ShareClient {
     async createReadOnlyShare(plan: TripPlanResult): Promise<ShareResult> {
       const serialized = JSON.stringify(plan);
       const byteSize = new TextEncoder().encode(serialized).byteLength;
-      if (byteSize >= MAX_FIRESTORE_BYTES) {
-        throw new Error('行程資料超過 50KB 分享上限，請精簡部分備註後再試。');
-      }
 
       const baseOrigin =
         typeof window !== 'undefined'
           ? `${window.location.origin}${window.location.pathname}`
           : 'https://taiwan-trip-plans.pages.dev/';
 
-      if (projectId && apiKey) {
+      if (projectId && apiKey && byteSize < MAX_FIRESTORE_BYTES) {
         try {
           const token = await fetchAnonymousIdToken(apiKey);
           const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -316,21 +360,24 @@ export function createDefaultShareClient(): ShareClient {
         }
       }
 
-      const shortId = `local-${Date.now().toString(36)}`;
-      try {
-        localStorage.setItem(`${SHARED_CACHE_PREFIX}${shortId}`, serialized);
-      } catch {
-        // ignore
-      }
-      const encoded = encodeBase64UrlUtf8(serialized);
+      // 放在 # 後面：不會送到伺服器，避免網址太長被 GitHub Pages 擋掉（414）
       return {
-        shareUrl: `${baseOrigin}?share=${encodeURIComponent(shortId)}&snapshot=${encoded}`,
+        shareUrl: `${baseOrigin}#trip=${await encodeSnapshot(serialized)}`,
         storageMode: 'url_snapshot',
       };
     },
 
     async loadSharedPlan(locationSearch: string): Promise<TripPlanResult | null> {
-      const params = new URLSearchParams(locationSearch);
+      const [search, hash = ''] = locationSearch.split('#');
+      const trip = new URLSearchParams(hash).get('trip');
+      if (trip) {
+        try {
+          return parseTripFile(await decodeSnapshot(trip));
+        } catch {
+          return null;
+        }
+      }
+      const params = new URLSearchParams(search);
       const shareId = params.get('share');
       const snapshot = params.get('snapshot');
       if (!shareId && !snapshot) return null;
@@ -372,9 +419,7 @@ export function createDefaultShareClient(): ShareClient {
 
       if (snapshot) {
         try {
-          const decoded = decodeBase64UrlUtf8(snapshot);
-          const checked = TripPlanResultSchema.safeParse(JSON.parse(decoded));
-          if (checked.success) return checked.data;
+          return parseTripFile(new TextDecoder().decode(decodeBase64Url(snapshot)));
         } catch {
           return null;
         }

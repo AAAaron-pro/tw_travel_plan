@@ -1,58 +1,60 @@
 import type { ReactNode } from 'react';
-import { AlertTriangle, Users } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { countTravelers, type TripPlanResult } from '../../schema/trip';
 import { ORIGIN_LABELS, REGION_LABELS } from '../constants/labels';
 
 interface ItineraryHeaderCardProps {
   plan: TripPlanResult;
+  onEditConditions: () => void;
   actionSlot?: ReactNode;
 }
 
+const toMonthDay = (isoDate: string) => {
+  const [, month, date] = isoDate.split('-').map(Number);
+  return `${month}/${date}`;
+};
+
 export function ItineraryHeaderCard({
   plan,
+  onEditConditions,
   actionSlot,
 }: ItineraryHeaderCardProps) {
-  const totalPeople = countTravelers(plan.input.group);
+  const firstDate = toMonthDay(plan.days[0]?.date ?? plan.input.startDate);
+  const lastDate = toMonthDay(plan.days[plan.days.length - 1]?.date ?? plan.input.startDate);
 
   return (
-    <section
-      aria-label="行程總覽與行前提醒"
-      className="morandi-card p-5 sm:p-7 lg:p-8"
-    >
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <div className="tabular-nums flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
-            <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-3 py-1 font-semibold text-[var(--accent-primary-deep)]">
-              {ORIGIN_LABELS[plan.input.origin]} → {REGION_LABELS[plan.input.destination]}
-            </span>
-            <span className="inline-flex items-center rounded-full bg-[var(--accent-oat-soft)] px-3 py-1 text-[var(--accent-oat-text)]">
-              {plan.input.days} 天 ·{' '}
-              <Users size={12} strokeWidth={1.5} className="mx-1 inline" aria-hidden="true" />{' '}
-              共 {totalPeople} 人
-            </span>
-            <span>{plan.input.startDate} 出發</span>
-          </div>
-
-          <h2 className="mt-3 text-[20px] font-semibold tracking-wide text-[var(--text-primary)] sm:text-[22px]">
-            {REGION_LABELS[plan.input.destination]} {plan.input.days} 天動線規劃
-          </h2>
-        </div>
-
-        {actionSlot && <div className="shrink-0">{actionSlot}</div>}
+    <section aria-label="行程總覽與行前提醒">
+      <div className="tabular-nums flex flex-wrap items-center gap-x-4 text-sm text-[var(--text-secondary)]">
+        <span>{firstDate === lastDate ? firstDate : `${firstDate} – ${lastDate}`}</span>
+        <span>{countTravelers(plan.input.group)} 人</span>
+        <span>從{ORIGIN_LABELS[plan.input.origin]}出發</span>
+        <button
+          type="button"
+          onClick={onEditConditions}
+          className="tactile-btn font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--accent-sage-decor)] underline-offset-4"
+        >
+          改條件
+        </button>
       </div>
 
-      {/* 海象與住宿雨備審查提醒 */}
+      <h2 className="trip-title font-bold text-[var(--accent-primary-deep)]">
+        {REGION_LABELS[plan.input.destination]}
+        <span className="sr-only"> {plan.input.days} 天行程</span>
+      </h2>
+
+      {actionSlot && <div className="mt-6">{actionSlot}</div>}
+
       {plan.reviewWarnings.length > 0 && (
-        <div className="mt-5 space-y-2.5">
+        <ul className="mt-6 border-t border-[var(--border-strong)]">
           {plan.reviewWarnings.map((warning, idx) => (
-            <div
+            <li
               key={`${warning.code}-${idx}`}
-              className={`flex items-start gap-2.5 rounded-[18px] px-4 py-3 text-xs sm:text-sm ${
+              className={`flex items-start gap-2.5 border-b border-[var(--border-strong)] py-3 text-sm leading-relaxed ${
                 warning.severity === 'red'
-                  ? 'bg-[var(--status-red-bg)] text-[var(--status-red-text)]'
+                  ? 'text-[var(--status-red-text)]'
                   : warning.severity === 'amber'
-                    ? 'bg-[var(--status-amber-bg)] text-[var(--status-amber-text)]'
-                    : 'bg-[var(--status-info-bg)] text-[var(--status-info-text)]'
+                    ? 'text-[var(--status-amber-text)]'
+                    : 'text-[var(--status-info-text)]'
               }`}
             >
               <AlertTriangle
@@ -62,9 +64,9 @@ export function ItineraryHeaderCard({
                 aria-hidden="true"
               />
               <span className="tabular-nums">{warning.message}</span>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   );
