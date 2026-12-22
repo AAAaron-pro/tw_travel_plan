@@ -40,7 +40,7 @@ export const REGION_SPOT_COUNTS: Record<RegionCode, number> = {
   changhua: 340,
   nantou: 340,
   yunlin: 340,
-  chiayi: 339,
+  chiayi: 340,
   tainan: 340,
   kaohsiung: 340,
   pingtung: 340,

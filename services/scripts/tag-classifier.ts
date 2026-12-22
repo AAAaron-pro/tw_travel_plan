@@ -59,7 +59,7 @@ export const REGION_BBOX: Record<EntityRegionCode, GeoBounds> = {
   kaohsiung: { minLat: 22.46, maxLat: 23.48, minLng: 120.15, maxLng: 121.06 },
   pingtung: { minLat: 21.88, maxLat: 22.90, minLng: 120.34, maxLng: 120.92 },
   yilan: { minLat: 24.30, maxLat: 24.99, minLng: 121.30, maxLng: 122.02 },
-  hualien_taitung: { minLat: 22.25, maxLat: 24.40, minLng: 120.72, maxLng: 121.68 },
+  hualien_taitung: { minLat: 22.25, maxLat: 24.40, minLng: 120.72, maxLng: 121.80 },
   penghu: { minLat: 23.16, maxLat: 23.82, minLng: 119.30, maxLng: 119.76 },
   kinmen: { minLat: 24.34, maxLat: 24.55, minLng: 118.18, maxLng: 118.52 },
   matsu: { minLat: 25.92, maxLat: 26.40, minLng: 119.88, maxLng: 120.55 },
