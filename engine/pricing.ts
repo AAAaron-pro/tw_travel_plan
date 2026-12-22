@@ -382,8 +382,8 @@ const TRA_HUBS: Partial<Record<RegionCode, ArrivalHub[]>> = {
   kaohsiung: [{ lat: 22.6394, lng: 120.304, station: '高雄' }],
   pingtung: [{ lat: 22.6689, lng: 120.4864, station: '屏東' }],
   yilan: [{ lat: 24.7546, lng: 121.7583, station: '宜蘭' }],
-  // 花蓮站、台東站，看行程離哪一站近
-  hualien_taitung: [{ lat: 23.994, lng: 121.6009, station: '花蓮' }, { lat: 22.7938, lng: 121.123, station: '台東' }],
+  // 花東很長，看行程離哪一站近
+  hualien_taitung: [{ lat: 23.994, lng: 121.6009, station: '花蓮' }, { lat: 23.3316, lng: 121.3117, station: '玉里' }, { lat: 23.1261, lng: 121.2195, station: '池上' }, { lat: 22.7938, lng: 121.123, station: '台東' }],
 };
 const AIR_HUBS: Partial<Record<RegionCode, ArrivalHub[]>> = {
   hualien_taitung: [{ lat: 24.0257, lng: 121.6138 }, { lat: 22.7557, lng: 121.1071 }],

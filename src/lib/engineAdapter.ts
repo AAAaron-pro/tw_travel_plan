@@ -9,8 +9,10 @@ import {
   mealWaitsFor,
   mergePreservingRoundtripLegs,
   openHoursText,
+  MORNING_MOVE_NOTE,
   recalculateDaySchedule,
   shiftHhMm,
+  withMorningMoves,
   reorderDayStops,
   replaceStopWithNearbyBackup,
   reviewTripPlan,
@@ -256,6 +258,9 @@ export function describeLateDay(day: DayPlan): string | null {
   ) {
     return `最早的車 ${firstLeg.arrivalTime} 才到${firstLeg.train.toStation}站，趕不上第一站，建議換一個離車站近的點。`;
   }
+  if (firstLeg?.discountNotes[0]?.startsWith(MORNING_MOVE_NOTE) && (firstLeg.departureTime ?? '') < '07:00') {
+    return `第一站離前一晚的地方很遠，${firstLeg.departureTime} 就要出發，建議換一個近一點的第一站。`;
+  }
   const lastLeg = day.legs.at(-1);
   if (lastLeg?.from === lastStop.spot.name) {
     if (lastLeg.departureTime && lastLeg.departureTime < shiftHhMm(lastStop.endTime, lastLeg.train ? shuttleOf(lastLeg) : 0, lastStop.endTime)) {
@@ -379,7 +384,7 @@ export const engineMutations = {
     if (remainingStops.length === targetDay.stops.length) return plan;
 
     const startTime = targetDay.stops[0]?.startTime ?? '09:00';
-    const days = plan.days.map((d, dayIdx) => {
+    const edited = plan.days.map((d, dayIdx) => {
       if (d.dayIndex !== dayIndex) return d;
       const scheduled = recalculateDaySchedule(
         remainingStops,
@@ -402,6 +407,7 @@ export const engineMutations = {
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
+    const days = withMorningMoves(edited, plan.input.preferredTransport);
 
     const budget = calculateBudgetAndSplits(
       plan.input,
@@ -478,7 +484,7 @@ export const engineMutations = {
     if (!targetDay || !targetStop?.backupSpot) return plan;
 
     const startTime = targetDay.stops[0]?.startTime ?? '09:00';
-    const days = plan.days.map((d, dayIdx) => {
+    const edited = plan.days.map((d, dayIdx) => {
       if (d.dayIndex !== dayIndex) return d;
       const swappedStops = d.stops.map((s) => {
         if (s.stopId !== stopId || !s.backupSpot) return s;
@@ -510,6 +516,7 @@ export const engineMutations = {
         googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
       };
     });
+    const days = withMorningMoves(edited, plan.input.preferredTransport);
 
     const budget = calculateBudgetAndSplits(
       plan.input,

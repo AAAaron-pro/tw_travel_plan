@@ -28,6 +28,8 @@ export const ROUNDTRIP_LEG_NOTE = '去回程（時間為估計）';
 export const REGION_TRANSFER_NOTE = '跨縣市移動（時間為估計）';
 // 開頭的「去回程」「跨縣市移動」是調整行程時認去回程用的，不能改掉
 export const ROUNDTRIP_TRAIN_NOTE = '去回程照平日時刻表，連假會加開或改點，訂票前再確認';
+// 開頭的「早上移動」是重算時認這一段用的，不能改掉
+export const MORNING_MOVE_NOTE = '早上移動，從前一晚住處附近出發';
 const NO_DIRECT_TRAIN_NOTE = '這個時段沒有直達車，要轉車，請先查台鐵時刻';
 export const REGION_TRANSFER_TRAIN_NOTE = '跨縣市移動照平日時刻表，連假會加開或改點，訂票前再確認';
 export const FERRY_TIMETABLE_NOTE = '依船班時刻表，出發前請再確認';
@@ -291,6 +293,124 @@ export const trainFields = (t: Train) => ({
     toStation: t.toStation,
   },
 });
+
+const MORNING_DEPARTURE = '08:30';
+// 火車有固定班次，早半小時出門常能早一班
+const MORNING_TRAIN_DEPARTURE = '08:00';
+// 短於這個時間的，09:00 前自己到得了，不另外列
+const MIN_MORNING_MOVE_MIN = 40;
+const STATION_BUFFER_MIN = 10;
+
+/** 前一晚和隔天第一站離得遠時，早上怎麼過去、最早幾點能開始玩；離得近回傳 null */
+function morningMove(
+  from: CuratedSpot | undefined,
+  to: CuratedSpot | undefined,
+  preferredTransport: TransportPreference[],
+  weekday: number,
+) {
+  if (!from || !to || islandKey(from) !== islandKey(to)) return null;
+  const minutes = estimateShuttleMinutes([from], to, preferredTransport);
+  if (minutes < MIN_MORNING_MOVE_MIN) return null;
+  const { mode } = estimateLocalLeg(from, to, preferredTransport);
+  const roadReady = shiftHhMm(MORNING_DEPARTURE, minutes, '09:00');
+  const road = (startTime: string) => ({
+    mode,
+    departureTime: shiftHhMm(startTime, -minutes, MORNING_DEPARTURE),
+    arrivalTime: startTime,
+    estimatedMinutes: minutes,
+    source: 'distance_estimate' as const,
+    discountNotes: [`${MORNING_MOVE_NOTE}（時間為估計）`],
+  });
+  // 自己開車騎車就不換火車；勾了台鐵而且比較快才搭
+  if (mode === 'taiwan_tourist_shuttle' && preferredTransport.includes('tra')) {
+    const [fromHubs, toHubs] = [arrivalHubs('tra', from.region), arrivalHubs('tra', to.region)];
+    const before = estimateShuttleMinutes(fromHubs, from, preferredTransport) + STATION_BUFFER_MIN;
+    const after = estimateShuttleMinutes(toHubs, to, preferredTransport) + STATION_BUFFER_MIN;
+    const trains = trainsBetween('tra', nearestStation(fromHubs, from), nearestStation(toHubs, to), weekday);
+    const boardAt = shiftHhMm(MORNING_TRAIN_DEPARTURE, before, '09:00');
+    const first = firstTrainAfter(trains, boardAt);
+    const railReady = first && shiftHhMm(first.arrivalTime, after, '09:00');
+    if (railReady && railReady < roadReady) {
+      return {
+        readyAt: railReady,
+        legAt: (startTime: string) => {
+          const train = lastTrainArrivingBy(
+            trains.filter((t) => t.departureTime >= boardAt),
+            shiftHhMm(startTime, -after, startTime),
+          );
+          return train
+            ? {
+                mode: 'tra' as const,
+                ...trainFields(train),
+                discountNotes: [
+                  MORNING_MOVE_NOTE,
+                  `到車站約 ${before - STATION_BUFFER_MIN} 分鐘，下車後到第一站約 ${after - STATION_BUFFER_MIN} 分鐘（估計）`,
+                  '車票沒算進總花費',
+                ],
+              }
+            : road(startTime);
+        },
+      };
+    }
+  }
+  return { readyAt: roadReady, legAt: road };
+}
+
+/** 補上每天早上的長途移動；改過景點後重跑一次就會更新 */
+export function withMorningMoves(days: DayPlan[], preferredTransport: TransportPreference[]): DayPlan[] {
+  let prevLast: CuratedSpot | undefined;
+  return days.map((day) => {
+    const legs = day.legs.filter((l) => !l.discountNotes.some((n) => n.startsWith(MORNING_MOVE_NOTE)));
+    const first = day.stops[0];
+    // 換縣市那天早上已經有自己的移動
+    const isTransferDay = legs[0]?.discountNotes.some((n) => n.startsWith('跨縣市移動'));
+    const move = isTransferDay ? null : morningMove(prevLast, first?.spot, preferredTransport, day.weekday);
+    const from = prevLast?.name;
+    prevLast = day.stops.at(-1)?.spot ?? prevLast;
+    if (!move || !from) return legs.length === day.legs.length ? day : { ...day, legs };
+    const leg: TransportLeg = {
+      ...move.legAt(first.startTime),
+      from,
+      to: first.spot.name,
+      groupTotalFareTwd: 0,
+    };
+    return { ...day, legs: [leg, ...legs] };
+  });
+}
+
+const MAX_REORDER_DAYS = 7;
+const MIN_REORDER_SAVING_KM = 20;
+
+/** 把每天的區域排成一路往前走，少走回頭路；會排到公休日的順序不考慮 */
+function orderDaysByRoute(
+  buckets: CuratedSpot[][],
+  weekdays: number[],
+  starts: LatLng[],
+  ends: LatLng[],
+): CuratedSpot[][] {
+  if (buckets.length < 2 || buckets.length > MAX_REORDER_DAYS || buckets.some((b) => b.length === 0)) return buckets;
+  const near = (spot: CuratedSpot, points: LatLng[]) =>
+    points.length > 0 ? Math.min(...points.map((p) => distanceKm(p, spot))) : 0;
+  const cost = (order: CuratedSpot[][]) =>
+    near(order[0][0], starts) +
+    near(order[order.length - 1][0], ends) +
+    order.slice(1).reduce((sum, b, i) => sum + distanceKm(order[i][0], b[0]), 0);
+  const isOpen = (b: CuratedSpot[], day: number) => b.every((s) => !s.closedDays.includes(weekdays[day]));
+  let best = buckets;
+  let bestCost = cost(buckets) - MIN_REORDER_SAVING_KM;
+  const visit = (done: CuratedSpot[][], rest: CuratedSpot[][]) => {
+    if (rest.length === 0) {
+      const total = cost(done);
+      if (total < bestCost) [best, bestCost] = [done, total];
+      return;
+    }
+    rest.forEach((b, i) => {
+      if (isOpen(b, done.length)) visit([...done, b], rest.toSpliced(i, 1));
+    });
+  };
+  visit([], buckets);
+  return best;
+}
 
 export const SHUTTLE_NOTE_RE = /接駁約 \d+ 分鐘（估計）$/;
 const shuttleNotes = (label: string, minutes: number) =>
@@ -1009,8 +1129,18 @@ export function buildDayPlans(
   const arriveHubs = transferIn ? arrivalHubs(transferIn.mode, input.destination) : hubsFor(outboundTrip);
   const leaveHubs = hubsFor(inboundTrip);
   let prevLast: CuratedSpot | undefined = transferIn?.from;
+  // 群島的跨島船班另外處理，不換天
+  if (!ARCHIPELAGO_REGIONS.has(input.destination)) {
+    const ordered = orderDaysByRoute(
+      dayBuckets,
+      dayMeta.map((m) => m.weekday),
+      transferIn?.from ? [transferIn.from] : arriveHubs,
+      leaveHubs,
+    );
+    ordered.forEach((b, i) => (dayBuckets[i] = b));
+  }
 
-  return dayMeta.map((meta) => {
+  const days = dayMeta.map((meta) => {
     const isFirstDay = meta.dayIdx === 0;
     const isLastDay = meta.dayIdx === input.days - 1 && inboundTrip !== undefined;
     const inbound = isLastDay ? returnTimes : undefined;
@@ -1079,7 +1209,7 @@ export function buildDayPlans(
           ? firstTrainAfter(transferTrains(first), transferReadyAt)
           : firstTrainAfter(outTrains(first), EARLIEST_DEPARTURE);
         const arrivedAt = !isFirstDay
-          ? '09:00'
+          ? (morningMove(prevLast, first, input.preferredTransport, meta.weekday)?.readyAt ?? '09:00')
           : train
             ? shiftHhMm(train.arrivalTime, shuttleIn + 15, '09:00')
           : transferIn
@@ -1364,6 +1494,7 @@ export function buildDayPlans(
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
+  return withMorningMoves(days, input.preferredTransport);
 }
 
 /** 一段一段各自排，再接起來；每段的第一天早上先移動到下一個縣市 */
