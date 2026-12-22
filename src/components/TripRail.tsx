@@ -42,7 +42,7 @@ export function TripRail({
         {plan.days.map((day) => {
           const isActive = day.dayIndex === activeDayIndex;
           const [, month, date] = day.date.split('-').map(Number);
-          const hasSeaAlert = day.seaRisk?.level === 'amber' || day.seaRisk?.level === 'red';
+          const hasSeaAlert = day.seaRisk !== undefined && day.seaRisk.level !== 'green';
           return (
             <button
               key={day.dayIndex}
