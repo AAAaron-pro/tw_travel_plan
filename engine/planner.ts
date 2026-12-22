@@ -504,8 +504,6 @@ function resolveMustVisitSpots(
 
   const result: CuratedSpot[] = [];
   for (const item of rawMustVisit) {
-    if (result.length >= 3) break;
-
     if (typeof item === 'string') {
       const found = byId.get(item);
       if (found && !result.some((r) => r.id === found.id)) {
@@ -536,6 +534,58 @@ function resolveMustVisitSpots(
   }
 
   return result;
+}
+
+/** 把必去點分到各天：先避開公休，再看當天是否吃太多頓，最後挑離當天其他點最近的 */
+function assignMustVisits(
+  spots: CuratedSpot[],
+  dayBuckets: CuratedSpot[][],
+  weekdays: number[],
+  maxStopsPerDay: number,
+): void {
+  const days = dayBuckets.length;
+  const cap = Math.max(maxStopsPerDay, Math.ceil(spots.length / days));
+  const place = (spot: CuratedSpot, preferred: number) => {
+    const cost = (day: number): number[] => {
+      const bucket = dayBuckets[day];
+      const same = (test: (s: CuratedSpot) => boolean) =>
+        test(spot) ? bucket.filter(test).length : 0;
+      return [
+        Number(spot.closedDays.includes(weekdays[day])),
+        Number(bucket.length >= cap),
+        Number(same(isNightMarket) >= 1) + Number(same(isProperMeal) >= 2) + Number(same((s) => Boolean(s.isActivity)) >= 1),
+        Number(bucket.some((s) => islandKey(s) !== islandKey(spot))),
+        // 還有空的天就先一天一個；都有了再挑最近的那天
+        bucket.length === 0 ? -1 : Math.min(...bucket.map((s) => distanceKm(s, spot))),
+        (day - preferred + days) % days,
+      ];
+    };
+    const order = Array.from({ length: days }, (_, day) => ({ day, cost: cost(day) })).sort((a, b) => {
+      const at = a.cost.findIndex((v, i) => v !== b.cost[i]);
+      return at < 0 ? 0 : a.cost[at] - b.cost[at];
+    });
+    dayBuckets[order[0].day].push(spot);
+  };
+  if (spots.length <= days) {
+    spots.forEach(place);
+    return;
+  }
+  // 每天先放一個彼此離得遠的當起點，其他的才會各自靠到附近那天；餐廳不當起點
+  const rest = [...spots];
+  const sights = rest.filter((s) => !isMealSpot(s));
+  const starters = sights.length >= days ? sights : rest;
+  const seeds: CuratedSpot[] = [];
+  while (seeds.length < days) {
+    const next = starters
+      .filter((s) => !seeds.includes(s))
+      .reduce((best, s) => {
+        const gap = (c: CuratedSpot) => Math.min(Infinity, ...seeds.map((seed) => distanceKm(seed, c)));
+        return gap(s) > gap(best) ? s : best;
+      });
+    seeds.push(next);
+  }
+  seeds.forEach(place);
+  rest.filter((s) => !seeds.includes(s)).forEach((s) => place(s, 0));
 }
 
 const isNightMarket = (spot: CuratedSpot) => Boolean(spot.tags?.includes('night_market'));
@@ -693,17 +743,7 @@ export function buildDayPlans(
   const dayBuckets: CuratedSpot[][] = Array.from({ length: input.days }, () => []);
 
   // 1. 先分配鎖定的必去點到不同天（優先避開當日 closedDays，仍不剔除）
-  lockedMustVisits.forEach((spot, idx) => {
-    let chosenDay = idx % input.days;
-    for (let offset = 0; offset < input.days; offset++) {
-      const candidate = (idx + offset) % input.days;
-      if (!spot.closedDays.includes(dayMeta[candidate].weekday)) {
-        chosenDay = candidate;
-        break;
-      }
-    }
-    dayBuckets[chosenDay].push(spot);
-  });
+  assignMustVisits(lockedMustVisits, dayBuckets, dayMeta.map((m) => m.weekday), maxStopsPerDay);
 
   // 2. 各日剩餘空檔依當日營業狀態、雨備／海象與 preferredTags 排序補齊
   for (const meta of dayMeta) {

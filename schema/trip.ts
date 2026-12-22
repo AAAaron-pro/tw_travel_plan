@@ -292,7 +292,7 @@ export const TripInputSchema = z.object({
   preferredTransport: z.array(TransportPreferenceSchema).min(1),
   pace: z.enum(['relaxed', 'balanced', 'packed']),
   avoidRainOutdoor: z.boolean().optional(),
-  mustVisit: z.array(MustVisitRefSchema).max(3).optional(),
+  mustVisit: z.array(MustVisitRefSchema).optional(),
   preferredTags: z.array(SpotTagSchema).min(1).optional(),
   // 沒填就照熱門度排，不管餐廳與景點的比例
   foodBalance: z.enum(['more_food', 'balanced', 'more_sights']).optional(),

@@ -97,7 +97,7 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
     expect(qRound4).toEqual([]);
   });
 
-  it('鎖定必去點（最多 3 個）不被剔除、過濾跨區必去點，並優先依 preferredTags 補齊空檔', () => {
+  it('鎖定必去點（數量不限）不被剔除、過濾跨區必去點，並優先依 preferredTags 補齊空檔', () => {
     const spots: CuratedSpot[] = [
       makeSpot({ id: 'p-1', region: 'penghu', name: '七美浮潛', estimatedCostTwd: 1200, tags: ['paid_experience'] }),
       makeSpot({ id: 'p-2', region: 'penghu', name: '新鮮海鮮餐', estimatedCostTwd: 900, tags: ['seafood'] }),
@@ -117,6 +117,7 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
     expect(allScheduledIds).toContain('p-1');
     expect(allScheduledIds).toContain('p-2');
     expect(allScheduledIds).toContain('p-3');
+    expect(allScheduledIds).toContain('p-6');
     expect(allScheduledIds).not.toContain('t-other');
     expect(allScheduledIds).toContain('p-4');
   });
@@ -185,6 +186,12 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
     for (const opt of overProposal.options) {
       expect(opt.keptMustVisitIds).toEqual(['p-snorkel', 'p-seafood']);
     }
+
+    // 必去地點不限 3 個，第 4 個的費用也要算進去
+    const five = [1, 2, 3, 4, 5].map((n) => ({ ...mustVisits[0], id: `m${n}`, estimatedCostTwd: 100 }));
+    const total = (spots: CuratedSpot[]) =>
+      proposeBudgetTradeoffs(basePenghuInput, spots).currentProjectedTotalTwd;
+    expect(total(five) - total([])).toBe((5 * (total(five.slice(0, 3)) - total([]))) / 3);
 
     const lowBudgetInput: TripInput = {
       ...basePenghuInput,

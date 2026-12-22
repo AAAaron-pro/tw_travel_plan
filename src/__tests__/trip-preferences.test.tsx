@@ -134,19 +134,20 @@ describe('表單', () => {
     expect(latest.value?.preferredTags).toBeUndefined();
   });
 
-  it('可以搜尋、最多選 3 個、移除；換目的地會清空', async () => {
+  it('可以搜尋、選超過 3 個並分類列出、移除；換目的地會清空', async () => {
     const { latest } = setup();
     press(/^一定要去的地方/);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '奇美博物館' } });
     fireEvent.click(await screen.findByRole('button', { name: '一定要去奇美博物館' }));
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 4; i++) {
       fireEvent.click((await screen.findAllByRole('button', { name: /^一定要去(?!的地方)/ }))[0]);
     }
-    expect(latest.value?.mustVisit).toHaveLength(3);
-    expect(screen.queryByRole('searchbox')).toBeNull();
-    const picked = screen.getByRole('list', { name: '已選的地方' });
+    expect(latest.value?.mustVisit).toHaveLength(5);
+    expect(screen.getByRole('searchbox')).toBeTruthy();
+    const picked = (await screen.findByRole('button', { name: '不去奇美博物館' })).closest('ul')!;
+    expect(picked.getAttribute('aria-label')).toMatch(/^已選的(景點|展覽)$/);
     fireEvent.click(await within(picked).findByRole('button', { name: '不去奇美博物館' }));
-    expect(latest.value?.mustVisit).toHaveLength(2);
+    expect(latest.value?.mustVisit).toHaveLength(4);
     press(/^目的地/);
     press('澎湖');
     expect(latest.value?.mustVisit).toBeUndefined();
