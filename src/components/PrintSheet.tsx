@@ -1,3 +1,4 @@
+import { openHoursText } from '../../engine/openHours';
 import { countTravelers, type TripPlanResult } from '../../schema/trip';
 import {
   IDENTITY_LABELS,
@@ -58,6 +59,9 @@ export function PrintSheet({ plan }: PrintSheetProps) {
                 <li key={stop.stopId}>
                   {idx + 1}. {stop.startTime}–{stop.endTime} {stop.spot.name}
                   {stop.isUsingBackup ? '（室內雨備）' : ''}
+                  {openHoursText(stop.spot, day.weekday)
+                    ? `（營業 ${openHoursText(stop.spot, day.weekday)}）`
+                    : ''}
                   {stop.spot.tips ? ` — ${stop.spot.tips}` : ''}
                 </li>
               ))}

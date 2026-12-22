@@ -229,6 +229,14 @@ export const PriceSourceSchema = z.enum([
 export type PriceSource = z.infer<typeof PriceSourceSchema>;
 
 // 定義在 TripInputSchema 之前，因為 mustVisit 的外部景點要用它
+// 營業時段；days 沒寫就是每天（公休看 closedDays），close 早於 open 代表開到隔天
+export const OpenPeriodSchema = z.object({
+  days: z.array(z.number().int().min(0).max(6)).min(1).optional(),
+  open: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  close: z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/),
+});
+export type OpenPeriod = z.infer<typeof OpenPeriodSchema>;
+
 export const CuratedSpotSchema = z
   .object({
     id: z.string().min(1),
@@ -239,6 +247,8 @@ export const CuratedSpotSchema = z
     lng: z.number().min(-180).max(180),
     stayMinutes: z.number().int().min(1),
     closedDays: z.array(z.number().int().min(0).max(6)),
+    // 沒填代表沒有資料，不是全天開放
+    openHours: z.array(OpenPeriodSchema).min(1).optional(),
     isIndoor: z.boolean(),
     wheelchairAndStrollerFriendly: z.boolean(),
     estimatedCostTwd: z.number().int().min(0),
@@ -436,7 +446,7 @@ export type BudgetBreakdown = z.infer<typeof BudgetBreakdownSchema>;
 
 export const ReviewWarningSchema = z.object({
   severity: z.enum(['red', 'amber', 'info']),
-  code: z.enum(['CLOSED_DAY', 'TIGHT_TRANSFER', 'OVER_BUDGET', 'SEA_RISK', 'HOLIDAY_SURGE']),
+  code: z.enum(['CLOSED_DAY', 'CLOSED_HOURS', 'TIGHT_TRANSFER', 'OVER_BUDGET', 'SEA_RISK', 'HOLIDAY_SURGE']),
   message: z.string().min(1),
   dayIndex: z.number().int().min(1).optional(),
 });

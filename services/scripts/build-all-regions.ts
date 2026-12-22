@@ -10,7 +10,8 @@ import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
 import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
 import { EXPERIENCE_SPOTS } from '../../data/curated/experiences';
-import { isFreeTicket, parseClosedDays } from './parse-open-time';
+import { parseOsmHours, toOpenHours } from '../../engine/openHours';
+import { isFreeTicket, parseClosedDays, parseOpenHours } from './parse-open-time';
 import {
   ALL_22_REGIONS,
   cleanDisplayName,
@@ -112,6 +113,8 @@ const WEEKDAY_EN_MAP: Record<string, number> = {
 type RawServiceTimeEntry = {
   Name?: string | null;
   ServiceDays?: string[] | null;
+  StartTime?: string | null;
+  EndTime?: string | null;
   EffectiveDate?: string | null;
   ExpireDate?: string | null;
 };
@@ -296,6 +299,31 @@ function parseStructuredServiceTimes(entries: RawServiceTimeEntry[] | undefined)
   return { closedDays: [], hoursVerified: false };
 }
 
+/** 結構化時段欄位；有分季節或時間對不起來就不用 */
+function structuredOpenHours(entries: RawServiceTimeEntry[] | undefined): CuratedSpot['openHours'] {
+  const byDay = new Map<number, Array<[string, string]>>();
+  for (const e of entries ?? []) {
+    if (e.EffectiveDate || e.ExpireDate || /季|月|售票|入園|入館/.test(e.Name ?? '')) return undefined;
+    if (/公休|休館/.test(e.Name ?? '')) continue;
+    const [open, close] = [e.StartTime?.slice(0, 5), e.EndTime?.slice(0, 5).replace('23:59', '24:00')];
+    if (!open || !close || open >= close) return undefined;
+    for (const day of e.ServiceDays ?? []) {
+      const d = WEEKDAY_EN_MAP[day];
+      const ranges = byDay.get(d) ?? [];
+      if (ranges.some((r) => open < r[1] && r[0] < close)) return undefined;
+      byDay.set(d, [...ranges, [open, close]]);
+    }
+  }
+  return byDay.size > 0 ? toOpenHours(byDay) : undefined;
+}
+
+/** 體驗店查證時把時間寫在說明的「時間：」那一行 */
+function openHoursFromTips(spot: CuratedSpot): CuratedSpot['openHours'] {
+  const line = /^時間：(.+)$/m.exec(spot.tips ?? '')?.[1];
+  // 「時間：」後面若還有別的公休日，以查證過的 closedDays 為準
+  return line ? parseOpenHours(line, [...new Set([...spot.closedDays, ...parseClosedDays(line).closedDays])]) : undefined;
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -468,6 +496,7 @@ function selectDiverseRegionSpots(
         matched.popSignals.assetsClassifyCode = cand.popSignals.assetsClassifyCode;
       }
       if (!matched.spot.sourceUrl && cand.spot.sourceUrl) matched.spot.sourceUrl = cand.spot.sourceUrl;
+      if (!matched.spot.openHours && cand.spot.openHours) matched.spot.openHours = cand.spot.openHours;
       if (!matched.spot.area && cand.spot.area) matched.spot.area = cand.spot.area;
       counters.duplicateNameOrSameCatDist += 1;
       if (
@@ -719,7 +748,13 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       tagCount: tags.length,
     };
     const popularity = computeSpotPopularity({ ...popSignals, crossSourceCount: 1 });
-    const enriched = CuratedSpotSchema.parse({ ...spot, area, tags, popularity });
+    const enriched = CuratedSpotSchema.parse({
+      ...spot,
+      openHours: spot.openHours ?? openHoursFromTips(spot),
+      area,
+      tags,
+      popularity,
+    });
     pushCandidate(region, {
       spot: enriched,
       origin: 'curated',
@@ -776,6 +811,9 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       closedDays = st.closedDays;
       hoursVerified = st.hoursVerified;
     }
+    const openHours =
+      parseOpenHours(raw.ServiceTimeInfo, closedDays) ??
+      (raw.ServiceTimeInfo?.trim() ? undefined : structuredOpenHours(attrTimeMap.get(raw.AttractionID)));
 
     const freeCheck = isFreeTicket(raw.FeeInfo);
     let isFree = freeCheck === true;
@@ -828,6 +866,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       lng: raw.PositionLon,
       stayMinutes: isIndoor ? 70 : 75,
       closedDays,
+      openHours,
       isIndoor,
       wheelchairAndStrollerFriendly: false,
       estimatedCostTwd,
@@ -894,6 +933,9 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       closedDays = st.closedDays;
       hoursVerified = st.hoursVerified;
     }
+    const openHours =
+      parseOpenHours(raw.ServiceTimeInfo, closedDays) ??
+      (raw.ServiceTimeInfo?.trim() ? undefined : structuredOpenHours(restTimeMap.get(raw.RestaurantID)));
 
     const officialUrl = isValidHttpUrl(raw.WebsiteURL);
     const tips = truncateTips(raw.Description, 60);
@@ -929,6 +971,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       lng: raw.PositionLon,
       stayMinutes: 60,
       closedDays,
+      openHours,
       isIndoor: false,
       wheelchairAndStrollerFriendly: false,
       estimatedCostTwd: 250,
@@ -1137,6 +1180,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         lng: raw.longitude,
         stayMinutes: 45,
         closedDays: parsedTime.closedDays,
+        openHours: parseOpenHours(raw.openUpTime, parsedTime.closedDays),
         isIndoor,
         wheelchairAndStrollerFriendly: false,
         estimatedCostTwd: isExplicitlyFree ? 0 : estimateCostForCategory(category),
@@ -1255,6 +1299,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         priceSource: isFree ? 'official' : 'estimated_by_category',
       });
 
+      const osmHours = parseOsmHours(ot.opening_hours);
       const osmHasWiki = Boolean(ot.wikidata || ot.wikipedia);
       const osmWebsite = isValidHttpUrl(ot.website ?? ot['contact:website']);
       const popSignals: PopSignalBase = {
@@ -1280,7 +1325,8 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         lat,
         lng,
         stayMinutes: category === 'food' ? 60 : isIndoor ? 70 : 50,
-        closedDays: [],
+        closedDays: osmHours?.closedDays ?? [],
+        openHours: osmHours?.openHours,
         isIndoor,
         wheelchairAndStrollerFriendly: ot.wheelchair === 'yes',
         estimatedCostTwd: isFree ? 0 : estimateCostForCategory(category),

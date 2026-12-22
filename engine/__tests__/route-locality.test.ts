@@ -57,8 +57,10 @@ describe('排程順路（P0-1）', () => {
   });
 
   it('當天順序由近到遠接續，不折返：每一站的下一站是剩下的點中最近的', () => {
+    // 有營業時間時會為了開門調整順序，這裡只看順路
+    const alwaysOpen = CURATED_SPOTS.map((s) => ({ ...s, openHours: [{ open: '00:00', close: '24:00' }] }));
     for (const region of REGIONS) {
-      for (const d of buildDayPlans(tripTo(region), CURATED_SPOTS)) {
+      for (const d of buildDayPlans(tripTo(region), alwaysOpen)) {
         const pts = d.stops.map((s) => s.spot);
         for (let i = 0; i + 2 < pts.length; i++) {
           const next = distanceKm(pts[i], pts[i + 1]);

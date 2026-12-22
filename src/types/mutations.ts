@@ -19,6 +19,8 @@ export interface AddStopCandidate {
   /** 離當天最近景點的直線距離；當天沒有景點時不填 */
   nearestKm?: number;
   isClosed: boolean;
+  /** 當天的營業時間；沒有資料時不填 */
+  hours?: string;
 }
 
 /**
