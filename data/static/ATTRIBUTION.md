@@ -30,6 +30,11 @@
 - **授權條款**：[政府資料開放授權條款－第 1 版](https://data.gov.tw/license)。
 - **房價**：業者登記的最低與最高房價，不是即時房價。
 
+## 台鐵時刻表（`data/static/rail-timetable.json`）
+- **資料來源**：[台鐵開放資料「鐵路時刻表」](https://data.gov.tw/dataset/6138)，由 `services/scripts/build-rail-timetable.ts` 取沒有國定假日的一週，只留 16 個主要車站。
+- **授權條款**：[政府資料開放授權條款－第 1 版](https://data.gov.tw/license)。
+- **高鐵**：尚未收錄。資料在 TDX，要用會員金鑰抓取。
+
 ## 5. 價格來源說明
 - `curated`：團隊人工整理校對之精選景點（`data/curated/`，57 筆）
 - `official`：已核對官方票價頁並附上 `priceSourceUrl`（5 筆，皆為農業部林業及自然保育署「台灣山林悠遊網」國家森林遊樂區園區頁）

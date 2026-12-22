@@ -49,9 +49,13 @@ export function PrintSheet({ plan }: PrintSheetProps) {
             <ul className="tabular-nums mt-2 space-y-1 text-xs">
               {day.legs.map((leg, i) => (
                 <li key={`p-leg-${i}`}>
-                  [{TRANSPORT_LABELS[leg.mode]}] {leg.departureTime ?? ''}
+                  [{TRANSPORT_LABELS[leg.mode]}
+                  {leg.train ? ` ${leg.train.trainType} ${leg.train.trainNo} 次` : ''}] {leg.departureTime ?? ''}
                   {leg.arrivalTime ? `–${leg.arrivalTime} ` : ' '}
-                  {leg.from} → {leg.to}（全團 NT${' '}
+                  {leg.train
+                    ? `${leg.train.fromStation}站 → ${leg.train.toStation}站`
+                    : `${leg.from} → ${leg.to}`}
+                  （全團 NT${' '}
                   {leg.groupTotalFareTwd.toLocaleString('zh-TW')}）
                 </li>
               ))}

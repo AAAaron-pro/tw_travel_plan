@@ -24,6 +24,12 @@ export function legDirectionsUrl(leg: TransportLeg, from?: CuratedSpot, to?: Cur
   return `https://www.google.com/maps/dir/?${query}`;
 }
 
+/** 高鐵、台鐵官網，查時刻和訂票用 */
+export const RAIL_SITE: Partial<Record<TransportLeg['mode'], { label: string; url: string }>> = {
+  hsr: { label: '高鐵官網訂票', url: 'https://www.thsrc.com.tw/' },
+  tra: { label: '台鐵官網訂票', url: 'https://www.railway.gov.tw/' },
+};
+
 const FAR_BUS_KM = 10;
 
 /** 沒有公車班次資料，兩站離得遠時先提醒 */
