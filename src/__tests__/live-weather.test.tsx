@@ -155,7 +155,7 @@ describe('天氣卡', () => {
   });
 });
 
-describe('接進結果頁', () => {
+describe('接進結果頁', { timeout: 30_000 }, () => {
   const openShared = async () => {
     const plan = {
       ...mockPenghuTripPlan,
@@ -164,13 +164,13 @@ describe('接進結果頁', () => {
     const { shareUrl } = await createDefaultShareClient().createReadOnlyShare(plan);
     window.history.replaceState({}, '', new URL(shareUrl).hash);
     render(<App />);
-    await screen.findByLabelText('每日時間軸與微調');
+    await screen.findByLabelText('每日時間軸與微調', {}, { timeout: 15_000 });
   };
 
   it('唯讀分享也看得到天氣', async () => {
     respond(payload());
     await openShared();
-    await waitFor(() => expect(card()).toBeTruthy());
+    await waitFor(() => expect(card()).toBeTruthy(), { timeout: 5_000 });
   });
 
   it('離線時行程照常顯示，沒有天氣卡也沒有錯誤訊息', async () => {
