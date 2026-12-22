@@ -349,7 +349,7 @@
 
 <h3>P2：成品之後再做</h3>
 <ul>
-<li>天氣與海象接進前端：#65 已合併並上線，只在旅程當天顯示。<strong>還差重新部署 Worker</strong>：線上是舊版，22 區只有 9 區有天氣，也沒有浪高和風力。程式已由架構師在 #70 修好並合併，更新到最新 <code>main</code> 後用 Worker 所屬的 Cloudflare 帳號部署即可。主機（AI 導讀）已決定拿掉，不排進來。</li>
+<li>天氣與海象接進前端：#65 已合併並上線，只在旅程當天顯示。<strong>Worker 已更新到 #70</strong>（12/22）：22 區都有天氣，新抓的資料有浪高和風力。橘燈（#72）合併、網站更新後，要用最新 <code>main</code> 再部署一次。主機（AI 導讀）已決定拿掉，不排進來。</li>
 <li>離線收藏修好（<code>sw.js</code> 子路徑 <code>/tw_travel_plan/</code> 與重複預快取設定已於 #47 修正並已合併；另已補齊景點卡片最多 3 個中文標籤）。</li>
 <li>Task 5 反問卡與方案卡；「其他縣市」補景點資料（可用 #29 景點池或觀光署開放資料）。</li>
 </ul>
@@ -358,7 +358,7 @@
 <div class="table-scroll"><table><thead><tr><th>部分</th><th>完成度</th><th>說明</th></tr></thead><tbody>
 <tr><td><strong>基本版</strong>（填表→排行程→算價→地圖→匯出）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 97%</td><td>P0 全部合併；22 區都排得出 3 天行程、有去回程交通段與官方票價（#41–#48、#53）；剩少數跨區較遠的天數與待測流程（見上方「上線前實測」）</td></tr>
 <tr><td><strong>v4 漸進式功能</strong>（Task 0–5）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td><td>Task 0–5 都已合併（Task 4 尾差由 #51 修好；Task 5 反問卡與預算方案卡 #49）；「偏好免費景點」方案待引擎補參數</td></tr>
-<tr><td><strong>外部服務</strong>（主機、即時資料、Google）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 35%</td><td>即時資料 Worker 已合併並部署（海象目前是靜態備援），前端尚未接上；主機已決定拿掉（12/21）；Google 不串付費 API，改用免費景點頁連結看評價與照片（#54）</td></tr>
+<tr><td><strong>外部服務</strong>（主機、即時資料、Google）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 35%</td><td>即時資料 Worker 已部署並接上前端，22 區都有天氣和海象預報（船班仍是靜態備援）；主機已決定拿掉（12/21）；Google 不串付費 API，改用免費景點頁連結看評價與照片（#54）</td></tr>
 </tbody></table></div>
 
 <h2>三、每個角色的進度</h2>
@@ -366,7 +366,7 @@
 <tr><td><strong>架構師</strong></td><td>#1–#5、#7–#10、#12、#18–#20、#36、#41–#48、#53、#54、#65（新介面、加景點、天氣、動線與接駁）、#67（旅宿推薦）</td><td>無</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 95%</td></tr>
 <tr><td><strong>優惠精算師</strong></td><td>#11 引擎、#15 景點資料、#16 必去點與預算方案、#51 上線修正、#56 高鐵早鳥、#60 雨備配對、#59 偏好免費景點</td><td>無</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 90%</td></tr>
 <tr><td><strong>介面設計師</strong></td><td>#14 完整介面、#35 奶油鼠尾草綠改版、#49 反問卡與預算方案卡</td><td>架構師的新介面 #65 已上線；#40、#17 是舊方向，已關閉</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 85%</td></tr>
-<tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker、#29 靜態資料池、#52 合併相近景點、#55 景點池同步、#61 墓園降分、#62 公休日解析</td><td>重新部署 Worker（程式已修好，見 #70）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 85%</td></tr>
+<tr><td><strong>路線情報員</strong></td><td>#13 即時資料 Worker、#29 靜態資料池、#52 合併相近景點、#55 景點池同步、#61 墓園降分、#62 公休日解析</td><td>#72 合併後再部署一次 Worker（橘燈）</td><td style="font-variant-numeric: tabular-nums; white-space: nowrap">約 85%</td></tr>
 </tbody></table></div>
 
 <h3>架構師</h3>
@@ -426,7 +426,7 @@
 
 <h2>五、目前卡關的地方</h2>
 <ol>
-<li><strong>等部署</strong>：天氣 Worker 要用它所屬的 Cloudflare 帳號重新部署，線上 22 區只有 9 區有天氣、沒有浪高風力。</li>
+<li><strong>等部署</strong>：#72（橘燈）合併、網站更新後，天氣 Worker 要用它所屬的 Cloudflare 帳號再部署一次。現在線上是 #70 版，沒有橘燈。</li>
 <li><strong>已關閉</strong>：#40、#17（舊介面方向，由 #65 取代）。</li>
 <li><strong>還沒測</strong>：離線功能要用一般 Chrome 斷網確認。</li>
 </ol>
@@ -436,13 +436,14 @@
 <li><strong>所有人</strong>：開 PR 時在右側 Reviewers 指定審查人（分工見 <code>AGENTS.md</code> 的「PR 互審分工」），至少 1 人 Approve、CI 綠燈後由架構師合併。</li>
 <li><strong>優惠精算師</strong>：#51、#56、#60 已合併，謝謝。#37、#32 內容已分別由 #51、#46 做掉，兩個都已關閉。#59（偏好免費景點）已合併，謝謝。（舊紀錄：問題單 #21–#24 已指派（#25 已由架構師於 #36 修好並關閉；#24 可於 #41 合併後確認）。<strong>#32</strong> 已退回 <code>src/</code>，紅燈原因是 <code>App.test.tsx</code> 寫死舊金額（將由架構師整合更新）；請先在 <code>engine/</code> 修完中文標記、二次重排對齊與測試、<code>groupTotalFareTwd</code> 說明、並退掉與 #37 重複的 <code>clarifier.ts</code>。<strong>#37</strong> 請修好非整除餘數乘倍 bug。<code>feat/arch-spot-tags</code> 合併後，未來可依 <code>meal</code>／<code>afternoon_tea</code>／<code>night_market</code> 等標籤優化午餐、下午茶與晚餐時段排程。分支一律用 <code>feat/fare-engine-</code> 開頭。）</li>
 <li><strong>介面設計師</strong>：<strong>#49</strong> 已合併，謝謝。先前請你加的「刪除這站」按鈕其實已經有了，不用做。375px 寬度架構師已檢查過。<strong>新介面</strong>改由架構師做在 #65：雜誌式日程加地圖、底部放日期與花費、一句話填條件，規則寫在根目錄 <code>DESIGN.md</code>，之後改介面請先讀。（舊紀錄：<strong>#35</strong> 已核准並合併，謝謝補齊 44px 觸控熱區；#17 與 #35 保留不同用途，先不處理 #17。硬規定是按鈕與內文對比度至少 4.5:1。<code>feat/arch-spot-tags</code> 合併後，排程已自動改用 22 區景點（架構師已在 <code>src/lib/engineAdapter.ts</code> 接好，不用再改）；你可以用 <code>SPOT_TAG_LABELS</code>／<code>SPOT_TAG_GROUPS</code> 在景點卡片顯示 24 種中文標籤。PWA 目前會預先快取全部 22 區（約 4.4 MB，離線每區都能用），若覺得太大再討論改成用到才快取。#13 與 #16 都已合併，之後可接天氣／海象燈號。）</li>
-<li><strong>路線情報員</strong>：旅宿名單在 <code>data/lodging/</code>（#67），之後要更新就下載觀光署資料集 7780，再跑 <code>services/scripts/build-lodging.ts</code>，用法寫在檔案開頭。<strong>11 個本島縣市官方票價</strong>已由架構師 #53 合併，你的 #50 內容重複已關閉。#52、#55、#61 已合併，謝謝；#62（公休日解析）已合併，謝謝。#55 修正後官方票價只保留 5 處森林遊樂區（公司首頁與 Facebook 不算官方票價頁）。<strong>下一步</strong>：#70 已合併，請更新到最新 <code>main</code>，在 <code>services/proxy-worker</code> 執行 <code>npx wrangler deploy</code>。海象門檻請你確認：現在拿預報浪高的上限來比，冬天離島常是紅燈。</li>
+<li><strong>路線情報員</strong>：旅宿名單在 <code>data/lodging/</code>（#67），之後要更新就下載觀光署資料集 7780，再跑 <code>services/scripts/build-lodging.ts</code>，用法寫在檔案開頭。<strong>11 個本島縣市官方票價</strong>已由架構師 #53 合併，你的 #50 內容重複已關閉。#52、#55、#61 已合併，謝謝；#62（公休日解析）已合併，謝謝。#55 修正後官方票價只保留 5 處森林遊樂區（公司首頁與 Facebook 不算官方票價頁）。<strong>下一步</strong>：<strong>先等 #72 合併、網站更新後</strong>，再更新到最新 <code>main</code>，在 <code>services/proxy-worker</code> 執行 <code>npx wrangler deploy</code>。（舊網頁不認得橘燈，先部署 Worker 會讓天氣卡不顯示。）海象門檻請你確認：#72 新增橘燈，紅燈浪高調高 1 公尺，這 1 公尺是估的，有停航紀錄請拿來校正。</li>
 <li><strong>Worker 免費額度</strong>：每天約 10 萬次請求，專題用不完；KV 寫入每天約 1,000 次比較容易先碰到，快取不要每次查詢都寫。用完只是快取失效，不會壞（數字以 Cloudflare 官方說明為準）。</li>
 <li><strong>線上版</strong>：主機已決定拿掉（12/21），線上就是純表單＋規則引擎模式，這是預期行為。</li>
 </ul>
 
 <h2>七、更新紀錄</h2>
 <ul>
+<li><strong>2026-12-22（第 23 次）</strong>：架構師 #72（待合併）：Worker 已更新到 #70 版，22 區實測都有天氣；海象新增橘燈，介於黃燈和紅燈之間，寫明部分船班可能停開；橘燈從原本的紅燈線起算，紅燈浪高調高 1 公尺，風力門檻不變。</li>
 <li><strong>2026-12-22（第 22 次）</strong>：架構師 #70 已合併（<code>cbcb2cc</code>）：修好海象預報（原本讀錯網址，永遠沒有浪高和風力）、風力改看平均風力、縣市對不上時不再拿別的縣市頂替；39 筆公休日逐筆查完。#40、#17 是舊介面方向，已關閉。</li>
 <li><strong>2026-12-22（第 21 次）</strong>：#62（公休日解析，<code>96a27e8</code>）、#59（偏好免費景點，<code>88b2e32</code>）已合併。架構師把「多排免費景點」方案改用 #59 的參數，拿掉重複排程的暫時寫法，結果不變。</li>
 <li><strong>2026-12-22（第 20 次）</strong>：架構師 #67 已合併（<code>fef1fe9</code>），#66 內容已包含、已關閉：每晚推薦 3 間附近的合法旅宿，22 區共 15,660 間，資料來自觀光署開放資料，附登記房價與 Google 地圖連結；住宿選項的價格說明改成和估價一致。</li>

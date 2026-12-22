@@ -134,6 +134,14 @@ describe('天氣卡', () => {
     expect(text).toContain('戶外景點可以改走雨備');
   });
 
+  it('橘燈寫明部分船班可能停開', async () => {
+    respond(payload({ seaRisk: { level: 'orange', waveHeightM: 3 } }));
+    render(<LiveWeatherCard region="penghu" startDate={today()} days={2} />);
+    expect((await screen.findByRole('region', { name: '現在的天氣' })).textContent).toContain(
+      '海象橘燈，部分船班可能停開'
+    );
+  });
+
   it('本島不顯示海象', async () => {
     respond(payload({ region: 'tainan', townshipSummary: '臺南市：陰天' }));
     render(<LiveWeatherCard region="tainan" startDate={today()} days={1} />);

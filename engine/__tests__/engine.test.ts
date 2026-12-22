@@ -225,6 +225,19 @@ describe('優惠精算師 Engine 核心與邊界測試', () => {
       plan.reviewWarnings.some((w) => w.code === 'SEA_RISK' && w.severity === 'red'),
     ).toBe(true);
 
+    const orange = generateCompleteTripPlan(
+      plan.input,
+      spotsWithIndoorBackup,
+      MOCK_HOLIDAYS,
+      { level: 'orange', waveHeightM: 2.7 },
+    );
+    expect(orange.reviewWarnings.find((w) => w.code === 'SEA_RISK')).toMatchObject({
+      severity: 'amber',
+      message: expect.stringContaining('橘燈'),
+    });
+    const spotIds = (p: typeof plan) => p.days[0].stops.map((s) => s.spot.id);
+    expect(spotIds(orange)).toEqual(spotIds(plan));
+
     const switched = toggleRainBackup(plan, 1, true, MOCK_HOLIDAYS);
     expect(switched.days[0].stops.some((s) => s.isUsingBackup)).toBe(true);
     expect(

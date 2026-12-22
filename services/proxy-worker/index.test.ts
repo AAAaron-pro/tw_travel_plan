@@ -282,7 +282,17 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
     expect(
       evaluateSeaRiskLevel({ region: 'xiaoliuqiu', waveHeightM: 2.1, windBeaufort: 5 })
         .level
-    ).toBe('red');
+    ).toBe('orange');
+    const penghu = (waveHeightM: number, windBeaufort = 5) =>
+      evaluateSeaRiskLevel({ region: 'penghu', waveHeightM, windBeaufort });
+    expect([2.4, 2.5, 3.4, 3.5].map((wave) => penghu(wave).level)).toEqual([
+      'amber',
+      'orange',
+      'orange',
+      'red',
+    ]);
+    expect(penghu(3, 8).level).toBe('red');
+    expect(penghu(3).warning).toContain('部分船班可能停開');
     expect(
       evaluateSeaRiskLevel({ region: 'matsu', waveHeightM: 1.7, windBeaufort: 5 }).level
     ).toBe('green');

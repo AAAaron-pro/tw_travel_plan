@@ -288,7 +288,7 @@ export type TripInput = z.infer<typeof TripInputSchema>;
 // 2. Output Contract Types & Zod Schemas
 // ============================================================================
 
-export const SeaRiskLevelSchema = z.enum(['green', 'amber', 'red']);
+export const SeaRiskLevelSchema = z.enum(['green', 'amber', 'orange', 'red']);
 export type SeaRiskLevel = z.infer<typeof SeaRiskLevelSchema>;
 
 export const SeaRiskInfoSchema = z.object({

@@ -13,6 +13,15 @@ export function reviewTripPlan(plan: TripPlanResult): ReviewWarning[] {
           `第 ${day.dayIndex} 天（${day.date}）海象紅燈警戒，建議切換室內行程或留意船班異動`,
         dayIndex: day.dayIndex,
       });
+    } else if (day.seaRisk?.level === 'orange') {
+      warnings.push({
+        severity: 'amber',
+        code: 'SEA_RISK',
+        message:
+          day.seaRisk.warning ??
+          `第 ${day.dayIndex} 天（${day.date}）海象橘燈，部分船班可能停開，出發前務必向船公司確認`,
+        dayIndex: day.dayIndex,
+      });
     } else if (day.seaRisk?.level === 'amber') {
       warnings.push({
         severity: 'amber',

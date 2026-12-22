@@ -47,6 +47,7 @@ describe('schema/trip.ts contract & Zod validation', () => {
     expect(RegionCodeSchema.safeParse('penghu').success).toBe(true);
     expect(LodgingTierSchema.safeParse('standard').success).toBe(true);
     expect(SeaRiskLevelSchema.safeParse('amber').success).toBe(true);
+    expect(SeaRiskLevelSchema.safeParse('orange').success).toBe(true);
     expect(TransportPreferenceSchema.safeParse('taiwan_tourist_shuttle').success).toBe(true);
     expect(TravelPassOwnedSchema.safeParse({ tpassRegion: 'central' }).success).toBe(true);
   });

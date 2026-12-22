@@ -489,6 +489,10 @@ export function buildDayPlans(
   const mustVisitInput = options.mustVisit ?? input.mustVisit;
   const preferredTags = options.preferredTags ?? input.preferredTags ?? [];
   const preferFreeSideSpots = options.preferFreeSideSpots ?? false;
+  const preferIndoor =
+    input.avoidRainOutdoor ||
+    seaCondition?.level === 'orange' ||
+    seaCondition?.level === 'red';
 
   const lockedMustVisits = resolveMustVisitSpots(
     mustVisitInput,
@@ -546,7 +550,7 @@ export function buildDayPlans(
             : basePool;
 
     const orderedPool = [...candidatePool].sort((a, b) => {
-      if (input.avoidRainOutdoor || seaCondition?.level === 'red') {
+      if (preferIndoor) {
         const indoorDiff = Number(b.isIndoor) - Number(a.isIndoor);
         if (indoorDiff !== 0) return indoorDiff;
       }
@@ -573,7 +577,7 @@ export function buildDayPlans(
     if (dayBuckets[dayIdx].length === 0 && fresh.length > 0) {
       const prevDay = dayBuckets[dayIdx - 1] ?? [];
       const prevLast = prevDay[prevDay.length - 1];
-      const indoorFirst = input.avoidRainOutdoor || seaCondition?.level === 'red';
+      const indoorFirst = preferIndoor;
       const rank = (s: CuratedSpot) =>
         `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}|${Math.floor(spotPopularityScore(s) / 5)}`;
       const topTier = fresh.filter((s) => rank(s) === rank(fresh[0]));
