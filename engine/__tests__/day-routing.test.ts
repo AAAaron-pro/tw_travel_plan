@@ -116,7 +116,9 @@ describe('同一天景點順序', () => {
   });
 
   it('澎湖第 1 天從機場出發不折返：總路程等於所有順序中最短', async () => {
-    const [day] = buildDayPlans(trip('taipei_keelung', 'penghu'), await loadSpotsByRegion('penghu'));
+    // 只看順路，不排吃飯
+    const input = { ...trip('taipei_keelung', 'penghu'), foodBalance: 'more_sights' as const };
+    const [day] = buildDayPlans(input, await loadSpotsByRegion('penghu'));
     const airport = arrivalHubs('domestic_air', 'penghu')[0];
     const towns = day.stops.map((s) => s.spot.area);
     // 同一個鄉市的景點要排在一起，不能離開後又繞回來

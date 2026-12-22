@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { pickMealTopUps } from '../../services/scripts/meal-coverage';
+import { TripInputSchema, type CuratedSpot, type TripInput } from '../../schema/trip';
+import { generateCompleteTripPlan } from '../index';
+import { isProperMeal } from '../planner';
+
+const spot = (id: string, i: number, over: Partial<CuratedSpot> = {}): CuratedSpot => ({
+  id,
+  region: 'tainan',
+  name: id,
+  category: 'sightseeing',
+  lat: 22.99 + i * 0.003,
+  lng: 120.2 + i * 0.003,
+  stayMinutes: 75,
+  closedDays: [],
+  isIndoor: false,
+  wheelchairAndStrollerFriendly: true,
+  estimatedCostTwd: 0,
+  source: 'curated',
+  popularity: 80,
+  ...over,
+});
+const meal = (id: string, i: number, over: Partial<CuratedSpot> = {}) =>
+  spot(id, i, { category: 'food', tags: ['meal'], popularity: 25, stayMinutes: 60, ...over });
+
+const input: TripInput = TripInputSchema.parse({
+  origin: 'tainan',
+  destination: 'tainan',
+  days: 2,
+  startDate: '2027-03-09',
+  budgetPerPersonTwd: 9000,
+  lodgingTier: 'standard',
+  group: {
+    adult: 2,
+    collegeStudent: 0,
+    senior65Plus: 0,
+    child3To12: 0,
+    infantUnder3: 0,
+    disabled: 0,
+    disabledCompanion: 0,
+    offshoreResidentCount: 0,
+  },
+  passes: {},
+  preferredTransport: ['rental_car'],
+  pace: 'balanced',
+});
+const sights = Array.from({ length: 12 }, (_, i) => spot(`sight${i}`, i));
+const meals = Array.from({ length: 6 }, (_, i) => meal(`meal${i}`, i * 2));
+const mealTimesOf = (plan: ReturnType<typeof generateCompleteTripPlan>) =>
+  plan.days.map((d) => d.stops.filter((s) => isProperMeal(s.spot)).map((s) => s.startTime));
+
+describe('沒選美食偏好時也要吃飯', () => {
+  it('每天排午餐和晚餐，景點不會變少', () => {
+    const plan = generateCompleteTripPlan(input, [...sights, ...meals]);
+    for (const [lunch, dinner, ...more] of mealTimesOf(plan)) {
+      expect(lunch >= '10:30' && lunch <= '13:30', lunch).toBe(true);
+      expect(dinner >= '16:30' && dinner <= '19:30', dinner).toBe(true);
+      expect(more).toEqual([]);
+    }
+    for (const d of plan.days) expect(d.stops.filter((s) => !isProperMeal(s.spot)).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('只挑那個時間有開的店', () => {
+    const lunchOnly = meals.map((m) => ({ ...m, openHours: [{ open: '11:00', close: '14:00' }] }));
+    const late = meal('late', 1, { openHours: [{ open: '17:00', close: '21:00' }] });
+    const plan = generateCompleteTripPlan({ ...input, days: 1 }, [...sights, ...lunchOnly, late]);
+    expect(plan.days[0].stops.filter((s) => isProperMeal(s.spot)).at(-1)?.spot.id).toBe('late');
+  });
+
+  it('選「景點多一點」就照使用者的意思不排', () => {
+    const plan = generateCompleteTripPlan({ ...input, foodBalance: 'more_sights' }, [...sights, ...meals]);
+    expect(mealTimesOf(plan).flat()).toEqual([]);
+  });
+
+  it('附近沒有餐廳時照樣排得出景點', () => {
+    expect(generateCompleteTripPlan(input, sights).days.every((d) => d.stops.length >= 4)).toBe(true);
+  });
+});
+
+it('資料補餐廳：只補景點附近、補到夠就停，有營業時間的優先', () => {
+  const candidates = [
+    ...Array.from({ length: 6 }, (_, i) => meal(`near${i}`, i)),
+    meal('known', 8, { openHours: [{ open: '11:00', close: '20:00' }] }),
+    meal('far', 60),
+  ];
+  const added = pickMealTopUps([spot('remote', 0)], candidates).map((s) => s.id);
+  expect(added).toHaveLength(4);
+  expect(added).toContain('known');
+  expect(added).not.toContain('far');
+});

@@ -13,7 +13,7 @@
   countTravelers,
   tripSegments,
 } from '../schema/trip';
-import { isOpenAt, openWaitMinutes } from './openHours';
+import { isOpenAt, openPeriodsOn, openWaitMinutes } from './openHours';
 import {
   arrivalHubs,
   calculateGroupTransportCost,
@@ -127,7 +127,8 @@ export function pickRainBackupSpot(
   weekday?: number,
   arriveMin?: number,
 ): CuratedSpot | undefined {
-  if (targetSpot.isIndoor) return undefined;
+  // 吃飯不用因為下雨改去展館
+  if (targetSpot.isIndoor || isProperMeal(targetSpot)) return undefined;
   const targetIsland = islandKey(targetSpot);
   let best: CuratedSpot | undefined;
   let bestDist = Infinity;
@@ -359,6 +360,7 @@ const MAX_ALIGN_STEPS = 20_000;
 // 排順序時，到了沒開的代價；比繞路和等待都大
 const CLOSED_COST = 300;
 const MAX_FILL_TRIES = 12;
+const MAX_MEAL_TRIES = 6;
 // 早餐店過中午多半打烊，自動排的正餐從中午開始；要去可以自己加
 const BREAKFAST_ONLY_RE = /早餐|早點/;
 
@@ -664,7 +666,7 @@ const isNightMarket = (spot: CuratedSpot) => Boolean(spot.tags?.includes('night_
 // 部分夜市歸在 food，但去的人是去逛的，不算一餐
 const isMealSpot = (spot: CuratedSpot) => spot.category === 'food' && !isNightMarket(spot);
 // 只賣咖啡點心的店熱門度常比小吃高，排正餐時放後面
-const isProperMeal = (spot: CuratedSpot) =>
+export const isProperMeal = (spot: CuratedSpot) =>
   isMealSpot(spot) &&
   Boolean(spot.tags?.some((t) => t === 'meal' || t === 'street_food' || t === 'seafood')) &&
   !spot.tags?.includes('afternoon_tea');
@@ -1091,6 +1093,8 @@ export function buildDayPlans(
     const nearbyUnused = (near: CuratedSpot[], allow: (s: CuratedSpot) => boolean) => {
       const rank = (s: CuratedSpot) =>
         (input.avoidRainOutdoor && s.isIndoor ? 100 : 0) +
+        // 餐廳先挑確定有開的
+        (isProperMeal(s) && openPeriodsOn(s, meta.weekday) ? 10 : 0) +
         scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 +
         popularity(s) -
         near.reduce((sum, n) => sum + estimateLocalLeg(n, s, input.preferredTransport).minutes, 0);
@@ -1151,6 +1155,42 @@ export function buildDayPlans(
         accept(spot, swapped, next);
         break;
       }
+    }
+
+    // 沒指定美食與景點的比例時，景點照排，另外在路線附近補午餐和晚餐
+    if (input.foodBalance === undefined && scheduled.stops.length > 0) {
+      const { lunch, dinner } = input.mealTimes ?? DEFAULT_MEAL_TIMES;
+      // 晚上逛夜市就是晚餐
+      const eatsAround = (stops: DayStop[], mealTime: string) =>
+        stops.some(
+          (s) =>
+            (isProperMeal(s.spot) || (mealTime === dinner && isNightMarket(s.spot))) &&
+            Math.abs(hhMmToMinutes(s.startTime) - hhMmToMinutes(mealTime)) <= MAX_MEAL_WAIT_MIN,
+        );
+      const addMeal = (mealTime: string, kept: CuratedSpot[]) => {
+        const near = [
+          scheduled.stops.findLast((s) => s.startTime <= mealTime),
+          scheduled.stops.find((s) => s.startTime > mealTime),
+        ].flatMap((s) => (s ? [s.spot] : []));
+        const planned = [lunch, dinner].filter((t) => t === mealTime || eatsAround(scheduled.stops, t));
+        return nearbyUnused(near, isProperMeal).slice(0, MAX_MEAL_TRIES).some((meal) => {
+          const spotsOfDay = [...kept, meal];
+          const next = layOutToFit(spotsOfDay);
+          const isBetter =
+            next.fits &&
+            (next.stops.at(-1)?.endTime ?? '') <= LATEST_DAY_END &&
+            next.closedIds.length <= scheduled.closedIds.length &&
+            planned.every((t) => eatsAround(next.stops, t));
+          if (isBetter) accept(meal, spotsOfDay, next);
+          return isBetter;
+        });
+      };
+      if (!eatsAround(scheduled.stops, lunch) && !addMeal(lunch, bucket) && bucket.length > 2) {
+        // 時間不夠時，少排一個景點也要留時間吃午餐
+        const dropped = bucket.findLast((s) => !lockedIds.has(s.id));
+        if (dropped) addMeal(lunch, bucket.filter((s) => s !== dropped));
+      }
+      if (!eatsAround(scheduled.stops, dinner)) addMeal(dinner, bucket);
     }
 
     // 等晚餐或夜市的空檔太長，就在附近多排景點

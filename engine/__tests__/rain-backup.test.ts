@@ -12,6 +12,7 @@ import {
   islandKey,
   pickRainBackupSpot,
   RAIN_BACKUP_MAX_DISTANCE_KM,
+  isProperMeal,
 } from '../planner';
 
 const BASE_GROUP = {
@@ -105,6 +106,7 @@ function assertPlanRainBackupsValid(
         expect(stop.backupSpot).toBeUndefined();
         continue;
       }
+      if (isProperMeal(stop.spot)) continue;
       outdoorCount++;
       if (!stop.backupSpot) continue;
 

@@ -11,6 +11,7 @@ import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
 import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
 import { EXPERIENCE_SPOTS } from '../../data/curated/experiences';
 import { parseOsmHours, toOpenHours } from '../../engine/openHours';
+import { pickMealTopUps } from './meal-coverage';
 import { isFreeTicket, parseClosedDays, parseOpenHours } from './parse-open-time';
 import {
   ALL_22_REGIONS,
@@ -213,6 +214,8 @@ type PopSignalBase = Omit<
 >;
 
 type CandidateRecord = {
+  /** 補查來的餐廳：只補景點附近的缺口，不佔一般名額 */
+  isMealTopUp?: boolean;
   spot: CuratedSpot;
   origin: OriginTag;
   priority: number; // 0=curated, 1=tourism, 2=moa_farm, 3=boch, 4=osm
@@ -486,8 +489,11 @@ function selectDiverseRegionSpots(
       isCrossSourceDuplicate(cand.spot, kept.spot, 150)
     );
     if (matched) {
-      matched.crossSourceOrigins.add(cand.origin);
-      if (cand.popSignals.osmHasWikidataOrWikipedia) matched.hasMatchedOsmWiki = true;
+      // 補查只有部分地區有，拿來加熱門度會洗牌原本的名次
+      if (!cand.isMealTopUp) {
+        matched.crossSourceOrigins.add(cand.origin);
+        if (cand.popSignals.osmHasWikidataOrWikipedia) matched.hasMatchedOsmWiki = true;
+      }
       if (cand.popSignals.assetsClassifyCode === '1.1.1') matched.hasMatchedNationalMonument = true;
       if (
         cand.popSignals.assetsClassifyCode?.startsWith('1.1') &&
@@ -534,7 +540,8 @@ function selectDiverseRegionSpots(
   for (const c of curated) tryPick(c);
 
   const sightseeingPool = others.filter((c) => c.spot.category === 'sightseeing');
-  const foodPool = others.filter((c) => c.spot.category === 'food');
+  const foodPool = others.filter((c) => c.spot.category === 'food' && !c.isMealTopUp);
+  const mealPool = others.filter((c) => c.spot.category === 'food');
   const indoorPool = others.filter((c) => c.spot.category === 'indoor_backup');
 
   const isSmallIsland = SMALL_ISLAND_REGIONS.includes(region);
@@ -569,6 +576,14 @@ function selectDiverseRegionSpots(
       }
     }
   }
+
+  const topUps = new Set(
+    pickMealTopUps(
+      picked.map((c) => c.spot),
+      mealPool.filter((c) => !usedIds.has(c.spot.id)).map((c) => c.spot)
+    ).map((s) => s.id)
+  );
+  for (const c of mealPool) if (topUps.has(c.spot.id)) tryPick(c);
 
   counters.notSelectedQuota += Math.max(0, merged.length - picked.length);
 
@@ -1214,13 +1229,19 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
     pingtung: ['pingtung_city.json', 'pingtung_kenting.json'],
   };
 
-  for (const region of OSM_FETCH_REGIONS) {
+  // fetch-osm-meals.ts 補查的餐廳，跨縣市放同一檔，由下面的邊界判斷分區
+  const mealsPath = path.join(extraDir, 'osm', 'meals.json');
+  const mealElements = fs.existsSync(mealsPath)
+    ? (loadJsonFile<{ elements?: RawOsmElement[] }>(mealsPath).elements ?? [])
+    : [];
+
+  for (const region of ALL_22_REGIONS) {
     const cachePath = path.join(extraDir, 'osm', `${region}.json`);
     let elements: RawOsmElement[] = [];
     if (fs.existsSync(cachePath)) {
       const cached = loadJsonFile<{ elements?: RawOsmElement[] }>(cachePath);
       elements = Array.isArray(cached.elements) ? cached.elements : [];
-    } else if (!options?.skipNetwork) {
+    } else if (!options?.skipNetwork && OSM_FETCH_REGIONS.includes(region)) {
       elements = await fetchOsmForRegion(region, extraDir);
     }
 
@@ -1231,6 +1252,9 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         if (Array.isArray(cached.elements)) elements = [...elements, ...cached.elements];
       }
     }
+
+    const seenOsm = new Set(elements.map((e) => `${e.type}/${e.id}`));
+    elements = [...elements, ...mealElements.filter((e) => !seenOsm.has(`${e.type}/${e.id}`))];
 
     for (const el of elements) {
       const ot = el.tags ?? {};
@@ -1342,6 +1366,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
 
       pushCandidate(region, {
         spot,
+        isMealTopUp: !seenOsm.has(`${el.type}/${el.id}`),
         origin: 'osm',
         priority: 4,
         popSignals,

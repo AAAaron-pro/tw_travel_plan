@@ -125,16 +125,22 @@ export function parseOsmHours(
         if (d === to) break;
       }
     }
-    const ranges = /^(off|closed)$/.test(match[2])
+    const isOff = /^(off|closed)$/.test(match[2]);
+    const ranges = isOff
       ? []
       : [...match[2].matchAll(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/g)].flatMap(
-          ([, h1, m1, h2, m2]): Array<[string, string]> =>
-            Number(h1) < 24 && Number(h2) <= 24
-              ? [[`${h1.padStart(2, '0')}:${m1}`, `${h2.padStart(2, '0')}:${m2}`]]
-              : [],
+          ([, h1, m1, h2, m2]): Array<[string, string]> => {
+            // 「18:00-26:00」是開到隔天 02:00
+            const end = Number(h2) >= 24 && `${h2}:${m2}` !== '24:00' ? Number(h2) - 24 : Number(h2);
+            return Number(h1) < 24 && end <= 24 && Number(m1) < 60 && Number(m2) < 60
+              ? [[`${h1.padStart(2, '0')}:${m1}`, `${String(end).padStart(2, '0')}:${m2}`]]
+              : [];
+          },
         );
+    // 「17:00+」只知道幾點開門，不能用
+    if (!isOff && ranges.length === 0) return undefined;
     for (const d of days) {
-      if (/^(off|closed)$/.test(match[2])) byDay.delete(d);
+      if (isOff) byDay.delete(d);
       else byDay.set(d, ranges);
     }
   }
