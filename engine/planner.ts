@@ -424,6 +424,21 @@ function resolveMustVisitSpots(
   return result;
 }
 
+const isNightMarket = (spot: CuratedSpot) => Boolean(spot.tags?.includes('night_market'));
+// 部分夜市歸在 food，但去的人是去逛的，不算一餐
+const isMealSpot = (spot: CuratedSpot) => spot.category === 'food' && !isNightMarket(spot);
+// 只賣咖啡點心的店熱門度常比小吃高，排正餐時放後面
+const isProperMeal = (spot: CuratedSpot) =>
+  isMealSpot(spot) &&
+  Boolean(spot.tags?.some((t) => t === 'meal' || t === 'street_food' || t === 'seafood')) &&
+  !spot.tags?.includes('afternoon_tea');
+
+function mealsPerDay(balance: TripInput['foodBalance'], stopCount: number): number | undefined {
+  if (balance === 'more_food') return Math.round(stopCount / 2);
+  if (balance === 'balanced') return 1;
+  return balance === 'more_sights' ? 0 : undefined;
+}
+
 function scoreSpotForFill(
   spot: CuratedSpot,
   preferredTags: SpotTag[],
@@ -574,14 +589,18 @@ export function buildDayPlans(
       usedIds.add(s.id);
     };
     // 當天第一站：有必去點就用必去點；沒有時取排序最前面那一級，同級中挑離前一天最後一站最近的
+    const mealTarget = mealsPerDay(input.foodBalance, targetCount);
     if (dayBuckets[dayIdx].length === 0 && fresh.length > 0) {
+      // 有指定比例時第一站先排景點，餐廳再配合附近的
+      const sights = mealTarget === undefined ? fresh : fresh.filter((s) => !isMealSpot(s));
+      const starters = sights.length > 0 ? sights : fresh;
       const prevDay = dayBuckets[dayIdx - 1] ?? [];
       const prevLast = prevDay[prevDay.length - 1];
       const indoorFirst = preferIndoor;
       const rank = (s: CuratedSpot) =>
         `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}|${Math.floor(spotPopularityScore(s) / 5)}`;
-      const topTier = fresh.filter((s) => rank(s) === rank(fresh[0]));
-      let anchor = fresh[0];
+      const topTier = starters.filter((s) => rank(s) === rank(starters[0]));
+      let anchor = starters[0];
       if (prevLast) {
         const nearestToPrev = (pool: CuratedSpot[]) =>
           pool.reduce((best, s) => (distanceKm(prevLast, s) < distanceKm(prevLast, best) ? s : best));
@@ -590,10 +609,10 @@ export function buildDayPlans(
         const prevAnchors = dayBuckets.slice(0, dayIdx).map((b) => b[0]).filter(Boolean);
         const prefKey = (s: CuratedSpot) =>
           `${indoorFirst && s.isIndoor}|${scoreSpotForFill(s, preferredTags, preferFreeSideSpots)}`;
-        const minPop = spotPopularityScore(fresh[0]) - SPREAD_ANCHOR_POP_MARGIN;
-        const far = fresh.filter(
+        const minPop = spotPopularityScore(starters[0]) - SPREAD_ANCHOR_POP_MARGIN;
+        const far = starters.filter(
           (s) =>
-            prefKey(s) === prefKey(fresh[0]) &&
+            prefKey(s) === prefKey(starters[0]) &&
             spotPopularityScore(s) >= minPop &&
             distanceKm(prevLast, s) <= DAY_HOP_MAX_KM &&
             prevAnchors.every((a) => distanceKm(a, s) > DAY_CLUSTER_RADIUS_KM),
@@ -611,18 +630,40 @@ export function buildDayPlans(
     }
     const anchor = dayBuckets[dayIdx][0];
     if (anchor) {
-      const remaining = () =>
-        fresh.filter((s) => !usedIds.has(s.id) && islandKey(s) === islandKey(anchor));
-      // 先照原排序挑半徑內的點，不夠再補最近的，同一天不跨區
-      for (const s of remaining().filter((c) => distanceKm(anchor, c) <= DAY_CLUSTER_RADIUS_KM)) {
-        if (dayBuckets[dayIdx].length >= targetCount) break;
-        take(s);
+      // 夜市一天最多一個
+      const allowsMarket = (s: CuratedSpot) =>
+        !(isNightMarket(s) && dayBuckets[dayIdx].some(isNightMarket));
+      const fill = (limit: number, allow: (s: CuratedSpot) => boolean = () => true) => {
+        const remaining = () =>
+          fresh.filter(
+            (s) =>
+              !usedIds.has(s.id) &&
+              islandKey(s) === islandKey(anchor) &&
+              allow(s),
+          );
+        // 先照原排序挑半徑內的點，不夠再補最近的，同一天不跨區
+        for (const s of remaining().filter((c) => distanceKm(anchor, c) <= DAY_CLUSTER_RADIUS_KM)) {
+          if (dayBuckets[dayIdx].length >= limit) break;
+          if (!allowsMarket(s)) continue;
+          take(s);
+        }
+        const byDistance = remaining().sort((a, b) => distanceKm(anchor, a) - distanceKm(anchor, b));
+        for (const s of byDistance) {
+          if (dayBuckets[dayIdx].length >= limit) break;
+          if (!allowsMarket(s)) continue;
+          take(s);
+        }
+      };
+      if (mealTarget !== undefined) {
+        const bucket = dayBuckets[dayIdx];
+        const mealsLeft = Math.max(0, mealTarget - bucket.filter(isMealSpot).length);
+        const mealLimit = Math.min(targetCount, bucket.length + mealsLeft);
+        fill(mealLimit, isProperMeal);
+        fill(mealLimit, isMealSpot);
+        fill(targetCount, (s) => !isMealSpot(s));
       }
-      const byDistance = remaining().sort((a, b) => distanceKm(anchor, a) - distanceKm(anchor, b));
-      for (const s of byDistance) {
-        if (dayBuckets[dayIdx].length >= targetCount) break;
-        take(s);
-      }
+      // 沒指定比例，或其中一種不夠時，有什麼補什麼
+      fill(targetCount);
     }
     // 整趟景點用完、這天一站都沒有時，才回頭借用，優先避開前一天排過的點
     if (dayBuckets[dayIdx].length === 0) {
@@ -652,11 +693,16 @@ export function buildDayPlans(
     const inbound = isLastDay ? returnTimes : undefined;
 
     const layOut = (spotsOfDay: CuratedSpot[]) => {
-      const route = orderByShortestRoute(
+      const shortest = orderByShortestRoute(
         spotsOfDay,
         isFirstDay ? hubs : prevLast ? [prevLast] : [],
         isLastDay ? hubs : [],
       );
+      // 夜市白天沒開，排在當天最後
+      const route = [
+        ...shortest.filter((s) => !isNightMarket(s)),
+        ...shortest.filter(isNightMarket),
+      ];
       const shuttleTo = (spot?: CuratedSpot) =>
         estimateShuttleMinutes(hubs, spot, input.preferredTransport);
       const shuttleIn = isFirstDay ? shuttleTo(route[0]) : 0;
