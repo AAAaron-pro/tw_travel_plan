@@ -1,14 +1,16 @@
 ﻿import { type CuratedSpot, type TripPlanResult } from '../schema/trip';
 import {
   distanceKm,
+  estimateShuttleMinutes,
   FERRY_TIMETABLE_NOTE,
   islandKey,
   pickRainBackupSpot,
   recalculateDaySchedule,
   shiftHhMm,
+  SHUTTLE_NOTE_RE,
   spotPopularityScore,
 } from './planner';
-import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
+import { arrivalHubs, calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { reviewTripPlan } from './reviewer';
 
 export function mergePreservingRoundtripLegs(
@@ -46,14 +48,45 @@ export function mergePreservingRoundtripLegs(
   const fixed = (leg?: TripPlanResult['days'][number]['legs'][number]) =>
     Boolean(leg?.discountNotes.includes(FERRY_TIMETABLE_NOTE));
 
+  // 呼叫端沒傳交通偏好，從當天景點間實際用的運具推回；YouBike 有距離上限要先試
+  const localLegs = [...day.legs.slice(isOutboundLeg ? 1 : 0, isInboundLeg ? -1 : undefined), ...nextLegs];
+  const localModes = localLegs
+    .map((l) => l.mode)
+    .sort((a, b) => Number(b === 'youbike') - Number(a === 'youbike'));
+  // 只有原本就算過接駁的去回程才重估（開車、同區出發沒有這句備註）
+  const withShuttle = (
+    leg: TripPlanResult['days'][number]['legs'][number],
+    stop: TripPlanResult['days'][number]['stops'][number] | undefined,
+  ) => {
+    const minutes =
+      stop && leg.discountNotes.some((n) => SHUTTLE_NOTE_RE.test(n))
+        ? estimateShuttleMinutes(arrivalHubs(leg.mode, stop.spot.region), stop.spot, localModes)
+        : 0;
+    if (minutes === 0) return { minutes, discountNotes: leg.discountNotes };
+    return {
+      minutes,
+      discountNotes: leg.discountNotes.map((n) =>
+        n.replace(SHUTTLE_NOTE_RE, `接駁約 ${minutes} 分鐘（估計）`),
+      ),
+    };
+  };
+  const outShuttle = isOutboundLeg ? withShuttle(firstLeg, nextStops[0]) : undefined;
+  const backShuttle = isInboundLeg
+    ? withShuttle(lastLeg, nextStops[nextStops.length - 1])
+    : undefined;
+
   const alignedOutbound =
     isOutboundLeg && firstLeg && fixed(firstLeg)
-      ? { ...firstLeg, to: nextStops[0]?.spot.name ?? firstLeg.to }
+      ? {
+          ...firstLeg,
+          to: nextStops[0]?.spot.name ?? firstLeg.to,
+          discountNotes: outShuttle?.discountNotes ?? firstLeg.discountNotes,
+        }
       : isOutboundLeg && firstLeg
       ? (() => {
           const arrivalTime = shiftHhMm(
             nextStops[0]?.startTime,
-            -15,
+            -15 - (outShuttle?.minutes ?? 0),
             firstLeg.arrivalTime ?? '08:45',
           );
           const departureTime = shiftHhMm(
@@ -66,19 +99,24 @@ export function mergePreservingRoundtripLegs(
             to: nextStops[0]?.spot.name ?? firstLeg.to,
             departureTime,
             arrivalTime,
+            discountNotes: outShuttle?.discountNotes ?? firstLeg.discountNotes,
           };
         })()
       : undefined;
 
   const alignedInbound =
     isInboundLeg && lastLeg && fixed(lastLeg)
-      ? { ...lastLeg, from: nextStops[nextStops.length - 1]?.spot.name ?? lastLeg.from }
+      ? {
+          ...lastLeg,
+          from: nextStops[nextStops.length - 1]?.spot.name ?? lastLeg.from,
+          discountNotes: backShuttle?.discountNotes ?? lastLeg.discountNotes,
+        }
       : isInboundLeg && lastLeg
       ? (() => {
           const lastStop = nextStops[nextStops.length - 1];
           const departureTime = shiftHhMm(
             lastStop?.endTime,
-            15,
+            15 + (backShuttle?.minutes ?? 0),
             lastLeg.departureTime ?? '17:30',
           );
           const arrivalTime = shiftHhMm(
@@ -91,6 +129,7 @@ export function mergePreservingRoundtripLegs(
             from: lastStop?.spot.name ?? lastLeg.from,
             departureTime,
             arrivalTime,
+            discountNotes: backShuttle?.discountNotes ?? lastLeg.discountNotes,
           };
         })()
       : undefined;
