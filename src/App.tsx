@@ -1,16 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  BookOpen,
-  FileUp,
-  History,
-  Bookmark,
-  Compass,
-  List,
-  Map as MapIcon,
-  SlidersHorizontal,
-  Wallet,
-  X,
-} from 'lucide-react';
+import { Undo2, X } from 'lucide-react';
 import { mockPenghuTripPlan } from '../schema/mockTripData';
 import {
   countTravelers,
@@ -24,13 +13,14 @@ import type { UnresolvedSpotCostInput } from '../engine/clarifier';
 import { BudgetOverview } from './components/BudgetOverview';
 import { BudgetTradeoffCards } from './components/BudgetTradeoffCards';
 import { ClarificationCards } from './components/ClarificationCards';
-import { DayTimeline } from './components/DayTimeline';
+import { DayTimeline, isDesktopViewport } from './components/DayTimeline';
 import { ItineraryHeaderCard } from './components/ItineraryHeaderCard';
 import { MapTabView } from './components/MapTabView';
 import { PrintSheet } from './components/PrintSheet';
 import { SavedTripsModal } from './components/SavedTripsModal';
-import { SurveyWizard, type SurveyStep } from './components/SurveyWizard';
+import { SurveyWizard } from './components/SurveyWizard';
 import { TakeawayToolbar } from './components/TakeawayToolbar';
+import { TripRail } from './components/TripRail';
 import {
   applyClarificationAnswersToInput,
   canKeepStops,
@@ -85,8 +75,6 @@ function createEmptyCustomDraft(): TripDraftInput {
     avoidRainOutdoor: false,
   };
 }
-
-const BOTTOM_NAV_HINT_STORAGE_KEY = 'tw_trip_bottom_nav_hint_dismissed_v1';
 
 function createExampleTripInput(region: 'penghu' | 'tainan'): TripInput {
   const startDate = getDefaultFutureStartDate(14);
@@ -148,6 +136,9 @@ const EXAMPLE_PRESET_SPECS: ReadonlyArray<{
   { region: 'tainan', name: '台南' },
 ];
 
+const QUIET_LINK =
+  'tactile-btn font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent-primary)]';
+
 export type DashboardTab = 'itinerary' | 'budget' | 'map';
 
 export interface AppProps {
@@ -188,7 +179,6 @@ export function App({
   });
 
   const [viewMode, setViewMode] = useState<'survey' | 'dashboard'>(initialView);
-  const [surveyStep, setSurveyStep] = useState<SurveyStep>(1);
   const [loadingExample, setLoadingExample] = useState<'penghu' | 'tainan' | null>(null);
 
   const examplePresetButtons = useMemo(
@@ -205,20 +195,6 @@ export function App({
 
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(1);
   const [dashboardTab, setDashboardTab] = useState<DashboardTab>('itinerary');
-  const [seenNavTabs, setSeenNavTabs] = useState<{
-    budget: boolean;
-    map: boolean;
-  }>({ budget: false, map: false });
-  const [hasDismissedNavHint, setHasDismissedNavHint] = useState<boolean>(() => {
-    try {
-      return (
-        typeof window !== 'undefined' &&
-        window.localStorage?.getItem(BOTTOM_NAV_HINT_STORAGE_KEY) === '1'
-      );
-    } catch {
-      return false;
-    }
-  });
   const [highlightedStopId, setHighlightedStopId] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [isReadOnlyShare, setIsReadOnlyShare] = useState<boolean>(false);
@@ -413,17 +389,6 @@ export function App({
     setDraftInput(nextInput);
   };
 
-  const dismissNavHint = () => {
-    setHasDismissedNavHint(true);
-    try {
-      if (typeof window !== 'undefined') {
-        window.localStorage?.setItem(BOTTOM_NAV_HINT_STORAGE_KEY, '1');
-      }
-    } catch {
-      // 忽略無痕模式寫入限制
-    }
-  };
-
   // 重算後的行程要不要套回使用者排好的景點
   const withStops = (next: TripPlanResult, wantKeep: boolean): TripPlanResult =>
     plan && wantKeep && canKeepStops(next.input, plan.input)
@@ -455,7 +420,6 @@ export function App({
     const generated = await mutations.generatePlan(validInput, {
       modeUsed: 'rule_only',
     });
-    setSurveyStep(1);
     const isKeeping =
       keepStops && !isReadOnlyShare && plan !== null && canKeepStops(validInput, plan.input);
     if (isKeeping) {
@@ -475,7 +439,6 @@ export function App({
       setFeedbackMessage(null);
     }
     setSelectedDayIndex(1);
-    setSeenNavTabs({ budget: false, map: false });
     setIsReadOnlyShare(false);
     resetProgressiveState();
     setDashboardTab('itinerary');
@@ -496,8 +459,7 @@ export function App({
       setHasManualEdits(false);
       setDraftInput(structuredClone(generated.input));
       setSelectedDayIndex(1);
-      setSeenNavTabs({ budget: false, map: false });
-      setIsReadOnlyShare(false);
+        setIsReadOnlyShare(false);
       setFeedbackMessage(null);
       resetProgressiveState();
       setDashboardTab('itinerary');
@@ -631,15 +593,13 @@ export function App({
     setUndoPlan(isReadOnlyShare ? null : plan);
     setHasManualEdits(true);
     setKeepStops(true);
-    setSurveyStep(1);
     setPlan(cloned);
     setDraftInput(structuredClone(cloned.input));
     setSelectedDayIndex(1);
-    setSeenNavTabs({ budget: false, map: false });
     setIsReadOnlyShare(false);
     setFeedbackMessage(
       isPastLocalDate(cloned.input.startDate)
-        ? `${message}出發日已經過了，到「規劃」改日期，景點會照樣保留。`
+        ? `${message}出發日已經過了，按「改條件」改日期，景點會照樣保留。`
         : message
     );
     resetProgressiveState();
@@ -780,8 +740,28 @@ export function App({
     }
   };
 
-  const isMobileMapTab =
-    Boolean(plan) && viewMode === 'dashboard' && dashboardTab === 'map';
+  const handleSelectDay = (dayIndex: number) => {
+    setSelectedDayIndex(dayIndex);
+    setHighlightedStopId(null);
+    setViewMode('dashboard');
+    if (dashboardTab === 'budget') setDashboardTab('itinerary');
+    if (viewMode === 'dashboard' && dashboardTab === 'itinerary') {
+      document.getElementById('day-timeline')?.scrollIntoView?.({ block: 'start' });
+    }
+  };
+
+  const handleSelectStopOnMap = (stopId: string) => {
+    setHighlightedStopId(stopId);
+    // 桌機的日程就在地圖旁邊，捲到那一站
+    if (isDesktopViewport()) {
+      document
+        .getElementById(`stop-card-${stopId}`)
+        ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  const isBudgetView = dashboardTab === 'budget';
+  const isMapView = dashboardTab === 'map';
 
   return (
     <div
@@ -789,122 +769,61 @@ export function App({
       className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       style={{
         paddingBottom: plan
-          ? isMobileMapTab
-            ? 'calc(72px + env(safe-area-inset-bottom))'
-            : 'calc(84px + env(safe-area-inset-bottom))'
-          : 'calc(28px + env(safe-area-inset-bottom))',
+          ? 'calc(68px + env(safe-area-inset-bottom))'
+          : 'env(safe-area-inset-bottom)',
       }}
     >
-      {/* 韓系奶油磨砂黏性導覽列（右側放純粹「收藏」按鈕，排完行程後才呈現結果切換） */}
-      <header className="no-print sticky top-0 z-[1200] border-b border-[var(--border-subtle)] bg-[#F9F7F2]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode('survey');
-              setSurveyStep(1);
-            }}
-            className="tactile-btn inline-flex items-center gap-3 rounded-2xl px-1 text-left"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-primary-deep)]">
-              <Compass size={19} strokeWidth={1.5} aria-hidden="true" />
-            </span>
-            <h1 className="text-[15px] font-semibold tracking-wide text-[var(--text-primary)] sm:text-base">
-              台灣<span className="hidden sm:inline">國內與離島</span>旅遊規劃
-            </h1>
-          </button>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* 桌機／橫向平板雙模式膠囊導覽 */}
-            <nav
-              aria-label="主畫面模式切換"
-              className="hidden items-center gap-2 lg:flex"
-            >
-              <button
-                type="button"
-                aria-pressed={viewMode === 'survey'}
-                onClick={() => setViewMode('survey')}
-                className="editorial-tab inline-flex items-center gap-2 px-4 text-sm"
-              >
-                <SlidersHorizontal size={15} strokeWidth={1.5} aria-hidden="true" />
-                <span>填寫旅遊條件</span>
-              </button>
-
-              {plan && (
-                <>
-                  <button
-                    type="button"
-                    aria-pressed={viewMode === 'dashboard' && dashboardTab !== 'map'}
-                    onClick={() => {
-                      setViewMode('dashboard');
-                      if (dashboardTab === 'map') {
-                        setDashboardTab('itinerary');
-                      }
-                    }}
-                    className="editorial-tab inline-flex items-center gap-2 px-4 text-sm"
-                  >
-                    <List size={15} strokeWidth={1.5} aria-hidden="true" />
-                    <span>行程與分帳結果</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-pressed={viewMode === 'dashboard' && dashboardTab === 'map'}
-                    onClick={() => {
-                      setViewMode('dashboard');
-                      setDashboardTab('map');
-                    }}
-                    className="editorial-tab inline-flex items-center gap-2 px-4 text-sm"
-                  >
-                    <MapIcon size={15} strokeWidth={1.5} aria-hidden="true" />
-                    <span>路線地圖</span>
-                  </button>
-                </>
-              )}
-            </nav>
-
-            {/* 頂部標題列右上角「收藏」小按鈕 */}
+      <header className="no-print sticky top-0 z-[1200] border-b border-[var(--border-strong)] bg-[var(--bg-canvas)]">
+        <div className="flex h-16 items-center justify-between gap-3 px-5 sm:px-10 xl:px-16">
+          <h1 className="text-base font-bold">
             <button
               type="button"
-              aria-expanded={isSavedModalOpen}
-              aria-haspopup="dialog"
-              onClick={handleOpenSavedModal}
-              className="tactile-btn tabular-nums inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[#4E6B54] hover:border-[var(--accent-primary)] hover:bg-[#EDF2EE] sm:px-4 sm:text-sm"
+              onClick={() => setViewMode('survey')}
+              className="tactile-btn text-left"
             >
-              <Bookmark size={15} strokeWidth={1.5} aria-hidden="true" />
-              <span>收藏</span>
-              {savedEntries.length > 0 && (
-                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#E3ECE4] px-1.5 text-[11px] font-bold text-[#4E6B54]">
-                  {savedEntries.length}
-                </span>
-              )}
+              台灣旅遊規劃
             </button>
-          </div>
+          </h1>
+          <button
+            type="button"
+            aria-expanded={isSavedModalOpen}
+            aria-haspopup="dialog"
+            onClick={handleOpenSavedModal}
+            className="tactile-btn tabular-nums text-sm font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4"
+          >
+            收藏{savedEntries.length > 0 && ` ${savedEntries.length}`}
+          </button>
         </div>
       </header>
 
       <main className="no-print">
         {viewMode === 'survey' || !plan || !activeDay ? (
-          <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-5 sm:gap-7 sm:px-6 sm:pt-8">
-            {surveyStep === 1 && (
-              <div className="flex flex-col gap-3.5 sm:gap-4">
-                <h2 className="pt-4 pb-1 text-center text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--text-primary)] sm:pt-6 sm:text-[34px] md:text-[38px]">
-                  下一站，去哪玩？
-                </h2>
-
+          <div className="mx-auto max-w-[1400px] px-5 pt-6 sm:px-10 sm:pt-10 xl:px-16">
+            <h2 className="sr-only">下一站，去哪玩？</h2>
+            {!plan && (
+              <div className="mb-8 flex flex-wrap items-center gap-x-5 text-sm sm:mb-12">
+                {lastPlan && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSavedTrip(lastPlan, '已接回上次的行程！')}
+                    className={`${QUIET_LINK} tabular-nums`}
+                  >
+                    繼續上次：{REGION_LABELS[lastPlan.input.destination]} {lastPlan.input.days} 天
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={handleOpenSavedModal}
+                  className={QUIET_LINK}
+                >
+                  匯入以前的行程
+                </button>
                 <section
                   aria-label="範例行程快速體驗"
-                  className="flex flex-wrap items-center justify-center gap-2 pt-0.5"
+                  className="flex flex-wrap items-center gap-x-3 text-[var(--text-secondary)]"
                 >
-                  <span className="inline-flex items-center gap-1 pr-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                    <BookOpen
-                      size={14}
-                      strokeWidth={1.5}
-                      className="text-[var(--accent-primary)]"
-                      aria-hidden="true"
-                    />
-                    <span>試看範例</span>
-                  </span>
+                  <span>試看範例</span>
                   {examplePresetButtons.map((item) => (
                     <button
                       key={item.region}
@@ -913,42 +832,17 @@ export function App({
                       onClick={() => {
                         void handleRunExample(item.region);
                       }}
-                      className="tactile-btn tabular-nums inline-flex items-center whitespace-nowrap rounded-full border border-transparent bg-[#F0ECE2] px-3.5 py-1.5 text-xs font-medium text-[#3B423B] hover:bg-[#E4ECE6] hover:text-[#3E5944]"
+                      className={`${QUIET_LINK} tabular-nums`}
                     >
                       {loadingExample === item.region ? '產生中…' : item.label}
                     </button>
                   ))}
                 </section>
-
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {lastPlan && !plan && (
-                    <button
-                      type="button"
-                      onClick={() => handleOpenSavedTrip(lastPlan, '已接回上次的行程！')}
-                      className="tactile-btn tabular-nums inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
-                    >
-                      <History size={15} strokeWidth={1.5} aria-hidden="true" />
-                      <span>
-                        繼續上次：{REGION_LABELS[lastPlan.input.destination]}{' '}
-                        {lastPlan.input.days} 天
-                      </span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={handleOpenSavedModal}
-                    className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[#4E6B54] hover:border-[var(--accent-primary)]"
-                  >
-                    <FileUp size={15} strokeWidth={1.5} aria-hidden="true" />
-                    <span>匯入以前的行程</span>
-                  </button>
-                </div>
               </div>
             )}
 
             {plan && !isReadOnlyShare && (
-              <div className="rounded-[18px] bg-[var(--accent-soft)] px-4 py-2 text-sm text-[var(--accent-primary-deep)]">
+              <div className="mb-6 max-w-2xl bg-[var(--accent-soft)] px-4 py-2 text-sm text-[var(--accent-primary-deep)]">
                 {canKeepDraftStops ? (
                   <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
                     <input
@@ -969,38 +863,28 @@ export function App({
 
             <SurveyWizard
               value={draftInput}
-              missingFields={[]}
-              activeStep={surveyStep}
-              onStepChange={(next) => {
-                setSurveyStep(next);
-              }}
               onChange={handleFormChange}
               onSubmit={handleSubmitSurvey}
             />
           </div>
         ) : (
-          <div>
-            {/* 結果頁頂部：行程分頁顯示體驗總覽卡、分帳分頁顯示預算明細卡（桌機地圖模式隱藏上方卡片以放大 1/3 + 2/3 地圖工作區） */}
+          <div
+            className={isBudgetView ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,42vw)]'}
+          >
             <div
               className={
-                dashboardTab === 'map'
-                  ? 'hidden'
-                  : 'mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6 lg:px-10'
+                isMapView
+                  ? 'hidden px-10 pt-10 pb-16 lg:block xl:px-16'
+                  : 'px-5 pt-5 pb-16 sm:px-10 sm:pt-10 xl:px-16'
               }
             >
-              <div
-                className={
-                  dashboardTab === 'itinerary'
-                    ? 'block space-y-6'
-                    : 'hidden space-y-6 lg:block'
-                }
-              >
+              <div className={isBudgetView ? 'hidden' : 'space-y-12'}>
                 <ItineraryHeaderCard
                   plan={plan}
+                  onEditConditions={() => setViewMode('survey')}
                   actionSlot={
                     <TakeawayToolbar
                       plan={plan}
-                      activeDay={activeDay}
                       shareClient={shareClient}
                       isReadOnlyShare={isReadOnlyShare}
                       onSavedTripsChange={setSavedEntries}
@@ -1008,6 +892,21 @@ export function App({
                     />
                   }
                 />
+
+                <div id="day-timeline" className="scroll-mt-24">
+                  <DayTimeline
+                    activeDay={activeDay}
+                    highlightedStopId={highlightedStopId}
+                    isReadOnlyShare={isReadOnlyShare}
+                    onFocusStop={setHighlightedStopId}
+                    onOpenMap={() => setDashboardTab('map')}
+                    onReplaceStop={handleReplaceStop}
+                    onMoveStop={handleMoveStop}
+                    onRemoveStop={handleRemoveStop}
+                    onToggleStopRainBackup={handleToggleStopRainBackup}
+                    onToggleDayRainBackup={handleToggleDayRainBackup}
+                  />
+                </div>
 
                 {clarificationQuestions.length > 0 && (
                   <ClarificationCards
@@ -1020,13 +919,7 @@ export function App({
                 )}
               </div>
 
-              <div
-                className={
-                  dashboardTab === 'budget'
-                    ? 'block space-y-6'
-                    : 'hidden space-y-6 lg:block'
-                }
-              >
+              <div className={isBudgetView ? 'mx-auto max-w-5xl space-y-12' : 'hidden'}>
                 <BudgetOverview
                   plan={plan}
                   isReadOnlyShare={isReadOnlyShare}
@@ -1047,293 +940,68 @@ export function App({
               </div>
             </div>
 
-            {/* 下方韓系垂直時間軸（「行程」）＋ 響應式地圖探索頁（「地圖」：手機滿版＋桌機 1/3 左清單與 2/3 右地圖） */}
-            <div
+            <aside
+              aria-label="互動路線地圖欄"
               className={
-                dashboardTab === 'map'
-                  ? 'mx-auto max-w-7xl px-3 pt-3 pb-2 sm:px-6 lg:px-10 lg:py-6'
-                  : 'mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8'
+                isBudgetView
+                  ? 'hidden'
+                  : `lg:sticky lg:top-16 lg:block lg:self-start ${isMapView ? 'block' : 'hidden'}`
               }
             >
-              <div className="flex flex-col gap-8 lg:gap-10">
-                <div
-                  className={
-                    dashboardTab === 'itinerary'
-                      ? 'block'
-                      : dashboardTab === 'map'
-                        ? 'hidden'
-                        : 'hidden lg:block'
-                  }
-                >
-                  <DayTimeline
-                    days={plan.days}
-                    activeDay={activeDay}
-                    highlightedStopId={highlightedStopId}
-                    feedbackMessage={feedbackMessage}
-                    onUndo={undoPlan ? handleUndo : undefined}
-                    isReadOnlyShare={isReadOnlyShare}
-                    onSelectDay={(dayIdx) => {
-                      setSelectedDayIndex(dayIdx);
-                      setHighlightedStopId(null);
-                    }}
-                    onFocusStop={setHighlightedStopId}
-                    onReplaceStop={handleReplaceStop}
-                    onMoveStop={handleMoveStop}
-                    onRemoveStop={handleRemoveStop}
-                    onToggleStopRainBackup={handleToggleStopRainBackup}
-                    onToggleDayRainBackup={handleToggleDayRainBackup}
-                  />
-                </div>
-
-                <aside
-                  aria-label="互動路線地圖欄"
-                  className={dashboardTab === 'map' ? 'block' : 'hidden lg:block'}
-                >
-                  <MapTabView
-                    days={plan.days}
-                    activeDay={activeDay}
-                    highlightedStopId={highlightedStopId}
-                    isDedicatedMapView={dashboardTab === 'map'}
-                    onSelectDay={(dayIdx) => {
-                      setSelectedDayIndex(dayIdx);
-                      setHighlightedStopId(null);
-                    }}
-                    onSelectStop={(stopId) => setHighlightedStopId(stopId)}
-                    onClearSelection={() => setHighlightedStopId(null)}
-                    onViewStopInItinerary={handleViewStopInItinerary}
-                  />
-                </aside>
-              </div>
-            </div>
+              <MapTabView
+                activeDay={activeDay}
+                highlightedStopId={highlightedStopId}
+                onSelectStop={handleSelectStopOnMap}
+                onClearSelection={() => setHighlightedStopId(null)}
+                onViewStopInItinerary={handleViewStopInItinerary}
+              />
+            </aside>
           </div>
         )}
       </main>
 
-      {/* 首次生成行程後的一次性輕量導覽提示氣泡（浮於分帳與地圖分頁上方，點擊即永久消失） */}
-      {plan &&
-        viewMode === 'dashboard' &&
-        dashboardTab === 'itinerary' &&
-        !hasDismissedNavHint &&
-        !isSavedModalOpen && (
-          <div
-            role="status"
-            aria-live="polite"
-            data-testid="bottom-nav-guide-bubble"
-            className="nav-tooltip-enter no-print fixed right-3 z-[1210] lg:hidden"
-            style={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }}
-          >
-            <div className="relative flex items-center gap-2 rounded-full bg-[#2E4634] pl-4 pr-0 text-xs font-medium text-white shadow-[0_8px_24px_rgba(46,70,52,0.28)]">
-              <button
-                type="button"
-                onClick={dismissNavHint}
-                className="tactile-btn inline-flex min-h-[44px] items-center py-2 text-left"
-              >
-                點這裡切換分帳與地圖
-              </button>
-              <button
-                type="button"
-                aria-label="關閉導覽提示"
-                onClick={dismissNavHint}
-                className="tactile-btn inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white"
-              >
-                <X size={14} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1.5 right-20 h-3 w-3 rotate-45 bg-[#2E4634]"
-              />
-            </div>
-          </div>
-        )}
-
-      {/* 手機與直向平板底部導覽列：尚未生成行程前隱藏，生成後純白底＋柔和陰影由下往上滑入 */}
-      {plan && (
-        <nav
-          aria-label="行動版底部導覽列"
-          className="no-print bottom-nav-enter fixed inset-x-0 bottom-0 z-[1200] grid grid-cols-4 border-t border-[var(--border-subtle)] bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.06)] lg:hidden"
-          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      {plan && viewMode === 'dashboard' && feedbackMessage && (
+        <div
+          className="no-print fixed inset-x-3 z-[1190] mx-auto flex max-w-xl items-center gap-1 rounded-[var(--radius-control)] border border-[var(--accent-sage-decor)] bg-[var(--bg-surface)] pl-4 text-sm lg:right-auto lg:left-10 xl:left-16"
+          style={{ bottom: 'calc(80px + env(safe-area-inset-bottom))' }}
         >
+          <div role="status" aria-live="polite" className="tabular-nums min-w-0 flex-1 py-3">
+            {feedbackMessage}
+          </div>
+          {undoPlan && !isReadOnlyShare && (
+            <button
+              type="button"
+              onClick={handleUndo}
+              className="tactile-btn inline-flex shrink-0 items-center gap-1.5 px-2 font-semibold text-[var(--accent-primary-deep)] underline underline-offset-4"
+            >
+              <Undo2 size={14} strokeWidth={1.5} aria-hidden="true" />
+              復原
+            </button>
+          )}
           <button
             type="button"
-            aria-pressed={viewMode === 'survey' && !isSavedModalOpen}
-            onClick={() => {
-              dismissNavHint();
-              setIsSavedModalOpen(false);
-              setViewMode('survey');
-            }}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 border-t-2 py-1.5 text-[11px] ${
-              viewMode === 'survey' && !isSavedModalOpen
-                ? 'border-[#4F6F56] font-bold text-[#4F6F56]'
-                : 'border-transparent font-medium text-[#455046]'
-            }`}
+            aria-label="關閉提示"
+            onClick={() => setFeedbackMessage(null)}
+            className="tactile-btn inline-flex shrink-0 items-center justify-center"
           >
-            <span
-              className={`inline-flex items-center justify-center rounded-full px-4 py-1 transition-colors duration-150 ${
-                viewMode === 'survey' && !isSavedModalOpen
-                  ? 'bg-[#E8EFE9]'
-                  : 'bg-transparent'
-              }`}
-            >
-              <SlidersHorizontal
-                size={18}
-                strokeWidth={viewMode === 'survey' && !isSavedModalOpen ? 1.85 : 1.6}
-                aria-hidden="true"
-              />
-            </span>
-            <span>規劃</span>
+            <X size={16} strokeWidth={1.5} aria-hidden="true" />
           </button>
+        </div>
+      )}
 
-          <button
-            type="button"
-            aria-pressed={
-              viewMode === 'dashboard' &&
-              dashboardTab === 'itinerary' &&
-              !isSavedModalOpen
-            }
-            onClick={() => {
-              dismissNavHint();
-              setIsSavedModalOpen(false);
-              setViewMode('dashboard');
-              setDashboardTab('itinerary');
-            }}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 border-t-2 py-1.5 text-[11px] ${
-              viewMode === 'dashboard' &&
-              dashboardTab === 'itinerary' &&
-              !isSavedModalOpen
-                ? 'border-[#4F6F56] font-bold text-[#4F6F56]'
-                : 'border-transparent font-medium text-[#455046]'
-            }`}
-          >
-            <span
-              className={`inline-flex items-center justify-center rounded-full px-4 py-1 transition-colors duration-150 ${
-                viewMode === 'dashboard' &&
-                dashboardTab === 'itinerary' &&
-                !isSavedModalOpen
-                  ? 'bg-[#E8EFE9]'
-                  : 'bg-transparent'
-              }`}
-            >
-              <List
-                size={18}
-                strokeWidth={
-                  viewMode === 'dashboard' &&
-                  dashboardTab === 'itinerary' &&
-                  !isSavedModalOpen
-                    ? 1.85
-                    : 1.6
-                }
-                aria-hidden="true"
-              />
-            </span>
-            <span>行程</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={
-              viewMode === 'dashboard' &&
-              dashboardTab === 'budget' &&
-              !isSavedModalOpen
-            }
-            onClick={() => {
-              dismissNavHint();
-              setSeenNavTabs((prev) => ({ ...prev, budget: true }));
-              setIsSavedModalOpen(false);
-              setViewMode('dashboard');
-              setDashboardTab('budget');
-            }}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 border-t-2 py-1.5 text-[11px] ${
-              viewMode === 'dashboard' &&
-              dashboardTab === 'budget' &&
-              !isSavedModalOpen
-                ? 'border-[#4F6F56] font-bold text-[#4F6F56]'
-                : 'border-transparent font-medium text-[#455046]'
-            }`}
-          >
-            <span
-              className={`relative inline-flex items-center justify-center rounded-full px-4 py-1 transition-colors duration-150 ${
-                viewMode === 'dashboard' &&
-                dashboardTab === 'budget' &&
-                !isSavedModalOpen
-                  ? 'bg-[#E8EFE9]'
-                  : 'bg-transparent'
-              }`}
-            >
-              <Wallet
-                size={18}
-                strokeWidth={
-                  viewMode === 'dashboard' &&
-                  dashboardTab === 'budget' &&
-                  !isSavedModalOpen
-                    ? 1.85
-                    : 1.6
-                }
-                aria-hidden="true"
-              />
-              {!seenNavTabs.budget && (
-                <span
-                  data-testid="unread-dot-budget"
-                  aria-hidden="true"
-                  className="absolute right-2.5 top-0.5 h-2 w-2 rounded-full bg-[#4F6F56] ring-2 ring-white"
-                />
-              )}
-            </span>
-            <span>分帳</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={
-              viewMode === 'dashboard' &&
-              dashboardTab === 'map' &&
-              !isSavedModalOpen
-            }
-            onClick={() => {
-              dismissNavHint();
-              setSeenNavTabs((prev) => ({ ...prev, map: true }));
-              setIsSavedModalOpen(false);
-              setViewMode('dashboard');
-              setDashboardTab('map');
-            }}
-            className={`tactile-btn flex flex-col items-center justify-center gap-0.5 border-t-2 py-1.5 text-[11px] ${
-              viewMode === 'dashboard' &&
-              dashboardTab === 'map' &&
-              !isSavedModalOpen
-                ? 'border-[#4F6F56] font-bold text-[#4F6F56]'
-                : 'border-transparent font-medium text-[#455046]'
-            }`}
-          >
-            <span
-              className={`relative inline-flex items-center justify-center rounded-full px-4 py-1 transition-colors duration-150 ${
-                viewMode === 'dashboard' &&
-                dashboardTab === 'map' &&
-                !isSavedModalOpen
-                  ? 'bg-[#E8EFE9]'
-                  : 'bg-transparent'
-              }`}
-            >
-              <MapIcon
-                size={18}
-                strokeWidth={
-                  viewMode === 'dashboard' &&
-                  dashboardTab === 'map' &&
-                  !isSavedModalOpen
-                    ? 1.85
-                    : 1.6
-                }
-                aria-hidden="true"
-              />
-              {!seenNavTabs.map && (
-                <span
-                  data-testid="unread-dot-map"
-                  aria-hidden="true"
-                  className="absolute right-2.5 top-0.5 h-2 w-2 rounded-full bg-[#4F6F56] ring-2 ring-white"
-                />
-              )}
-            </span>
-            <span>地圖</span>
-          </button>
-        </nav>
+      {plan && activeDay && (
+        <TripRail
+          plan={plan}
+          activeDayIndex={
+            viewMode === 'dashboard' && !isBudgetView ? activeDay.dayIndex : null
+          }
+          isBudgetActive={viewMode === 'dashboard' && isBudgetView}
+          onSelectDay={handleSelectDay}
+          onOpenBudget={() => {
+            setViewMode('dashboard');
+            setDashboardTab('budget');
+          }}
+        />
       )}
 
       {/* 純粹「我的收藏（離線行程夾）」彈窗 */}

@@ -127,88 +127,59 @@
     box-shadow: var(--shadow-cream);
   }
 
-  /* 分類／區域選項卡（滑鼠移過微浮起與莫蘭迪邊框變色） */
-  .morandi-card-interactive {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-cream);
-    transition:
-      transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
-      border-color 180ms ease-out,
-      box-shadow 180ms ease-out,
-      background-color 180ms ease-out;
+  /* 雜誌式大標：行程頁的地名 */
+  .trip-title {
+    font-size: clamp(84px, 24vw, 208px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin-left: -0.05em;
   }
 
-  .morandi-card-interactive:hover {
-    transform: translateY(-1px);
-    border-color: var(--accent-primary);
-    box-shadow: var(--shadow-cream-hover);
+  /* 一句話表單：底線的詞可以點 */
+  .trip-sentence {
+    font-size: clamp(32px, 4.6vw, 68px);
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 
-  /* 卡片內部平面選項磚（零陰影、同心小圓角，避免巢狀卡片與重複陰影） */
-  .tactile-option {
-    background-color: #faf9f6;
-    border: 1px solid #e6e0d5;
-    border-radius: 12px;
-    box-shadow: none;
-    transition:
-      border-color 150ms ease-out,
-      background-color 150ms ease-out,
-      transform 100ms ease-out;
+  .trip-sentence--small {
+    font-size: clamp(22px, 2.4vw, 34px);
+    line-height: 1.9;
   }
 
-  .tactile-option:hover {
-    border-color: #9cb0a0;
-    background-color: #ffffff;
-  }
-
-  /* 柔和膠囊分頁切換（絕不換行） */
-  .editorial-tab {
+  .trip-word {
+    display: inline;
     min-height: 44px;
-    white-space: nowrap;
-    border-radius: var(--radius-pill);
-    border: 1px solid transparent;
-    color: var(--text-secondary);
-    font-weight: 500;
-    touch-action: manipulation;
+    margin: 0 0.12em;
+    font: inherit;
+    color: var(--accent-primary);
     cursor: pointer;
-    transition:
-      background-color 160ms ease-out,
-      border-color 160ms ease-out,
-      color 160ms ease-out,
-      box-shadow 160ms ease-out,
-      transform 100ms ease-out;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
   }
 
-  .editorial-tab:hover {
-    color: var(--text-primary);
-    background-color: var(--bg-subtle);
+  .trip-word:hover,
+  .trip-word[aria-expanded="true"] {
+    background-color: var(--accent-primary);
+    color: #ffffff;
+    text-decoration-color: transparent;
   }
 
-  .editorial-tab:focus-visible {
+  .trip-word--empty {
+    color: var(--accent-oat-text);
+    text-decoration-style: dashed;
+  }
+
+  .trip-word:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }
 
-  .editorial-tab:active {
-    transform: scale(0.97);
-  }
-
-  .editorial-tab[aria-selected="true"],
-  .editorial-tab[aria-pressed="true"],
-  .editorial-tab[aria-current="step"] {
-    background-color: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: #ffffff;
-    font-weight: 600;
-  }
-
-  .editorial-tab[aria-selected="true"]:hover,
-  .editorial-tab[aria-pressed="true"]:hover,
-  .editorial-tab[aria-current="step"]:hover {
-    background-color: var(--accent-primary-hover);
-    color: #ffffff;
+  /* 深底上的焦點框要用淺色才看得到 */
+  .trip-rail .tactile-btn:focus-visible {
+    outline-color: var(--accent-sage-decor);
+    outline-offset: -4px;
   }
 
   /* 圓潤奶油加減計數器 */
@@ -310,56 +281,19 @@
   animation: map-sheet-enter 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-@keyframes bottom-nav-enter {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.bottom-nav-enter {
-  animation: bottom-nav-enter 220ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-@keyframes nav-tooltip-enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.nav-tooltip-enter {
-  animation: nav-tooltip-enter 200ms ease-out;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tactile-btn,
   .tactile-field,
-  .morandi-card-interactive,
-  .tactile-option,
-  .editorial-tab,
   .editorial-stepper-btn,
   .tw-map-pin {
     transition: none;
   }
 
-  .map-sheet-enter,
-  .bottom-nav-enter,
-  .nav-tooltip-enter {
+  .map-sheet-enter {
     animation: none;
   }
 
   .tactile-btn:active:not(:disabled):not([aria-disabled="true"]),
-  .morandi-card-interactive:hover,
-  .editorial-tab:active,
   .editorial-stepper-btn:active:not(:disabled) {
     transform: none;
   }
