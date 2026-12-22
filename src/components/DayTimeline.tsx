@@ -18,6 +18,7 @@ import {
   Umbrella,
   Waves,
 } from 'lucide-react';
+import { bookingLinks } from '../lib/bookingLinks';
 import { DayForecast } from './DayForecast';
 import type {
   DayPlan,
@@ -537,6 +538,18 @@ export function DayTimeline({
                     看評價與照片
                     <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
                   </a>
+                  {bookingLinks(spot).map(({ label, url }) => (
+                    <a
+                      key={label}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={TEXT_ACTION}
+                    >
+                      {label}
+                      <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
+                    </a>
+                  ))}
                   {!isReadOnlyShare && !isEditAll && (
                     <button
                       type="button"

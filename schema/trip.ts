@@ -200,6 +200,9 @@ export const SpotTagSchema = z.enum([
   'beach',
   'family',
   'diy_experience',
+  'water_sports',
+  'adventure',
+  'exhibition',
   'culture_history',
   'temple',
   'hot_spring',
@@ -246,6 +249,8 @@ export const CuratedSpotSchema = z
     priceSource: PriceSourceSchema.optional(),
     priceSourceUrl: HttpUrlSchema.optional(),
     hoursVerified: z.boolean().optional(),
+    // 私人體驗活動，多半要預約；使用者選了那種玩法才會自動排進行程
+    isActivity: z.boolean().optional(),
     // Google 條款：長期只存 place_id，其他欄位不落地
     googlePlaceId: z.string().min(1).optional(),
   })

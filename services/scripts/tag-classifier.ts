@@ -478,6 +478,7 @@ const CUISINE_CLASS_TAG_MAP: Record<number, SpotTag[]> = {
 const NAME_ONLY_KEYWORD_RULES: ReadonlyArray<{ tag: SpotTag; pattern: RegExp }> = [
   { tag: 'night_market', pattern: /夜市/ },
   { tag: 'old_street', pattern: /老街|老聚落/ },
+  { tag: 'exhibition', pattern: /美術館|展覽館|藝術中心|藝文中心|藝廊|畫廊|文創園|藝術特區/ },
   { tag: 'temple', pattern: /(?:廟|(?<!故)宮|寺|祠|壇|庵|教堂|天主堂|教會|佛陀|大佛|媽祖|關帝|孔廟|孔子廟|聖母廟|大殿|祖師廟|城隍廟|福德祠|土地公)/ },
   { tag: 'indoor_ac', pattern: /博物館|美術館|展覽館|文化館|紀念館|文物館|遊客中心|科學館|故事館|水族館|百貨|購物中心|商場|圖書館|藝文中心|觀光工廠|演藝廳/ },
   { tag: 'hot_spring', pattern: /溫泉|冷泉|泡湯|湯屋|風呂|湯圍|地熱|地熱谷|冷水坑/ },
@@ -680,6 +681,9 @@ export function classifySpotTags(input: TagClassifyInput): SpotTag[] {
     'beach',
     'family',
     'diy_experience',
+    'water_sports',
+    'adventure',
+    'exhibition',
     'culture_history',
     'temple',
     'hot_spring',

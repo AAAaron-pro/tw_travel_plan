@@ -5,6 +5,11 @@ import { SPOT_TAG_LABELS } from '../constants/labels';
 import { useModalA11y } from '../lib/useModalA11y';
 import type { AddStopCandidate } from '../types/mutations';
 
+// 按一下等於搜尋這個玩法的標籤
+const QUICK_SEARCHES = (
+  ['diy_experience', 'water_sports', 'adventure', 'exhibition'] as const
+).map((tag) => SPOT_TAG_LABELS[tag]);
+
 interface AddStopModalProps {
   plan: TripPlanResult;
   dayIndex: number;
@@ -94,6 +99,27 @@ export function AddStopModal({ plan, dayIndex, onSearch, onAdd, onClose }: AddSt
             />
           </div>
 
+          <div role="group" aria-label="想找哪種玩法" className="flex flex-wrap gap-x-5">
+            {QUICK_SEARCHES.map((label) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={query === label}
+                onClick={() => {
+                  setCandidates(null);
+                  setKeyword(query === label ? '' : label);
+                }}
+                className={`tactile-btn text-sm font-semibold underline underline-offset-4 ${
+                  query === label
+                    ? 'text-[var(--accent-primary-deep)] decoration-2'
+                    : 'text-[var(--text-secondary)] decoration-[var(--border-strong)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             {query ? '搜尋結果' : '附近熱門、當天有開'}
           </h3>
@@ -137,6 +163,11 @@ export function AddStopModal({ plan, dayIndex, onSearch, onAdd, onClose }: AddSt
                         {place.length > 0 && (
                           <span className="tabular-nums mt-0.5 block text-xs text-[var(--text-secondary)]">
                             {place.join(' · ')}
+                          </span>
+                        )}
+                        {(spot.isActivity || spot.tags?.includes('exhibition')) && spot.tips && (
+                          <span className="mt-1 block text-xs leading-relaxed text-[var(--text-primary)]">
+                            {spot.tips}
                           </span>
                         )}
                         {tags.length > 0 && (

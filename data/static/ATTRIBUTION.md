@@ -12,6 +12,9 @@
 ## 2. 團隊精選景點（`data/curated/`，共 59 筆）
 - **資料來源**：專案團隊整理並校對之 `data/curated/` 精選景點清單（含 `source: "curated"` 54 筆、`source: "tdx_v2"` 5 筆）。
 
+- 另有體驗活動 180 筆（`experiences.ts`）：人工查店家網站、觀光單位與報導，座標查自 OpenStreetMap Nominatim（`© OpenStreetMap contributors`，ODbL 1.0）。
+- 展覽由網頁直接讀[文化部展覽資訊](https://cloud.culture.tw/)（政府資料開放授權條款第 1 版），不存檔。
+
 ## 3. 政府開放資料與公開資訊（`source: "gov_open"`，共 185 筆）
 - **資料來源**：
   - 觀光署開放資料轉換景點（PR #36 `data/curated/gov_open.ts`）：由 `services/scripts/build-gov-open-spots.ts` 轉換併入。
