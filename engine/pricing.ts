@@ -669,7 +669,7 @@ const FARE_STATIONS: Record<'hsr' | 'tra', Partial<Record<RegionCode, OriginRegi
   },
 };
 // 沒有票價資料時，每公里抓 2.5 元估
-const ESTIMATED_FARE_PER_KM = 2.5;
+export const ESTIMATED_FARE_PER_KM = 2.5;
 
 export type RegionTransfer = {
   mode: TransportPreference;
@@ -828,6 +828,18 @@ export function calculateGroupTransportCost(input: TripInput, advanceDays = 7) {
     offshoreCount,
     offshoreDiscountPerPerson,
   };
+}
+
+/** 同一段票價，各身分全部人合計要付多少 */
+export function groupFareByIdentity(group: TripInput['group'], farePerPerson: number): Map<IdentityKey, number> {
+  return new Map(
+    IDENTITY_ORDER.filter((key) => group[key] > 0).map((key) => [
+      key,
+      key === 'disabledCompanion'
+        ? calculateDisabledCompanionFares(group.disabled, group.disabledCompanion, farePerPerson).totalFareTwd
+        : Math.round(group[key] * farePerPerson * IDENTITY_DISCOUNT_RATE[key]),
+    ]),
+  );
 }
 
 export function calculateBudgetAndSplits(

@@ -4,7 +4,7 @@
   type TripInput,
   type TripPlanResult,
 } from '../schema/trip';
-import { buildDayPlans, type SeaRiskInput } from './planner';
+import { buildDayPlans, withMorningFares, type SeaRiskInput } from './planner';
 import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { reviewTripPlan } from './reviewer';
 
@@ -24,7 +24,7 @@ export function generateCompleteTripPlan(
   preferFreeSideSpots = false,
 ): TripPlanResult {
   const days = buildDayPlans(input, spots, seaCondition, holidays, { advanceDays, preferFreeSideSpots });
-  const budget = calculateBudgetAndSplits(input, holidays, advanceDays);
+  const budget = withMorningFares(calculateBudgetAndSplits(input, holidays, advanceDays), input, days);
   const draft: TripPlanResult = {
     input,
     days,

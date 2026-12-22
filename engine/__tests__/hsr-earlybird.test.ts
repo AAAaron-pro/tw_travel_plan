@@ -51,7 +51,8 @@ describe('高鐵早鳥折扣依實際運具判斷', () => {
     expect(backLeg.mode).toBe('tra');
     expect(plan.budget.transportTwd).toBe(665 * 2 * 2);
     expect(allDiscounts.some((d) => d.includes('高鐵早鳥'))).toBe(false);
-    expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(
+    // 去回程之外還有早上長途移動的車資
+    expect(plan.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0)).toBe(
       plan.budget.transportTwd,
     );
   });
@@ -76,9 +77,10 @@ describe('高鐵早鳥折扣依實際運具判斷', () => {
 
     expect(outLeg.mode).toBe('hsr');
     expect(backLeg.mode).toBe('hsr');
-    expect(plan.budget.transportTwd).toBe(Math.round(1350 * 2 * 2 * 0.65));
+    expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(Math.round(1350 * 2 * 2 * 0.65));
     expect(allDiscounts.some((d) => d.includes('高鐵早鳥 65 折'))).toBe(true);
-    expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(
+    // 去回程之外還有早上長途移動的車資
+    expect(plan.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0)).toBe(
       plan.budget.transportTwd,
     );
   });
@@ -103,9 +105,10 @@ describe('高鐵早鳥折扣依實際運具判斷', () => {
 
     expect(outLeg.mode).toBe('domestic_air');
     expect(backLeg.mode).toBe('domestic_air');
-    expect(plan.budget.transportTwd).toBe(2260 * 2 * 2);
+    expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(2260 * 2 * 2);
     expect(allDiscounts.some((d) => d.includes('高鐵早鳥'))).toBe(false);
-    expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(
+    // 去回程之外還有早上長途移動的車資
+    expect(plan.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0)).toBe(
       plan.budget.transportTwd,
     );
   });

@@ -16,6 +16,7 @@ import {
   shiftHhMm,
   SHUTTLE_NOTE_RE,
   spotPopularityScore,
+  withMorningFares,
   withMorningMoves,
 } from './planner';
 import { arrivalHubs, calculateBudgetAndSplits, type HolidayMap } from './pricing';
@@ -174,10 +175,12 @@ export function mergePreservingRoundtripLegs(
   ];
 }
 
-function finalizePlan(plan: TripPlanResult, holidays?: HolidayMap): TripPlanResult {
+function finalizePlan(plan: TripPlanResult, editedDays: TripPlanResult['days'], holidays?: HolidayMap): TripPlanResult {
   // 未指定 holidays 時保留原預算，避免用預設 advanceDays 蓋掉原本的早鳥交通費
-  const budget = holidays ? calculateBudgetAndSplits(plan.input, holidays) : plan.budget;
-  const days = withMorningMoves(plan.days, plan.input.preferredTransport);
+  const days = withMorningMoves(editedDays, plan.input);
+  const budget = holidays
+    ? withMorningFares(calculateBudgetAndSplits(plan.input, holidays), plan.input, days)
+    : withMorningFares(plan.budget, plan.input, days, plan.days);
   const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
   return {
     ...plan,
@@ -241,7 +244,7 @@ export function toggleRainBackup(
     };
   });
 
-  return finalizePlan({ ...plan, days }, holidays);
+  return finalizePlan(plan, days, holidays);
 }
 
 // 換點只找這個距離內的景點；每遠 1 公里扣 2 分熱門度，近一點比有名一點重要
@@ -354,7 +357,7 @@ export function replaceStopWithNearbyBackup(
     };
   });
 
-  return finalizePlan({ ...plan, days }, holidays);
+  return finalizePlan(plan, days, holidays);
 }
 
 export function reorderDayStops(
@@ -401,7 +404,7 @@ export function reorderDayStops(
     };
   });
 
-  return finalizePlan({ ...plan, days }, holidays);
+  return finalizePlan(plan, days, holidays);
 }
 
 export function removeDayStop(
@@ -440,7 +443,7 @@ export function removeDayStop(
     };
   });
 
-  return finalizePlan({ ...plan, days }, holidays);
+  return finalizePlan(plan, days, holidays);
 }
 
 /**
@@ -553,7 +556,7 @@ export function insertDayStop(
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
-  return finalizePlan({ ...plan, days });
+  return finalizePlan(plan, days);
 }
 
 /**
@@ -598,5 +601,5 @@ export function carryStopsOver(
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
-  return finalizePlan({ ...fresh, days });
+  return finalizePlan(fresh, days);
 }

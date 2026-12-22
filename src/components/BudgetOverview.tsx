@@ -60,7 +60,7 @@ export function BudgetOverview({
         {/* 三大類花費統計（交通／住宿／門票餐飲） */}
         <dl className="tabular-nums mt-8 border-t border-[var(--border-strong)]">
           <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-strong)] py-3.5">
-            <dt>交通船機票</dt>
+            <dt>交通費</dt>
             <dd className="text-[20px] font-bold">
               NT$ {budget.transportTwd.toLocaleString('zh-TW')}
             </dd>
