@@ -347,43 +347,43 @@ const MAINLAND_COORDS: Partial<Record<RegionCode, LatLng>> = {
   hualien_taitung: [23.5, 121.4],
 };
 
-export type ArrivalHub = { lat: number; lng: number };
+export type ArrivalHub = { lat: number; lng: number; station?: string };
 
 // 各運具到目的地的下車點，座標核對自 OpenStreetMap 與 data/regions；沒列的組合就不估接駁
 const HSR_HUBS: Partial<Record<RegionCode, ArrivalHub[]>> = {
-  taipei: [{ lat: 25.0477, lng: 121.5171 }],
-  new_taipei: [{ lat: 25.0143, lng: 121.464 }],
-  taoyuan: [{ lat: 25.013, lng: 121.2149 }],
-  hsinchu: [{ lat: 24.8081, lng: 121.0402 }],
-  miaoli: [{ lat: 24.6055, lng: 120.8255 }],
-  taichung: [{ lat: 24.1117, lng: 120.6158 }],
-  changhua: [{ lat: 23.8739, lng: 120.5748 }],
+  taipei: [{ lat: 25.0477, lng: 121.5171, station: '台北' }],
+  new_taipei: [{ lat: 25.0143, lng: 121.464, station: '板橋' }],
+  taoyuan: [{ lat: 25.013, lng: 121.2149, station: '桃園' }],
+  hsinchu: [{ lat: 24.8081, lng: 121.0402, station: '新竹' }],
+  miaoli: [{ lat: 24.6055, lng: 120.8255, station: '苗栗' }],
+  taichung: [{ lat: 24.1117, lng: 120.6158, station: '台中' }],
+  changhua: [{ lat: 23.8739, lng: 120.5748, station: '彰化' }],
   // 南投沒有高鐵站，在台中站轉乘
-  nantou: [{ lat: 24.1117, lng: 120.6158 }],
-  yunlin: [{ lat: 23.7364, lng: 120.4164 }],
-  chiayi: [{ lat: 23.4592, lng: 120.3238 }],
-  tainan: [{ lat: 22.9247, lng: 120.2864 }],
-  kaohsiung: [{ lat: 22.6871, lng: 120.3077 }],
+  nantou: [{ lat: 24.1117, lng: 120.6158, station: '台中' }],
+  yunlin: [{ lat: 23.7364, lng: 120.4164, station: '雲林' }],
+  chiayi: [{ lat: 23.4592, lng: 120.3238, station: '嘉義' }],
+  tainan: [{ lat: 22.9247, lng: 120.2864, station: '台南' }],
+  kaohsiung: [{ lat: 22.6871, lng: 120.3077, station: '左營' }],
   // 屏東沒有高鐵站，在左營站轉乘
-  pingtung: [{ lat: 22.6871, lng: 120.3077 }],
+  pingtung: [{ lat: 22.6871, lng: 120.3077, station: '左營' }],
 };
 const TRA_HUBS: Partial<Record<RegionCode, ArrivalHub[]>> = {
-  taipei: [{ lat: 25.0477, lng: 121.5171 }],
-  new_taipei: [{ lat: 25.0143, lng: 121.464 }],
-  keelung: [{ lat: 25.1323, lng: 121.7394 }],
-  taoyuan: [{ lat: 24.9893, lng: 121.3136 }],
-  hsinchu: [{ lat: 24.8017, lng: 120.9694 }],
-  miaoli: [{ lat: 24.5698, lng: 120.8225 }],
-  taichung: [{ lat: 24.1371, lng: 120.6869 }],
-  changhua: [{ lat: 24.0816, lng: 120.5384 }],
-  yunlin: [{ lat: 23.7119, lng: 120.5411 }],
-  chiayi: [{ lat: 23.4792, lng: 120.4412 }],
-  tainan: [{ lat: 22.9972, lng: 120.2126 }],
-  kaohsiung: [{ lat: 22.6394, lng: 120.304 }],
-  pingtung: [{ lat: 22.6689, lng: 120.4864 }],
-  yilan: [{ lat: 24.7546, lng: 121.7583 }],
+  taipei: [{ lat: 25.0477, lng: 121.5171, station: '台北' }],
+  new_taipei: [{ lat: 25.0143, lng: 121.464, station: '板橋' }],
+  keelung: [{ lat: 25.1323, lng: 121.7394, station: '基隆' }],
+  taoyuan: [{ lat: 24.9893, lng: 121.3136, station: '桃園' }],
+  hsinchu: [{ lat: 24.8017, lng: 120.9694, station: '新竹' }],
+  miaoli: [{ lat: 24.5698, lng: 120.8225, station: '苗栗' }],
+  taichung: [{ lat: 24.1371, lng: 120.6869, station: '台中' }],
+  changhua: [{ lat: 24.0816, lng: 120.5384, station: '彰化' }],
+  yunlin: [{ lat: 23.7119, lng: 120.5411, station: '斗六' }],
+  chiayi: [{ lat: 23.4792, lng: 120.4412, station: '嘉義' }],
+  tainan: [{ lat: 22.9972, lng: 120.2126, station: '台南' }],
+  kaohsiung: [{ lat: 22.6394, lng: 120.304, station: '高雄' }],
+  pingtung: [{ lat: 22.6689, lng: 120.4864, station: '屏東' }],
+  yilan: [{ lat: 24.7546, lng: 121.7583, station: '宜蘭' }],
   // 花蓮站、台東站，看行程離哪一站近
-  hualien_taitung: [{ lat: 23.994, lng: 121.6009 }, { lat: 22.7938, lng: 121.123 }],
+  hualien_taitung: [{ lat: 23.994, lng: 121.6009, station: '花蓮' }, { lat: 22.7938, lng: 121.123, station: '台東' }],
 };
 const AIR_HUBS: Partial<Record<RegionCode, ArrivalHub[]>> = {
   hualien_taitung: [{ lat: 24.0257, lng: 121.6138 }, { lat: 22.7557, lng: 121.1071 }],

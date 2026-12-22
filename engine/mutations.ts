@@ -11,13 +11,15 @@ import {
   isInSeason,
   pickRainBackupSpot,
   recalculateDaySchedule,
-  REGION_TRANSFER_NOTE,
+  nearestStation,
+  trainFields,
   shiftHhMm,
   SHUTTLE_NOTE_RE,
   spotPopularityScore,
 } from './planner';
 import { arrivalHubs, calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { isOpenAt } from './openHours';
+import { firstTrainAfter, lastTrainArrivingBy, trainsBetween } from './trains';
 import { reviewTripPlan } from './reviewer';
 
 export function mergePreservingRoundtripLegs(
@@ -35,7 +37,7 @@ export function mergePreservingRoundtripLegs(
   // 跨縣市那天早上的移動和去程一樣，改景點時要留著
   const isOutboundLeg =
     Boolean(firstLeg) &&
-    (firstLeg.discountNotes.includes(REGION_TRANSFER_NOTE) ||
+    (firstLeg.discountNotes.some((n) => n.startsWith('跨縣市移動')) ||
       (dayIdx === 0 &&
     (firstLeg.discountNotes.some((n) => n.includes('去回程')) ||
       (Boolean(prevFirstStopName) &&
@@ -84,6 +86,15 @@ export function mergePreservingRoundtripLegs(
     ? withShuttle(lastLeg, nextStops[nextStops.length - 1])
     : undefined;
 
+  // 有車次的，照新的第一站／最後一站重新挑班次
+  const trains = (leg: typeof firstLeg, spot: CuratedSpot | undefined, isReturn: boolean) => {
+    if (!leg.train || !spot) return [];
+    const station = nearestStation(arrivalHubs(leg.mode, spot.region), spot);
+    return isReturn
+      ? trainsBetween(leg.mode, station, leg.train.toStation, day.weekday)
+      : trainsBetween(leg.mode, leg.train.fromStation, station, day.weekday);
+  };
+
   const alignedOutbound =
     isOutboundLeg && firstLeg && fixed(firstLeg)
       ? {
@@ -103,11 +114,18 @@ export function mergePreservingRoundtripLegs(
             -firstLeg.estimatedMinutes,
             firstLeg.departureTime ?? '07:15',
           );
+          const options = trains(firstLeg, nextStops[0]?.spot, false).filter(
+            (t) => t.departureTime >= EARLIEST_DEPARTURE,
+          );
+          // 沒有車趕得上第一站時給最早到的，由提醒告知來不及
+          const train = lastTrainArrivingBy(options, arrivalTime) ?? firstTrainAfter(options, EARLIEST_DEPARTURE);
+          if (firstLeg.train && !train) return firstLeg;
           return {
             ...firstLeg,
             to: nextStops[0]?.spot.name ?? firstLeg.to,
             departureTime,
             arrivalTime,
+            ...(train ? trainFields(train) : {}),
             discountNotes: outShuttle?.discountNotes ?? firstLeg.discountNotes,
           };
         })()
@@ -133,11 +151,16 @@ export function mergePreservingRoundtripLegs(
             lastLeg.estimatedMinutes,
             lastLeg.arrivalTime ?? '19:30',
           );
+          const options = trains(lastLeg, lastStop?.spot, true);
+          // 末班車開走了就留著末班車，由提醒告知趕不上
+          const train = firstTrainAfter(options, departureTime) ?? options.at(-1);
+          if (lastLeg.train && !train) return { ...lastLeg, from: lastStop?.spot.name ?? lastLeg.from };
           return {
             ...lastLeg,
             from: lastStop?.spot.name ?? lastLeg.from,
             departureTime,
             arrivalTime,
+            ...(train ? trainFields(train) : {}),
             discountNotes: backShuttle?.discountNotes ?? lastLeg.discountNotes,
           };
         })()
@@ -463,8 +486,20 @@ export function insertDayStop(
         )
       : 0;
     // 刪景點時去程會跟著往前挪，再加回來也不能早於 06:30 出門；船班時刻固定，不受影響
-    const earliestArrival =
-      outbound && !outbound.discountNotes.includes(FERRY_TIMETABLE_NOTE)
+    const train =
+      outbound?.train &&
+      firstTrainAfter(
+        trainsBetween(
+          outbound.mode,
+          outbound.train.fromStation,
+          nearestStation(arrivalHubs(outbound.mode, nextStops[0].spot.region), nextStops[0].spot),
+          d.weekday,
+        ),
+        EARLIEST_DEPARTURE,
+      );
+    const earliestArrival = train
+      ? train.arrivalTime
+      : outbound && !outbound.discountNotes.includes(FERRY_TIMETABLE_NOTE)
         ? shiftHhMm(EARLIEST_DEPARTURE, outbound.estimatedMinutes, '08:30')
         : '00:00';
     const arrivedAt = [outbound?.arrivalTime ?? '08:30', earliestArrival].sort()[1];

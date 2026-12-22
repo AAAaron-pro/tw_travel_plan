@@ -377,6 +377,15 @@ export const TransportLegSchema = z.object({
   groupTotalFareTwd: z.number().int().min(0),
   discountNotes: z.array(z.string()),
   seaRisk: SeaRiskInfoSchema.optional(),
+  // 高鐵、台鐵查得到直達車時才有；出發與抵達時間就是這班車的時刻
+  train: z
+    .object({
+      trainNo: z.string().min(1),
+      trainType: z.string().min(1),
+      fromStation: z.string().min(1),
+      toStation: z.string().min(1),
+    })
+    .optional(),
 });
 export type TransportLeg = z.infer<typeof TransportLegSchema>;
 

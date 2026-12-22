@@ -10,6 +10,7 @@ import {
   mergePreservingRoundtripLegs,
   openHoursText,
   recalculateDaySchedule,
+  shiftHhMm,
   reorderDayStops,
   replaceStopWithNearbyBackup,
   reviewTripPlan,
@@ -244,9 +245,20 @@ export async function searchRegionSpots(
 export function describeLateDay(day: DayPlan): string | null {
   const lastStop = day.stops.at(-1);
   if (!lastStop) return null;
+  const [firstStop, firstLeg] = [day.stops[0], day.legs[0]];
+  // 趕車要加上車站到景點的時間
+  const shuttleOf = (leg?: DayPlan['legs'][number]) =>
+    Number(leg?.discountNotes.join().match(/接駁約 (\d+) 分鐘/)?.[1] ?? 0);
+  if (
+    firstLeg?.train &&
+    firstLeg.to === firstStop.spot.name &&
+    shiftHhMm(firstLeg.arrivalTime, shuttleOf(firstLeg), '00:00') > firstStop.startTime
+  ) {
+    return `最早的車 ${firstLeg.arrivalTime} 才到${firstLeg.train.toStation}站，趕不上第一站，建議換一個離車站近的點。`;
+  }
   const lastLeg = day.legs.at(-1);
   if (lastLeg?.from === lastStop.spot.name) {
-    if (lastLeg.departureTime && lastLeg.departureTime < lastStop.endTime) {
+    if (lastLeg.departureTime && lastLeg.departureTime < shiftHhMm(lastStop.endTime, lastLeg.train ? shuttleOf(lastLeg) : 0, lastStop.endTime)) {
       return `最後一站玩到 ${lastStop.endTime}，會趕不上 ${lastLeg.departureTime} 的回程，建議刪掉一站。`;
     }
     if (lastLeg.arrivalTime && lastLeg.arrivalTime > '23:00') {

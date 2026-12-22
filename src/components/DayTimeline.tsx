@@ -19,7 +19,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { bookingLinks } from '../lib/bookingLinks';
-import { isFarByBus, legDirectionsUrl } from '../lib/legDirections';
+import { isFarByBus, legDirectionsUrl, RAIL_SITE } from '../lib/legDirections';
 import { SpotPhoto } from './SpotPhoto';
 import { DayForecast } from './DayForecast';
 import type {
@@ -407,16 +407,23 @@ export function DayTimeline({
                   <div className="tabular-nums flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="inline-flex items-center gap-1.5">
                       <TransportModeIcon mode={leg.mode} />
-                      {TRANSPORT_LABELS[leg.mode]}
+                      {leg.train
+                        ? `${leg.mode === 'tra' && leg.train.trainType !== '台鐵' ? '台鐵' : ''}${leg.train.trainType} ${leg.train.trainNo} 次`
+                        : TRANSPORT_LABELS[leg.mode]}
                     </span>
                     <span
                       className={
                         isBetweenStops ? 'sr-only' : 'font-semibold text-[var(--text-primary)]'
                       }
                     >
-                      {leg.from} → {leg.to}
+                      {leg.train
+                        ? `${leg.train.fromStation}站 → ${leg.train.toStation}站`
+                        : `${leg.from} → ${leg.to}`}
                     </span>
-                    <span>約 {leg.estimatedMinutes} 分</span>
+                    <span>
+                      {leg.train ? '' : '約 '}
+                      {leg.estimatedMinutes} 分
+                    </span>
                     {!isBetweenStops && leg.arrivalTime && <span>{leg.arrivalTime} 到</span>}
                     {leg.groupTotalFareTwd > 0 && (
                       <span className="font-semibold text-[var(--text-primary)]">
@@ -441,6 +448,17 @@ export function DayTimeline({
                       className={`${TEXT_ACTION} no-print mr-5`}
                     >
                       {leg.mode === 'taiwan_tourist_shuttle' ? '查公車怎麼搭' : '查路線'}
+                      <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
+                    </a>
+                  )}
+                  {RAIL_SITE[leg.mode] && (
+                    <a
+                      href={RAIL_SITE[leg.mode]!.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${TEXT_ACTION} no-print mr-5`}
+                    >
+                      {RAIL_SITE[leg.mode]!.label}
                       <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
                     </a>
                   )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDayPlans, FERRY_TIMETABLE_NOTE, ROUNDTRIP_LEG_NOTE } from '../planner';
+import { buildDayPlans, FERRY_TIMETABLE_NOTE } from '../planner';
 import { CURATED_SPOTS } from '../../data/curated/index';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { DayPlan, OriginRegion, RegionCode, TransportPreference } from '../../schema/trip';
@@ -15,7 +15,7 @@ const plan = (
     CURATED_SPOTS,
   );
 
-const roundtrip = (d: DayPlan) => d.legs.filter((l) => l.discountNotes.includes(ROUNDTRIP_LEG_NOTE));
+const roundtrip = (d: DayPlan) => d.legs.filter((l) => l.discountNotes.some((n) => n.startsWith('去回程')));
 
 describe('去回程船班照時刻表', () => {
   it('高雄→澎湖搭船：去程 09:00 開、13:30 到，第 1 天景點到港後才開始', () => {

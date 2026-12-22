@@ -4,11 +4,11 @@ import {
   distanceKm,
   FERRY_TIMETABLE_NOTE,
   orderByShortestRoute,
-  ROUNDTRIP_LEG_NOTE,
   SHUTTLE_NOTE_RE,
 } from '../planner';
 import { reorderDayStops, replaceStopWithNearbyBackup } from '../mutations';
 import { arrivalHubs } from '../pricing';
+import { describeLateDay } from '../../src/lib/engineAdapter';
 import { generateCompleteTripPlan } from '../index';
 import { loadSpotsByRegion } from '../../data/curated/index';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
@@ -50,7 +50,8 @@ const trip = (
 const min = (t?: string) => Number(t!.slice(0, 2)) * 60 + Number(t!.slice(3));
 const totalKm = (pts: { lat: number; lng: number }[]) =>
   pts.slice(1).reduce((sum, p, i) => sum + distanceKm(pts[i], p), 0);
-const roundtrip = (d: DayPlan) => d.legs.filter((l) => l.discountNotes.includes(ROUNDTRIP_LEG_NOTE));
+const isRoundtrip = (l: TransportLeg) => l.discountNotes.some((n) => n.startsWith('去回程'));
+const roundtrip = (d: DayPlan) => d.legs.filter(isRoundtrip);
 const isTimetable = (l: TransportLeg) => l.discountNotes.includes(FERRY_TIMETABLE_NOTE);
 const shuttleOf = (l: TransportLeg) => {
   const note = l.discountNotes.find((n) => SHUTTLE_NOTE_RE.test(n));
@@ -61,7 +62,7 @@ const shuttleOf = (l: TransportLeg) => {
 function expectTimesLineUp(days: DayPlan[], label: string, edited = false) {
   for (const d of days) {
     const where = `${label} 第 ${d.dayIndex} 天`;
-    const local = d.legs.filter((l) => !l.discountNotes.includes(ROUNDTRIP_LEG_NOTE));
+    const local = d.legs.filter((l) => !isRoundtrip(l));
     d.stops.forEach((s, i) => {
       expect(min(s.endTime), where).toBeGreaterThan(min(s.startTime));
       if (i === 0) return;
@@ -71,18 +72,22 @@ function expectTimesLineUp(days: DayPlan[], label: string, edited = false) {
   }
   const first = days[0];
   const out = roundtrip(first)[0];
-  if (out && first.stops[0]) {
+  // 改景點後可能沒有車趕得上，這時一定要有提醒
+  const isWarned = (d: DayPlan, l: TransportLeg) => edited && l.train !== undefined && describeLateDay(d) !== null;
+  if (out && first.stops[0] && !isWarned(first, out)) {
     const gap = min(first.stops[0].startTime) - min(out.arrivalTime);
     // 船班照表、開始時間由呼叫端帶入，換點後只保證不早於到港
     expect(gap, label).toBeGreaterThanOrEqual(edited && isTimetable(out) ? 0 : shuttleOf(out));
     if (!isTimetable(out)) {
-      expect(gap - shuttleOf(out), label).toBe(15);
+      // 有車次時搭趕得上的最晚一班，會多等一點
+      if (out.train) expect(gap - shuttleOf(out), label).toBeGreaterThanOrEqual(edited ? 0 : 15);
+      else expect(gap - shuttleOf(out), label).toBe(15);
       expect(min(out.arrivalTime) - min(out.departureTime), label).toBe(out.estimatedMinutes);
     }
   }
   const last = days[days.length - 1];
   const back = roundtrip(last).at(-1);
-  if (back && last.stops.length > 0 && !(edited && isTimetable(back))) {
+  if (back && last.stops.length > 0 && !(edited && isTimetable(back)) && !isWarned(last, back)) {
     const lastEnd = min(last.stops[last.stops.length - 1].endTime);
     expect(min(back.departureTime), label).toBeGreaterThanOrEqual(lastEnd + shuttleOf(back));
     if (!edited && !isTimetable(back)) {
@@ -136,7 +141,8 @@ describe('到站與回程接駁', () => {
     const out = roundtrip(days[0])[0];
     expect(shuttleOf(out)).toBeGreaterThan(60);
     expect(out.discountNotes.some((n) => /^到站後接駁約 \d+ 分鐘（估計）$/.test(n))).toBe(true);
-    expect(min(days[0].stops[0].startTime)).toBe(min(out.arrivalTime) + shuttleOf(out) + 15);
+    expect(out.train).toBeDefined();
+    expect(min(days[0].stops[0].startTime)).toBeGreaterThanOrEqual(min(out.arrivalTime) + shuttleOf(out) + 15);
   });
 
   it('開車、同區出發不加接駁', async () => {
