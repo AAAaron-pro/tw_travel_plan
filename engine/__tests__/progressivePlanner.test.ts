@@ -97,7 +97,7 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
     expect(qRound4).toEqual([]);
   });
 
-  it('鎖定必去點（最多 3 個）不被剔除、過濾跨區必去點，並優先依 preferredTags 補齊空檔', () => {
+  it('鎖定必去點（數量不限）不被剔除、過濾跨區必去點，並優先依 preferredTags 補齊空檔', () => {
     const spots: CuratedSpot[] = [
       makeSpot({ id: 'p-1', region: 'penghu', name: '七美浮潛', estimatedCostTwd: 1200, tags: ['paid_experience'] }),
       makeSpot({ id: 'p-2', region: 'penghu', name: '新鮮海鮮餐', estimatedCostTwd: 900, tags: ['seafood'] }),
@@ -117,6 +117,7 @@ describe('Task 4：漸進式反問、必去點排程與預算配平', () => {
     expect(allScheduledIds).toContain('p-1');
     expect(allScheduledIds).toContain('p-2');
     expect(allScheduledIds).toContain('p-3');
+    expect(allScheduledIds).toContain('p-6');
     expect(allScheduledIds).not.toContain('t-other');
     expect(allScheduledIds).toContain('p-4');
   });

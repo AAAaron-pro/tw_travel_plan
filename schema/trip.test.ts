@@ -314,11 +314,11 @@ describe('v4 漸進式反問合約', () => {
   const spot = mockPenghuTripPlan.days[0].stops[0].spot;
   const input = mockPenghuTripPlan.input;
 
-  it('必去景點最多 3 個，外部景點要有完整欄位，偏好標籤不可為空', () => {
+  it('必去景點數量不限，外部景點要有完整欄位，偏好標籤不可為空', () => {
     const lib = { kind: 'library', spotId: 'ph-kuibishan' };
     const external = { kind: 'external', spot: { ...spot, id: 'user-1', source: 'user_input', priceSource: 'user_input' } };
     expect(TripInputSchema.safeParse({ ...input, mustVisit: [lib, lib, external], preferredTags: ['seafood'] }).success).toBe(true);
-    expect(TripInputSchema.safeParse({ ...input, mustVisit: [lib, lib, lib, lib] }).success).toBe(false);
+    expect(TripInputSchema.safeParse({ ...input, mustVisit: [lib, lib, lib, lib] }).success).toBe(true);
     expect(TripInputSchema.safeParse({ ...input, mustVisit: [{ kind: 'external', spot: {} }] }).success).toBe(false);
     expect(TripInputSchema.safeParse({ ...input, preferredTags: [] }).success).toBe(false);
   });

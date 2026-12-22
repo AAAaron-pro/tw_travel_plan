@@ -670,6 +670,7 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
         <MustVisitPicker
           key={value.destination}
           destination={value.destination}
+          days={value.days}
           value={value.mustVisit ?? []}
           onChange={(next) => update({ mustVisit: next.length > 0 ? next : undefined })}
         />

@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import type { CuratedSpot, MustVisitRef, RegionCode } from '../../schema/trip';
-import { REGION_LABELS } from '../constants/labels';
+import { REGION_LABELS, WEEKDAY_NAMES } from '../constants/labels';
+import { SPOT_KINDS, spotKind } from '../lib/customSpot';
 import { ensureRegionSpots, searchRegionSpots } from '../lib/engineAdapter';
+import { CustomSpotForm } from './CustomSpotForm';
 
-export const MAX_MUST_VISIT = 3;
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+// 一天大約排得下的站數，超過就先提醒
+const STOPS_PER_DAY = 4;
 
 interface MustVisitPickerProps {
   destination: RegionCode;
+  days?: number;
   value: MustVisitRef[];
   onChange: (next: MustVisitRef[]) => void;
 }
@@ -16,13 +19,14 @@ interface MustVisitPickerProps {
 const refId = (ref: MustVisitRef) => (ref.kind === 'external' ? ref.spot.id : ref.spotId);
 
 function describe(spot: CuratedSpot): string {
-  const closed = spot.closedDays.map((d) => WEEKDAYS[d]).join('、');
-  return [spot.area, closed && `週${closed}公休`].filter(Boolean).join('，');
+  const closed = spot.closedDays.map((d) => WEEKDAY_NAMES[d]).join('、');
+  return [spotKind(spot), spot.area, closed && `週${closed}公休`].filter(Boolean).join('，');
 }
 
-export function MustVisitPicker({ destination, value, onChange }: MustVisitPickerProps) {
+export function MustVisitPicker({ destination, days, value, onChange }: MustVisitPickerProps) {
   const [keyword, setKeyword] = useState('');
   const [found, setFound] = useState<CuratedSpot[] | null>(null);
+  const [adding, setAdding] = useState(false);
   const [pool, setPool] = useState<CuratedSpot[]>([]);
 
   useEffect(() => {
@@ -48,50 +52,74 @@ export function MustVisitPicker({ destination, value, onChange }: MustVisitPicke
   const query = keyword.trim();
   const pickedIds = new Set(value.map(refId));
   const candidates = found?.filter((s) => !pickedIds.has(s.id));
-  const isFull = value.length >= MAX_MUST_VISIT;
+  const picked = value.map((ref) => ({
+    id: refId(ref),
+    spot: ref.kind === 'external' ? ref.spot : pool.find((s) => s.id === refId(ref)),
+  }));
+  const groups = [...SPOT_KINDS, undefined]
+    .map((kind) => ({ kind, items: picked.filter(({ spot }) => (spot ? spotKind(spot) : undefined) === kind) }))
+    .filter(({ items }) => items.length > 0);
+  const tooMany = days !== undefined && value.length > days * STOPS_PER_DAY;
 
   return (
     <>
       <p className="mb-3 text-sm text-[var(--text-secondary)]">
-        不選也可以，最多 {MAX_MUST_VISIT} 個，會先排進行程。
+        不選也可以，數量不限，會先排進行程。清單上沒有的地方可以自己加。
       </p>
-      {value.length > 0 && (
-        <ul aria-label="已選的地方" className="mb-6 border-t border-[var(--border-strong)]">
-          {value.map((ref) => {
-            const id = refId(ref);
-            const spot = ref.kind === 'external' ? ref.spot : pool.find((s) => s.id === id);
-            const name = spot?.name ?? '已選的景點';
-            return (
-              <li
-                key={id}
-                className="flex items-center justify-between gap-4 border-b border-[var(--border-strong)] py-1"
-              >
-                <span className="min-w-0 py-2">
-                  <span className="block text-[19px] font-bold leading-snug">{name}</span>
-                  {spot && (
-                    <span className="block text-xs text-[var(--text-secondary)]">
-                      {describe(spot)}
-                    </span>
-                  )}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`不去${name}`}
-                  onClick={() => onChange(value.filter((r) => refId(r) !== id))}
-                  className="tactile-btn flex shrink-0 items-center justify-center text-[var(--accent-primary-deep)]"
+      {groups.map(({ kind, items }) => (
+        <section key={kind ?? 'unknown'} className="mb-5">
+          <h4 className="tabular-nums border-b border-[var(--border-strong)] pb-2 text-sm font-semibold text-[var(--text-secondary)]">
+            {kind ?? '讀取中'} {items.length} 個
+          </h4>
+          <ul aria-label={`已選的${kind ?? '地方'}`}>
+            {items.map(({ id, spot }) => {
+              const name = spot?.name ?? '已選的景點';
+              return (
+                <li
+                  key={id}
+                  className="flex items-center justify-between gap-4 border-b border-[var(--border-strong)] py-1"
                 >
-                  <X size={18} strokeWidth={1.5} aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  <span className="min-w-0 py-2">
+                    <span className="block text-[19px] font-bold leading-snug">{name}</span>
+                    {spot && (
+                      <span className="block text-xs text-[var(--text-secondary)]">
+                        {describe(spot)}
+                        {spot.source === 'user_input' && '，自己加的'}
+                      </span>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`不去${name}`}
+                    onClick={() => onChange(value.filter((r) => refId(r) !== id))}
+                    className="tactile-btn flex shrink-0 items-center justify-center text-[var(--accent-primary-deep)]"
+                  >
+                    <X size={18} strokeWidth={1.5} aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      {tooMany && (
+        <p role="status" className="mb-4 text-sm font-semibold text-[var(--status-red-text)]">
+          選了 {value.length} 個地方，{days} 天大約排得下 {days * STOPS_PER_DAY} 個。排不進去的會列出來，可以多排幾天。
+        </p>
       )}
 
-      {isFull ? (
-        <p role="status" className="text-sm text-[var(--text-secondary)]">
-          已選滿 {MAX_MUST_VISIT} 個。其他想去的，排好行程後可以按「編輯行程」再加。
-        </p>
+      {adding ? (
+        <CustomSpotForm
+          regions={[destination]}
+          pool={pool}
+          initialName={query}
+          onAdd={(spot) => {
+            onChange([...value.filter((r) => refId(r) !== spot.id), { kind: 'external', spot }]);
+            setAdding(false);
+            setKeyword('');
+          }}
+          onCancel={() => setAdding(false)}
+        />
       ) : (
         <>
           <div className="relative">
@@ -121,7 +149,7 @@ export function MustVisitPicker({ destination, value, onChange }: MustVisitPicke
             <p className="py-3 text-sm text-[var(--text-secondary)]">正在找景點…</p>
           ) : candidates.length === 0 ? (
             <p role="status" className="py-3 text-sm text-[var(--text-secondary)]">
-              找不到「{query}」，換個名稱或鄉鎮試試。目前只能選我們有收錄的地方。
+              找不到「{query}」，可以換個名稱，或自己加。
             </p>
           ) : (
             <ul>
@@ -148,6 +176,14 @@ export function MustVisitPicker({ destination, value, onChange }: MustVisitPicke
               ))}
             </ul>
           )}
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="tactile-btn mt-3 inline-flex items-center gap-2 font-semibold text-[var(--accent-primary-deep)] underline underline-offset-4"
+          >
+            <Plus size={18} strokeWidth={1.5} aria-hidden="true" />
+            {query ? `自己加「${query}」` : '找不到？自己加一個地方'}
+          </button>
         </>
       )}
     </>

@@ -607,7 +607,7 @@ export function getRegionSpotTagCandidates(
 }
 
 /**
- * 解析規劃條件中的必去景點清單（上限 3 個），提供預算取捨引擎鎖定計算
+ * 解析規劃條件中的必去景點清單，提供預算取捨引擎鎖定計算
  */
 export function resolveMustVisitSpotsForInput(input: TripInput): CuratedSpot[] {
   if (!input.mustVisit || input.mustVisit.length === 0) return [];
@@ -619,7 +619,6 @@ export function resolveMustVisitSpotsForInput(input: TripInput): CuratedSpot[] {
   }
   const resolved: CuratedSpot[] = [];
   for (const ref of input.mustVisit) {
-    if (resolved.length >= 3) break;
     if (ref.kind === 'external') {
       resolved.push(ref.spot);
     } else {
