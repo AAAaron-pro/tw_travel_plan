@@ -6,6 +6,7 @@ import {
   Bus,
   Car,
   ExternalLink,
+  Footprints,
   Map as MapIcon,
   Navigation,
   Plane,
@@ -19,7 +20,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { bookingLinks } from '../lib/bookingLinks';
-import { isFarByBus, legDirectionsUrl, RAIL_SITE } from '../lib/legDirections';
+import { isFarByBus, isWalk, legDirectionsUrl, legLabel, RAIL_SITE } from '../lib/legDirections';
 import { SpotPhoto } from './SpotPhoto';
 import { DayForecast } from './DayForecast';
 import type {
@@ -29,7 +30,8 @@ import type {
   TransportPreference,
 } from '../../schema/trip';
 import { openHoursText } from '../../engine/openHours';
-import { SPOT_TAG_LABELS, TRANSPORT_LABELS, WEEKDAY_NAMES } from '../constants/labels';
+import { WALK_NOTE } from '../../engine/planner';
+import { SPOT_TAG_LABELS, WEEKDAY_NAMES } from '../constants/labels';
 
 const LazyTaiwanMap = lazy(() => import('./TaiwanMap'));
 
@@ -406,10 +408,12 @@ export function DayTimeline({
                 <div>
                   <div className="tabular-nums flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="inline-flex items-center gap-1.5">
-                      <TransportModeIcon mode={leg.mode} />
-                      {leg.train
-                        ? `${leg.mode === 'tra' && leg.train.trainType !== '台鐵' ? '台鐵' : ''}${leg.train.trainType} ${leg.train.trainNo} 次`
-                        : TRANSPORT_LABELS[leg.mode]}
+                      {isWalk(leg) ? (
+                        <Footprints size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
+                      ) : (
+                        <TransportModeIcon mode={leg.mode} />
+                      )}
+                      {legLabel(leg)}
                     </span>
                     <span
                       className={
@@ -427,12 +431,14 @@ export function DayTimeline({
                     {!isBetweenStops && leg.arrivalTime && <span>{leg.arrivalTime} 到</span>}
                     {leg.groupTotalFareTwd > 0 && (
                       <span className="font-semibold text-[var(--text-primary)]">
-                        全團 {formatTwd(leg.groupTotalFareTwd)}
+                        全團{isBetweenStops ? '約' : ''} {formatTwd(leg.groupTotalFareTwd)}
                       </span>
                     )}
                   </div>
-                  {leg.discountNotes.length > 0 && (
-                    <p className="mt-1 leading-relaxed">{leg.discountNotes.join('，')}</p>
+                  {leg.discountNotes.length > Number(isWalk(leg)) && (
+                    <p className="mt-1 leading-relaxed">
+                      {leg.discountNotes.filter((n) => n !== WALK_NOTE).join('，')}
+                    </p>
                   )}
                   {isFarByBus(leg, fromSpot, toSpot) && (
                     <p className="mt-1 leading-relaxed text-[var(--status-amber-text)]">
@@ -447,7 +453,7 @@ export function DayTimeline({
                       aria-label={`查路線：${leg.from}到${leg.to}`}
                       className={`${TEXT_ACTION} no-print mr-5`}
                     >
-                      {leg.mode === 'taiwan_tourist_shuttle' ? '查公車怎麼搭' : '查路線'}
+                      {leg.mode === 'taiwan_tourist_shuttle' && !isWalk(leg) ? '查公車怎麼搭' : '查路線'}
                       <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
                     </a>
                   )}

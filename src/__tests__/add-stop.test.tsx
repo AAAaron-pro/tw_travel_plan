@@ -149,7 +149,7 @@ describe('時間不倒退、超時要提醒', () => {
     };
     const homeLate = addLong(plan, last, 'x', 420).days[last - 1];
     expectInOrder(homeLate);
-    expect(describeLateDay(homeLate)).toContain('超過 23:00');
+    expect(describeLateDay(homeLate)).toMatch(/趕不上 .* 的回程|超過 23:00/);
     const dayLate = addLong(plan, 1, 'y', 600).days[0];
     expectInOrder(dayLate);
     expect(describeLateDay(dayLate)).toContain('有點晚');

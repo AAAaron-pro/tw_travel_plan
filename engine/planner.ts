@@ -4,7 +4,6 @@
   type DayPlan,
   type DayStop,
   type MustVisitRef,
-  type OriginRegion,
   type RegionCode,
   type SeaRiskLevel,
   type SpotTag,
@@ -14,13 +13,14 @@
   countTravelers,
   tripSegments,
 } from '../schema/trip';
-import { isOpenAt, openPeriodsOn, openWaitMinutes } from './openHours';
+import { isOpenAt, openPeriodsOn, openWaitMinutes, stayMinutesAt } from './openHours';
 import { firstTrainAfter, lastTrainArrivingBy, originStation, trainsBetween, type Train } from './trains';
 import {
   arrivalHubs,
   calculateGroupTransportCost,
   ESTIMATED_FARE_PER_KM,
   groupFareByIdentity,
+  ORIGIN_COVERS,
   type ArrivalHub,
   type HolidayMap,
   type RegionTransfer,
@@ -38,16 +38,6 @@ export const REGION_TRANSFER_TRAIN_NOTE = '跨縣市移動照平日時刻表，�
 export const FERRY_TIMETABLE_NOTE = '依船班時刻表，出發前請再確認';
 
 // 出發地本身就涵蓋目的地時（如台南→台南），沒有票價表也不該排一段跨區去回程
-const ORIGIN_COVERS: Record<OriginRegion, readonly RegionCode[]> = {
-  taipei_keelung: ['taipei', 'new_taipei', 'keelung'],
-  taoyuan_hsinchu_miaoli: ['taoyuan', 'hsinchu', 'miaoli'],
-  taichung_changhua_nantou: ['taichung', 'changhua', 'nantou'],
-  chiayi_yunlin: ['chiayi', 'yunlin'],
-  tainan: ['tainan'],
-  kaohsiung: ['kaohsiung'],
-  pingtung: ['pingtung'],
-  yilan_hualien_taitung: ['yilan', 'hualien_taitung'],
-};
 
 export function shiftHhMm(
   hhmm: string | undefined,
@@ -358,56 +348,123 @@ function morningMove(
   return { readyAt: roadReady, legAt: road };
 }
 
-/** 補上每天早上的長途移動；改過景點後重跑一次就會更新 */
-export function withMorningMoves(
+// 自己開車、騎車照車數算油錢，不是一人一份
+const SELF_DRIVE: Partial<Record<TransportPreference, { seats: number; fuelPerKm: number }>> = {
+  rental_car: { seats: 5, fuelPerKm: 3 },
+  scooter: { seats: 2, fuelPerKm: 1 },
+  // 前 30 分鐘 10 元，一人一台
+  youbike: { seats: 1, fuelPerKm: 0 },
+};
+const MIN_BUS_FARE = 15;
+// 這麼近不用等公車
+const WALK_ROAD_KM = 0.8;
+export const WALK_NOTE = '走路就到';
+
+/** 自己開車、騎車時全團的油錢；搭車回傳 undefined */
+function groupFuel(mode: TransportPreference, roadKm: number, group: TripInput['group']): number | undefined {
+  const vehicle = SELF_DRIVE[mode];
+  if (!vehicle) return undefined;
+  const riders = Math.max(1, countTravelers(group) - group.infantUnder3);
+  return Math.ceil(riders / vehicle.seats) * Math.max(10, Math.round((roadKm * vehicle.fuelPerKm) / 10) * 10);
+}
+/** 長途開車：里程從預估時間反推 */
+const longHaulFuel = (mode: TransportPreference, minutes: number, group: TripInput['group']) =>
+  groupFuel(mode, Math.max(0, minutes - 15) / 0.95, group);
+const DRIVE_COST_NOTE = '油錢用距離估計，已算進總花費，租車費和過路費另計';
+
+/** 用距離估一段路全團要付的車資或油錢 */
+function estimateGroupFare(
+  mode: TransportPreference,
+  from: LatLng,
+  to: LatLng,
+  group: TripInput['group'],
+): number {
+  const roadKm = distanceKm(from, to) * ROAD_DETOUR_FACTOR;
+  const fuel = groupFuel(mode, roadKm, group);
+  if (fuel !== undefined) return fuel;
+  const fare = Math.max(MIN_BUS_FARE, Math.round((roadKm * ESTIMATED_FARE_PER_KM) / 5) * 5);
+  return sumOf(groupFareByIdentity(group, fare));
+}
+
+const isLongHaul = (leg: TransportLeg) =>
+  leg.discountNotes.some((n) => n.includes('去回程') || n.startsWith('跨縣市移動') || n === FERRY_TIMETABLE_NOTE);
+
+/** 補上每天早上的長途移動和景點之間的車資；改過景點後重跑一次就會更新 */
+export function withLocalFares(
   days: DayPlan[],
   { preferredTransport, group }: Pick<TripInput, 'preferredTransport' | 'group'>,
 ): DayPlan[] {
   let prevLast: CuratedSpot | undefined;
   return days.map((day) => {
-    const legs = day.legs.filter((l) => !l.discountNotes.some((n) => n.startsWith(MORNING_MOVE_NOTE)));
+    const spotOf = new Map(day.stops.map((s) => [s.spot.name, s.spot]));
+    const legs = day.legs
+      .filter((l) => !l.discountNotes.some((n) => n.startsWith(MORNING_MOVE_NOTE)))
+      .map((l) => {
+        const [a, b] = [spotOf.get(l.from), spotOf.get(l.to)];
+        if (!a || !b || isLongHaul(l)) return l;
+        const notes = l.discountNotes.filter((n) => n !== WALK_NOTE);
+        const isWalk = l.mode === 'taiwan_tourist_shuttle' && distanceKm(a, b) * ROAD_DETOUR_FACTOR <= WALK_ROAD_KM;
+        return {
+          ...l,
+          groupTotalFareTwd: isWalk ? 0 : estimateGroupFare(l.mode, a, b, group),
+          discountNotes: isWalk ? [...notes, WALK_NOTE] : notes,
+        };
+      });
     const first = day.stops[0];
     // 換縣市那天早上已經有自己的移動
     const isTransferDay = legs[0]?.discountNotes.some((n) => n.startsWith('跨縣市移動'));
     const move = isTransferDay ? null : morningMove(prevLast, first?.spot, preferredTransport, day.weekday);
     const from = prevLast;
     prevLast = day.stops.at(-1)?.spot ?? prevLast;
-    if (!move || !from) return legs.length === day.legs.length ? day : { ...day, legs };
-    const roadKm = distanceKm(from, first.spot) * ROAD_DETOUR_FACTOR;
-    const fare = Math.max(50, Math.round((roadKm * ESTIMATED_FARE_PER_KM) / 10) * 10);
+    if (!move || !from) return { ...day, legs };
     const details = move.legAt(first.startTime);
     const leg: TransportLeg = {
       ...details,
       from: from.name,
       to: first.spot.name,
-      groupTotalFareTwd: sumOf(groupFareByIdentity(group, fare)),
-      discountNotes: [...details.discountNotes, '車資用距離估計，已算進總花費'],
+      groupTotalFareTwd: estimateGroupFare(details.mode, from, first.spot, group),
+      discountNotes: [...details.discountNotes, `${details.mode in SELF_DRIVE ? '油錢' : '車資'}用距離估計，已算進總花費`],
     };
     return { ...day, legs: [leg, ...legs] };
   });
 }
 
 const sumOf = (fares: Map<unknown, number>) => [...fares.values()].reduce((a, b) => a + b, 0);
-const morningFareTotal = (days: DayPlan[]) =>
-  days
-    .flatMap((d) => d.legs)
-    .filter((l) => l.discountNotes.some((n) => n.startsWith(MORNING_MOVE_NOTE)))
-    .reduce((sum, l) => sum + l.groupTotalFareTwd, 0);
+const localFareTotals = (days: DayPlan[]) => {
+  const legs = days.flatMap((d) => d.legs).filter((l) => !isLongHaul(l) || l.mode in SELF_DRIVE);
+  const total = (test: (l: TransportLeg) => boolean) =>
+    legs.filter(test).reduce((sum, l) => sum + l.groupTotalFareTwd, 0);
+  return { fuel: total((l) => l.mode in SELF_DRIVE), tickets: total((l) => !(l.mode in SELF_DRIVE)) };
+};
 
-/** 把早上移動的車資加進預算；budget 已含舊行程的車資時傳 previousDays，只補差額 */
-export function withMorningFares(
+/** 當地車資合計：早上移動加景點之間 */
+export const localFaresTwd = (days: DayPlan[]) => {
+  const { fuel, tickets } = localFareTotals(days);
+  return fuel + tickets;
+};
+
+/** 把去回程以外的車資（早上移動、景點之間）加進預算；budget 已含舊行程的車資時傳 previousDays，只補差額 */
+export function addLocalFares(
   budget: BudgetBreakdown,
   input: TripInput,
   days: DayPlan[],
   previousDays: DayPlan[] = [],
 ): BudgetBreakdown {
-  const [now, before] = [morningFareTotal(days), morningFareTotal(previousDays)];
-  // 照各身分的票價比例分攤，同一個總額永遠分出同樣的結果，補差額才不會越改越歪
+  type Totals = ReturnType<typeof localFareTotals>;
+  const [now, before] = [localFareTotals(days), localFareTotals(previousDays)];
+  // 車票照各身分的票價比例分攤，油錢由 3 歲以上平分；同一個總額永遠分出同樣的結果，補差額才不會越改越歪
   const unit = groupFareByIdentity(input.group, 1000);
   const unitTotal = Math.max(1, sumOf(unit));
-  const fullPrice = (total: number) => Math.round((total * countTravelers(input.group) * 1000) / unitTotal);
+  const drivers = Math.max(1, countTravelers(input.group) - input.group.infantUnder3);
+  const paid = ({ fuel, tickets }: Totals) => fuel + tickets;
+  const fullPrice = ({ fuel, tickets }: Totals) =>
+    fuel + Math.round((tickets * countTravelers(input.group) * 1000) / unitTotal);
   const perIdentitySplit = budget.perIdentitySplit.map((s) => {
-    const share = (total: number) => Math.round((total * (unit.get(s.identity) ?? 0)) / unitTotal / s.count);
+    const share = ({ fuel, tickets }: Totals) =>
+      Math.round(
+        (tickets * (unit.get(s.identity) ?? 0)) / unitTotal / s.count +
+          (s.identity === 'infantUnder3' ? 0 : fuel / drivers),
+      );
     const added = share(now) - share(before);
     return {
       ...s,
@@ -416,14 +473,14 @@ export function withMorningFares(
     };
   });
   const originalTotalTwd = budget.originalTotalTwd + fullPrice(now) - fullPrice(before);
-  const discountedTotalTwd = budget.discountedTotalTwd + now - before;
+  const discountedTotalTwd = budget.discountedTotalTwd + paid(now) - paid(before);
   const budgetCap = input.budgetPerPersonTwd * countTravelers(input.group);
   return {
     ...budget,
     originalTotalTwd,
     discountedTotalTwd,
     savedTotalTwd: Math.max(0, originalTotalTwd - discountedTotalTwd),
-    transportTwd: budget.transportTwd + now - before,
+    transportTwd: budget.transportTwd + paid(now) - paid(before),
     isOverBudget: budgetCap > 0 && discountedTotalTwd > budgetCap,
     perIdentitySplit,
     roundingRemainderTwd:
@@ -551,9 +608,12 @@ type MealTimes = NonNullable<TripInput['mealTimes']>;
 export const DEFAULT_MEAL_TIMES: MealTimes = { lunch: '12:00', dinner: '18:00' };
 // 早到餐廳最多等這麼久；差更多就當成早餐或點心，不硬等（當天最後的晚餐例外）
 const MAX_MEAL_WAIT_MIN = 90;
+// 沒指定用餐時間時，與其空等超過這麼久，不如早半小時吃
+const LONG_MEAL_WAIT_MIN = 60;
+const EARLY_MEAL_MIN = 30;
 // 空檔有這麼長就在附近多排一站；慢步調和已經補過兩站的，長到休息也嫌久才補
 const MIN_FILL_GAP_MIN = 75;
-const LONG_FILL_GAP_MIN = 105;
+const LONG_FILL_GAP_MIN = 90;
 const MAX_FILL_STOPS = 3;
 // 當天第一站可以晚點出門等開門，不必在門口等
 const MAX_FIRST_OPEN_WAIT_MIN = 120;
@@ -591,10 +651,14 @@ function mealWaitMinutes(
     return isLast && arriveMin > lunch ? Math.max(0, dinner - arriveMin) : 0;
   }
   if (!isProperMeal(spot)) return 0;
+  const eatEarlier = (wait: number) =>
+    mealTimes === DEFAULT_MEAL_TIMES && wait > LONG_MEAL_WAIT_MIN
+      ? Math.max(LONG_MEAL_WAIT_MIN, wait - EARLY_MEAL_MIN)
+      : wait;
   // 吃過一餐、又排在最後一站，就是晚餐
-  if (isLast && hasEaten) return Math.max(0, dinner - arriveMin);
+  if (isLast && hasEaten) return eatEarlier(Math.max(0, dinner - arriveMin));
   const wait = (arriveMin < lunch ? lunch : dinner) - arriveMin;
-  return wait > 0 && wait <= MAX_MEAL_WAIT_MIN ? wait : 0;
+  return wait > 0 && wait <= MAX_MEAL_WAIT_MIN ? eatEarlier(wait) : 0;
 }
 
 /** 到之前要等多久：先看用餐時間，再看開門時間 */
@@ -656,7 +720,7 @@ function alignToHours(
       miss = Math.abs(arrive + wait - targets[isLunch ? 0 : 1]);
     }
     return {
-      clock: arrive + wait + Math.max(15, spot.stayMinutes),
+      clock: arrive + wait + stayMinutesAt(spot, arrive + wait, weekday),
       cost:
         cost +
         travel +
@@ -742,7 +806,7 @@ export function recalculateDaySchedule(
     const startTime = minutesToHhMm(cursorMin);
     const remainingForStay = Math.max(1, MAX_DAY_MINUTES - cursorMin);
     const stayMin = Math.min(
-      Math.max(15, stop.spot.stayMinutes),
+      stayMinutesAt(stop.spot, cursorMin, weekday),
       remainingForStay,
     );
     cursorMin = Math.min(MAX_DAY_MINUTES, cursorMin + stayMin);
@@ -1225,15 +1289,18 @@ export function buildDayPlans(
     const transferHubs = transferIn && transferFrom ? arrivalHubs(transferIn.mode, transferFrom.region) : [];
     const transferShuttle = estimateShuttleMinutes(transferHubs, transferFrom, input.preferredTransport);
     const transferReadyAt = shiftHhMm('09:00', transferShuttle + 15, '09:00');
-    const transferTrains = (first?: CuratedSpot) =>
-      transferIn && transferFrom
-        ? trainsBetween(
-            transferIn.mode,
-            nearestStation(transferHubs, transferFrom),
-            nearestStation(arriveHubs, first),
-            meta.weekday,
-          )
-        : [];
+    const transferTrains = (first?: CuratedSpot): Train[] => {
+      if (!transferIn || !transferFrom) return [];
+      const trains = trainsBetween(
+        transferIn.mode,
+        nearestStation(transferHubs, transferFrom),
+        nearestStation(arriveHubs, first),
+        meta.weekday,
+      );
+      const arrival = firstTrainAfter(trains, transferReadyAt)?.arrivalTime;
+      const estimated = shiftHhMm(transferReadyAt, transferIn.estimatedMinutes, '12:00');
+      return arrival && arrival <= shiftHhMm(estimated, MAX_DIRECT_TRAIN_DELAY_MIN, '14:00') ? trains : [];
+    };
     // 開車看實際兩點距離，縣市中心的估計只當下限
     const transferMinutes = (first?: CuratedSpot) =>
       !transferIn
@@ -1524,11 +1591,16 @@ export function buildDayPlans(
         estimatedMinutes: minutes,
         source: transferIn.fareFound ? 'tdx_static' : 'distance_estimate',
         ...(train ? trainFields(train) : {}),
-        groupTotalFareTwd: transferIn.fareTwd,
+        groupTotalFareTwd: longHaulFuel(transferIn.mode, transferIn.estimatedMinutes, input.group) ?? transferIn.fareTwd,
         discountNotes: [
           train ? REGION_TRANSFER_TRAIN_NOTE : REGION_TRANSFER_NOTE,
+          ...(!train && transferHubs.length > 0 ? [NO_DIRECT_TRAIN_NOTE] : []),
           ...(train && transferShuttle > 0 ? [`從前一晚附近到車站約 ${transferShuttle} 分鐘，要先抓進去`] : []),
-          transferIn.fareFound ? '含同團優惠' : '查不到票價，費用依距離估',
+          transferIn.fareFound
+            ? '含同團優惠'
+            : transferIn.mode in SELF_DRIVE
+              ? DRIVE_COST_NOTE
+              : '查不到票價，費用依距離估',
           ...shuttleNotes('到站後', shuttle),
         ],
       });
@@ -1546,7 +1618,7 @@ export function buildDayPlans(
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
-  return withMorningMoves(days, input);
+  return withLocalFares(days, input);
 }
 
 /** 一段一段各自排，再接起來；每段的第一天早上先移動到下一個縣市 */
@@ -1618,12 +1690,15 @@ function buildRoundtripLegs(
   if (!resolution.fareFound && ORIGIN_COVERS[input.origin].includes(input.destination)) {
     return [...intraLegs];
   }
-  // 有查到票價表時把全團優惠後交通費分到各段，加總對齊 budget.transportTwd 扣掉早上移動的部分；查無票價表填 0 不編造數字
-  const outFare = resolution.fareFound ? (outboundTrip?.fareTwd ?? 0) : 0;
-  const backFare = resolution.fareFound ? (inboundTrip?.fareTwd ?? 0) : 0;
+  // 有查到票價表時把全團優惠後交通費分到各段，加總對齊 budget.transportTwd 扣掉當地車資的部分；查無票價表時是估價，備註要寫明
+  const fuel = longHaulFuel(resolution.mode, resolution.estimatedMinutes, input.group);
+  const outFare = fuel ?? outboundTrip?.fareTwd ?? 0;
+  const backFare = fuel ?? inboundTrip?.fareTwd ?? 0;
   const fareNote = resolution.fareFound
     ? '含同團優惠，已算進總花費'
-    : '票價表無路線資料，總預算暫以預設基準估算';
+    : fuel !== undefined
+      ? DRIVE_COST_NOTE
+      : '票價表無路線資料，車資用距離估計，已算進總花費';
   const sourceUrlField = resolution.sourceUrl
     ? { sourceUrl: resolution.sourceUrl }
     : {};

@@ -368,7 +368,7 @@ export function App({
     const fn =
       mutations.proposeBudgetTradeoffs ??
       engineMutations.proposeBudgetTradeoffs;
-    return fn(plan.input);
+    return fn(plan.input, undefined, plan.days);
   }, [plan, isReadOnlyShare, mutations.proposeBudgetTradeoffs]);
 
   const applyPriceFeedback = (

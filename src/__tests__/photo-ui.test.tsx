@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 const spot: CuratedSpot = { ...mockPenghuTripPlan.days[0].stops[0].spot, name: '測試景點', lat: 23, lng: 120 };
 const far: CuratedSpot = { ...spot, lat: 23.2 };
-const leg = { mode: 'taiwan_tourist_shuttle', from: '甲', to: '乙' } as TransportLeg;
+const leg = { discountNotes: [] as string[], mode: 'taiwan_tourist_shuttle', from: '甲', to: '乙' } as TransportLeg;
 
 describe('景點照片', () => {
   it('打不開時收起來，換成別的景點會重新載入', () => {

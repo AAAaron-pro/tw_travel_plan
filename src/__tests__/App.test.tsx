@@ -14,6 +14,8 @@ import { join } from 'node:path';
 import { loadSpotsByRegion } from '../../data/curated';
 import { generateCompleteTripPlan } from '../../engine';
 import { mockPenghuTripPlan, mockTainanTripPlan } from '../../schema/mockTripData';
+import { localFaresTwd } from '../../engine/planner';
+import { calculateBudgetAndSplits } from '../../engine/pricing';
 import type { DayPlan, TripInput, TripPlanResult } from '../../schema/trip';
 import { App } from '../App';
 import { DayTimeline } from '../components/DayTimeline';
@@ -568,18 +570,14 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     );
 
     expect(viaAdapter.budget).toEqual(viaEngineDirect.budget);
-    // 松山 TSA ↔ 澎湖單程全票 NT$ 2,260（來回 NT$ 4,520／人），2 大 2 小（兒童半價）交通費合計 NT$ 13,560
-    expect(viaAdapter.budget.transportTwd).toBe(13560);
+    // 松山 TSA ↔ 澎湖單程全票 NT$ 2,260（來回 NT$ 4,520／人），2 大 2 小（兒童半價）機票合計 NT$ 13,560，另加當地車資
+    expect(viaAdapter.budget.transportTwd).toBe(13560 + localFaresTwd(viaAdapter.days));
     expect(viaAdapter.budget.lodgingTwd).toBe(12800);
     expect(viaAdapter.budget.activityAndFoodTwd).toBe(10260);
-    expect(
-      viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'adult')
-        ?.totalPerPersonTwd
-    ).toBe(10285);
-    expect(
-      viaAdapter.budget.perIdentitySplit.find((s) => s.identity === 'child3To12')
-        ?.totalPerPersonTwd
-    ).toBe(8025);
+    // 不含當地車資的每人應付
+    const { perIdentitySplit } = calculateBudgetAndSplits(input, undefined, computeAdvanceDays(input.startDate));
+    expect(perIdentitySplit.find((s) => s.identity === 'adult')?.totalPerPersonTwd).toBe(10285);
+    expect(perIdentitySplit.find((s) => s.identity === 'child3To12')?.totalPerPersonTwd).toBe(8025);
   });
 
   it('9. 首頁直接是句子表單；排好後底部列可換天、看花費，點景點就地展開地圖', async () => {

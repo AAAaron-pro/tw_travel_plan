@@ -4,9 +4,9 @@ import {
   IDENTITY_LABELS,
   ORIGIN_LABELS,
   tripLabel,
-  TRANSPORT_LABELS,
   WEEKDAY_NAMES,
 } from '../constants/labels';
+import { legLabel } from '../lib/legDirections';
 
 interface PrintSheetProps {
   plan: TripPlanResult;
@@ -49,14 +49,12 @@ export function PrintSheet({ plan }: PrintSheetProps) {
             <ul className="tabular-nums mt-2 space-y-1 text-xs">
               {day.legs.map((leg, i) => (
                 <li key={`p-leg-${i}`}>
-                  [{TRANSPORT_LABELS[leg.mode]}
-                  {leg.train ? ` ${leg.train.trainType} ${leg.train.trainNo} 次` : ''}] {leg.departureTime ?? ''}
+                  [{legLabel(leg)}] {leg.departureTime ?? ''}
                   {leg.arrivalTime ? `–${leg.arrivalTime} ` : ' '}
                   {leg.train
                     ? `${leg.train.fromStation}站 → ${leg.train.toStation}站`
                     : `${leg.from} → ${leg.to}`}
-                  （全團 NT${' '}
-                  {leg.groupTotalFareTwd.toLocaleString('zh-TW')}）
+                  {leg.groupTotalFareTwd > 0 && `（全團 NT$ ${leg.groupTotalFareTwd.toLocaleString('zh-TW')}）`}
                 </li>
               ))}
               {day.stops.map((stop, idx) => (

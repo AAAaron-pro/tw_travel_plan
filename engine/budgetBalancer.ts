@@ -146,15 +146,18 @@ export function proposeBudgetTradeoffs(
   mustVisitSpots: CuratedSpot[] = [],
   holidays?: HolidayMap,
   advanceDays = 7,
+  /** 行程裡已經算出來的當地車資；換方案時照樣要付 */
+  localFaresTwd = 0,
 ): BudgetTradeoffProposal {
   const lockedMustVisits = mustVisitSpots;
   const travelers = Math.max(1, countTravelers(input.group));
-  const mustVisitPerPersonTwd = lockedMustVisits.reduce(
+  const payingTravelers = countPayingTravelers(input.group);
+  const mustVisitFeeTwd = lockedMustVisits.reduce(
     (sum, spot) => sum + Math.max(0, Math.round(spot.estimatedCostTwd)),
     0,
   );
-  const payingTravelers = countPayingTravelers(input.group);
-  const mustVisitCostTwd = mustVisitPerPersonTwd * payingTravelers;
+  const mustVisitPerPersonTwd = mustVisitFeeTwd + Math.floor(localFaresTwd / payingTravelers);
+  const mustVisitCostTwd = mustVisitFeeTwd * payingTravelers + localFaresTwd;
   const baselineBudget = calculateBudgetAndSplits(input, holidays, advanceDays);
   const currentProjectedTotalTwd = baselineBudget.discountedTotalTwd + mustVisitCostTwd;
   const budgetTotalTwd = input.budgetPerPersonTwd * travelers;

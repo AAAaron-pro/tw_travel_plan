@@ -15,7 +15,7 @@ import {
   replaceStopWithNearbyBackup,
   toggleRainBackup,
 } from '../mutations';
-import { buildDayPlans } from '../planner';
+import { buildDayPlans, localFaresTwd } from '../planner';
 import { reviewTripPlan } from '../reviewer';
 import { generateIcsCalendar } from '../exporters';
 import { generateCompleteTripPlan } from '../index';
@@ -544,10 +544,8 @@ describe('P0-2 去回程交通段、票價表、本島／離島規則與二次�
     expect(backLeg.discountNotes.join(' ')).toContain('去回程（時間為估計）');
     expect(backLeg.discountNotes.join(' ')).not.toContain('roundtrip_leg');
 
-    expect(plan.budget.transportTwd).toBe(13560);
-    expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(
-      plan.budget.transportTwd,
-    );
+    expect(outLeg.groupTotalFareTwd + backLeg.groupTotalFareTwd).toBe(13560);
+    expect(plan.budget.transportTwd).toBe(13560 + localFaresTwd(plan.days));
     expect(TripPlanResultSchema.safeParse(plan).success).toBe(true);
   });
 
@@ -740,7 +738,7 @@ describe('P0-2 去回程交通段、票價表、本島／離島規則與二次�
       curatedSpots,
     );
     expect(nt.days[0].legs[0].mode).not.toBe('ferry');
-    expect(nt.days[0].legs[0].groupTotalFareTwd).toBe(0);
+    expect(nt.days[0].legs[0].groupTotalFareTwd).toBeGreaterThan(0);
     expect(nt.days[0].legs[0].discountNotes.join(' ')).toContain(
       '票價表無路線資料',
     );

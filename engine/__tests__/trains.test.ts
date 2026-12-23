@@ -11,11 +11,11 @@ const train = (departureTime: string, arrivalTime: string): Train => ({
   trainNo: departureTime, trainType: '自強', fromStation: '甲', toStation: '乙',
   departureTime, arrivalTime, minutes: min(arrivalTime) - min(departureTime),
 });
-const plan = (origin: OriginRegion, destination: RegionCode, days = 2) =>
+const plan = (origin: OriginRegion, destination: RegionCode, days = 2, mode: 'tra' | 'hsr' = 'tra') =>
   buildDayPlans(
     {
       ...mockPenghuTripPlan.input, origin, destination, days, startDate: '2027-01-12',
-      mustVisit: undefined, preferredTransport: ['tra', 'taiwan_tourist_shuttle'],
+      mustVisit: undefined, preferredTransport: [mode, 'taiwan_tourist_shuttle'],
     },
     CURATED_SPOTS,
   );
@@ -63,5 +63,28 @@ describe('去回程照台鐵車次', () => {
     expect(after.train).toBeDefined();
     expect(after.departureTime! < before.departureTime!).toBe(true);
     expect(after.departureTime! >= stops[0].endTime).toBe(true);
+  });
+});
+
+describe('去回程照高鐵車次', () => {
+  it('北北基→台南：搭高鐵直達車，來得及玩也趕得上回程', () => {
+    const days = plan('taipei_keelung', 'tainan', 2, 'hsr');
+    const out = trainLeg(days[0])[0];
+    const back = trainLeg(days[1]).at(-1)!;
+    expect([out.train, back.train]).toMatchObject([
+      { trainType: '高鐵', fromStation: '台北', toStation: '台南' },
+      { trainType: '高鐵', fromStation: '台南', toStation: '台北' },
+    ]);
+    expect(out.arrivalTime! < days[0].stops[0].startTime).toBe(true);
+    expect(back.departureTime! >= days[1].stops.at(-1)!.endTime).toBe(true);
+  });
+
+  it('高雄和屏東之間勾高鐵也改搭台鐵', () => {
+    for (const [from, to] of [['kaohsiung', 'pingtung'], ['pingtung', 'kaohsiung']] as const) {
+      const legs = plan(from, to, 2, 'hsr').flatMap((d) => d.legs);
+      expect(legs.some((l) => l.mode === 'hsr')).toBe(false);
+      expect(legs[0].mode).toBe('tra');
+      expect(legs[0].groupTotalFareTwd).toBeGreaterThan(0);
+    }
   });
 });

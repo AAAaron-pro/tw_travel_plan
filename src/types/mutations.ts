@@ -80,7 +80,8 @@ export interface TripMutationHandlers {
   ) => ClarificationQuestion[];
   proposeBudgetTradeoffs?: (
     input: TripInput,
-    mustVisitSpots?: CuratedSpot[]
+    mustVisitSpots?: CuratedSpot[],
+    days?: TripPlanResult['days']
   ) => BudgetTradeoffProposal;
   applyBudgetTradeoff?: (
     plan: TripPlanResult,

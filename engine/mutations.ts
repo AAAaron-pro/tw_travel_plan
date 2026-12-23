@@ -16,8 +16,8 @@ import {
   shiftHhMm,
   SHUTTLE_NOTE_RE,
   spotPopularityScore,
-  withMorningFares,
-  withMorningMoves,
+  addLocalFares,
+  withLocalFares,
 } from './planner';
 import { arrivalHubs, calculateBudgetAndSplits, type HolidayMap } from './pricing';
 import { isOpenAt } from './openHours';
@@ -177,10 +177,10 @@ export function mergePreservingRoundtripLegs(
 
 function finalizePlan(plan: TripPlanResult, editedDays: TripPlanResult['days'], holidays?: HolidayMap): TripPlanResult {
   // 未指定 holidays 時保留原預算，避免用預設 advanceDays 蓋掉原本的早鳥交通費
-  const days = withMorningMoves(editedDays, plan.input);
+  const days = withLocalFares(editedDays, plan.input);
   const budget = holidays
-    ? withMorningFares(calculateBudgetAndSplits(plan.input, holidays), plan.input, days)
-    : withMorningFares(plan.budget, plan.input, days, plan.days);
+    ? addLocalFares(calculateBudgetAndSplits(plan.input, holidays), plan.input, days)
+    : addLocalFares(plan.budget, plan.input, days, plan.days);
   const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
   return {
     ...plan,
