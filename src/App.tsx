@@ -104,6 +104,7 @@ function createExampleTripInput(region: 'penghu' | 'tainan'): TripInput {
       },
       passes: { tpassRegion: 'none' },
       preferredTransport: ['domestic_air', 'scooter'],
+      tripFocus: ['any'],
       pace: 'balanced',
       avoidRainOutdoor: false,
     };
@@ -128,6 +129,7 @@ function createExampleTripInput(region: 'penghu' | 'tainan'): TripInput {
     },
     passes: { tpassRegion: 'none' },
     preferredTransport: ['hsr', 'taiwan_tourist_shuttle'],
+    tripFocus: ['any'],
     pace: 'balanced',
     avoidRainOutdoor: false,
   };
@@ -920,6 +922,7 @@ export function App({
                 <div id="day-timeline" className="scroll-mt-24">
                   <DayTimeline
                     activeDay={activeDay}
+                    group={plan.input.group}
                     highlightedStopId={highlightedStopId}
                     isReadOnlyShare={isReadOnlyShare}
                     onFocusStop={setHighlightedStopId}

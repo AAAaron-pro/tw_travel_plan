@@ -20,6 +20,7 @@ const tripTo = (destination: RegionCode, patch: Partial<TripInput> = {}): TripIn
   group: { ...mockPenghuTripPlan.input.group, adult: 2, senior65Plus: 0, child3To12: 0, infantUnder3: 0 },
   mustVisit: undefined,
   avoidRainOutdoor: false,
+  tripFocus: undefined,
   preferredTransport: ['rental_car'],
   ...patch,
 });
@@ -120,18 +121,36 @@ describe('表單', () => {
 
   it('可以選比例與類型，再按一次就取消', () => {
     const { latest } = setup();
-    press('玩法：都可以');
+    expect(screen.getByRole('button', { name: '重點：還沒選' })).toBeTruthy();
     press(/^美食多一點/);
     press('老街夜市');
     expect(latest.value).toMatchObject({
       foodBalance: 'more_food',
       preferredTags: ['old_street', 'night_market'],
     });
-    expect(screen.getByRole('button', { name: '玩法：美食多一點、老街夜市' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '重點：美食多一點、老街夜市' })).toBeTruthy();
     press(/^美食多一點/);
     press('老街夜市');
     expect(latest.value?.foodBalance).toBeUndefined();
     expect(latest.value?.preferredTags).toBeUndefined();
+  });
+
+  it('排之前先問重點：最多兩個，會帶出類型與美食比例，選「都可以」就清掉', () => {
+    const { latest, onSubmit } = setup();
+    press('開始排行程、算優惠');
+    expect(screen.getByRole('alert').textContent).toBe('請選這趟的重點');
+    press(/^吃好料/);
+    press(/^看風景/);
+    expect(latest.value).toMatchObject({ tripFocus: ['food', 'scenery'], foodBalance: 'more_food' });
+    expect(latest.value?.preferredTags).toEqual(expect.arrayContaining(['street_food', 'scenic']));
+    press(/^在地文化/);
+    expect(latest.value).toMatchObject({ tripFocus: ['scenery', 'culture'] });
+    expect(latest.value?.foodBalance).toBeUndefined();
+    expect(latest.value?.preferredTags).not.toContain('street_food');
+    press(/^都可以/);
+    expect(latest.value).toMatchObject({ tripFocus: ['any'], preferredTags: undefined });
+    press('開始排行程、算優惠');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('可以搜尋、選超過 3 個並分類列出、移除；換目的地會清空', async () => {

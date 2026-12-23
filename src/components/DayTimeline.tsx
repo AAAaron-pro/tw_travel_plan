@@ -20,7 +20,15 @@ import {
   Waves,
 } from 'lucide-react';
 import { bookingLinks } from '../lib/bookingLinks';
-import { isFarByBus, isWalk, legDirectionsUrl, legLabel, RAIL_SITE } from '../lib/legDirections';
+import {
+  isFarByBus,
+  isWalk,
+  LEG_OPTION_LABELS,
+  legDirectionsUrl,
+  legLabel,
+  optionDirectionsUrl,
+  RAIL_SITE,
+} from '../lib/legDirections';
 import { SpotPhoto } from './SpotPhoto';
 import { DayForecast } from './DayForecast';
 import type {
@@ -28,7 +36,9 @@ import type {
   DayStop,
   TransportLeg,
   TransportPreference,
+  TripInput,
 } from '../../schema/trip';
+import { adviseLeg, METRO_REGIONS } from '../../engine/legOptions';
 import { openHoursText } from '../../engine/openHours';
 import { WALK_NOTE } from '../../engine/planner';
 import { SPOT_TAG_LABELS, WEEKDAY_NAMES } from '../constants/labels';
@@ -206,6 +216,7 @@ export function buildInterleavedTimeline(
 
 interface DayTimelineProps {
   activeDay: DayPlan;
+  group: TripInput['group'];
   highlightedStopId?: string | null;
   isReadOnlyShare?: boolean;
   onFocusStop?: (stopId: string | null) => void;
@@ -255,6 +266,7 @@ const EDIT_ACTION =
 
 export function DayTimeline({
   activeDay,
+  group,
   highlightedStopId,
   isReadOnlyShare = false,
   onFocusStop,
@@ -394,6 +406,7 @@ export function DayTimeline({
             // 夾在兩站之間的短程只寫怎麼去、多久，起訖站名留給讀屏
             const isBetweenStops = Boolean(fromSpot && toSpot);
             const directionsUrl = legDirectionsUrl(leg, fromSpot, toSpot);
+            const advice = fromSpot && toSpot ? adviseLeg(leg, fromSpot, toSpot, group) : undefined;
             return (
               <div
                 key={entry.key}
@@ -413,7 +426,11 @@ export function DayTimeline({
                       ) : (
                         <TransportModeIcon mode={leg.mode} />
                       )}
-                      {legLabel(leg)}
+                      {leg.mode === 'taiwan_tourist_shuttle' && !isWalk(leg) && fromSpot
+                        ? METRO_REGIONS.has(fromSpot.region)
+                          ? '捷運或公車'
+                          : '公車'
+                        : legLabel(leg)}
                     </span>
                     <span
                       className={
@@ -440,6 +457,14 @@ export function DayTimeline({
                       {leg.discountNotes.filter((n) => n !== WALK_NOTE).join('，')}
                     </p>
                   )}
+                  {advice && (
+                    <p className="tabular-nums mt-1 leading-relaxed">
+                      <strong className="font-semibold text-[var(--text-primary)]">
+                        {advice.switchTo ? `建議改${advice.switchTo.kind === 'taxi' ? '搭計程車' : '走路'}` : '建議照這樣去'}
+                      </strong>
+                      ：{advice.reason}
+                    </p>
+                  )}
                   {isFarByBus(leg, fromSpot, toSpot) && (
                     <p className="mt-1 leading-relaxed text-[var(--status-amber-text)]">
                       這段路比較遠，公車班次可能很少，先查好班次，不行就叫車或租車。
@@ -457,6 +482,20 @@ export function DayTimeline({
                       <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
                     </a>
                   )}
+                  {fromSpot && toSpot && advice?.alternatives.map((option) => (
+                    <a
+                      key={option.kind}
+                      href={optionDirectionsUrl(option.kind, fromSpot, toSpot)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`改${LEG_OPTION_LABELS[option.kind]}：${leg.from}到${leg.to}`}
+                      className={`${TEXT_ACTION} tabular-nums no-print mr-5`}
+                    >
+                      {LEG_OPTION_LABELS[option.kind]}約 {option.minutes} 分
+                      {option.groupFareTwd > 0 && `，全團約 ${formatTwd(option.groupFareTwd)}`}
+                      <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
+                    </a>
+                  ))}
                   {RAIL_SITE[leg.mode] && (
                     <a
                       href={RAIL_SITE[leg.mode]!.url}

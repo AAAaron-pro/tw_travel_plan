@@ -106,6 +106,8 @@ const fillTrip = (trip: {
   press('增加房間數');
   openWord('交通工具');
   press(trip.transport);
+  openWord('重點');
+  press(/^看風景/);
   openWord('步調');
   press(/^剛剛好/);
 };
@@ -741,6 +743,8 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     press('增加一般成人人數');
     expectBlocked('請填寫每人預算', '每人預算上限');
     fireEvent.change(screen.getByRole('spinbutton', { name: '每人預算上限' }), { target: { value: '8000' } });
+    expectBlocked('請選這趟的重點', '這趟的重點');
+    press(/^看風景/);
     expectBlocked('請選擇住宿等級', '住哪一種');
     press(/舒適商旅・特色民宿/);
     expectBlocked('請選擇房間數', '住哪一種');
@@ -948,6 +952,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     const { container: midContainer, unmount: unmountMid } = render(
       <DayTimeline
         activeDay={middleDay}
+        group={mockPenghuTripPlan.input.group}
         onReplaceStop={noop}
         onMoveStop={noop}
         onRemoveStop={noop}
@@ -1000,6 +1005,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     const { container: rtContainer, unmount: unmountRt } = render(
       <DayTimeline
         activeDay={roundtripDay}
+        group={mockPenghuTripPlan.input.group}
         onReplaceStop={noop}
         onMoveStop={noop}
         onRemoveStop={noop}
@@ -1058,6 +1064,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     const { container: fbContainer, unmount: unmountFb } = render(
       <DayTimeline
         activeDay={fallbackDay}
+        group={mockPenghuTripPlan.input.group}
         onReplaceStop={noop}
         onMoveStop={noop}
         onRemoveStop={noop}

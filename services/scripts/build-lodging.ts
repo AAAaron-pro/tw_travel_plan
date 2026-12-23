@@ -5,7 +5,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import type { LodgingPlace, RegionCode } from '../../schema/trip';
+import { distanceKm } from '../../engine/planner';
+import type { CuratedSpot, LodgingFeature, LodgingPlace, RegionCode } from '../../schema/trip';
 import { isValidTaiwanCoord, mapRegion, normalizeText } from './build-gov-open-spots';
 
 export type RawHotel = {
@@ -83,7 +84,34 @@ const AMENITIES: Array<[RegExp, string]> = [
 ];
 const MAX_AMENITIES = 4;
 
-export function toLodgingPlace(raw: RawHotel): { region: RegionCode; place: LodgingPlace } | null {
+// 只認得出「這間就是這樣」的寫法；「開車 15 分可到老街」「膠囊咖啡機」不算
+const FEATURE_PATTERNS: Array<[LodgingFeature, RegExp]> = [
+  ['溫泉', /溫泉設施|湯屋|泡湯|溫泉(旅館|飯店|會館|酒店|民宿|渡假|度假|浴|池|套房|客房|山莊|SPA)/i],
+  ['海景', /海景|看海|面海|望海|觀海|面向.{0,4}海/],
+  ['山林田園', /山景|田園|稻田|茶園|梯田|雲海|山林|果園|森林(中|裡|環繞)/],
+  ['老屋', /老屋|老宅|古厝|三合院|四合院|日式(老|建築|宿舍)|洋樓|百年.{0,3}(老|古|建)/],
+  ['設計感', /設計(旅|酒|飯|風|師|感)|文創|工業風|北歐風|極簡風|藝術(旅|酒|飯)/],
+  ['親子', /親子(?!丼)|溜滑梯|球池|兒童遊(戲|樂)|遊戲室|沙坑|戲水池/],
+  ['寵物友善', /寵物友善|(歡迎|可).{0,4}(寵物|毛小孩|毛孩)/],
+  ['包棟', /包棟|整棟|villa/i],
+  ['泳池', /泳池/],
+  ['青年旅館', /背包客(棧|房|民宿|國際|旅)|青年旅|青旅|膠囊(旅|房|飯)|床位|hostel/i],
+  ['汽車旅館', /汽車旅館|motel/i],
+];
+const WALK_KM = 0.6;
+type Point = { lat: number; lng: number };
+export type Nearby = { stations: Point[]; markets: Point[] };
+
+export function lodgingFeatures(text: string, at: Point, nearby: Nearby): LodgingFeature[] {
+  const isNear = (points: Point[]) => points.some((p) => distanceKm(at, p) <= WALK_KM);
+  return [
+    ...FEATURE_PATTERNS.filter(([, pattern]) => pattern.test(text)).map(([feature]) => feature),
+    ...(isNear(nearby.stations) ? (['走路到車站'] as const) : []),
+    ...(isNear(nearby.markets) ? (['走路到夜市老街'] as const) : []),
+  ];
+}
+
+export function toLodgingPlace(raw: RawHotel, nearby: Nearby = { stations: [], markets: [] }): { region: RegionCode; place: LodgingPlace } | null {
   const city = normalizeText(raw.PostalAddress?.City);
   const town = normalizeText(raw.PostalAddress?.Town);
   const region = mapRegion(city, town) ?? MAINLAND_CITY_REGIONS[city];
@@ -97,6 +125,11 @@ export function toLodgingPlace(raw: RawHotel): { region: RegionCode; place: Lodg
     .map(([, label]) => label)
     .slice(0, MAX_AMENITIES);
   const website = raw.WebsiteURL?.trim();
+  const features = lodgingFeatures(
+    [name, raw.Description, raw.ServiceInfo].join(' '),
+    { lat, lng: Number(lng) },
+    nearby,
+  );
   return {
     region,
     place: {
@@ -113,15 +146,16 @@ export function toLodgingPlace(raw: RawHotel): { region: RegionCode; place: Lodg
       ...(raw.TaiwanHost ? { taiwanHost: true } : {}),
       ...(intro ? { intro } : {}),
       ...(amenities.length > 0 ? { amenities } : {}),
+      ...(features.length > 0 ? { features } : {}),
       ...(website && /^https?:\/\/\S+$/.test(website) && URL.canParse(website) ? { website } : {}),
     },
   };
 }
 
-export function buildLodgingByRegion(hotels: RawHotel[]): Map<RegionCode, LodgingPlace[]> {
+export function buildLodgingByRegion(hotels: RawHotel[], nearby?: Nearby): Map<RegionCode, LodgingPlace[]> {
   const byRegion = new Map<RegionCode, Map<string, LodgingPlace>>();
   for (const raw of hotels) {
-    const hit = toLodgingPlace(raw);
+    const hit = toLodgingPlace(raw, nearby);
     if (!hit) continue;
     const places = byRegion.get(hit.region) ?? new Map<string, LodgingPlace>();
     byRegion.set(hit.region, places);
@@ -136,12 +170,36 @@ export function buildLodgingByRegion(hotels: RawHotel[]): Map<RegionCode, Lodgin
   );
 }
 
-export function writeLodgingFiles(file: string): void {
+const STATIONS_QUERY =
+  '[out:json][timeout:60];node["railway"="station"]["station"!="miniature"]["disused"!="yes"](21.8,119.9,25.4,122.1);out;';
+
+async function fetchStations(): Promise<Point[]> {
+  const res = await fetch('https://overpass-api.de/api/interpreter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'osm-station-lookup/1.0' },
+    body: `data=${encodeURIComponent(STATIONS_QUERY)}`,
+    signal: AbortSignal.timeout(70_000),
+  });
+  if (!res.ok) throw new Error(`車站查不到：HTTP ${res.status}`);
+  const { elements } = (await res.json()) as { elements: Array<{ lat: number; lon: number }> };
+  if (elements.length < 200) throw new Error(`車站只查到 ${elements.length} 個，稍後再跑`);
+  return elements.map((e) => ({ lat: e.lat, lng: e.lon }));
+}
+
+const readMarkets = (): Point[] =>
+  fs
+    .readdirSync('data/regions')
+    .filter((f) => f.endsWith('.json'))
+    .flatMap((f) => JSON.parse(fs.readFileSync(path.join('data/regions', f), 'utf8')) as CuratedSpot[])
+    .filter((s) => /夜市|老街/.test(s.name) && s.tags?.some((t) => t === 'night_market' || t === 'old_street'));
+
+export async function writeLodgingFiles(file: string): Promise<void> {
+  const nearby = { stations: await fetchStations(), markets: readMarkets() };
   const raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) as Record<string, unknown>;
   const hotels = Object.values(raw).find(Array.isArray) as RawHotel[];
   const outDir = path.resolve(process.cwd(), 'data/lodging');
   fs.mkdirSync(outDir, { recursive: true });
-  for (const [region, places] of buildLodgingByRegion(hotels)) {
+  for (const [region, places] of buildLodgingByRegion(hotels, nearby)) {
     const rows = places.map((p) => JSON.stringify(p)).join(',\n');
     fs.writeFileSync(path.join(outDir, `lodging-${region}.json`), `[\n${rows}\n]\n`, 'utf8');
     console.log(region, places.length);

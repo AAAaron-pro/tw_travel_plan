@@ -24,7 +24,7 @@ export function pickLodging(
   nextDay: DayPlan | undefined,
   tier: LodgingTier,
   roomCount = 1,
-  limit = 3,
+  limit = 60,
 ): { picks: LodgingPick[]; tierMatched: boolean } {
   const last = day.stops.at(-1)?.spot ?? nextDay?.stops[0]?.spot;
   if (tier === 'none' || !nextDay || !last) return { picks: [], tierMatched: true };

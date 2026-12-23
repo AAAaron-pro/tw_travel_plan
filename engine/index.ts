@@ -13,6 +13,7 @@ export * from './planner';
 export * from './mutations';
 export * from './reviewer';
 export * from './openHours';
+export * from './legOptions';
 export * from './exporters';
 
 export function generateCompleteTripPlan(

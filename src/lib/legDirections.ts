@@ -1,4 +1,5 @@
 import { distanceKm, WALK_NOTE } from '../../engine/planner';
+import type { LegOptionKind } from '../../engine/legOptions';
 import type { CuratedSpot, TransportLeg } from '../../schema/trip';
 import { TRANSPORT_LABELS } from '../constants/labels';
 
@@ -34,6 +35,26 @@ export function legDirectionsUrl(leg: TransportLeg, from?: CuratedSpot, to?: Cur
   });
   return `https://www.google.com/maps/dir/?${query}`;
 }
+
+const OPTION_TRAVEL_MODE: Record<LegOptionKind, string> = {
+  walk: 'walking',
+  youbike: 'bicycling',
+  transit: 'transit',
+  taxi: 'driving',
+};
+export const LEG_OPTION_LABELS: Record<LegOptionKind, string> = {
+  walk: '走路',
+  youbike: 'YouBike',
+  transit: '大眾運輸',
+  taxi: '計程車',
+};
+export const optionDirectionsUrl = (kind: LegOptionKind, from: CuratedSpot, to: CuratedSpot) =>
+  `https://www.google.com/maps/dir/?${new URLSearchParams({
+    api: '1',
+    origin: `${from.lat},${from.lng}`,
+    destination: `${to.lat},${to.lng}`,
+    travelmode: OPTION_TRAVEL_MODE[kind],
+  })}`;
 
 /** 高鐵、台鐵官網，查時刻和訂票用 */
 export const RAIL_SITE: Partial<Record<TransportLeg['mode'], { label: string; url: string }>> = {

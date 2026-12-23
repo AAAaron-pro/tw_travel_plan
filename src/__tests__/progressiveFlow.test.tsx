@@ -103,6 +103,7 @@ describe('v4 Task 5：反問選項卡與預算方案卡整合測試', () => {
       input: {
         ...structuredClone(mockPenghuTripPlan.input),
         preferredTags: undefined,
+        tripFocus: undefined,
       },
     };
 

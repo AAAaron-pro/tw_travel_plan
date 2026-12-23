@@ -30,6 +30,7 @@ import {
   TPASS_OPTIONS,
   TRANSPORT_LABELS,
   TRANSPORT_OPTIONS,
+  TRIP_FOCUS_OPTIONS,
 } from '../constants/labels';
 import {
   formatTripDateRangeSummary,
@@ -70,7 +71,7 @@ const FIELD_TITLES: Record<Field, string> = {
   lodging: '住哪一種',
   transport: '想搭哪些交通工具',
   pace: '步調要多快',
-  style: '想怎麼玩',
+  style: '這趟的重點',
   mustVisit: '一定要去的地方',
   more: '更多條件',
 };
@@ -87,6 +88,7 @@ const ISSUE_FIELDS: Record<string, Field> = {
   roomCount: 'lodging',
   preferredTransport: 'transport',
   pace: 'pace',
+  tripFocus: 'style',
   foodBalance: 'style',
   mealTimes: 'style',
   preferredTags: 'style',
@@ -112,6 +114,10 @@ function getMissing(draft: TripDraftInput): Array<{ field: Field; message: strin
   if (!draft.budgetPerPersonTwd) {
     missing.push({ field: 'budget', message: '請填寫每人預算' });
   }
+  // 舊行程沒有 tripFocus，但已經選過玩法就不用再問
+  if (!draft.tripFocus && !draft.preferredTags && !draft.foodBalance) {
+    missing.push({ field: 'style', message: '請選這趟的重點' });
+  }
   if (!draft.lodgingTier) {
     missing.push({ field: 'lodging', message: '請選擇住宿等級' });
   } else if (draft.lodgingTier !== 'none' && !draft.roomCount) {
@@ -123,6 +129,10 @@ function getMissing(draft: TripDraftInput): Array<{ field: Field; message: strin
   if (!draft.pace) missing.push({ field: 'pace', message: '請選擇行程節奏' });
   return missing;
 }
+
+type TripFocus = NonNullable<TripInput['tripFocus']>[number];
+// 全部都選等於沒有重點
+const MAX_FOCUS = 2;
 
 const shortName = (label: string) => label.split(/[・／]/)[0];
 
@@ -346,6 +356,27 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
         : [...value.preferredTransport, mode],
     });
 
+  const toggleFocus = (focus: TripFocus) => {
+    const previous = value.tripFocus ?? [];
+    const next = previous.includes(focus)
+      ? previous.filter((f) => f !== focus)
+      : focus === 'any'
+        ? [focus]
+        : [...previous.filter((f) => f !== 'any'), focus].slice(-MAX_FOCUS);
+    const optionsOf = (list: TripFocus[]) => TRIP_FOCUS_OPTIONS.filter((o) => list.includes(o.value));
+    const oldTags = optionsOf(previous).flatMap((o) => o.tags);
+    const kept = (value.preferredTags ?? []).filter((tag) => !oldTags.includes(tag));
+    const preferredTags = [...new Set([...optionsOf(next).flatMap((o) => o.tags), ...kept])];
+    const oldBalance = optionsOf(previous).find((o) => o.foodBalance)?.foodBalance;
+    update({
+      tripFocus: next.length > 0 ? next : undefined,
+      preferredTags: preferredTags.length > 0 ? preferredTags : undefined,
+      foodBalance:
+        optionsOf(next).find((o) => o.foodBalance)?.foodBalance ??
+        (value.foodBalance === oldBalance ? undefined : value.foodBalance),
+    });
+  };
+
   const hasInterest = (tags: SpotTag[]) =>
     tags.every((tag) => value.preferredTags?.includes(tag));
 
@@ -422,9 +453,11 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     ...INTEREST_OPTIONS.filter((o) => hasInterest(o.tags)).map((o) => o.label),
     value.mealTimes && `${mealTimes.lunch} 午餐、${mealTimes.dinner} 晚餐`,
   ].filter((name) => name !== undefined);
-  const styleWord =
-    styleNames.length === 0
-      ? '都可以'
+  const focusNames = TRIP_FOCUS_OPTIONS.filter((o) => value.tripFocus?.includes(o.value)).map((o) => o.label);
+  const styleWord = focusNames.length > 0
+    ? focusNames.join('、')
+    : styleNames.length === 0
+      ? '還沒選'
       : styleNames.length <= 2
         ? styleNames.join('、')
         : `${styleNames[0]}等 ${styleNames.length} 項`;
@@ -719,7 +752,21 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     ),
     style: () => (
       <>
-        <p className="mb-3 text-sm text-[var(--text-secondary)]">不選也可以，會照熱門度排。</p>
+        <p className="mb-3 text-sm text-[var(--text-secondary)]">最多選兩個，行程會照這個排。</p>
+        <div role="group" aria-label="這趟的重點" className="grid sm:grid-cols-2">
+          {TRIP_FOCUS_OPTIONS.map((opt) => (
+            <Choice
+              key={opt.value}
+              label={opt.label}
+              hint={opt.description}
+              selected={Boolean(value.tripFocus?.includes(opt.value))}
+              onClick={() => toggleFocus(opt.value)}
+            />
+          ))}
+        </div>
+        <h4 className="mt-8 border-b border-[var(--border-strong)] pb-2 text-sm text-[var(--text-secondary)]">
+          想再細調才看下面，不選也可以
+        </h4>
         <div role="group" aria-label="美食和景點的比例" className="grid">
           {FOOD_BALANCE_OPTIONS.map((opt) => (
             <Choice
@@ -885,6 +932,7 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
           )}
         </p>
         <p className="trip-sentence trip-sentence--small mt-6 font-bold">
+          這趟重點是{word('style', '重點', styleWord, isMissing('style'), '，')}
           {value.lodgingTier === 'none' ? '' : '住'}
           {word('lodging', '住宿', lodgingWord, isMissing('lodging'), '，')}交通用
           {word(
@@ -908,7 +956,7 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
           )}
         </p>
         <p className="trip-sentence trip-sentence--small mt-2 font-bold">
-          玩法{word('style', '玩法', styleWord, false, '，')}一定要去
+          一定要去
           {word(
             'mustVisit',
             '一定要去的地方',

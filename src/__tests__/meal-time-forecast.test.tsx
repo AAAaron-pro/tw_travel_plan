@@ -107,7 +107,7 @@ describe('用餐時間', () => {
       return <SurveyWizard value={value} onChange={setValue} onSubmit={() => {}} />;
     };
     render(<Host />);
-    fireEvent.click(screen.getByRole('button', { name: /^玩法/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^重點/ }));
     fireEvent.change(screen.getByLabelText('午餐'), { target: { value: '13:00' } });
     expect(latest.value?.mealTimes).toEqual({ lunch: '13:00', dinner: '18:00' });
     fireEvent.change(screen.getByLabelText('午餐'), { target: { value: '12:00' } });

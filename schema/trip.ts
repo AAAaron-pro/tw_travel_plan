@@ -119,7 +119,13 @@ export type LodgingPlace = {
   intro?: string;
   amenities?: string[];
   website?: string;
+  // 選房時真的會拿來比的特色，由介紹、設施和離車站夜市的距離判斷
+  features?: LodgingFeature[];
 };
+export const LODGING_FEATURES = [
+  '溫泉', '海景', '山林田園', '老屋', '設計感', '親子', '寵物友善', '包棟', '泳池', '青年旅館', '汽車旅館', '走路到車站', '走路到夜市老街',
+] as const;
+export type LodgingFeature = (typeof LODGING_FEATURES)[number];
 
 export const LodgingTierSchema = z.enum(['budget', 'standard', 'premium', 'none']);
 export type LodgingTier = z.infer<typeof LodgingTierSchema>;
@@ -319,6 +325,11 @@ export const TripInputSchema = z.object({
   avoidRainOutdoor: z.boolean().optional(),
   mustVisit: z.array(MustVisitRefSchema).optional(),
   preferredTags: z.array(SpotTagSchema).min(1).optional(),
+  // 排行程前先問的重點；選了會一起帶出 preferredTags 和 foodBalance，any 代表都可以
+  tripFocus: z
+    .array(z.enum(['food', 'experience', 'together', 'scenery', 'culture', 'relax', 'any']))
+    .min(1)
+    .optional(),
   // 沒填就照熱門度排，不管餐廳與景點的比例
   foodBalance: z.enum(['more_food', 'balanced', 'more_sights']).optional(),
   // 沒填就用中午 12 點、晚上 6 點
