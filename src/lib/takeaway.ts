@@ -107,8 +107,7 @@ export function buildTripIcsContent(plan: TripPlanResult): string {
   return `${lines.join('\r\n')}\r\n`;
 }
 
-function downloadTextFile(content: string, type: string, filename: string): void {
-  const blob = new Blob([content], { type: `${type};charset=utf-8` });
+export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -118,6 +117,9 @@ function downloadTextFile(content: string, type: string, filename: string): void
   document.body.removeChild(anchor);
   URL.revokeObjectURL(url);
 }
+
+const downloadTextFile = (content: string, type: string, filename: string) =>
+  downloadBlob(new Blob([content], { type: `${type};charset=utf-8` }), filename);
 
 const tripFileName = (plan: TripPlanResult, ext: string) =>
   `tw-trip-${plan.input.destination}-${plan.input.startDate}.${ext}`;

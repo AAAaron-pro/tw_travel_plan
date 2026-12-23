@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Copy,
   FileDown,
+  Image,
   Printer,
   Share2,
   X,
@@ -19,6 +20,7 @@ import {
 } from '../lib/takeaway';
 import { useModalA11y } from '../lib/useModalA11y';
 import type { ShareClient } from '../types/mutations';
+import { TripPosterDialog } from './TripPosterDialog';
 
 interface TakeawayToolbarProps {
   plan: TripPlanResult;
@@ -36,6 +38,7 @@ export function TakeawayToolbar({
   onCopySharedToLocal,
 }: TakeawayToolbarProps) {
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isPosterOpen, setIsPosterOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [isSharing, setIsSharing] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -44,6 +47,8 @@ export function TakeawayToolbar({
   const handleCloseExport = useCallback(() => {
     setIsExportOpen(false);
   }, []);
+
+  const handleClosePoster = useCallback(() => setIsPosterOpen(false), []);
 
   useModalA11y(isExportOpen, exportDialogRef, handleCloseExport);
 
@@ -123,6 +128,16 @@ export function TakeawayToolbar({
 
         <button
           type="button"
+          aria-haspopup="dialog"
+          onClick={() => setIsPosterOpen(true)}
+          className="tactile-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-control)] border border-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--accent-primary-deep)] hover:bg-[var(--accent-soft)]"
+        >
+          <Image size={16} strokeWidth={1.5} aria-hidden="true" />
+          <span>做成行程圖</span>
+        </button>
+
+        <button
+          type="button"
           aria-expanded={isExportOpen}
           aria-haspopup="dialog"
           onClick={() => setIsExportOpen(true)}
@@ -143,6 +158,8 @@ export function TakeawayToolbar({
           <span>{statusNotice}</span>
         </div>
       )}
+
+      {isPosterOpen && <TripPosterDialog plan={plan} onClose={handleClosePoster} />}
 
       {/* 純粹的「匯出與分享」彈窗：僅含下載 .ics、列印行程單與分享給旅伴 */}
       {isExportOpen && (
