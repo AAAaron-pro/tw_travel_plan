@@ -1,4 +1,5 @@
-import { TripPlanResultSchema, type TripPlanResult } from '../../schema/trip';
+import { loadSpotsByRegion } from '../../data/curated';
+import { TripPlanResultSchema, type CuratedSpot, type RegionCode, type TripPlanResult } from '../../schema/trip';
 import { tripLabel } from '../constants/labels';
 import { legLabel } from './legDirections';
 import type { ShareClient, ShareResult } from '../types/mutations';
@@ -268,6 +269,50 @@ async function pipeBytes(
   return new Uint8Array(await new Response(transform.readable).arrayBuffer());
 }
 
+// 景點資料庫裡就有的長內容不放進連結，打開時再補；整份放進去 3 天的行程就超過一萬字，聊天軟體貼不下
+const LIBRARY_FIELDS = ['tips', 'highlights', 'photoUrl', 'sourceUrl', 'openHours', 'planHours'] as const;
+
+async function mapSpots(
+  plan: TripPlanResult,
+  change: (spot: CuratedSpot, library: CuratedSpot) => CuratedSpot
+): Promise<TripPlanResult> {
+  const spots = plan.days.flatMap((d) => d.stops.flatMap((s) => (s.backupSpot ? [s.spot, s.backupSpot] : [s.spot])));
+  const regions = [...new Set<RegionCode>(spots.map((s) => s.region))];
+  // 讀不到資料庫（離線）時照原樣，少了介紹也看得到行程
+  const pools = await Promise.all(regions.map((r) => loadSpotsByRegion(r).catch(() => [])));
+  const library = new Map(pools.flat().map((s) => [s.id, s]));
+  const apply = (spot: CuratedSpot) => {
+    const known = library.get(spot.id);
+    return known ? change(spot, known) : spot;
+  };
+  return {
+    ...plan,
+    days: plan.days.map((d) => ({
+      ...d,
+      stops: d.stops.map((s) => ({
+        ...s,
+        spot: apply(s.spot),
+        ...(s.backupSpot ? { backupSpot: apply(s.backupSpot) } : {}),
+      })),
+    })),
+  };
+}
+
+const withoutLibraryFields = (plan: TripPlanResult) =>
+  mapSpots(plan, (spot, known) => {
+    const slim = { ...spot };
+    for (const key of LIBRARY_FIELDS) {
+      if (JSON.stringify(spot[key]) === JSON.stringify(known[key])) delete slim[key];
+    }
+    return slim;
+  });
+
+const withLibraryFields = (plan: TripPlanResult) =>
+  mapSpots(plan, (spot, known) => ({
+    ...Object.fromEntries(LIBRARY_FIELDS.flatMap((key) => (known[key] === undefined ? [] : [[key, known[key]]]))),
+    ...spot,
+  }));
+
 // 開頭 z 是壓縮過、j 是沒壓縮（舊瀏覽器沒有 CompressionStream）
 async function encodeSnapshot(json: string): Promise<string> {
   const bytes = new TextEncoder().encode(json);
@@ -368,7 +413,7 @@ export function createDefaultShareClient(): ShareClient {
 
       // 放在 # 後面：不會送到伺服器，避免網址太長被 GitHub Pages 擋掉（414）
       return {
-        shareUrl: `${baseOrigin}#trip=${await encodeSnapshot(serialized)}`,
+        shareUrl: `${baseOrigin}#trip=${await encodeSnapshot(JSON.stringify(await withoutLibraryFields(plan)))}`,
         storageMode: 'url_snapshot',
       };
     },
@@ -378,7 +423,8 @@ export function createDefaultShareClient(): ShareClient {
       const trip = new URLSearchParams(hash).get('trip');
       if (trip) {
         try {
-          return parseTripFile(await decodeSnapshot(trip));
+          const plan = parseTripFile(await decodeSnapshot(trip));
+          return plan && (await withLibraryFields(plan));
         } catch {
           return null;
         }

@@ -140,28 +140,24 @@ describe('真實室內雨備配對與切換', () => {
     assertRoundtripAndBudgetConsistent(plan);
   });
 
-  it('中彰投→屏東 3 天：配對到的雨備皆合法不重複（恆春半島無室內點不硬湊）', async () => {
+  it('中彰投→屏東 3 天：配對到的雨備皆合法不重複（沒有室內點的站不硬湊）', async () => {
     const plan = await engineMutations.generatePlan(makePingtungInput(3));
-    // 受限於 data/regions/pingtung.json 恆春半島無標記 isIndoor 之景點，且須避開當天公休的室內點，
-    // 嚴格維持 15 公里與雨備不重複規則，絕不放寬或捏造假雨備
+    // 恆春半島的室內點很少，且須避開當天公休的，嚴格維持 15 公里與雨備不重複規則，絕不放寬或捏造假雨備
     assertPlanRainBackupsValid(plan, {
       requireAtLeastHalf: false,
       minBackedCount: 2,
     });
     assertRoundtripAndBudgetConsistent(plan);
 
-    // 第 1 天恆春半島全無雨備時，切雨備須跳過且不可產生（室內雨備）假景點
-    const day1WithoutBackup = plan.days[0];
-    expect(day1WithoutBackup.stops.every((s) => !s.backupSpot)).toBe(true);
+    // 沒有雨備的站切雨備時須跳過，不可產生（室內雨備）假景點
+    const without = plan.days[0].stops.filter((s) => !s.backupSpot);
+    expect(without.length).toBeGreaterThan(0);
     const toggledDay1 = toggleRainBackup(plan, 1, true);
-    expect(
-      toggledDay1.days[0].stops.map((s) => s.spot.id),
-    ).toEqual(day1WithoutBackup.stops.map((s) => s.spot.id));
-    expect(
-      toggledDay1.days[0].stops.every(
-        (s) => !s.isUsingBackup && !s.spot.name.includes('（室內雨備）'),
-      ),
-    ).toBe(true);
+    plan.days[0].stops.forEach((s, i) => {
+      const toggled = toggledDay1.days[0].stops[i];
+      expect(toggled.spot.id).toBe((s.backupSpot ?? s.spot).id);
+      expect(toggled.spot.name).not.toContain('（室內雨備）');
+    });
     assertRoundtripAndBudgetConsistent(toggledDay1);
   });
 

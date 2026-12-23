@@ -942,7 +942,7 @@ export function App({
                 </div>
 
                 <p className="no-print text-xs leading-relaxed text-[var(--text-secondary)]">
-                  景點介紹與照片：交通部觀光署、文化部開放資料，照片由各單位提供。部分店家資料 &copy; OpenStreetMap contributors。
+                  景點介紹與照片：交通部觀光署、文化部開放資料，照片由各單位提供。部分店家資料 &copy; OpenStreetMap contributors、Overture Maps Foundation。
                 </p>
 
                 <LiveWeatherCard

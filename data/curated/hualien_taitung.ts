@@ -44,7 +44,7 @@ export const HUALIEN_TAITUNG_SPOTS: CuratedSpot[] = [
     wheelchairAndStrollerFriendly: true,
     estimatedCostTwd: 50,
     source: 'tdx_v2',
-    tips: '八拱橋階梯較多，長輩與推車建議在卵石海灘與岸邊步道欣賞海景。',
+    tips: '八拱橋整修中，預計封閉到 2027 年底，過不去對面小島；岸上的礫石灘和環狀步道照常開放。',
   },
   {
     id: 'ht-qixingtan',
@@ -59,7 +59,7 @@ export const HUALIEN_TAITUNG_SPOTS: CuratedSpot[] = [
     wheelchairAndStrollerFriendly: true,
     estimatedCostTwd: 0,
     source: 'curated',
-    tips: '海岸木棧道平緩好走，切勿下水戲水（陡降型海灘長浪危險）。',
+    tips: '海岸木棧道平緩好走，切勿下水戲水（陡降型海灘長浪危險）。賞星廣場和停車場 2026 年 11 月起封閉施工，開車要先找別的停車場。',
   },
   {
     id: 'ht-ruisui-ranch',

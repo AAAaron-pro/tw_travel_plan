@@ -35,13 +35,15 @@ afterEach(cleanup);
 
 describe('分享連結與行程檔', () => {
   it('分享連結把行程放在 # 後面，短到不會被 GitHub Pages 擋掉，並能完整讀回', async () => {
-    const plan = await engineMutations.generatePlan(inputFor({ destination: 'taichung' }));
     const client = createDefaultShareClient();
-    const { shareUrl } = await client.createReadOnlyShare(plan);
-    const url = new URL(shareUrl);
-    expect(url.search).toBe('');
-    expect(shareUrl.length).toBeLessThan(10_000);
-    expect(await client.loadSharedPlan(`${url.search}${url.hash}`)).toEqual(plan);
+    for (const destination of ['taichung', 'taipei', 'hualien_taitung'] as const) {
+      const plan = await engineMutations.generatePlan(inputFor({ destination }));
+      const { shareUrl } = await client.createReadOnlyShare(plan);
+      const url = new URL(shareUrl);
+      expect(url.search).toBe('');
+      expect(shareUrl.length, destination).toBeLessThan(10_000);
+      expect(await client.loadSharedPlan(`${url.search}${url.hash}`)).toEqual(plan);
+    }
   });
 
   it('壞掉的連結與不是行程檔的內容回傳 null', async () => {

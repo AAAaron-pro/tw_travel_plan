@@ -10,6 +10,7 @@ import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
 import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
 import { EXPERIENCE_SPOTS } from '../../data/curated/experiences';
+import { loadLocalPicks, toSpot, withHighlights } from './local-picks';
 import { parseOsmHours, toOpenHours } from '../../engine/openHours';
 import { pickMealTopUps } from './meal-coverage';
 import { applySpotCorrections } from './spot-corrections';
@@ -29,6 +30,8 @@ import {
   isGenericUnnamedSpot,
   isNonAttractionEntity,
   mapTaiwanRegion,
+  nameBigramSimilarity,
+  normalizeSpotCoreName,
   normalizeTwText,
   type EntityRegionCode,
   type PopularityInput,
@@ -697,7 +700,9 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
   };
 
   // --- Source 0: 57 筆手工精選（最優先，保留原本 id 與核心欄位，補齊 tags / area）---
+  const localPicks = loadLocalPicks();
   const curatedAll: CuratedSpot[] = [
+    ...localPicks.guides.flatMap((g) => g.spot ?? []),
     ...PENGHU_SPOTS,
     ...XIAOLIUQIU_SPOTS,
     ...TAINAN_SPOTS,
@@ -1499,8 +1504,27 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
     const cands = (candidatesByRegion.get(region) ?? []).flatMap((c) =>
       applySpotCorrections([c.spot]).map((spot) => ({ ...c, spot }))
     );
-    const { selected: picked, breakdown } = selectDiverseRegionSpots(region, cands, 340, counters, audit);
-    const selected = picked.map((s) => ({ ...s, name: cleanDisplayName(s.name) }));
+    // 逛街區是額外加的，不佔名額，不然會把士林夜市這種排在後面的擠掉
+    const maxSpots = 340 + localPicks.guides.filter((g) => g.spot?.region === region).length;
+    const { selected: picked, breakdown } = selectDiverseRegionSpots(region, cands, maxSpots, counters, audit);
+    const locals = localPicks.places.filter((p) => p.region === region).map(toSpot);
+    // 同一家店政府名單也有時留查證過的那筆；店名要真的像，光是開在隔壁不算
+    const isSameShop = (s: CuratedSpot) =>
+      locals.some((l) => {
+        if (l.category !== s.category || haversineMeters(l.lat, l.lng, s.lat, s.lng) >= 300) return false;
+        const [a, b] = [normalizeSpotCoreName(l.name), normalizeSpotCoreName(s.name)];
+        const contains = Math.min(a.length, b.length) >= 3 && (a.includes(b) || b.includes(a));
+        return contains || nameBigramSimilarity(l.name, s.name) >= 0.6;
+      });
+    const kept = picked.filter((s) => {
+      if (s.source === 'curated' || !isSameShop(s)) return true;
+      console.log(`  [私人店家取代] ${region} ${s.name}`);
+      return false;
+    });
+    const selected = withHighlights(
+      [...kept.map((s) => ({ ...s, name: cleanDisplayName(s.name) })), ...locals],
+      localPicks.guides
+    );
     counts[region] = selected.length;
     totalSpots += selected.length;
     allSelected.push(...selected);

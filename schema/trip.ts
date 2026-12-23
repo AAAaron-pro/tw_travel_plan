@@ -255,6 +255,8 @@ export const CuratedSpotSchema = z
     closedDays: z.array(z.number().int().min(0).max(6)),
     // 沒填代表沒有資料，不是全天開放
     openHours: z.array(OpenPeriodSchema).min(1).optional(),
+    // 查不到營業時間時，排程拿來抓順序的保守時段；是假設的，不顯示也不拿來提醒
+    planHours: z.array(OpenPeriodSchema).optional(),
     isIndoor: z.boolean(),
     wheelchairAndStrollerFriendly: z.boolean(),
     estimatedCostTwd: z.number().int().min(0),
@@ -271,8 +273,12 @@ export const CuratedSpotSchema = z
     priceSource: PriceSourceSchema.optional(),
     priceSourceUrl: HttpUrlSchema.optional(),
     hoursVerified: z.boolean().optional(),
-    // 私人體驗活動，多半要預約；使用者選了那種玩法才會自動排進行程
+    // 私人體驗活動，多半要預約；使用者選了那種玩法才會自動排進行程。酒吧也標這個，只讓人自己加
     isActivity: z.boolean().optional(),
+    // 逐家查證過近期還在營業的私人店家與在地人去的地方，排程時優先於一般名單
+    isLocalPick: z.boolean().optional(),
+    // 市集、老街、商圈裡面值得逛的店或東西
+    highlights: z.array(z.object({ name: z.string().min(1), note: z.string().min(1) })).min(1).optional(),
     // 要自己湊滿幾人才開；跟別人併團的不填
     minPeople: z.number().int().min(1).optional(),
     // 只在這幾個月開（1–12）；沒填就是全年

@@ -116,6 +116,8 @@ export function distanceKm(a: LatLng, b: LatLng): number {
 
 // 同一天景點離當天第一站的半徑；超過就留給別天，避免一天內台東花蓮來回跑
 const DAY_CLUSTER_RADIUS_KM = 20;
+// 在地店家要離當天第一站夠近才順便排
+const LOCAL_PICK_RADIUS_KM = 8;
 // 戶外景點配對室內雨備的直線距離上限
 export const RAIN_BACKUP_MAX_DISTANCE_KM = 15;
 // 換日時第一站最多離昨天收尾點多遠、熱門度最多可比全區最高低幾分（見 buildDayPlans 的換區邏輯）
@@ -135,7 +137,8 @@ export function pickRainBackupSpot(
   let bestDist = Infinity;
 
   for (const s of candidatePool) {
-    if (!s.isIndoor || s.isActivity) continue;
+    // 下雨可以改去咖啡店坐，但不會改去吃一頓正餐
+    if (!s.isIndoor || s.isActivity || isProperMeal(s)) continue;
     if (s.region !== targetSpot.region) continue;
     if (excludedIds.has(s.id)) continue;
     if (weekday !== undefined && s.closedDays.includes(weekday)) continue;
@@ -677,6 +680,8 @@ type MealTimes = NonNullable<TripInput['mealTimes']>;
 export const DEFAULT_MEAL_TIMES: MealTimes = { lunch: '12:00', dinner: '18:00' };
 // 早到餐廳最多等這麼久；差更多就當成早餐或點心，不硬等（當天最後的晚餐例外）
 const MAX_MEAL_WAIT_MIN = 90;
+// 兩頓正餐至少隔這麼久，不然等於剛吃飽又吃
+const MIN_MEAL_GAP_MIN = 150;
 // 沒指定用餐時間時，與其空等超過這麼久，不如早半小時吃
 const LONG_MEAL_WAIT_MIN = 60;
 const EARLY_MEAL_MIN = 30;
@@ -786,7 +791,11 @@ function alignToHours(
     if (isMeal[next]) {
       // 第一餐當午餐，下一餐當晚餐，兩餐才不會連著吃
       const isLunch = meals === 0 && clock <= targets[0] + MAX_MEAL_WAIT_MIN;
-      miss = Math.abs(arrive + wait - targets[isLunch ? 0 : 1]);
+      const off = Math.abs(arrive + wait - targets[isLunch ? 0 : 1]);
+      // 差太多就不算那一餐了，寧可空出下午再補景點
+      miss = off + Math.max(0, off - MAX_MEAL_WAIT_MIN);
+      // 那個時間沒開的店別排在那一餐，跟另一家對調
+      if (!isOpenAt(spot, targets[isLunch ? 0 : 1], weekday)) miss += MAX_MEAL_WAIT_MIN;
     }
     return {
       clock: arrive + wait + stayMinutesAt(spot, arrive + wait, weekday),
@@ -1008,7 +1017,8 @@ const isMealSpot = (spot: CuratedSpot) => spot.category === 'food' && !isNightMa
 // 只賣咖啡點心的店熱門度常比小吃高，排正餐時放後面
 export const isProperMeal = (spot: CuratedSpot) =>
   isMealSpot(spot) &&
-  Boolean(spot.tags?.some((t) => t === 'meal' || t === 'street_food' || t === 'seafood')) &&
+  // 在地店家分得比較細：雞排、麻花捲這種只標小吃的是點心，不當一餐
+  Boolean(spot.tags?.some((t) => t === 'meal' || (!spot.isLocalPick && (t === 'street_food' || t === 'seafood')))) &&
   !spot.tags?.includes('afternoon_tea');
 
 function mealsPerDay(balance: TripInput['foodBalance'], stopCount: number): number | undefined {
@@ -1080,9 +1090,11 @@ const WATER_MONTHS = [4, 5, 6, 7, 8, 9, 10];
 
 /** 體驗活動只在使用者選了那種玩法、人數湊得滿、當月有開時才自動排 */
 const wantsActivity = (spot: CuratedSpot, preferredTags: SpotTag[], input: TripInput) => {
+  // 酒吧一律讓人自己加；保齡球、桌遊這類沒有體驗標籤的，符合玩法也算
+  if (spot.isLocalPick && spot.category === 'food') return false;
   const months = spot.openMonths ?? (spot.tags?.includes('water_sports') ? WATER_MONTHS : undefined);
   return (
-    preferredTags.some((t) => ACTIVITY_TAGS.has(t) && spot.tags?.includes(t)) &&
+    preferredTags.some((t) => (spot.isLocalPick || ACTIVITY_TAGS.has(t)) && spot.tags?.includes(t)) &&
     countTravelers(input.group) >= (spot.minPeople ?? 1) &&
     (!months || months.includes(Number(input.startDate.slice(5, 7))))
   );
@@ -1122,6 +1134,7 @@ export function buildDayPlans(
     (s) =>
       s.region === input.destination &&
       !BREAKFAST_ONLY_RE.test(s.name) &&
+      (s.isActivity || !s.openMonths || s.openMonths.includes(Number(input.startDate.slice(5, 7)))) &&
       (isInSeason(s, input.startDate) !== false ||
         (preferredTags.includes('hot_spring') && s.tags?.includes('hot_spring'))),
   );
@@ -1232,8 +1245,11 @@ export function buildDayPlans(
       // 有指定比例時第一站先排景點，餐廳再配合附近的
       const sights = mealTarget === undefined ? fresh : fresh.filter((s) => !isMealSpot(s));
       const open = sights.length > 0 ? sights : fresh;
-      const reachable = open.filter((s) => !isletOf(s) && isReachable(s, dayIdx));
-      const starters = reachable.length > 0 ? reachable : open;
+      // 每天的主角是有代表性的景點，在地店家排在附近陪襯
+      const known = open.filter((s) => !s.isLocalPick);
+      const leads = known.length > 0 ? known : open;
+      const reachable = leads.filter((s) => !isletOf(s) && isReachable(s, dayIdx));
+      const starters = reachable.length > 0 ? reachable : leads;
       const prevDay = dayBuckets[dayIdx - 1] ?? [];
       const prevLast = prevDay[prevDay.length - 1];
       const indoorFirst = preferIndoor;
@@ -1271,10 +1287,30 @@ export function buildDayPlans(
     const anchor = dayBuckets[dayIdx][0];
     if (anchor) {
       // 夜市一天最多一個，體驗活動也是
+      const { lunch, dinner } = input.mealTimes ?? DEFAULT_MEAL_TIMES;
+      // 逛夜市就是晚餐，當天只再排一頓；兩頓的話要一家開中午、一家開晚上
+      const fitsMeals = (s: CuratedSpot) => {
+        const meals = dayBuckets[dayIdx].filter(isProperMeal);
+        if (isNightMarket(s)) return meals.length < 2;
+        if (!isProperMeal(s)) return true;
+        const opensAt = (m: CuratedSpot, time: string) => isOpenAt(m, hhMmToMinutes(time), weekday);
+        if (meals.length !== 1) return opensAt(s, lunch) || opensAt(s, dinner);
+        return (
+          !dayBuckets[dayIdx].some(isNightMarket) &&
+          ((opensAt(meals[0], lunch) && opensAt(s, dinner)) || (opensAt(meals[0], dinner) && opensAt(s, lunch)))
+        );
+      };
       const allowsMore = (s: CuratedSpot) =>
+        fitsMeals(s) &&
         !(isNightMarket(s) && dayBuckets[dayIdx].some(isNightMarket)) &&
         !(s.isActivity && dayBuckets[dayIdx].some((b) => b.isActivity));
-      const fill = (limit: number, allow: (s: CuratedSpot) => boolean = () => true) => {
+      const localRank = (s: CuratedSpot) =>
+        scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 + popularity(s) - 3 * distanceKm(anchor, s);
+      const fill = (
+        limit: number,
+        allow: (s: CuratedSpot) => boolean = () => true,
+        nearFirst = false,
+      ) => {
         const remaining = () =>
           fresh.filter(
             (s) =>
@@ -1283,7 +1319,9 @@ export function buildDayPlans(
               allow(s),
           );
         // 先照原排序挑半徑內的點，不夠再補最近的，同一天不跨區
-        for (const s of remaining().filter((c) => distanceKm(anchor, c) <= DAY_CLUSTER_RADIUS_KM)) {
+        const within = remaining().filter((c) => distanceKm(anchor, c) <= DAY_CLUSTER_RADIUS_KM);
+        if (nearFirst) within.sort((a, b) => localRank(b) - localRank(a));
+        for (const s of within) {
           if (dayBuckets[dayIdx].length >= limit) break;
           if (!allowsMore(s)) continue;
           take(s);
@@ -1295,17 +1333,36 @@ export function buildDayPlans(
           take(s);
         }
       };
+      const bucket = dayBuckets[dayIdx];
+      // 在地店家最多佔一半；選了重點就只挑符合的，咖啡點心一天一家
+      const locals = fresh
+        .filter(
+          (s) =>
+            s.isLocalPick &&
+            !usedIds.has(s.id) &&
+            !isProperMeal(s) &&
+            !isNightMarket(s) &&
+            !(isMealSpot(s) && mealTarget !== undefined) &&
+            islandKey(s) === islandKey(anchor) &&
+            distanceKm(anchor, s) <= LOCAL_PICK_RADIUS_KM &&
+            (preferredTags.length === 0 || preferredTags.some((t) => s.tags?.includes(t))),
+        )
+        .sort((a, b) => localRank(b) - localRank(a))
+        .filter((s, i, all) => !isMealSpot(s) || all.findIndex(isMealSpot) === i)
+        .filter((s, i, all) => !s.isActivity || all.findIndex((o) => o.isActivity) === i)
+        .slice(0, Math.floor(targetCount / 2));
       if (mealTarget !== undefined) {
-        const bucket = dayBuckets[dayIdx];
         const mealsLeft = Math.max(0, mealTarget - bucket.filter(isMealSpot).length);
         const mealLimit = Math.min(targetCount, bucket.length + mealsLeft);
         // 一天兩頓正餐，再多的就排咖啡點心
         const properLeft = Math.max(0, 2 - bucket.filter(isProperMeal).length);
-        fill(Math.min(mealLimit, bucket.length + properLeft), isProperMeal);
-        fill(mealLimit, (s) => isMealSpot(s) && !isProperMeal(s));
+        fill(Math.min(mealLimit, bucket.length + properLeft), isProperMeal, true);
+        fill(mealLimit, (s) => isMealSpot(s) && !isProperMeal(s), true);
         fill(mealLimit, isMealSpot);
-        fill(targetCount, (s) => !isMealSpot(s));
       }
+      fill(targetCount - locals.length, (s) => !s.isLocalPick && (mealTarget === undefined || !isMealSpot(s)));
+      for (const s of locals) if (bucket.length < targetCount && allowsMore(s)) take(s);
+      if (mealTarget !== undefined) fill(targetCount, (s) => !isMealSpot(s));
       // 沒指定比例，或其中一種不夠時，有什麼補什麼
       fill(targetCount);
     }
@@ -1519,6 +1576,8 @@ export function buildDayPlans(
         .filter(
           (s) =>
             !usedIds.has(s.id) &&
+            // 前幾天拿去當雨天備案的不再排進來
+            !excludedBackupIds.has(s.id) &&
             !s.isActivity &&
             !s.closedDays.includes(meta.weekday) &&
             islandKey(s) === islandKey(near[0]) &&
@@ -1561,9 +1620,11 @@ export function buildDayPlans(
       scheduled = next;
     }
 
-    // 趕船或趕回家、等不到晚餐的那天只留一頓正餐，另一頓換成附近的點心或景點
+    // 趕船或趕回家、等不到晚餐的那天只留一頓正餐，另一頓換成附近的點心或景點；剛吃飽又吃一頓的也是
+    const mealTimesOfDay = scheduled.stops.filter((s) => isProperMeal(s.spot)).map((s) => hhMmToMinutes(s.startTime));
+    const isBackToBack = mealTimesOfDay.some((t, i) => i > 0 && t - mealTimesOfDay[i - 1] < MIN_MEAL_GAP_MIN);
     const surplus = bucket.filter(isProperMeal).slice(1).findLast((s) => !lockedIds.has(s.id));
-    if (scheduled.skipMealWaits && surplus) {
+    if ((scheduled.skipMealWaits || isBackToBack) && surplus) {
       const options = nearbyUnused([surplus], (s) => !isProperMeal(s) && !isNightMarket(s));
       for (const spot of [...options.filter(isMealSpot), ...options.filter((s) => !isMealSpot(s))]) {
         const swapped = bucket.map((s) => (s === surplus ? spot : s));
@@ -1574,15 +1635,15 @@ export function buildDayPlans(
       }
     }
 
-    // 沒指定美食與景點的比例時，景點照排，另外在路線附近補午餐和晚餐
-    if (input.foodBalance === undefined && scheduled.stops.length > 0) {
+    // 沒指定比例或想多吃一點時，在路線附近補午餐和晚餐
+    if ((input.foodBalance === undefined || input.foodBalance === 'more_food') && scheduled.stops.length > 0) {
       const { lunch, dinner } = input.mealTimes ?? DEFAULT_MEAL_TIMES;
       // 晚上逛夜市就是晚餐
+      const isAround = (s: DayStop, mealTime: string) =>
+        Math.abs(hhMmToMinutes(s.startTime) - hhMmToMinutes(mealTime)) <= MAX_MEAL_WAIT_MIN;
       const eatsAround = (stops: DayStop[], mealTime: string) =>
         stops.some(
-          (s) =>
-            (isProperMeal(s.spot) || (mealTime === dinner && isNightMarket(s.spot))) &&
-            Math.abs(hhMmToMinutes(s.startTime) - hhMmToMinutes(mealTime)) <= MAX_MEAL_WAIT_MIN,
+          (s) => (isProperMeal(s.spot) || (mealTime === dinner && isNightMarket(s.spot))) && isAround(s, mealTime),
         );
       const addMeal = (mealTime: string, kept: CuratedSpot[]) => {
         const near = [
@@ -1590,7 +1651,10 @@ export function buildDayPlans(
           scheduled.stops.find((s) => s.startTime > mealTime),
         ].flatMap((s) => (s ? [s.spot] : []));
         const planned = [lunch, dinner].filter((t) => t === mealTime || eatsAround(scheduled.stops, t));
-        return nearbyUnused(near, isProperMeal).slice(0, MAX_MEAL_TRIES).some((meal) => {
+        // 先篩掉那個時間沒開的，不然試的幾家都是只賣中午的，晚餐就排不出來
+        const isServing = (s: CuratedSpot) =>
+          isProperMeal(s) && isOpenAt(s, hhMmToMinutes(mealTime), meta.weekday);
+        return nearbyUnused(near, isServing).slice(0, MAX_MEAL_TRIES).some((meal) => {
           const spotsOfDay = [...kept, meal];
           const next = layOutToFit(spotsOfDay);
           const isBetter =
@@ -1602,12 +1666,23 @@ export function buildDayPlans(
           return isBetter;
         });
       };
-      if (!eatsAround(scheduled.stops, lunch) && !addMeal(lunch, bucket) && bucket.length > 2) {
-        // 時間不夠時，少排一個景點也要留時間吃午餐
-        const dropped = bucket.findLast((s) => !lockedIds.has(s.id));
-        if (dropped) addMeal(lunch, bucket.filter((s) => s !== dropped));
+      // 已經有的那頓只留最接近另一個用餐時間的，下午三四點吃的換掉，不要變成一天三頓
+      const withoutStrays = (mealTime: string) => {
+        const other = mealTime === lunch ? dinner : lunch;
+        const offBy = (s: DayStop) => Math.abs(hhMmToMinutes(s.startTime) - hhMmToMinutes(other));
+        const meals = scheduled.stops.filter((s) => isProperMeal(s.spot)).sort((a, b) => offBy(a) - offBy(b));
+        const strayIds = new Set(meals.slice(meals[0] && isAround(meals[0], other) ? 1 : 0).map((s) => s.spot.id));
+        return bucket.filter((s) => !strayIds.has(s.id) || lockedIds.has(s.id));
+      };
+      if (!eatsAround(scheduled.stops, lunch)) {
+        const kept = withoutStrays(lunch);
+        if (!addMeal(lunch, kept) && kept.length > 2) {
+          // 時間不夠時，少排一個景點也要留時間吃午餐
+          const dropped = kept.findLast((s) => !lockedIds.has(s.id));
+          if (dropped) addMeal(lunch, kept.filter((s) => s !== dropped));
+        }
       }
-      if (!eatsAround(scheduled.stops, dinner)) addMeal(dinner, bucket);
+      if (!eatsAround(scheduled.stops, dinner)) addMeal(dinner, withoutStrays(dinner));
     }
 
     // 等晚餐或夜市的空檔太長，就在附近多排景點
