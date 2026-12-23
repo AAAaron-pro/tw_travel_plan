@@ -270,7 +270,7 @@ async function pipeBytes(
 }
 
 // 景點資料庫裡就有的長內容不放進連結，打開時再補；整份放進去 3 天的行程就超過一萬字，聊天軟體貼不下
-const LIBRARY_FIELDS = ['tips', 'highlights', 'photoUrl', 'sourceUrl', 'openHours', 'planHours'] as const;
+const LIBRARY_FIELDS = ['tips', 'highlights', 'photoUrl', 'sourceUrl', 'openHours', 'planHours', 'style'] as const;
 
 async function mapSpots(
   plan: TripPlanResult,

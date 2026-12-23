@@ -4,6 +4,7 @@ import type { CuratedSpot } from '../../schema/trip';
 import { loadLocalPicks, planHoursFor, toSpot, withHighlights, type LocalPlace } from './local-picks';
 
 const place: LocalPlace = {
+  style: '麵飯老攤',
   id: 'pick-tainan-99',
   name: '測試小店',
   region: 'tainan',

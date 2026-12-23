@@ -9,6 +9,7 @@
    "lat": 25.0534,
    "lng": 121.519569,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping"
    ],
@@ -40,6 +41,7 @@
    "lat": 25.053041,
    "lng": 121.521873,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping"
    ],
@@ -75,6 +77,7 @@
    "lat": 25.055689,
    "lng": 121.520233,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping"
    ],
@@ -110,6 +113,7 @@
    "lat": 25.055048,
    "lng": 121.51963,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping"
    ],
@@ -144,6 +148,7 @@
    "lat": 25.056454,
    "lng": 121.51976,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping"
    ],
@@ -175,6 +180,7 @@
    "lat": 25.054602,
    "lng": 121.519753,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping"
    ],
@@ -204,6 +210,7 @@
    "lat": 25.053434,
    "lng": 121.519356,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping",
     "indoor_ac"
@@ -231,6 +238,7 @@
    "lat": 25.049206,
    "lng": 121.522018,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "exhibition",
     "shopping",
@@ -277,6 +285,7 @@
    "lat": 25.051346,
    "lng": 121.533852,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "exhibition",
     "shopping",
@@ -329,6 +338,7 @@
    "lat": 25.058302,
    "lng": 121.517609,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "indoor_ac",
@@ -369,6 +379,7 @@
    "lat": 25.042933,
    "lng": 121.540878,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "exhibition",
     "shopping",
@@ -401,6 +412,7 @@
    "lat": 25.016523,
    "lng": 121.530876,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "exhibition",
@@ -447,6 +459,7 @@
    "lat": 25.01889,
    "lng": 121.532837,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "meal",
@@ -478,6 +491,7 @@
    "lat": 25.050892,
    "lng": 121.520164,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -507,6 +521,7 @@
    "lat": 25.05315,
    "lng": 121.611511,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -537,6 +552,7 @@
    "lat": 25.035084,
    "lng": 121.544807,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -569,6 +585,7 @@
    "lat": 25.032749,
    "lng": 121.529205,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "souvenir",
     "shopping"
@@ -595,6 +612,7 @@
    "lat": 25.058632,
    "lng": 121.509666,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping",
     "souvenir"
@@ -621,6 +639,7 @@
    "lat": 25.060028,
    "lng": 121.510086,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping"
    ],
@@ -646,6 +665,7 @@
    "lat": 25.059702,
    "lng": 121.509537,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "shopping"
@@ -676,6 +696,7 @@
    "lat": 25.045435,
    "lng": 121.508095,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -723,6 +744,7 @@
    "lat": 25.046364,
    "lng": 121.507103,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food"
@@ -773,6 +795,7 @@
    "lat": 25.046091,
    "lng": 121.504669,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -823,6 +846,7 @@
    "lat": 25.044668,
    "lng": 121.505989,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -863,6 +887,7 @@
    "lat": 25.041674,
    "lng": 121.505745,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -888,6 +913,7 @@
    "lat": 25.04254,
    "lng": 121.506302,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -924,6 +950,7 @@
    "lat": 25.0462,
    "lng": 121.505096,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "meal"
    ],
@@ -958,6 +985,7 @@
    "lat": 25.029007,
    "lng": 121.50589,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food",
@@ -1000,6 +1028,7 @@
    "lat": 25.029217,
    "lng": 121.506012,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food",
@@ -1042,6 +1071,7 @@
    "lat": 25.029753,
    "lng": 121.504143,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food",
@@ -1084,6 +1114,7 @@
    "lat": 25.050104,
    "lng": 121.513817,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience"
@@ -1115,6 +1146,7 @@
    "lat": 25.054508,
    "lng": 121.509636,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience"
@@ -1145,6 +1177,7 @@
    "lat": 25.047813,
    "lng": 121.542938,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience"
@@ -1172,6 +1205,7 @@
    "lat": 25.040894,
    "lng": 121.528755,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "indoor_ac",
     "paid_experience"
@@ -1207,6 +1241,7 @@
    "lat": 25.092075,
    "lng": 121.526306,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "scenic",
@@ -1243,6 +1278,7 @@
    "lat": 25.118608,
    "lng": 121.529472,
    "kind": "market",
+   "style": "市集活動",
    "tags": [
     "shopping",
     "free_spot"
@@ -1277,6 +1313,7 @@
    "lat": 25.012794,
    "lng": 121.53376,
    "kind": "market",
+   "style": "市集活動",
    "tags": [
     "shopping",
     "free_spot"
@@ -1328,6 +1365,7 @@
    "lat": 25.070705,
    "lng": 121.521278,
    "kind": "market",
+   "style": "市集活動",
    "tags": [
     "shopping",
     "souvenir",
@@ -1374,6 +1412,7 @@
    "lat": 24.909311,
    "lng": 121.433876,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "scenic",
@@ -1426,6 +1465,7 @@
    "lat": 24.949463,
    "lng": 121.349716,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -1458,6 +1498,7 @@
    "lat": 25.021549,
    "lng": 121.470139,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience"
@@ -1489,6 +1530,7 @@
    "lat": 25.008821,
    "lng": 121.52108,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -1519,6 +1561,7 @@
    "lat": 25.108814,
    "lng": 121.845421,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food"
@@ -1545,6 +1588,7 @@
    "lat": 25.106256,
    "lng": 121.803986,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -1571,6 +1615,7 @@
    "lat": 25.254316,
    "lng": 121.473793,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "ocean_view",
@@ -1603,6 +1648,7 @@
    "lat": 25.255323,
    "lng": 121.474731,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -1649,6 +1695,7 @@
    "lat": 25.277357,
    "lng": 121.617126,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -1681,6 +1728,7 @@
    "lat": 25.280172,
    "lng": 121.608757,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "ocean_view"
@@ -1728,6 +1776,7 @@
    "lat": 25.127613,
    "lng": 121.742027,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "seafood"
@@ -1769,6 +1818,7 @@
    "lat": 25.12764,
    "lng": 121.741989,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -1821,6 +1871,7 @@
    "lat": 25.132566,
    "lng": 121.745644,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food",
@@ -1848,6 +1899,7 @@
    "lat": 25.124674,
    "lng": 121.737434,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "photo_spot",
@@ -1880,6 +1932,7 @@
    "lat": 25.127935,
    "lng": 121.740265,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "afternoon_tea"
    ],
@@ -1915,6 +1968,7 @@
    "lat": 25.140411,
    "lng": 121.758339,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -1960,6 +2014,7 @@
    "lat": 25.131058,
    "lng": 121.740448,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "ocean_view"
@@ -2007,6 +2062,7 @@
    "lat": 24.928308,
    "lng": 121.252625,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -2033,6 +2089,7 @@
    "lat": 24.927595,
    "lng": 121.254875,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "street_food"
@@ -2063,6 +2120,7 @@
    "lat": 24.92918,
    "lng": 121.257309,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -2093,6 +2151,7 @@
    "lat": 24.927267,
    "lng": 121.256317,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -2122,6 +2181,7 @@
    "lat": 24.927299,
    "lng": 121.253517,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "afternoon_tea"
@@ -2148,6 +2208,7 @@
    "lat": 24.885864,
    "lng": 121.286804,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -2174,6 +2235,7 @@
    "lat": 24.95842,
    "lng": 121.217659,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -2203,6 +2265,7 @@
    "lat": 25.013393,
    "lng": 121.307426,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "indoor_ac"
    ],
@@ -2253,6 +2316,7 @@
    "lat": 24.955574,
    "lng": 121.21859,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "meal",
     "photo_spot"
@@ -2298,6 +2362,7 @@
    "lat": 25.007858,
    "lng": 121.51226,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -2324,6 +2389,7 @@
    "lat": 25.045729,
    "lng": 121.510765,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -2364,6 +2430,7 @@
    "lat": 25.028875,
    "lng": 121.506439,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food",
@@ -2397,6 +2464,7 @@
    "lat": 25.028507,
    "lng": 121.506218,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "meal",
     "street_food",
@@ -2439,6 +2507,7 @@
    "lat": 25.014544,
    "lng": 121.532883,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -2494,6 +2563,7 @@
    "lat": 25.127884,
    "lng": 121.741455,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -2534,6 +2604,7 @@
    "lat": 25.127731,
    "lng": 121.741859,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -2575,6 +2646,7 @@
    "lat": 25.127638,
    "lng": 121.741982,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "seafood"
@@ -2616,6 +2688,7 @@
    "lat": 24.928787,
    "lng": 121.253632,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -2642,6 +2715,7 @@
    "lat": 24.966497,
    "lng": 121.260818,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -2667,6 +2741,7 @@
    "lat": 24.879129,
    "lng": 121.287849,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "culture_history"
@@ -2697,6 +2772,7 @@
    "lat": 25.016611,
    "lng": 121.53054,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -2733,6 +2809,7 @@
    "lat": 25.022171,
    "lng": 121.529305,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -2779,6 +2856,7 @@
    "lat": 25.040728,
    "lng": 121.534492,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping"
    ],
@@ -2807,6 +2885,7 @@
    "lat": 25.044111,
    "lng": 121.550941,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping",
     "indoor_ac"
@@ -2837,6 +2916,7 @@
    "lat": 25.043659,
    "lng": 121.532036,
    "kind": "shop",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history"
@@ -2866,6 +2946,7 @@
    "lat": 25.045261,
    "lng": 121.514557,
    "kind": "shop",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "indoor_ac"
@@ -2896,6 +2977,7 @@
    "lat": 25.174751,
    "lng": 121.522644,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "night_view",
@@ -2928,6 +3010,7 @@
    "lat": 25.021053,
    "lng": 121.192627,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "diy_experience",
     "family",
@@ -2960,6 +3043,7 @@
    "lat": 25.12784,
    "lng": 121.741783,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -3001,6 +3085,7 @@
    "lat": 24.141912,
    "lng": 120.678764,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food"
@@ -3041,6 +3126,7 @@
    "lat": 24.142405,
    "lng": 120.679237,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food"
    ],
@@ -3078,6 +3164,7 @@
    "lat": 24.142309,
    "lng": 120.678848,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "seafood"
@@ -3116,6 +3203,7 @@
    "lat": 24.138794,
    "lng": 120.672379,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food"
@@ -3154,6 +3242,7 @@
    "lat": 24.138504,
    "lng": 120.671432,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food"
@@ -3192,6 +3281,7 @@
    "lat": 24.133419,
    "lng": 120.683388,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir",
@@ -3231,6 +3321,7 @@
    "lat": 24.130377,
    "lng": 120.683258,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food",
@@ -3290,6 +3381,7 @@
    "lat": 24.129433,
    "lng": 120.681404,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food",
@@ -3329,6 +3421,7 @@
    "lat": 24.166752,
    "lng": 120.664734,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -3360,6 +3453,7 @@
    "lat": 24.144531,
    "lng": 120.66272,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping",
     "souvenir"
@@ -3412,6 +3506,7 @@
    "lat": 24.144489,
    "lng": 120.662888,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "afternoon_tea",
     "shopping",
@@ -3450,6 +3545,7 @@
    "lat": 24.144777,
    "lng": 120.663017,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping",
     "souvenir",
@@ -3488,6 +3584,7 @@
    "lat": 24.142834,
    "lng": 120.659241,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -3528,6 +3625,7 @@
    "lat": 24.139851,
    "lng": 120.68074,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -3561,6 +3659,7 @@
    "lat": 24.145041,
    "lng": 120.660095,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -3592,6 +3691,7 @@
    "lat": 24.140886,
    "lng": 120.681412,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -3625,6 +3725,7 @@
    "lat": 24.138905,
    "lng": 120.66111,
    "kind": "shop",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history"
@@ -3656,6 +3757,7 @@
    "lat": 24.13876,
    "lng": 120.660408,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping",
     "culture_history"
@@ -3688,6 +3790,7 @@
    "lat": 24.1486,
    "lng": 120.662842,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping"
    ],
@@ -3717,6 +3820,7 @@
    "lat": 24.137793,
    "lng": 120.65876,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping",
     "exhibition",
@@ -3749,6 +3853,7 @@
    "lat": 24.140022,
    "lng": 120.66497,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "exhibition",
     "shopping",
@@ -3780,6 +3885,7 @@
    "lat": 24.147264,
    "lng": 120.684509,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience"
@@ -3812,6 +3918,7 @@
    "lat": 24.152319,
    "lng": 120.663544,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "paid_experience",
     "relax"
@@ -3850,6 +3957,7 @@
    "lat": 24.135658,
    "lng": 120.662537,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax"
    ],
@@ -3882,6 +3990,7 @@
    "lat": 24.14485,
    "lng": 120.66404,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea"
    ],
@@ -3918,6 +4027,7 @@
    "lat": 24.805105,
    "lng": 120.968765,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food",
@@ -3951,6 +4061,7 @@
    "lat": 24.804779,
    "lng": 120.969025,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food",
@@ -3984,6 +4095,7 @@
    "lat": 24.805483,
    "lng": 120.969009,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -4022,6 +4134,7 @@
    "lat": 24.805801,
    "lng": 120.95253,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food"
@@ -4053,6 +4166,7 @@
    "lat": 24.803637,
    "lng": 120.966423,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -4084,6 +4198,7 @@
    "lat": 24.699728,
    "lng": 121.056999,
    "kind": "experience",
+   "style": "文化體驗",
    "tags": [
     "afternoon_tea",
     "diy_experience",
@@ -4136,6 +4251,7 @@
    "lat": 24.699169,
    "lng": 121.058029,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -4188,6 +4304,7 @@
    "lat": 24.688082,
    "lng": 121.052574,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "scenic",
@@ -4241,6 +4358,7 @@
    "lat": 24.70085,
    "lng": 121.056183,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "meal"
@@ -4293,6 +4411,7 @@
    "lat": 24.700777,
    "lng": 121.056908,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "souvenir",
     "shopping",
@@ -4330,6 +4449,7 @@
    "lat": 24.800238,
    "lng": 120.966591,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -4382,6 +4502,7 @@
    "lat": 24.80368,
    "lng": 120.967323,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping",
     "afternoon_tea",
@@ -4421,6 +4542,7 @@
    "lat": 24.812067,
    "lng": 121.027185,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -4454,6 +4576,7 @@
    "lat": 24.804949,
    "lng": 120.965324,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience",
@@ -4487,6 +4610,7 @@
    "lat": 24.082829,
    "lng": 120.541313,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -4518,6 +4642,7 @@
    "lat": 24.083279,
    "lng": 120.545456,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -4555,6 +4680,7 @@
    "lat": 24.079191,
    "lng": 120.538399,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food"
@@ -4595,6 +4721,7 @@
    "lat": 23.956564,
    "lng": 120.57238,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food",
@@ -4628,6 +4755,7 @@
    "lat": 23.952681,
    "lng": 120.572983,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax",
     "meal"
@@ -4660,6 +4788,7 @@
    "lat": 24.058434,
    "lng": 120.432983,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "meal",
@@ -4691,6 +4820,7 @@
    "lat": 24.051241,
    "lng": 120.434937,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "culture_history",
     "afternoon_tea",
@@ -4725,6 +4855,7 @@
    "lat": 24.058022,
    "lng": 120.431847,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "old_street"
@@ -4762,6 +4893,7 @@
    "lat": 24.057455,
    "lng": 120.431992,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal",
     "afternoon_tea",
@@ -4821,6 +4953,7 @@
    "lat": 24.057281,
    "lng": 120.431938,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food",
@@ -4859,6 +4992,7 @@
    "lat": 23.965446,
    "lng": 120.971275,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -4895,6 +5029,7 @@
    "lat": 23.966576,
    "lng": 120.957787,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -4932,6 +5067,7 @@
    "lat": 23.963816,
    "lng": 120.963913,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -4968,6 +5104,7 @@
    "lat": 23.968582,
    "lng": 120.970093,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -5007,6 +5144,7 @@
    "lat": 23.964319,
    "lng": 120.964584,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food"
@@ -5045,6 +5183,7 @@
    "lat": 23.942551,
    "lng": 120.929253,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal",
     "afternoon_tea",
@@ -5083,6 +5222,7 @@
    "lat": 23.962841,
    "lng": 120.965996,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "souvenir"
@@ -5120,6 +5260,7 @@
    "lat": 23.753611,
    "lng": 120.68364,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "culture_history"
@@ -5152,6 +5293,7 @@
    "lat": 23.942005,
    "lng": 120.700142,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -5205,6 +5347,7 @@
    "lat": 23.832994,
    "lng": 120.908302,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "scenic",
@@ -5243,6 +5386,7 @@
    "lat": 24.551189,
    "lng": 120.817314,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -5280,6 +5424,7 @@
    "lat": 24.570944,
    "lng": 120.824448,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -5311,6 +5456,7 @@
    "lat": 24.567125,
    "lng": 120.827209,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -5341,6 +5487,7 @@
    "lat": 24.654842,
    "lng": 120.955582,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -5371,6 +5518,7 @@
    "lat": 24.597242,
    "lng": 120.998947,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -5407,6 +5555,7 @@
    "lat": 24.597534,
    "lng": 120.99939,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food"
@@ -5460,6 +5609,7 @@
    "lat": 24.688311,
    "lng": 120.910088,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -5498,6 +5648,7 @@
    "lat": 24.444983,
    "lng": 120.654022,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -5537,6 +5688,7 @@
    "lat": 24.694361,
    "lng": 120.854736,
    "kind": "restaurant",
+   "style": "蔬食",
    "tags": [
     "meal",
     "afternoon_tea"
@@ -5588,6 +5740,7 @@
    "lat": 23.570717,
    "lng": 120.303734,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -5626,6 +5779,7 @@
    "lat": 23.565338,
    "lng": 120.304085,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "street_food"
@@ -5664,6 +5818,7 @@
    "lat": 23.568815,
    "lng": 120.303749,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food"
@@ -5703,6 +5858,7 @@
    "lat": 23.709181,
    "lng": 120.434258,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food"
@@ -5740,6 +5896,7 @@
    "lat": 23.709465,
    "lng": 120.435623,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -5777,6 +5934,7 @@
    "lat": 23.709057,
    "lng": 120.435684,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "souvenir"
@@ -5823,6 +5981,7 @@
    "lat": 24.140347,
    "lng": 120.679688,
    "kind": "experience",
+   "style": "運動遊戲",
    "tags": [
     "adventure",
     "paid_experience",
@@ -5855,6 +6014,7 @@
    "lat": 24.804107,
    "lng": 120.966042,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -5887,6 +6047,7 @@
    "lat": 24.063118,
    "lng": 120.440437,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping",
     "indoor_ac",
@@ -5938,6 +6099,7 @@
    "lat": 24.0581,
    "lng": 120.431786,
    "kind": "experience",
+   "style": "文化體驗",
    "tags": [
     "diy_experience",
     "photo_spot",
@@ -5979,6 +6141,7 @@
    "lat": 23.767618,
    "lng": 120.702591,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "culture_history",
@@ -6025,6 +6188,7 @@
    "lat": 23.767611,
    "lng": 120.70433,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "culture_history",
@@ -6063,6 +6227,7 @@
    "lat": 24.391983,
    "lng": 120.709137,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -6110,6 +6275,7 @@
    "lat": 24.445017,
    "lng": 120.653755,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir",
@@ -6148,6 +6314,7 @@
    "lat": 24.658154,
    "lng": 120.778938,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "scenic",
     "ocean_view",
@@ -6178,6 +6345,7 @@
    "lat": 23.547337,
    "lng": 120.182243,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "family",
@@ -6217,6 +6385,7 @@
    "lat": 23.73621,
    "lng": 120.564926,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "relax",
@@ -6264,6 +6433,7 @@
    "lat": 22.984688,
    "lng": 120.198425,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "shopping"
@@ -6301,6 +6471,7 @@
    "lat": 22.991096,
    "lng": 120.207748,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -6338,6 +6509,7 @@
    "lat": 22.989595,
    "lng": 120.204865,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -6384,6 +6556,7 @@
    "lat": 22.993296,
    "lng": 120.210014,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -6421,6 +6594,7 @@
    "lat": 22.990486,
    "lng": 120.207489,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -6466,6 +6640,7 @@
    "lat": 22.991737,
    "lng": 120.207611,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "shopping"
@@ -6512,6 +6687,7 @@
    "lat": 22.998243,
    "lng": 120.201042,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -6549,6 +6725,7 @@
    "lat": 22.984575,
    "lng": 120.196671,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -6585,6 +6762,7 @@
    "lat": 22.984791,
    "lng": 120.197014,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -6620,6 +6798,7 @@
    "lat": 23.009405,
    "lng": 120.205055,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -6664,6 +6843,7 @@
    "lat": 22.98391,
    "lng": 120.216919,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -6717,6 +6897,7 @@
    "lat": 22.96666,
    "lng": 120.236427,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "exhibition"
@@ -6770,6 +6951,7 @@
    "lat": 22.985868,
    "lng": 120.216118,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -6814,6 +6996,7 @@
    "lat": 22.984495,
    "lng": 120.226715,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "meal"
@@ -6844,6 +7027,7 @@
    "lat": 22.995569,
    "lng": 120.214706,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "afternoon_tea",
     "shopping"
@@ -6889,6 +7073,7 @@
    "lat": 22.987253,
    "lng": 120.210091,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping"
    ],
@@ -6934,6 +7119,7 @@
    "lat": 22.98946,
    "lng": 120.195679,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -6969,6 +7155,7 @@
    "lat": 22.996614,
    "lng": 120.200455,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "culture_history"
@@ -7014,6 +7201,7 @@
    "lat": 22.98995,
    "lng": 120.197929,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "seafood"
@@ -7060,6 +7248,7 @@
    "lat": 22.996832,
    "lng": 120.198273,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "seafood"
@@ -7105,6 +7294,7 @@
    "lat": 22.977032,
    "lng": 120.207329,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -7137,6 +7327,7 @@
    "lat": 23.034395,
    "lng": 120.308319,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -7182,6 +7373,7 @@
    "lat": 23.301254,
    "lng": 120.312729,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -7227,6 +7419,7 @@
    "lat": 22.999352,
    "lng": 120.164658,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "seafood"
@@ -7272,6 +7465,7 @@
    "lat": 22.997561,
    "lng": 120.198822,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -7317,6 +7511,7 @@
    "lat": 23.004284,
    "lng": 120.201355,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience"
@@ -7349,6 +7544,7 @@
    "lat": 22.99461,
    "lng": 120.16803,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "scenic",
     "ocean_view",
@@ -7381,6 +7577,7 @@
    "lat": 22.993786,
    "lng": 120.193199,
    "kind": "hidden_spot",
+   "style": "老街巷建築",
    "tags": [
     "free_spot",
     "relax",
@@ -7414,6 +7611,7 @@
    "lat": 22.983309,
    "lng": 120.183548,
    "kind": "hidden_spot",
+   "style": "老街巷建築",
    "tags": [
     "free_spot",
     "nature_walk",
@@ -7444,6 +7642,7 @@
    "lat": 22.993334,
    "lng": 120.232903,
    "kind": "experience",
+   "style": "運動遊戲",
    "tags": [
     "indoor_ac",
     "paid_experience"
@@ -7474,6 +7673,7 @@
    "lat": 23.365152,
    "lng": 120.430031,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -7506,6 +7706,7 @@
    "lat": 22.99358,
    "lng": 120.194077,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history"
@@ -7538,6 +7739,7 @@
    "lat": 22.992821,
    "lng": 120.19632,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "exhibition",
@@ -7570,6 +7772,7 @@
    "lat": 22.981224,
    "lng": 120.189682,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "afternoon_tea",
@@ -7602,6 +7805,7 @@
    "lat": 23.006247,
    "lng": 120.190666,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history"
@@ -7632,6 +7836,7 @@
    "lat": 23.130608,
    "lng": 120.285126,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history"
@@ -7663,6 +7868,7 @@
    "lat": 22.982384,
    "lng": 120.19651,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "indoor_ac"
@@ -7694,6 +7900,7 @@
    "lat": 22.995684,
    "lng": 120.213531,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history"
@@ -7745,6 +7952,7 @@
    "lat": 22.988577,
    "lng": 120.208862,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping",
     "culture_history",
@@ -7778,6 +7986,7 @@
    "lat": 22.885366,
    "lng": 120.48143,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -7823,6 +8032,7 @@
    "lat": 22.886057,
    "lng": 120.481949,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -7867,6 +8077,7 @@
    "lat": 22.760336,
    "lng": 120.263268,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -7923,6 +8134,7 @@
    "lat": 22.798744,
    "lng": 120.284119,
    "kind": "restaurant",
+   "style": "鍋物",
    "tags": [
     "meal"
    ],
@@ -7958,6 +8170,7 @@
    "lat": 22.725351,
    "lng": 120.256134,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "seafood"
@@ -8004,6 +8217,7 @@
    "lat": 22.629789,
    "lng": 120.302841,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -8049,6 +8263,7 @@
    "lat": 22.687654,
    "lng": 120.351868,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -8099,6 +8314,7 @@
    "lat": 22.670372,
    "lng": 120.287231,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -8144,6 +8360,7 @@
    "lat": 22.595465,
    "lng": 120.32962,
    "kind": "restaurant",
+   "style": "鍋物",
    "tags": [
     "meal"
    ],
@@ -8173,6 +8390,7 @@
    "lat": 22.624231,
    "lng": 120.362045,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -8203,6 +8421,7 @@
    "lat": 22.59112,
    "lng": 120.286362,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal",
     "seafood"
@@ -8237,6 +8456,7 @@
    "lat": 22.623913,
    "lng": 120.285324,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -8267,6 +8487,7 @@
    "lat": 22.622126,
    "lng": 120.285713,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea"
    ],
@@ -8296,6 +8517,7 @@
    "lat": 22.625595,
    "lng": 120.283516,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -8326,6 +8548,7 @@
    "lat": 22.620584,
    "lng": 120.274025,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -8363,6 +8586,7 @@
    "lat": 22.638157,
    "lng": 120.295296,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -8398,6 +8622,7 @@
    "lat": 22.625708,
    "lng": 120.301964,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -8449,6 +8674,7 @@
    "lat": 22.683207,
    "lng": 120.290359,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -8499,6 +8725,7 @@
    "lat": 22.671724,
    "lng": 120.289398,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -8527,6 +8754,7 @@
    "lat": 22.622038,
    "lng": 120.286865,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax"
    ],
@@ -8561,6 +8789,7 @@
    "lat": 22.620567,
    "lng": 120.304039,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax",
     "culture_history"
@@ -8596,6 +8825,7 @@
    "lat": 22.620838,
    "lng": 120.288559,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax",
     "meal"
@@ -8631,6 +8861,7 @@
    "lat": 22.617273,
    "lng": 120.283752,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "ocean_view",
     "night_view"
@@ -8681,6 +8912,7 @@
    "lat": 22.623075,
    "lng": 120.297142,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping"
    ],
@@ -8716,6 +8948,7 @@
    "lat": 22.643839,
    "lng": 120.299583,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping"
    ],
@@ -8751,6 +8984,7 @@
    "lat": 22.600088,
    "lng": 120.275383,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "scenic",
@@ -8784,6 +9018,7 @@
    "lat": 22.632477,
    "lng": 120.310692,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience",
@@ -8823,6 +9058,7 @@
    "lat": 22.628023,
    "lng": 120.282143,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience",
@@ -8855,6 +9091,7 @@
    "lat": 22.633709,
    "lng": 120.299858,
    "kind": "experience",
+   "style": "運動遊戲",
    "tags": [
     "paid_experience",
     "indoor_ac"
@@ -8885,6 +9122,7 @@
    "lat": 22.637302,
    "lng": 120.346886,
    "kind": "experience",
+   "style": "運動遊戲",
    "tags": [
     "paid_experience",
     "indoor_ac",
@@ -8915,6 +9153,7 @@
    "lat": 22.711519,
    "lng": 120.291008,
    "kind": "experience",
+   "style": "運動遊戲",
    "tags": [
     "paid_experience",
     "indoor_ac"
@@ -8949,6 +9188,7 @@
    "lat": 22.827776,
    "lng": 120.206703,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "diy_experience",
     "seafood",
@@ -8983,6 +9223,7 @@
    "lat": 22.650339,
    "lng": 120.295746,
    "kind": "market",
+   "style": "市集活動",
    "tags": [
     "shopping",
     "free_spot",
@@ -9031,6 +9272,7 @@
    "lat": 23.474659,
    "lng": 120.457237,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping"
    ],
@@ -9082,6 +9324,7 @@
    "lat": 23.477514,
    "lng": 120.447502,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -9118,6 +9361,7 @@
    "lat": 23.481508,
    "lng": 120.450951,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -9154,6 +9398,7 @@
    "lat": 23.478033,
    "lng": 120.454895,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -9196,6 +9441,7 @@
    "lat": 23.4814,
    "lng": 120.451714,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -9240,6 +9486,7 @@
    "lat": 23.48838,
    "lng": 120.447029,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -9280,6 +9527,7 @@
    "lat": 23.479807,
    "lng": 120.449089,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -9308,6 +9556,7 @@
    "lat": 23.475161,
    "lng": 120.450058,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "seafood",
@@ -9338,6 +9587,7 @@
    "lat": 23.477823,
    "lng": 120.450027,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food",
     "night_market"
@@ -9374,6 +9624,7 @@
    "lat": 23.465273,
    "lng": 120.245766,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -9420,6 +9671,7 @@
    "lat": 23.547981,
    "lng": 120.384636,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "meal",
@@ -9457,6 +9709,7 @@
    "lat": 23.491421,
    "lng": 120.292229,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "afternoon_tea",
     "shopping"
@@ -9508,6 +9761,7 @@
    "lat": 23.430021,
    "lng": 120.662369,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal",
     "afternoon_tea",
@@ -9554,6 +9808,7 @@
    "lat": 23.461037,
    "lng": 120.698067,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -9586,6 +9841,7 @@
    "lat": 23.47537,
    "lng": 120.438309,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "exhibition",
     "shopping",
@@ -9620,6 +9876,7 @@
    "lat": 23.547171,
    "lng": 120.673019,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "nature_walk",
     "scenic",
@@ -9651,6 +9908,7 @@
    "lat": 23.559494,
    "lng": 120.679031,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "nature_walk",
@@ -9681,6 +9939,7 @@
    "lat": 23.509121,
    "lng": 120.54406,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "free_spot",
     "family",
@@ -9712,6 +9971,7 @@
    "lat": 22.003567,
    "lng": 120.748085,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -9748,6 +10008,7 @@
    "lat": 22.008413,
    "lng": 120.741768,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -9789,6 +10050,7 @@
    "lat": 22.002262,
    "lng": 120.743317,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "culture_history"
@@ -9832,6 +10094,7 @@
    "lat": 22.003942,
    "lng": 120.745201,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -9868,6 +10131,7 @@
    "lat": 21.904387,
    "lng": 120.852234,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -9913,6 +10177,7 @@
    "lat": 22.003189,
    "lng": 120.743095,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -9944,6 +10209,7 @@
    "lat": 22.003481,
    "lng": 120.743599,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -9989,6 +10255,7 @@
    "lat": 22.6698,
    "lng": 120.497589,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal",
     "afternoon_tea"
@@ -10026,6 +10293,7 @@
    "lat": 22.680191,
    "lng": 120.491882,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -10070,6 +10338,7 @@
    "lat": 22.668242,
    "lng": 120.490891,
    "kind": "restaurant",
+   "style": "鍋物",
    "tags": [
     "meal"
    ],
@@ -10126,6 +10395,7 @@
    "lat": 22.67882,
    "lng": 120.483437,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "diy_experience"
@@ -10172,6 +10442,7 @@
    "lat": 22.670322,
    "lng": 120.48661,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -10208,6 +10479,7 @@
    "lat": 22.669962,
    "lng": 120.49057,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food",
@@ -10266,6 +10538,7 @@
    "lat": 22.68008,
    "lng": 120.4925,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -10300,6 +10573,7 @@
    "lat": 22.409552,
    "lng": 120.523323,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "seafood"
@@ -10356,6 +10630,7 @@
    "lat": 22.674698,
    "lng": 120.484825,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -10387,6 +10662,7 @@
    "lat": 22.678854,
    "lng": 120.483177,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history"
@@ -10417,6 +10693,7 @@
    "lat": 21.963448,
    "lng": 120.719627,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "scenic",
     "ocean_view",
@@ -10448,6 +10725,7 @@
    "lat": 22.9978048,
    "lng": 120.1960119,
    "kind": "market",
+   "style": "市集活動",
    "tags": [
     "shopping",
     "old_street"
@@ -10483,6 +10761,7 @@
    "lat": 23.330322,
    "lng": 121.462791,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal",
     "relax"
@@ -10525,6 +10804,7 @@
    "lat": 23.234726,
    "lng": 121.41346,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -10573,6 +10853,7 @@
    "lat": 23.316051,
    "lng": 121.453667,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history"
@@ -10604,6 +10885,7 @@
    "lat": 23.273439,
    "lng": 121.425842,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "ocean_view"
@@ -10638,6 +10920,7 @@
    "lat": 23.427216,
    "lng": 121.48307,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -10686,6 +10969,7 @@
    "lat": 23.100527,
    "lng": 121.378441,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood",
@@ -10734,6 +11018,7 @@
    "lat": 23.099924,
    "lng": 121.378555,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -10789,6 +11074,7 @@
    "lat": 22.972498,
    "lng": 121.30587,
    "kind": "restaurant",
+   "style": "蔬食",
    "tags": [
     "meal"
    ],
@@ -10844,6 +11130,7 @@
    "lat": 22.872307,
    "lng": 121.226425,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -10875,6 +11162,7 @@
    "lat": 22.880117,
    "lng": 121.234299,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -10923,6 +11211,7 @@
    "lat": 22.859301,
    "lng": 121.200043,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "ocean_view"
@@ -10961,6 +11250,7 @@
    "lat": 22.872438,
    "lng": 121.226089,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir"
@@ -10992,6 +11282,7 @@
    "lat": 22.872728,
    "lng": 121.227119,
    "kind": "experience",
+   "style": "運動遊戲",
    "tags": [
     "water_sports",
     "paid_experience",
@@ -11024,6 +11315,7 @@
    "lat": 23.117542,
    "lng": 121.167725,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "diy_experience",
     "paid_experience",
@@ -11058,6 +11350,7 @@
    "lat": 22.610006,
    "lng": 121.003937,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience",
@@ -11096,6 +11389,7 @@
    "lat": 22.925112,
    "lng": 121.143967,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -11131,6 +11425,7 @@
    "lat": 22.925264,
    "lng": 121.126289,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal"
    ],
@@ -11176,6 +11471,7 @@
    "lat": 22.930176,
    "lng": 121.139931,
    "kind": "experience",
+   "style": "文化體驗",
    "tags": [
     "afternoon_tea",
     "paid_experience",
@@ -11215,6 +11511,7 @@
    "lat": 23.122107,
    "lng": 121.214935,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "afternoon_tea",
     "shopping",
@@ -11262,6 +11559,7 @@
    "lat": 23.126106,
    "lng": 121.21505,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "meal"
@@ -11308,6 +11606,7 @@
    "lat": 23.119368,
    "lng": 121.215355,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal",
     "culture_history"
@@ -11355,6 +11654,7 @@
    "lat": 23.125219,
    "lng": 121.219368,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -11412,6 +11712,7 @@
    "lat": 22.764397,
    "lng": 121.139824,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal"
    ],
@@ -11456,6 +11757,7 @@
    "lat": 22.762074,
    "lng": 121.156387,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -11500,6 +11802,7 @@
    "lat": 22.760305,
    "lng": 121.15657,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -11546,6 +11849,7 @@
    "lat": 22.748848,
    "lng": 121.151291,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -11605,6 +11909,7 @@
    "lat": 22.753954,
    "lng": 121.133858,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -11650,6 +11955,7 @@
    "lat": 22.754431,
    "lng": 121.154892,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "seafood"
@@ -11708,6 +12014,7 @@
    "lat": 23.976957,
    "lng": 121.585098,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -11739,6 +12046,7 @@
    "lat": 23.977314,
    "lng": 121.603165,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -11784,6 +12092,7 @@
    "lat": 23.977207,
    "lng": 121.609055,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -11815,6 +12124,7 @@
    "lat": 23.973728,
    "lng": 121.600845,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food"
    ],
@@ -11844,6 +12154,7 @@
    "lat": 23.993834,
    "lng": 121.630714,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -11875,6 +12186,7 @@
    "lat": 23.980476,
    "lng": 121.615967,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -11923,6 +12235,7 @@
    "lat": 23.974737,
    "lng": 121.608101,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -11969,6 +12282,7 @@
    "lat": 23.974167,
    "lng": 121.608223,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -12000,6 +12314,7 @@
    "lat": 23.981049,
    "lng": 121.615341,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -12031,6 +12346,7 @@
    "lat": 23.982864,
    "lng": 121.606918,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -12063,6 +12379,7 @@
    "lat": 23.9786,
    "lng": 121.607155,
    "kind": "experience",
+   "style": "文化體驗",
    "tags": [
     "exhibition",
     "culture_history",
@@ -12098,6 +12415,7 @@
    "lat": 23.939579,
    "lng": 121.586563,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food"
    ],
@@ -12128,6 +12446,7 @@
    "lat": 23.968987,
    "lng": 121.590843,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -12158,6 +12477,7 @@
    "lat": 23.935883,
    "lng": 121.609039,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -12205,6 +12525,7 @@
    "lat": 23.73506,
    "lng": 121.444229,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax",
     "culture_history",
@@ -12238,6 +12559,7 @@
    "lat": 24.129156,
    "lng": 121.650551,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "culture_history",
     "free_spot"
@@ -12269,6 +12591,7 @@
    "lat": 23.332262,
    "lng": 121.314529,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -12302,6 +12625,7 @@
    "lat": 24.759943,
    "lng": 121.755608,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -12353,6 +12677,7 @@
    "lat": 24.745636,
    "lng": 121.754425,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "afternoon_tea"
@@ -12399,6 +12724,7 @@
    "lat": 24.752771,
    "lng": 121.750298,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -12429,6 +12755,7 @@
    "lat": 24.746857,
    "lng": 121.74968,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -12474,6 +12801,7 @@
    "lat": 24.767324,
    "lng": 121.756302,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "diy_experience",
     "paid_experience",
@@ -12508,6 +12836,7 @@
    "lat": 24.813631,
    "lng": 121.765152,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -12560,6 +12889,7 @@
    "lat": 24.847601,
    "lng": 121.813492,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "souvenir"
@@ -12606,6 +12936,7 @@
    "lat": 24.844902,
    "lng": 121.807266,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -12637,6 +12968,7 @@
    "lat": 24.841921,
    "lng": 121.791336,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -12687,6 +13019,7 @@
    "lat": 24.694178,
    "lng": 121.687843,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -12722,6 +13055,7 @@
    "lat": 24.693069,
    "lng": 121.826111,
    "kind": "experience",
+   "style": "運動遊戲",
    "tags": [
     "paid_experience",
     "family"
@@ -12773,6 +13107,7 @@
    "lat": 24.58143,
    "lng": 121.865059,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -12810,6 +13145,7 @@
    "lat": 24.671757,
    "lng": 121.770096,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -12857,6 +13193,7 @@
    "lat": 24.67795,
    "lng": 121.772324,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping",
     "souvenir"
@@ -12888,6 +13225,7 @@
    "lat": 24.670305,
    "lng": 121.769333,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -12934,6 +13272,7 @@
    "lat": 23.981939,
    "lng": 121.620537,
    "kind": "experience",
+   "style": "文化體驗",
    "tags": [
     "diy_experience",
     "paid_experience",
@@ -12969,6 +13308,7 @@
    "lat": 24.685127,
    "lng": 121.771469,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -13016,6 +13356,7 @@
    "lat": 24.745298,
    "lng": 121.748093,
    "kind": "market",
+   "style": "市集活動",
    "tags": [
     "shopping",
     "street_food",
@@ -13064,6 +13405,7 @@
    "lat": 24.670229,
    "lng": 121.625397,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "diy_experience",
     "family",
@@ -13098,6 +13440,7 @@
    "lat": 23.653158,
    "lng": 121.537773,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "culture_history",
     "shopping",
@@ -13130,6 +13473,7 @@
    "lat": 23.124397,
    "lng": 121.217278,
    "kind": "experience",
+   "style": "文化體驗",
    "tags": [
     "exhibition",
     "culture_history",
@@ -13177,6 +13521,7 @@
    "lat": 22.753046,
    "lng": 121.147247,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir",
@@ -13209,6 +13554,7 @@
    "lat": 24.632221,
    "lng": 121.782364,
    "kind": "experience",
+   "style": "運動遊戲",
    "tags": [
     "water_sports",
     "adventure",
@@ -13241,6 +13587,7 @@
    "lat": 23.098049,
    "lng": 121.381042,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "free_spot",
     "old_street",
@@ -13274,6 +13621,7 @@
    "lat": 23.966185,
    "lng": 121.610039,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "free_spot",
@@ -13307,6 +13655,7 @@
    "lat": 22.659723,
    "lng": 121.020546,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "scenic",
@@ -13340,6 +13689,7 @@
    "lat": 23.577555,
    "lng": 119.570061,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -13377,6 +13727,7 @@
    "lat": 23.559362,
    "lng": 119.642746,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -13415,6 +13766,7 @@
    "lat": 23.555878,
    "lng": 119.639,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "family"
@@ -13451,6 +13803,7 @@
    "lat": 23.568249,
    "lng": 119.567154,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -13487,6 +13840,7 @@
    "lat": 23.568144,
    "lng": 119.567047,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "seafood",
@@ -13523,6 +13877,7 @@
    "lat": 23.566507,
    "lng": 119.565956,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -13551,6 +13906,7 @@
    "lat": 23.565914,
    "lng": 119.56456,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -13588,6 +13944,7 @@
    "lat": 23.567347,
    "lng": 119.481239,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food",
     "seafood"
@@ -13623,6 +13980,7 @@
    "lat": 23.585752,
    "lng": 119.659622,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "souvenir",
     "shopping",
@@ -13659,6 +14017,7 @@
    "lat": 23.656952,
    "lng": 119.556358,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food"
@@ -13694,6 +14053,7 @@
    "lat": 23.660273,
    "lng": 119.561165,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -13729,6 +14089,7 @@
    "lat": 23.195234,
    "lng": 119.424492,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -13765,6 +14126,7 @@
    "lat": 23.195932,
    "lng": 119.421974,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -13801,6 +14163,7 @@
    "lat": 23.566481,
    "lng": 119.56398,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "night_view",
     "indoor_ac"
@@ -13832,6 +14195,7 @@
    "lat": 23.513948,
    "lng": 119.591698,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "beach",
     "ocean_view",
@@ -13864,6 +14228,7 @@
    "lat": 23.518215,
    "lng": 119.592789,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "water_sports",
     "adventure",
@@ -13895,6 +14260,7 @@
    "lat": 23.652916,
    "lng": 119.517044,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -13926,6 +14292,7 @@
    "lat": 23.602602,
    "lng": 119.510696,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -13955,6 +14322,7 @@
    "lat": 23.594902,
    "lng": 119.516884,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -13983,6 +14351,7 @@
    "lat": 23.604971,
    "lng": 119.518623,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -14013,6 +14382,7 @@
    "lat": 23.584784,
    "lng": 119.658844,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -14042,6 +14412,7 @@
    "lat": 23.585855,
    "lng": 119.668976,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food"
@@ -14071,6 +14442,7 @@
    "lat": 23.564552,
    "lng": 119.564507,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir",
@@ -14102,6 +14474,7 @@
    "lat": 24.433401,
    "lng": 118.317047,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -14132,6 +14505,7 @@
    "lat": 24.432392,
    "lng": 118.316864,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "meal",
     "afternoon_tea",
@@ -14163,6 +14537,7 @@
    "lat": 24.399229,
    "lng": 118.314827,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -14209,6 +14584,7 @@
    "lat": 24.43206,
    "lng": 118.317589,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -14243,6 +14619,7 @@
    "lat": 24.435061,
    "lng": 118.316299,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal",
     "night_market"
@@ -14279,6 +14656,7 @@
    "lat": 24.430729,
    "lng": 118.320259,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir",
@@ -14318,6 +14696,7 @@
    "lat": 24.433144,
    "lng": 118.318069,
    "kind": "experience",
+   "style": "文化體驗",
    "tags": [
     "afternoon_tea",
     "relax",
@@ -14356,6 +14735,7 @@
    "lat": 24.398981,
    "lng": 118.305939,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "culture_history"
@@ -14390,6 +14770,7 @@
    "lat": 24.446699,
    "lng": 118.33799,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax",
@@ -14422,6 +14803,7 @@
    "lat": 24.437965,
    "lng": 118.328964,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "souvenir",
@@ -14455,6 +14837,7 @@
    "lat": 24.447525,
    "lng": 118.311073,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -14495,6 +14878,7 @@
    "lat": 24.449514,
    "lng": 118.38559,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -14531,6 +14915,7 @@
    "lat": 24.438982,
    "lng": 118.389862,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food",
     "seafood"
@@ -14566,6 +14951,7 @@
    "lat": 24.487221,
    "lng": 118.413651,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "culture_history"
@@ -14604,6 +14990,7 @@
    "lat": 24.490088,
    "lng": 118.413116,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food",
     "souvenir",
@@ -14641,6 +15028,7 @@
    "lat": 24.434605,
    "lng": 118.237679,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food"
@@ -14677,6 +15065,7 @@
    "lat": 24.446527,
    "lng": 118.252121,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "culture_history"
@@ -14713,6 +15102,7 @@
    "lat": 22.349163,
    "lng": 120.379166,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -14743,6 +15133,7 @@
    "lat": 22.35244,
    "lng": 120.380974,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -14799,6 +15190,7 @@
    "lat": 22.351364,
    "lng": 120.381042,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "street_food"
@@ -14829,6 +15221,7 @@
    "lat": 22.351915,
    "lng": 120.380173,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "indoor_ac"
@@ -14869,6 +15262,7 @@
    "lat": 22.335983,
    "lng": 120.372856,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -14909,6 +15303,7 @@
    "lat": 22.352728,
    "lng": 120.382217,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -14938,6 +15333,7 @@
    "lat": 22.351219,
    "lng": 120.377701,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "indoor_ac"
@@ -14968,6 +15364,7 @@
    "lat": 22.342703,
    "lng": 120.363617,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "beach",
     "ocean_view",
@@ -15007,6 +15404,7 @@
    "lat": 22.341232,
    "lng": 120.365288,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "night_view",
     "water_sports"
@@ -15058,6 +15456,7 @@
    "lat": 22.351282,
    "lng": 120.377747,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "night_view"
    ],
@@ -15094,6 +15493,7 @@
    "lat": 26.168036,
    "lng": 119.951759,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "culture_history",
     "ocean_view",
@@ -15127,6 +15527,7 @@
    "lat": 26.16321,
    "lng": 119.953819,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -15165,6 +15566,7 @@
    "lat": 26.160088,
    "lng": 119.919067,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view"
@@ -15195,6 +15597,7 @@
    "lat": 26.141592,
    "lng": 119.926613,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "meal",
     "night_view"
@@ -15232,6 +15635,7 @@
    "lat": 26.1604,
    "lng": 119.919067,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "souvenir"
@@ -15267,6 +15671,7 @@
    "lat": 26.167988,
    "lng": 119.919044,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "scenic",
@@ -15296,6 +15701,7 @@
    "lat": 26.223423,
    "lng": 119.998131,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "seafood"
@@ -15336,6 +15742,7 @@
    "lat": 26.222897,
    "lng": 119.997368,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "seafood",
@@ -15376,6 +15783,7 @@
    "lat": 26.224226,
    "lng": 119.982002,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food",
@@ -15416,6 +15824,7 @@
    "lat": 22.674654,
    "lng": 121.471321,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -15446,6 +15855,7 @@
    "lat": 22.677002,
    "lng": 121.488495,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -15475,6 +15885,7 @@
    "lat": 22.666817,
    "lng": 121.469856,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -15544,6 +15955,7 @@
    "lat": 22.66889,
    "lng": 121.468285,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "seafood"
@@ -15588,6 +16000,7 @@
    "lat": 22.663929,
    "lng": 121.472092,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal",
     "seafood",
@@ -15629,6 +16042,7 @@
    "lat": 22.673496,
    "lng": 121.472305,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "night_view",
     "relax"
@@ -15665,6 +16079,7 @@
    "lat": 22.058884,
    "lng": 121.566139,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal",
     "ocean_view"
@@ -15707,6 +16122,7 @@
    "lat": 22.079828,
    "lng": 121.518494,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "ocean_view"
@@ -15749,6 +16165,7 @@
    "lat": 22.078173,
    "lng": 121.52964,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "ocean_view",
     "relax",
@@ -15787,6 +16204,7 @@
    "lat": 22.060347,
    "lng": 121.509598,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -15818,6 +16236,7 @@
    "lat": 22.057911,
    "lng": 121.565376,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "ocean_view"
@@ -15870,6 +16289,7 @@
    "lat": 23.578663,
    "lng": 119.571228,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "culture_history",
     "indoor_ac",
@@ -15903,6 +16323,7 @@
    "lat": 23.564939,
    "lng": 119.565346,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir",
@@ -15945,6 +16366,7 @@
    "lat": 23.565237,
    "lng": 119.682373,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "beach",
     "ocean_view",
@@ -15975,6 +16397,7 @@
    "lat": 24.434687,
    "lng": 118.319237,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "culture_history",
     "indoor_ac",
@@ -16013,6 +16436,7 @@
    "lat": 24.433083,
    "lng": 118.316933,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir",
@@ -16049,6 +16473,7 @@
    "lat": 24.431753,
    "lng": 118.319237,
    "kind": "shop",
+   "style": "選物店",
    "tags": [
     "shopping",
     "souvenir",
@@ -16081,6 +16506,7 @@
    "lat": 24.479464,
    "lng": 118.4272,
    "kind": "shop",
+   "style": "古著老件",
    "tags": [
     "shopping",
     "souvenir",
@@ -16114,6 +16540,7 @@
    "lat": 26.224724,
    "lng": 119.999634,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "night_view",
@@ -16143,6 +16570,7 @@
    "lat": 26.216162,
    "lng": 119.974243,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "culture_history",
@@ -16172,6 +16600,7 @@
    "lat": 22.67535,
    "lng": 121.490929,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir"
@@ -16209,6 +16638,7 @@
    "lat": 22.037918,
    "lng": 121.567696,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "culture_history",
     "paid_experience"
@@ -16241,6 +16671,7 @@
    "lat": 23.98102,
    "lng": 121.607109,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -16269,6 +16700,7 @@
    "lat": 23.977287,
    "lng": 121.602959,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -16297,6 +16729,7 @@
    "lat": 23.981672,
    "lng": 121.600975,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -16324,6 +16757,7 @@
    "lat": 23.983152,
    "lng": 121.621025,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -16349,6 +16783,7 @@
    "lat": 23.123798,
    "lng": 121.217422,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -16383,6 +16818,7 @@
    "lat": 23.978029,
    "lng": 121.605949,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -16410,6 +16846,7 @@
    "lat": 23.980394,
    "lng": 121.605652,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -16439,6 +16876,7 @@
    "lat": 23.975981,
    "lng": 121.613792,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -16465,6 +16903,7 @@
    "lat": 23.977472,
    "lng": 121.595451,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal",
     "culture_history"
@@ -16493,6 +16932,7 @@
    "lat": 23.971403,
    "lng": 121.597359,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -16524,6 +16964,7 @@
    "lat": 23.869101,
    "lng": 121.597229,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal",
     "seafood",
@@ -16552,6 +16993,7 @@
    "lat": 23.976423,
    "lng": 121.573265,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal",
     "seafood"
@@ -16580,6 +17022,7 @@
    "lat": 23.924637,
    "lng": 121.544846,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -16606,6 +17049,7 @@
    "lat": 23.973042,
    "lng": 121.613495,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -16634,6 +17078,7 @@
    "lat": 23.979595,
    "lng": 121.602577,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -16669,6 +17114,7 @@
    "lat": 23.981287,
    "lng": 121.601547,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -16698,6 +17144,7 @@
    "lat": 23.982763,
    "lng": 121.606773,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "photo_spot"
@@ -16727,6 +17174,7 @@
    "lat": 23.987698,
    "lng": 121.603371,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -16754,6 +17202,7 @@
    "lat": 23.981749,
    "lng": 121.606613,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -16790,6 +17239,7 @@
    "lat": 23.990677,
    "lng": 121.576927,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -16820,6 +17270,7 @@
    "lat": 23.98011,
    "lng": 121.602119,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -16848,6 +17299,7 @@
    "lat": 23.97518,
    "lng": 121.606636,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -16877,6 +17329,7 @@
    "lat": 23.986477,
    "lng": 121.587822,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -16907,6 +17360,7 @@
    "lat": 23.98275,
    "lng": 121.602806,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -16933,6 +17387,7 @@
    "lat": 23.982414,
    "lng": 121.606819,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -16959,6 +17414,7 @@
    "lat": 23.978649,
    "lng": 121.601067,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -16989,6 +17445,7 @@
    "lat": 23.974195,
    "lng": 121.600502,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -17017,6 +17474,7 @@
    "lat": 24.027109,
    "lng": 121.629318,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -17046,6 +17504,7 @@
    "lat": 23.875582,
    "lng": 121.513275,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "afternoon_tea",
@@ -17074,6 +17533,7 @@
    "lat": 23.99325,
    "lng": 121.574089,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17101,6 +17561,7 @@
    "lat": 23.747635,
    "lng": 121.453529,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal"
    ],
@@ -17128,6 +17589,7 @@
    "lat": 23.752575,
    "lng": 121.451332,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -17154,6 +17616,7 @@
    "lat": 23.988321,
    "lng": 121.599838,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -17181,6 +17644,7 @@
    "lat": 23.975555,
    "lng": 121.603828,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17208,6 +17672,7 @@
    "lat": 23.974096,
    "lng": 121.607567,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -17233,6 +17698,7 @@
    "lat": 23.995588,
    "lng": 121.599831,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -17264,6 +17730,7 @@
    "lat": 24.007296,
    "lng": 121.616615,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal"
    ],
@@ -17292,6 +17759,7 @@
    "lat": 23.973549,
    "lng": 121.578674,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -17322,6 +17790,7 @@
    "lat": 23.983309,
    "lng": 121.620193,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -17351,6 +17820,7 @@
    "lat": 23.988928,
    "lng": 121.621498,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17378,6 +17848,7 @@
    "lat": 23.979153,
    "lng": 121.606003,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "seafood"
@@ -17408,6 +17879,7 @@
    "lat": 23.969561,
    "lng": 121.604385,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "seafood"
@@ -17436,6 +17908,7 @@
    "lat": 23.982243,
    "lng": 121.620926,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17462,6 +17935,7 @@
    "lat": 23.973581,
    "lng": 121.606384,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17491,6 +17965,7 @@
    "lat": 23.97414,
    "lng": 121.603493,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -17519,6 +17994,7 @@
    "lat": 23.880808,
    "lng": 121.600754,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal",
     "seafood"
@@ -17548,6 +18024,7 @@
    "lat": 23.856997,
    "lng": 121.595734,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal",
     "seafood"
@@ -17576,6 +18053,7 @@
    "lat": 24.074572,
    "lng": 121.608513,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal"
    ],
@@ -17603,6 +18081,7 @@
    "lat": 23.988245,
    "lng": 121.590027,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17650,6 +18129,7 @@
    "lat": 23.992682,
    "lng": 121.628105,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "afternoon_tea"
@@ -17676,6 +18156,7 @@
    "lat": 24.005848,
    "lng": 121.590157,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "family"
@@ -17705,6 +18186,7 @@
    "lat": 24.027082,
    "lng": 121.630356,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -17733,6 +18215,7 @@
    "lat": 23.982855,
    "lng": 121.606247,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -17760,6 +18243,7 @@
    "lat": 23.982845,
    "lng": 121.609116,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "culture_history"
@@ -17788,6 +18272,7 @@
    "lat": 23.988115,
    "lng": 121.605835,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17817,6 +18302,7 @@
    "lat": 23.984587,
    "lng": 121.600578,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal",
     "afternoon_tea"
@@ -17844,6 +18330,7 @@
    "lat": 23.981653,
    "lng": 121.609024,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17873,6 +18360,7 @@
    "lat": 23.976767,
    "lng": 121.601486,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -17899,6 +18387,7 @@
    "lat": 23.946363,
    "lng": 121.596298,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -17926,6 +18415,7 @@
    "lat": 23.976065,
    "lng": 121.606262,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax"
    ],
@@ -17953,6 +18443,7 @@
    "lat": 23.972963,
    "lng": 121.607033,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax"
    ],
@@ -17985,6 +18476,7 @@
    "lat": 23.95891,
    "lng": 121.6054,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "paid_experience",
     "diy_experience",
@@ -18016,6 +18508,7 @@
    "lat": 23.979784,
    "lng": 121.606255,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax"
    ],
@@ -18043,6 +18536,7 @@
    "lat": 23.334156,
    "lng": 121.315002,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "street_food"
    ],
@@ -18069,6 +18563,7 @@
    "lat": 23.980289,
    "lng": 121.605957,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -18097,6 +18592,7 @@
    "lat": 23.974068,
    "lng": 121.605072,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food",
     "meal"
@@ -18125,6 +18621,7 @@
    "lat": 23.983232,
    "lng": 121.614815,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -18167,6 +18664,7 @@
    "lat": 23.458996,
    "lng": 121.498253,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "photo_spot",
@@ -18196,6 +18694,7 @@
    "lat": 23.967955,
    "lng": 121.608017,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -18229,6 +18728,7 @@
    "lat": 24.027819,
    "lng": 121.629601,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -18257,6 +18757,7 @@
    "lat": 23.869139,
    "lng": 121.512886,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -18283,6 +18784,7 @@
    "lat": 23.867733,
    "lng": 121.50901,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -18310,6 +18812,7 @@
    "lat": 23.99403,
    "lng": 121.596199,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food"
    ],
@@ -18337,6 +18840,7 @@
    "lat": 23.98283,
    "lng": 121.606926,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax"
    ],
@@ -18364,6 +18868,7 @@
    "lat": 23.493885,
    "lng": 121.347191,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea"
    ],
@@ -18390,6 +18895,7 @@
    "lat": 23.188292,
    "lng": 121.260048,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea"
    ],
@@ -18417,6 +18923,7 @@
    "lat": 23.932478,
    "lng": 121.507294,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "scenic",
@@ -18445,6 +18952,7 @@
    "lat": 23.988722,
    "lng": 121.573143,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -18472,6 +18980,7 @@
    "lat": 23.974062,
    "lng": 121.607483,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -18499,6 +19008,7 @@
    "lat": 23.973009,
    "lng": 121.606293,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "meal",
     "street_food"
@@ -18527,6 +19037,7 @@
    "lat": 23.975719,
    "lng": 121.608017,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -18551,6 +19062,7 @@
    "lat": 23.978256,
    "lng": 121.58403,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -18577,6 +19089,7 @@
    "lat": 23.330288,
    "lng": 121.312279,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -18604,6 +19117,7 @@
    "lat": 23.974903,
    "lng": 121.611755,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -18631,6 +19145,7 @@
    "lat": 23.888245,
    "lng": 121.521927,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -18660,6 +19175,7 @@
    "lat": 23.990547,
    "lng": 121.602051,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -18686,6 +19202,7 @@
    "lat": 23.955189,
    "lng": 121.548279,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "souvenir"
@@ -18728,6 +19245,7 @@
    "lat": 23.6574343,
    "lng": 121.4210106,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -18757,6 +19275,7 @@
    "lat": 23.745241,
    "lng": 121.457733,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "souvenir"
@@ -18785,6 +19304,7 @@
    "lat": 23.746607,
    "lng": 121.453995,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "relax",
@@ -18813,6 +19333,7 @@
    "lat": 23.747803,
    "lng": 121.45034,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food"
    ],
@@ -18838,6 +19359,7 @@
    "lat": 23.748276,
    "lng": 121.450508,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -18866,6 +19388,7 @@
    "lat": 23.9735918,
    "lng": 121.5809127,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -18892,6 +19415,7 @@
    "lat": 23.986254,
    "lng": 121.590607,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -18920,6 +19444,7 @@
    "lat": 23.745039,
    "lng": 121.447701,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -18946,6 +19471,7 @@
    "lat": 23.331429,
    "lng": 121.312561,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -18974,6 +19500,7 @@
    "lat": 23.971128,
    "lng": 121.603806,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -19001,6 +19528,7 @@
    "lat": 23.979116,
    "lng": 121.568718,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -19031,6 +19559,7 @@
    "lat": 23.971468,
    "lng": 121.59919,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -19058,6 +19587,7 @@
    "lat": 23.974251,
    "lng": 121.607323,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -19090,6 +19620,7 @@
    "lat": 23.982594,
    "lng": 121.606041,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -19122,6 +19653,7 @@
    "lat": 23.972843,
    "lng": 121.595459,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -19148,6 +19680,7 @@
    "lat": 23.980742,
    "lng": 121.608551,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -19176,6 +19709,7 @@
    "lat": 23.980043,
    "lng": 121.609962,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -19203,6 +19737,7 @@
    "lat": 23.97506,
    "lng": 121.597397,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "souvenir"
@@ -19231,6 +19766,7 @@
    "lat": 23.974669,
    "lng": 121.608421,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -19260,6 +19796,7 @@
    "lat": 23.744726,
    "lng": 121.460594,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "souvenir"
@@ -19288,6 +19825,7 @@
    "lat": 23.980347,
    "lng": 121.609489,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -19315,6 +19853,7 @@
    "lat": 23.973099,
    "lng": 121.612274,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food",
     "night_market",
@@ -19358,6 +19897,7 @@
    "lat": 23.9745064,
    "lng": 121.6078584,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -19384,6 +19924,7 @@
    "lat": 23.976244,
    "lng": 121.613449,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -19411,6 +19952,7 @@
    "lat": 23.606052,
    "lng": 121.508514,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -19441,6 +19983,7 @@
    "lat": 23.981293,
    "lng": 121.606895,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -19467,6 +20010,7 @@
    "lat": 23.994322,
    "lng": 121.595963,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -19508,6 +20052,7 @@
    "lat": 23.974316,
    "lng": 121.614319,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -19535,6 +20080,7 @@
    "lat": 23.772488,
    "lng": 121.461212,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "paid_experience"
@@ -19563,6 +20109,7 @@
    "lat": 23.972288,
    "lng": 121.61203,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "night_market"
@@ -19591,6 +20138,7 @@
    "lat": 23.975346,
    "lng": 121.584366,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -19618,6 +20166,7 @@
    "lat": 23.906872,
    "lng": 121.5345,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -19645,6 +20194,7 @@
    "lat": 23.97533,
    "lng": 121.605927,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea"
    ],
@@ -19672,6 +20222,7 @@
    "lat": 23.869295,
    "lng": 121.510231,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea"
    ],
@@ -19698,6 +20249,7 @@
    "lat": 24.005039,
    "lng": 121.630714,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "meal"
@@ -19725,6 +20277,7 @@
    "lat": 23.975176,
    "lng": 121.605591,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -19753,6 +20306,7 @@
    "lat": 23.980253,
    "lng": 121.60894,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "meal"
@@ -19795,6 +20349,7 @@
    "lat": 23.988642,
    "lng": 121.621521,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "meal",
     "street_food"
@@ -19824,6 +20379,7 @@
    "lat": 23.994648,
    "lng": 121.630112,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -19852,6 +20408,7 @@
    "lat": 23.974611,
    "lng": 121.607933,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -19877,6 +20434,7 @@
    "lat": 23.995216,
    "lng": 121.629631,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax",
     "culture_history"
@@ -19907,6 +20465,7 @@
    "lat": 24.126438,
    "lng": 121.651787,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "street_food",
     "souvenir"
@@ -19935,6 +20494,7 @@
    "lat": 23.975336,
    "lng": 121.610229,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -19962,6 +20522,7 @@
    "lat": 23.975006,
    "lng": 121.605591,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -19988,6 +20549,7 @@
    "lat": 23.976372,
    "lng": 121.606094,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food"
    ],
@@ -20015,6 +20577,7 @@
    "lat": 23.97522,
    "lng": 121.607475,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -20048,6 +20611,7 @@
    "lat": 23.984898,
    "lng": 121.601547,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -20077,6 +20641,7 @@
    "lat": 23.992092,
    "lng": 121.627449,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "souvenir"
@@ -20105,6 +20670,7 @@
    "lat": 23.984545,
    "lng": 121.599991,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea"
    ],
@@ -20132,6 +20698,7 @@
    "lat": 23.974545,
    "lng": 121.606178,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food",
     "souvenir"
@@ -20165,6 +20732,7 @@
    "lat": 23.994133,
    "lng": 121.594818,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -20193,6 +20761,7 @@
    "lat": 23.997509,
    "lng": 121.623253,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -20222,6 +20791,7 @@
    "lat": 23.956591,
    "lng": 121.593208,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -20249,6 +20819,7 @@
    "lat": 23.991978,
    "lng": 121.575279,
    "kind": "snack",
+   "style": "早餐老店",
    "tags": [
     "street_food",
     "meal"
@@ -20276,6 +20847,7 @@
    "lat": 22.911636,
    "lng": 121.113022,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -20301,6 +20873,7 @@
    "lat": 22.706684,
    "lng": 121.053131,
    "kind": "restaurant",
+   "style": "鍋物",
    "tags": [
     "meal"
    ],
@@ -20329,6 +20902,7 @@
    "lat": 22.508696,
    "lng": 120.956978,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal",
     "ocean_view"
@@ -20360,6 +20934,7 @@
    "lat": 23.432941,
    "lng": 121.49411,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal",
     "seafood",
@@ -20388,6 +20963,7 @@
    "lat": 23.34606,
    "lng": 121.454147,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal"
    ],
@@ -20415,6 +20991,7 @@
    "lat": 23.244007,
    "lng": 121.416443,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -20443,6 +21020,7 @@
    "lat": 22.967264,
    "lng": 121.301498,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -20470,6 +21048,7 @@
    "lat": 22.758049,
    "lng": 121.147552,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal",
     "relax"
@@ -20497,6 +21076,7 @@
    "lat": 22.753059,
    "lng": 121.148926,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -20524,6 +21104,7 @@
    "lat": 23.316784,
    "lng": 121.456841,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal"
    ],
@@ -20550,6 +21131,7 @@
    "lat": 23.317621,
    "lng": 121.45578,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal",
     "seafood"
@@ -20579,6 +21161,7 @@
    "lat": 23.316507,
    "lng": 121.454216,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -20608,6 +21191,7 @@
    "lat": 23.12557,
    "lng": 121.216606,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -20634,6 +21218,7 @@
    "lat": 23.097837,
    "lng": 121.381134,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood",
@@ -20663,6 +21248,7 @@
    "lat": 22.893141,
    "lng": 121.247063,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -20693,6 +21279,7 @@
    "lat": 23.096786,
    "lng": 121.218681,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -20720,6 +21307,7 @@
    "lat": 22.930241,
    "lng": 121.138741,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -20748,6 +21336,7 @@
    "lat": 23.328222,
    "lng": 121.461761,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal"
    ],
@@ -20778,6 +21367,7 @@
    "lat": 22.797857,
    "lng": 121.116913,
    "kind": "restaurant",
+   "style": "家常台菜",
    "tags": [
     "meal",
     "night_view"
@@ -20805,6 +21395,7 @@
    "lat": 22.755249,
    "lng": 121.152229,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -20834,6 +21425,7 @@
    "lat": 22.751886,
    "lng": 121.131989,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -20860,6 +21452,7 @@
    "lat": 22.758459,
    "lng": 121.141357,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -20886,6 +21479,7 @@
    "lat": 22.768326,
    "lng": 121.126251,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -20914,6 +21508,7 @@
    "lat": 22.757229,
    "lng": 121.146095,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -20941,6 +21536,7 @@
    "lat": 22.926971,
    "lng": 121.268471,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal",
     "photo_spot"
@@ -20968,6 +21564,7 @@
    "lat": 22.751957,
    "lng": 121.152237,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -20994,6 +21591,7 @@
    "lat": 22.761431,
    "lng": 121.145676,
    "kind": "restaurant",
+   "style": "早午餐",
    "tags": [
     "meal"
    ],
@@ -21024,6 +21622,7 @@
    "lat": 22.760616,
    "lng": 121.147232,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -21050,6 +21649,7 @@
    "lat": 22.767105,
    "lng": 121.143982,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal"
    ],
@@ -21076,6 +21676,7 @@
    "lat": 22.776665,
    "lng": 121.058205,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal",
     "night_view"
@@ -21103,6 +21704,7 @@
    "lat": 22.772396,
    "lng": 121.13192,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -21131,6 +21733,7 @@
    "lat": 22.766043,
    "lng": 121.146172,
    "kind": "restaurant",
+   "style": "鍋物",
    "tags": [
     "meal"
    ],
@@ -21157,6 +21760,7 @@
    "lat": 23.316015,
    "lng": 121.453384,
    "kind": "restaurant",
+   "style": "居酒屋串燒",
    "tags": [
     "meal"
    ],
@@ -21183,6 +21787,7 @@
    "lat": 23.318075,
    "lng": 121.456009,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -21210,6 +21815,7 @@
    "lat": 22.966471,
    "lng": 121.300552,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "relax"
@@ -21238,6 +21844,7 @@
    "lat": 23.125759,
    "lng": 121.216782,
    "kind": "restaurant",
+   "style": "蔬食",
    "tags": [
     "meal"
    ],
@@ -21264,6 +21871,7 @@
    "lat": 22.872507,
    "lng": 121.21476,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal",
     "ocean_view"
@@ -21291,6 +21899,7 @@
    "lat": 23.114527,
    "lng": 121.387978,
    "kind": "restaurant",
+   "style": "部落料理",
    "tags": [
     "meal",
     "water_sports",
@@ -21319,6 +21928,7 @@
    "lat": 22.885769,
    "lng": 121.217087,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal"
    ],
@@ -21363,6 +21973,7 @@
    "lat": 23.306143,
    "lng": 121.443428,
    "kind": "restaurant",
+   "style": "私廚預約",
    "tags": [
     "meal",
     "ocean_view"
@@ -21393,6 +22004,7 @@
    "lat": 22.752628,
    "lng": 121.158958,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -21421,6 +22033,7 @@
    "lat": 22.759209,
    "lng": 121.143555,
    "kind": "restaurant",
+   "style": "異國料理",
    "tags": [
     "meal"
    ],
@@ -21447,6 +22060,7 @@
    "lat": 22.764286,
    "lng": 121.138168,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -21476,6 +22090,7 @@
    "lat": 23.216417,
    "lng": 121.409592,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal",
     "seafood"
@@ -21503,6 +22118,7 @@
    "lat": 23.243904,
    "lng": 121.41468,
    "kind": "restaurant",
+   "style": "海鮮現撈",
    "tags": [
     "meal"
    ],
@@ -21530,6 +22146,7 @@
    "lat": 23.39348,
    "lng": 121.475937,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -21558,6 +22175,7 @@
    "lat": 23.316936,
    "lng": 121.454857,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal"
    ],
@@ -21584,6 +22202,7 @@
    "lat": 23.316299,
    "lng": 121.453743,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "shopping",
@@ -21613,6 +22232,7 @@
    "lat": 22.790579,
    "lng": 121.185753,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "relax",
     "night_view",
@@ -21642,6 +22262,7 @@
    "lat": 23.24497,
    "lng": 121.416435,
    "kind": "cafe",
+   "style": "老屋咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -21684,6 +22305,7 @@
    "lat": 23.292994,
    "lng": 121.416458,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -21713,6 +22335,7 @@
    "lat": 22.506788,
    "lng": 120.956535,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -21740,6 +22363,7 @@
    "lat": 22.8819299,
    "lng": 121.2409221,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "meal",
@@ -21769,6 +22393,7 @@
    "lat": 23.114416,
    "lng": 121.392807,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -21797,6 +22422,7 @@
    "lat": 23.103464,
    "lng": 121.377068,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "souvenir",
@@ -21826,6 +22452,7 @@
    "lat": 22.526522,
    "lng": 120.92791,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -21853,6 +22480,7 @@
    "lat": 22.871918,
    "lng": 121.226364,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -21878,6 +22506,7 @@
    "lat": 22.74757,
    "lng": 121.155273,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -21904,6 +22533,7 @@
    "lat": 22.615978,
    "lng": 120.995651,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "scenic"
@@ -21937,6 +22567,7 @@
    "lat": 22.754459,
    "lng": 121.155762,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -21963,6 +22594,7 @@
    "lat": 22.756365,
    "lng": 121.146553,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "night_market"
@@ -21991,6 +22623,7 @@
    "lat": 22.7590322,
    "lng": 121.1431919,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "souvenir",
@@ -22020,6 +22653,7 @@
    "lat": 22.76528,
    "lng": 121.141205,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food",
     "meal"
@@ -22048,6 +22682,7 @@
    "lat": 22.763163,
    "lng": 121.136063,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -22090,6 +22725,7 @@
    "lat": 22.7619,
    "lng": 121.137604,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -22116,6 +22752,7 @@
    "lat": 22.753824,
    "lng": 121.152412,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "shopping"
@@ -22143,6 +22780,7 @@
    "lat": 22.754614,
    "lng": 121.15184,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea",
     "photo_spot"
@@ -22192,6 +22830,7 @@
    "lat": 23.104544,
    "lng": 121.222588,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "scenic",
@@ -22220,6 +22859,7 @@
    "lat": 23.344368,
    "lng": 121.452599,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "scenic",
@@ -22250,6 +22890,7 @@
    "lat": 23.124399,
    "lng": 121.218117,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -22276,6 +22917,7 @@
    "lat": 23.121807,
    "lng": 121.215805,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -22304,6 +22946,7 @@
    "lat": 23.125626,
    "lng": 121.216675,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "culture_history",
@@ -22332,6 +22975,7 @@
    "lat": 22.752798,
    "lng": 121.151527,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -22357,6 +23001,7 @@
    "lat": 23.04785,
    "lng": 121.161026,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -22384,6 +23029,7 @@
    "lat": 22.87368,
    "lng": 121.228127,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food",
     "afternoon_tea",
@@ -22427,6 +23073,7 @@
    "lat": 22.755299,
    "lng": 121.155411,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -22456,6 +23103,7 @@
    "lat": 22.93372,
    "lng": 121.113724,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "diy_experience",
     "culture_history",
@@ -22487,6 +23135,7 @@
    "lat": 23.318995,
    "lng": 121.4534,
    "kind": "bar",
+   "style": "小酒吧",
    "tags": [
     "culture_history",
     "diy_experience",
@@ -22517,6 +23166,7 @@
    "lat": 23.102613,
    "lng": 121.37896,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -22544,6 +23194,7 @@
    "lat": 23.101191,
    "lng": 121.380142,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -22571,6 +23222,7 @@
    "lat": 23.1012,
    "lng": 121.380264,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -22597,6 +23249,7 @@
    "lat": 22.7521327,
    "lng": 121.152257,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food",
     "night_market"
@@ -22625,6 +23278,7 @@
    "lat": 22.755053,
    "lng": 121.148956,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -22672,6 +23326,7 @@
    "lat": 22.746422,
    "lng": 121.139519,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -22699,6 +23354,7 @@
    "lat": 22.757957,
    "lng": 121.142967,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea"
    ],
@@ -22728,6 +23384,7 @@
    "lat": 22.837076,
    "lng": 121.186462,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "ocean_view",
@@ -22759,6 +23416,7 @@
    "lat": 22.754169,
    "lng": 121.1521,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -22814,6 +23472,7 @@
    "lat": 22.754141,
    "lng": 121.152206,
    "kind": "dessert",
+   "style": "冰品豆花",
    "tags": [
     "afternoon_tea"
    ],
@@ -22839,6 +23498,7 @@
    "lat": 22.766001,
    "lng": 121.140984,
    "kind": "dessert",
+   "style": "麵包甜點",
    "tags": [
     "afternoon_tea",
     "shopping"
@@ -22867,6 +23527,7 @@
    "lat": 22.762287,
    "lng": 121.143478,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -22895,6 +23556,7 @@
    "lat": 22.759953,
    "lng": 121.149338,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -22922,6 +23584,7 @@
    "lat": 22.762245,
    "lng": 121.140671,
    "kind": "bookstore",
+   "style": "書店唱片",
    "tags": [
     "shopping",
     "relax",
@@ -22951,6 +23614,7 @@
    "lat": 22.762386,
    "lng": 121.14444,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -22980,6 +23644,7 @@
    "lat": 22.749037,
    "lng": 121.15683,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -23007,6 +23672,7 @@
    "lat": 22.752628,
    "lng": 121.153595,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "souvenir",
     "shopping"
@@ -23034,6 +23700,7 @@
    "lat": 22.77593,
    "lng": 121.064255,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal"
    ],
@@ -23060,6 +23727,7 @@
    "lat": 22.769436,
    "lng": 121.134804,
    "kind": "snack",
+   "style": "麵飯老攤",
    "tags": [
     "meal",
     "street_food"
@@ -23089,6 +23757,7 @@
    "lat": 22.760216,
    "lng": 121.143944,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "souvenir",
     "shopping"
@@ -23115,6 +23784,7 @@
    "lat": 22.847231,
    "lng": 121.066978,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "culture_history",
@@ -23143,6 +23813,7 @@
    "lat": 23.045767,
    "lng": 121.14534,
    "kind": "experience",
+   "style": "農事部落",
    "tags": [
     "diy_experience",
     "culture_history",
@@ -23174,6 +23845,7 @@
    "lat": 23.125784,
    "lng": 121.219162,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "souvenir"
@@ -23201,6 +23873,7 @@
    "lat": 22.758821,
    "lng": 121.140572,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -23244,6 +23917,7 @@
    "lat": 22.926605,
    "lng": 121.268219,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "culture_history"
@@ -23272,6 +23946,7 @@
    "lat": 23.1029,
    "lng": 121.377701,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food",
     "seafood"
@@ -23299,6 +23974,7 @@
    "lat": 22.903702,
    "lng": 121.126854,
    "kind": "shop",
+   "style": "職人伴手禮",
    "tags": [
     "shopping",
     "souvenir"
@@ -23327,6 +24003,7 @@
    "lat": 23.274681,
    "lng": 121.426041,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -23370,6 +24047,7 @@
    "lat": 22.754587,
    "lng": 121.151596,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -23412,6 +24090,7 @@
    "lat": 22.810781,
    "lng": 121.150803,
    "kind": "cafe",
+   "style": "看景咖啡",
    "tags": [
     "afternoon_tea",
     "night_view",
@@ -23441,6 +24120,7 @@
    "lat": 23.295288,
    "lng": 121.43119,
    "kind": "experience",
+   "style": "手作教室",
    "tags": [
     "diy_experience",
     "culture_history",
@@ -23471,6 +24151,7 @@
    "lat": 22.904089,
    "lng": 121.119164,
    "kind": "cafe",
+   "style": "個性咖啡",
    "tags": [
     "afternoon_tea",
     "culture_history",
@@ -23499,6 +24180,7 @@
    "lat": 22.752214,
    "lng": 121.153519,
    "kind": "snack",
+   "style": "銅板點心",
    "tags": [
     "street_food"
    ],
@@ -23527,6 +24209,7 @@
    "lat": 22.872643,
    "lng": 121.226509,
    "kind": "cafe",
+   "style": "自家烘豆",
    "tags": [
     "afternoon_tea",
     "relax"
@@ -23557,6 +24240,7 @@
    "lat": 22.784906,
    "lng": 121.114441,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -23584,6 +24268,7 @@
    "lat": 22.801517,
    "lng": 121.094292,
    "kind": "snack",
+   "style": "炸物滷味",
    "tags": [
     "street_food"
    ],
@@ -23610,6 +24295,7 @@
    "lat": 23.18668,
    "lng": 121.287598,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "nature_walk"
@@ -23636,6 +24322,7 @@
    "lat": 23.524008,
    "lng": 121.504158,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "scenic",
     "photo_spot",
@@ -23665,6 +24352,7 @@
    "lat": 23.873684,
    "lng": 121.523285,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "free_spot"
@@ -23690,6 +24378,7 @@
    "lat": 23.317486,
    "lng": 121.344765,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "free_spot"
@@ -23716,6 +24405,7 @@
    "lat": 23.911074,
    "lng": 121.60289,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "photo_spot",
@@ -23744,6 +24434,7 @@
    "lat": 24.102156,
    "lng": 121.606697,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "nature_walk",
     "family",
@@ -23771,6 +24462,7 @@
    "lat": 23.992086,
    "lng": 121.610977,
    "kind": "hidden_spot",
+   "style": "田野老樹",
    "tags": [
     "diy_experience",
     "culture_history",
@@ -23800,6 +24492,7 @@
    "lat": 23.698316,
    "lng": 121.552038,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "nature_walk",
@@ -23829,6 +24522,7 @@
    "lat": 23.967172,
    "lng": 121.547113,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "nature_walk",
     "night_view",
@@ -23857,6 +24551,7 @@
    "lat": 23.329985,
    "lng": 121.224762,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "nature_walk",
     "scenic",
@@ -23885,6 +24580,7 @@
    "lat": 23.485245,
    "lng": 121.510208,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "scenic",
     "ocean_view",
@@ -23913,6 +24609,7 @@
    "lat": 23.384274,
    "lng": 121.387909,
    "kind": "hidden_spot",
+   "style": "田野老樹",
    "tags": [
     "scenic",
     "photo_spot",
@@ -23939,6 +24636,7 @@
    "lat": 23.98558,
    "lng": 121.616814,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "night_view",
     "easy_walk",
@@ -23967,6 +24665,7 @@
    "lat": 23.888868,
    "lng": 121.526283,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "photo_spot",
@@ -23994,6 +24693,7 @@
    "lat": 24.014791,
    "lng": 121.644371,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "photo_spot",
@@ -24021,6 +24721,7 @@
    "lat": 23.975801,
    "lng": 121.617043,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "relax",
@@ -24048,6 +24749,7 @@
    "lat": 23.45135,
    "lng": 121.4962,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "photo_spot",
     "ocean_view",
@@ -24074,6 +24776,7 @@
    "lat": 23.938755,
    "lng": 121.594841,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "family",
     "ocean_view",
@@ -24101,6 +24804,7 @@
    "lat": 23.480207,
    "lng": 121.507881,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "adventure",
     "family",
@@ -24132,6 +24836,7 @@
    "lat": 23.143064,
    "lng": 121.272827,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "culture_history",
@@ -24160,6 +24865,7 @@
    "lat": 24.129267,
    "lng": 121.650185,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "photo_spot",
@@ -24186,6 +24892,7 @@
    "lat": 24.123943,
    "lng": 121.654854,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "relax",
@@ -24212,6 +24919,7 @@
    "lat": 23.9874,
    "lng": 121.619698,
    "kind": "hidden_spot",
+   "style": "老街巷建築",
    "tags": [
     "culture_history",
     "photo_spot",
@@ -24239,6 +24947,7 @@
    "lat": 23.838413,
    "lng": 121.50116,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "photo_spot",
@@ -24265,6 +24974,7 @@
    "lat": 23.93692,
    "lng": 121.610077,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "scenic",
@@ -24292,6 +25002,7 @@
    "lat": 23.22942,
    "lng": 121.314796,
    "kind": "hidden_spot",
+   "style": "田野老樹",
    "tags": [
     "scenic",
     "photo_spot",
@@ -24318,6 +25029,7 @@
    "lat": 22.903276,
    "lng": 121.25248,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "photo_spot"
@@ -24348,6 +25060,7 @@
    "lat": 22.872751,
    "lng": 121.234627,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "photo_spot",
@@ -24376,6 +25089,7 @@
    "lat": 22.662033,
    "lng": 121.028091,
    "kind": "hidden_spot",
+   "style": "田野老樹",
    "tags": [
     "photo_spot",
     "scenic",
@@ -24403,6 +25117,7 @@
    "lat": 23.027666,
    "lng": 121.331734,
    "kind": "hidden_spot",
+   "style": "老街巷建築",
    "tags": [
     "culture_history",
     "ocean_view"
@@ -24429,6 +25144,7 @@
    "lat": 23.171541,
    "lng": 121.402077,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "scenic",
     "ocean_view",
@@ -24456,6 +25172,7 @@
    "lat": 22.75625,
    "lng": 121.158058,
    "kind": "hidden_spot",
+   "style": "老街巷建築",
    "tags": [
     "night_market",
     "street_food"
@@ -24482,6 +25199,7 @@
    "lat": 23.09989,
    "lng": 121.378677,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "exhibition",
@@ -24530,6 +25248,7 @@
    "lat": 22.951477,
    "lng": 121.16288,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "photo_spot",
@@ -24557,6 +25276,7 @@
    "lat": 22.815462,
    "lng": 121.137863,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "photo_spot",
@@ -24586,6 +25306,7 @@
    "lat": 22.823764,
    "lng": 121.121994,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "photo_spot",
@@ -24613,6 +25334,7 @@
    "lat": 22.828341,
    "lng": 121.187581,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "beach",
     "ocean_view",
@@ -24642,6 +25364,7 @@
    "lat": 22.866409,
    "lng": 121.231712,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "scenic"
@@ -24668,6 +25391,7 @@
    "lat": 23.229963,
    "lng": 121.414253,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "scenic",
     "ocean_view",
@@ -24695,6 +25419,7 @@
    "lat": 23.214384,
    "lng": 121.408363,
    "kind": "hidden_spot",
+   "style": "老街巷建築",
    "tags": [
     "ocean_view",
     "relax",
@@ -24722,6 +25447,7 @@
    "lat": 22.908678,
    "lng": 121.120926,
    "kind": "hidden_spot",
+   "style": "田野老樹",
    "tags": [
     "scenic",
     "photo_spot",
@@ -24749,6 +25475,7 @@
    "lat": 23.029476,
    "lng": 121.326752,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "free_spot"
@@ -24774,6 +25501,7 @@
    "lat": 22.643835,
    "lng": 120.951645,
    "kind": "hidden_spot",
+   "style": "山林水邊",
    "tags": [
     "scenic",
     "nature_walk",
@@ -24802,6 +25530,7 @@
    "lat": 22.903618,
    "lng": 121.128723,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "photo_spot",
@@ -24829,6 +25558,7 @@
    "lat": 23.332882,
    "lng": 121.457458,
    "kind": "hidden_spot",
+   "style": "田野老樹",
    "tags": [
     "scenic",
     "photo_spot",
@@ -24856,6 +25586,7 @@
    "lat": 22.876919,
    "lng": 121.237373,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "beach",
     "ocean_view",
@@ -24884,6 +25615,7 @@
    "lat": 22.751305,
    "lng": 121.159073,
    "kind": "hidden_spot",
+   "style": "老街巷建築",
    "tags": [
     "photo_spot",
     "culture_history",
@@ -24912,6 +25644,7 @@
    "lat": 22.507282,
    "lng": 120.958916,
    "kind": "hidden_spot",
+   "style": "海邊看台",
    "tags": [
     "ocean_view",
     "photo_spot",
@@ -24940,6 +25673,7 @@
    "lat": 22.904912,
    "lng": 121.120454,
    "kind": "hidden_spot",
+   "style": "神社日式遺構",
    "tags": [
     "culture_history",
     "photo_spot",

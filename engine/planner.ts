@@ -1305,7 +1305,11 @@ export function buildDayPlans(
         !(isNightMarket(s) && dayBuckets[dayIdx].some(isNightMarket)) &&
         !(s.isActivity && dayBuckets[dayIdx].some((b) => b.isActivity));
       const localRank = (s: CuratedSpot) =>
-        scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 + popularity(s) - 3 * distanceKm(anchor, s);
+        scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 +
+        popularity(s) -
+        3 * distanceKm(anchor, s) -
+        // 這趟排過同一種店，就換一種口味
+        (s.style && dayBuckets.flat().some((b) => b.style === s.style) ? 10 : 0);
       const fill = (
         limit: number,
         allow: (s: CuratedSpot) => boolean = () => true,
@@ -1350,6 +1354,7 @@ export function buildDayPlans(
         .sort((a, b) => localRank(b) - localRank(a))
         .filter((s, i, all) => !isMealSpot(s) || all.findIndex(isMealSpot) === i)
         .filter((s, i, all) => !s.isActivity || all.findIndex((o) => o.isActivity) === i)
+        .filter((s, i, all) => !s.style || all.findIndex((o) => o.style === s.style) === i)
         .slice(0, Math.floor(targetCount / 2));
       if (mealTarget !== undefined) {
         const mealsLeft = Math.max(0, mealTarget - bucket.filter(isMealSpot).length);

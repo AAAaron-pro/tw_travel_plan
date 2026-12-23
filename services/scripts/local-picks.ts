@@ -17,6 +17,8 @@ export type LocalPlace = {
   lat: number;
   lng: number;
   kind: Kind;
+  // 細分類，清單在 check-local-picks.ts 的 STYLES
+  style: string;
   tags: SpotTag[];
   why: string;
   stayMinutes: number;
@@ -101,6 +103,7 @@ export function toSpot(p: LocalPlace): CuratedSpot {
     priceSource: p.costEstimated ? 'estimated_by_category' : 'curated',
     hoursVerified: false,
     isLocalPick: true,
+    style: p.style,
     ...(p.kind === 'experience' || p.kind === 'bar' ? { isActivity: true } : {}),
     ...(p.openMonths?.length ? { openMonths: p.openMonths } : {}),
   });

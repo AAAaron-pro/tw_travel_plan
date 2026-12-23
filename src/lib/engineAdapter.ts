@@ -226,7 +226,7 @@ const knownExhibitions = new Map<string, CuratedSpot>();
 /** 先找名稱、鄉鎮或玩法含關鍵字的；都沒有才接受中間隔著字的，例如「士林夜市」對到「士林觀光夜市」 */
 function filterByKeyword(spots: CuratedSpot[], query: string): CuratedSpot[] {
   const exact = spots.filter((s) =>
-    [s.name, s.area ?? '', ...(s.tags ?? []).map((t) => SPOT_TAG_LABELS[t])].some((text) => normalizeKeyword(text).includes(query))
+    [s.name, s.area ?? '', s.style ?? '', ...(s.tags ?? []).map((t) => SPOT_TAG_LABELS[t])].some((text) => normalizeKeyword(text).includes(query))
   );
   if (exact.length > 0 || query.length < 3) return exact;
   return spots.filter((s) => {
