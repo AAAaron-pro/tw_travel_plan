@@ -201,6 +201,54 @@ export function gradeEvidence(evidence: Evidence[], pages: Map<string, Page>): {
   return { grade: hosts.size >= 2 ? 'A' : hosts.size === 1 ? 'B' : 'C', notes };
 }
 
+const DIGITS = '零一二三四五六七八九';
+const toNumber = (s: string): number => {
+  if (/^\d+$/.test(s)) return Number(s);
+  // 一九三四這種逐字念的年份
+  if (/^[零一二三四五六七八九]{4}$/.test(s)) return Number([...s].map((c) => DIGITS.indexOf(c)).join(''));
+  if (s.includes('百')) {
+    const [hundreds, rest] = s.split('百');
+    return (hundreds ? toNumber(hundreds) : 1) * 100 + (rest ? toNumber(rest) : 0);
+  }
+  if (s.includes('十')) {
+    const [tens, ones] = s.split('十');
+    return (tens ? toNumber(tens) : 1) * 10 + (ones ? toNumber(ones) : 0);
+  }
+  return s === '兩' ? 2 : DIGITS.indexOf(s);
+};
+const toChinese = (n: number): string => {
+  if (n < 10) return DIGITS[n];
+  if (n < 100) return `${n < 20 ? '' : DIGITS[Math.floor(n / 10)]}十${n % 10 ? DIGITS[n % 10] : ''}`;
+  return n % 100 === 0 && n < 1000 ? `${n === 100 ? '' : DIGITS[n / 100]}百` : String(n);
+};
+
+/** 介紹裡的年數、代數、價錢、鐘點，在證據網頁上找不到的；多半是憑印象補的 */
+export function findUnsupported(why: string, pageText: string): string[] {
+  const text = pageText.normalize('NFKC').replace(/\s+/g, '');
+  // 前面還有數字的不算，60 年不能拿 160 年當依據
+  const has = (s: string) => new RegExp(`(?<![\\d${DIGITS}十百])${s}`).test(text);
+  const claims = why
+    .normalize('NFKC')
+    .matchAll(/(?<![下幾])([零一二三四五六七八九十百兩\d]+)(?:多|幾|餘)?(年(?!代)|代|元|塊(?!塊)|點(?=[開半就前後多才到,。])|個小時|小時)/g);
+  return [...claims]
+    .filter(([claim, digits, unit]) => {
+      // 「坐久一點」「切一塊蛋糕」不是時間和價錢
+      if (claim === '一點' || claim === '一塊') return false;
+      const n = toNumber(digits);
+      const words = [String(n), toChinese(n), ...(n === 2 ? ['兩'] : [])];
+      if (unit === '點' && [`0?${n}:`, `${n + 12}:`].some(has)) return false;
+      const isMoney = unit === '元' || unit === '塊';
+      if (isMoney && has(`\\$${n}`)) return false;
+      // 西元年份常寫成「2025 必比登」，後面沒有「年」字；六十年也常寫成一甲子
+      if (unit === '年' && (n >= 1000 ? has(String(n)) : n === 60 && text.includes('甲子'))) return false;
+      // 「五十多年」對得上網頁的 52 年
+      if (unit === '年' && n >= 10 && [...text.matchAll(/(\d+)(?:年|歲)/g)].some((m) => Number(m[1]) >= n && Number(m[1]) <= n * 1.1)) return false;
+      const units = unit === '年' ? ['年', '餘年', '多年', '歲', '餘歲', '多歲'] : isMoney ? ['元', '塊'] : [unit];
+      return !words.some((w) => units.some((u) => has(w + u)));
+    })
+    .map(([claim]) => claim);
+}
+
 async function main() {
   const [file, ...flags] = process.argv.slice(2);
   const { places } = JSON.parse(fs.readFileSync(file, 'utf8')) as { places: Candidate[] };
@@ -226,6 +274,8 @@ async function main() {
       const { grade, notes } = gradeEvidence(p.evidence ?? [], pages);
       grades[grade] += 1;
       if (grade === 'C' || notes.some((n) => n.includes('歇業'))) report(`[${grade}] ${p.name}`, notes);
+      const unsupported = findUnsupported(p.why, (p.evidence ?? []).map((e) => pages.get(e.url)?.text ?? '').join(' '));
+      if (grade !== 'C' && unsupported.length > 0) console.log(`? ${p.name}：網頁上找不到「${unsupported.join('、')}」`);
     }
     console.log('證據等級', grades);
   }

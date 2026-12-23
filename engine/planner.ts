@@ -695,6 +695,8 @@ const MAX_FIRST_OPEN_WAIT_MIN = 120;
 const MAX_ALIGN_STEPS = 20_000;
 // 排順序時，到了沒開的代價；比繞路和等待都大
 const CLOSED_COST = 300;
+// 這趟排過同一種店（例如麵攤）就往後排，約等於多走 15 分鐘
+const REPEATED_STYLE_PENALTY = 15;
 const MAX_FILL_TRIES = 12;
 const MAX_MEAL_TRIES = 6;
 // 到處都有的連鎖店排後面；偏遠地方可能只剩這些，所以不刪掉
@@ -1309,7 +1311,7 @@ export function buildDayPlans(
         popularity(s) -
         3 * distanceKm(anchor, s) -
         // 這趟排過同一種店，就換一種口味
-        (s.style && dayBuckets.flat().some((b) => b.style === s.style) ? 10 : 0);
+        (s.style && dayBuckets.flat().some((b) => b.style === s.style) ? REPEATED_STYLE_PENALTY : 0);
       const fill = (
         limit: number,
         allow: (s: CuratedSpot) => boolean = () => true,
@@ -1569,11 +1571,13 @@ export function buildDayPlans(
 
     // 附近還沒排過、當天有開的點；越熱門、離得越近越前面
     const nearbyUnused = (near: CuratedSpot[], allow: (s: CuratedSpot) => boolean) => {
+      const usedStyles = new Set(regionSpots.filter((s) => s.style && usedIds.has(s.id)).map((s) => s.style));
       const rank = (s: CuratedSpot) =>
         (input.avoidRainOutdoor && s.isIndoor ? 100 : 0) +
         // 餐廳先挑確定有開的
         (isProperMeal(s) && openPeriodsOn(s, meta.weekday) ? 10 : 0) -
-        (s.category === 'food' && CHAIN_RE.test(s.name) ? 40 : 0) +
+        (s.category === 'food' && CHAIN_RE.test(s.name) ? 40 : 0) -
+        (usedStyles.has(s.style) ? REPEATED_STYLE_PENALTY : 0) +
         scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 +
         popularity(s) -
         near.reduce((sum, n) => sum + estimateLocalLeg(n, s, input.preferredTransport).minutes, 0);

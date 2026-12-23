@@ -50,6 +50,18 @@ const mealTimesOf = (plan: ReturnType<typeof generateCompleteTripPlan>) =>
   plan.days.map((d) => d.stops.filter((s) => isProperMeal(s.spot)).map((s) => s.startTime));
 
 describe('沒選美食偏好時也要吃飯', () => {
+  it('補正餐會換口味，不會每頓都是同一種店', () => {
+    const styles = ['麵飯老攤', '家常台菜', '海鮮現撈', '異國料理'];
+    // 麵攤比較熱門，只看熱門度的話四頓都會是麵攤
+    const shops = styles.flatMap((style, k) =>
+      Array.from({ length: 4 }, (_, i) => meal(`${style}${i}`, i * 3, { style, popularity: 30 - k * 3 })),
+    );
+    const { days } = generateCompleteTripPlan(input, [...sights, ...shops]);
+    const eaten = days.flatMap((d) => d.stops.filter((s) => isProperMeal(s.spot)).map((s) => s.spot.style));
+    expect(eaten).toHaveLength(4);
+    expect(new Set(eaten).size).toBe(4);
+  });
+
   it('每天排午餐和晚餐，景點不會變少', () => {
     const plan = generateCompleteTripPlan(input, [...sights, ...meals]);
     for (const [lunch, dinner, ...more] of mealTimesOf(plan)) {

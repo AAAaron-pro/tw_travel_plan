@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STYLES, findImbalance, findProblems, gradeEvidence, isSameName, type Candidate } from './check-local-picks';
+import { STYLES, findImbalance, findProblems, findUnsupported, gradeEvidence, isSameName, type Candidate } from './check-local-picks';
 import { loadLocalPicks } from './local-picks';
 
 const shop: Candidate = {
@@ -48,6 +48,15 @@ describe('在地店家交件檢查', () => {
     expect(gradeEvidence([at('https://a.example/1'), at('https://c.example/4')], pages).grade).toBe('B');
     expect(gradeEvidence([at('https://c.example/4')], pages).grade).toBe('C');
     expect(gradeEvidence([at('https://a.example/3')], pages).notes.join()).toContain('歇業');
+  });
+
+  it('介紹裡的年數、鐘點、價錢，網頁上沒有就抓出來，中文和數字寫法都認得', () => {
+    const page = '創立60年 由第3代經營 營業時間 05:00-13:00 乾麵 80元';
+    expect(findUnsupported('傳到第三代，賣了六十多年，五點就開，一碗八十元。', page)).toEqual([]);
+    expect(findUnsupported('下午三點半後才賣，兩個小時賣完。', '15:30 開賣，大約 2 個小時賣完')).toEqual([]);
+    expect(findUnsupported('一九三四年的街屋，開了六十年，2025年入選必比登，石頭一塊塊疊，坐久一點。', '1934年街屋 傳承一甲子 必比登推介2025')).toEqual([]);
+    expect(findUnsupported('開了六十年。', '160年的古厝，一百六十年歷史')).toEqual(['六十年']);
+    expect(findUnsupported('做了八十年的肉粽，清早六點就開。', '廟口的肉粽老攤')).toEqual(['八十年', '六點']);
   });
 
   it('同一種店太多、買的看的太少會提醒', () => {

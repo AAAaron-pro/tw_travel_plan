@@ -28,15 +28,16 @@
 - `isActivity: true` 的只有使用者選了對應玩法才會自動排，一天最多一個；水上活動只在 4～10 月自動排。
 - 展覽不存進資料庫：`src/lib/exhibitions.ts` 直接讀[文化部展覽資訊](https://cloud.culture.tw/)，只列行程當天有展的。
 
-## 在地店家與逛街清單（`local_picks.json`，734 筆店家、62 區逛街清單）
+## 在地店家與逛街清單（`local_picks.json`，1,397 筆店家、62 區逛街清單）
 
 政府名單裡沒有的餐廳、小吃、咖啡店、甜點、書店、選物店、小酒吧和私房景點，2026-12-23 逐家開網頁查證，由 `services/scripts/local-picks.ts` 轉成 `CuratedSpot`（`isLocalPick: true`）後併進 `data/regions/`。花蓮、台東有 304 筆是團隊自己挑的私房清單。
 
+- 分類、挑店和查證規則在 [LOCAL_PICKS_RULES.md](LOCAL_PICKS_RULES.md)，交件前先跑 `services/scripts/check-local-picks.ts`。
 - 每筆都附 `sources`；`why` 是看過網頁後自己寫的一句話，沒有抄錄原文，也不存 Google 評分或評論。
 - 座標取自 Overture Maps 地點資料（CDLA Permissive 2.0／Apache 2.0），少數查自 OpenStreetMap Nominatim（ODbL 1.0，**© OpenStreetMap contributors**）；查不到座標的不收，不估。
-- 只有 282 筆查得到營業時間（`openHours`）。其餘的吃喝店家依介紹給一個保守的 `planHours`（早餐店 6～11 點、宵夜 18～23 點等），只給排程抓順序，畫面不顯示；公休日沒查到的 446 筆在 `tips` 寫明。
+- 只有 496 筆查得到營業時間（`openHours`）。其餘的吃喝店家依介紹給一個保守的 `planHours`（早餐店 6～11 點、宵夜 18～23 點等），只給排程抓順序，畫面不顯示；公休日沒查到的 892 筆，店家和室內景點會在 `tips` 寫明。
 - 要溯溪、涉水、封閉中或有通行管制的點不收。
-- `guides` 是老街、花市、商圈「裡面可以逛」的清單，掛在對應景點的 `highlights`。
+- `guides` 是老街、花市、商圈「裡面可以逛」的清單，掛在對應景點的 `highlights`。下午才開或早上就收的商圈加 `planHours`（照 `bestTime` 估的，只給排程抓順序）；景點自己有 `openHours` 時不套用。
 - 改完這個檔要重跑 `build-all-regions.ts`，`services/scripts/local-picks.test.ts` 會檢查有沒有漏。
 
 ## 全台 22 區懶載入資料集出處標示（`data/regions/`）

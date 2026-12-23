@@ -115,7 +115,9 @@ describe('時間不倒退、超時要提醒', () => {
     });
 
   it('加在第一站前面，去程抵達時間仍早於第一站', async () => {
-    const trip = await farTrip();
+    const full = await farTrip();
+    // 只留前兩站：後面的站可能折回來，反方向就不一定排第一
+    const trip = full.days[0].stops.slice(2).reduce((p, s) => removeDayStop(p, 1, s.stopId), full);
     const [first, second] = trip.days[0].stops;
     const plan = add(
       trip,

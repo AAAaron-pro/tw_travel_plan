@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isProperMeal } from '../../engine/planner';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { DayPlan, TripInput } from '../../schema/trip';
 import { DayForecast } from '../components/DayForecast';
@@ -93,9 +94,7 @@ describe('用餐時間', () => {
     );
     const last = plan.days.at(-1)!;
     expect(last.skipMealWaits).toBe(true);
-    const meals = last.stops.filter((s) =>
-      s.spot.tags?.some((t) => ['meal', 'street_food', 'seafood'].includes(t)) &&
-      !s.spot.tags.includes('afternoon_tea') && s.spot.category === 'food');
+    const meals = last.stops.filter((s) => isProperMeal(s.spot));
     expect(meals.length).toBeLessThanOrEqual(1);
   });
 
