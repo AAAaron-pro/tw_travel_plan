@@ -1,7 +1,10 @@
 {
-  "generatedAt": "2026-12-01T00:00:00Z",
-  "sourceUrl": "https://data.gov.tw/api/v2/rest/datastore/301000000A-000082-061",
-  "years": [2026],
+  "generatedAt": "2026-12-23T06:38:48.036Z",
+  "sourceUrl": "https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/2027.json",
+  "years": [
+    2026,
+    2027
+  ],
   "holidays": [
     {
       "date": "2026-01-01",
@@ -142,6 +145,174 @@
       "isHoliday": true,
       "isMakeUpWorkday": false,
       "description": "行憲紀念日"
+    },
+    {
+      "date": "2027-01-01",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "開國紀念日"
+    },
+    {
+      "date": "2027-02-04",
+      "weekday": 4,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "小年夜"
+    },
+    {
+      "date": "2027-02-05",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "農曆除夕"
+    },
+    {
+      "date": "2027-02-06",
+      "weekday": 6,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "春節"
+    },
+    {
+      "date": "2027-02-07",
+      "weekday": 0,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "春節"
+    },
+    {
+      "date": "2027-02-08",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "春節"
+    },
+    {
+      "date": "2027-02-09",
+      "weekday": 2,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    {
+      "date": "2027-02-10",
+      "weekday": 3,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    {
+      "date": "2027-02-28",
+      "weekday": 0,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "和平紀念日"
+    },
+    {
+      "date": "2027-03-01",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    {
+      "date": "2027-04-04",
+      "weekday": 0,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "兒童節"
+    },
+    {
+      "date": "2027-04-05",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "清明節"
+    },
+    {
+      "date": "2027-04-06",
+      "weekday": 2,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    {
+      "date": "2027-04-30",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    {
+      "date": "2027-05-01",
+      "weekday": 6,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "勞動節"
+    },
+    {
+      "date": "2027-06-09",
+      "weekday": 3,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "端午節"
+    },
+    {
+      "date": "2027-09-15",
+      "weekday": 3,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "中秋節"
+    },
+    {
+      "date": "2027-09-28",
+      "weekday": 2,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "孔子誕辰紀念日/教師節"
+    },
+    {
+      "date": "2027-10-10",
+      "weekday": 0,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "國慶日"
+    },
+    {
+      "date": "2027-10-11",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    {
+      "date": "2027-10-25",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "臺灣光復暨金門古寧頭大捷紀念日"
+    },
+    {
+      "date": "2027-12-24",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    {
+      "date": "2027-12-25",
+      "weekday": 6,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "行憲紀念日"
+    },
+    {
+      "date": "2027-12-31",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
     }
   ],
   "holidayDateMap": {
@@ -284,6 +455,174 @@
       "isHoliday": true,
       "isMakeUpWorkday": false,
       "description": "行憲紀念日"
+    },
+    "2027-01-01": {
+      "date": "2027-01-01",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "開國紀念日"
+    },
+    "2027-02-04": {
+      "date": "2027-02-04",
+      "weekday": 4,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "小年夜"
+    },
+    "2027-02-05": {
+      "date": "2027-02-05",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "農曆除夕"
+    },
+    "2027-02-06": {
+      "date": "2027-02-06",
+      "weekday": 6,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "春節"
+    },
+    "2027-02-07": {
+      "date": "2027-02-07",
+      "weekday": 0,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "春節"
+    },
+    "2027-02-08": {
+      "date": "2027-02-08",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "春節"
+    },
+    "2027-02-09": {
+      "date": "2027-02-09",
+      "weekday": 2,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    "2027-02-10": {
+      "date": "2027-02-10",
+      "weekday": 3,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    "2027-02-28": {
+      "date": "2027-02-28",
+      "weekday": 0,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "和平紀念日"
+    },
+    "2027-03-01": {
+      "date": "2027-03-01",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    "2027-04-04": {
+      "date": "2027-04-04",
+      "weekday": 0,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "兒童節"
+    },
+    "2027-04-05": {
+      "date": "2027-04-05",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "清明節"
+    },
+    "2027-04-06": {
+      "date": "2027-04-06",
+      "weekday": 2,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    "2027-04-30": {
+      "date": "2027-04-30",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    "2027-05-01": {
+      "date": "2027-05-01",
+      "weekday": 6,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "勞動節"
+    },
+    "2027-06-09": {
+      "date": "2027-06-09",
+      "weekday": 3,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "端午節"
+    },
+    "2027-09-15": {
+      "date": "2027-09-15",
+      "weekday": 3,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "中秋節"
+    },
+    "2027-09-28": {
+      "date": "2027-09-28",
+      "weekday": 2,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "孔子誕辰紀念日/教師節"
+    },
+    "2027-10-10": {
+      "date": "2027-10-10",
+      "weekday": 0,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "國慶日"
+    },
+    "2027-10-11": {
+      "date": "2027-10-11",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    "2027-10-25": {
+      "date": "2027-10-25",
+      "weekday": 1,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "臺灣光復暨金門古寧頭大捷紀念日"
+    },
+    "2027-12-24": {
+      "date": "2027-12-24",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
+    },
+    "2027-12-25": {
+      "date": "2027-12-25",
+      "weekday": 6,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "行憲紀念日"
+    },
+    "2027-12-31": {
+      "date": "2027-12-31",
+      "weekday": 5,
+      "isHoliday": true,
+      "isMakeUpWorkday": false,
+      "description": "補假"
     }
   }
 }

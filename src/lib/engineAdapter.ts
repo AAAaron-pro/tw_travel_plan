@@ -1,6 +1,6 @@
 import { CURATED_SPOTS, loadSpotsByRegion } from '../../data/curated';
+import holidayData from '../../data/holidays.json';
 import {
-  calculateBudgetAndSplits,
   carryStopsOver,
   distanceKm,
   generateCompleteTripPlan,
@@ -15,11 +15,13 @@ import {
   addLocalFares,
   localFaresTwd,
   withLocalFares,
+  removeDayStop,
   reorderDayStops,
   replaceStopWithNearbyBackup,
   reviewTripPlan,
   spotPopularityScore,
   toggleRainBackup,
+  type HolidayMap,
 } from '../../engine';
 import { proposeBudgetTradeoffs } from '../../engine/budgetBalancer';
 import {
@@ -48,6 +50,9 @@ import { SPOT_TAG_LABELS } from '../constants/labels';
 import type { AddStopCandidate, TripDraftInput, TripMutationHandlers } from '../types/mutations';
 import { exhibitionsOn } from './exhibitions';
 import { resizeSegments, toRoutePatch } from './tripRoute';
+
+// shortcut: 國定假日只有到 2027 年，每年政府公布新日曆後要補 data/holidays.json
+const HOLIDAYS: HolidayMap = holidayData.holidayDateMap;
 
 /**
  * 計算出發日期距離今天的天數，供高鐵早鳥窗判斷使用
@@ -311,7 +316,7 @@ function generatePlanSync(
   const result = generateCompleteTripPlan(
     input,
     poolForTrip(input),
-    undefined,
+    HOLIDAYS,
     undefined,
     advanceDays
   );
@@ -380,50 +385,8 @@ export const engineMutations = {
   },
 
   removeStop(plan: TripPlanResult, dayIndex: number, stopId: string): TripPlanResult {
-    const targetDay = plan.days.find((d) => d.dayIndex === dayIndex);
-    if (!targetDay) return plan;
-    const remainingStops = targetDay.stops.filter((s) => s.stopId !== stopId);
-    if (remainingStops.length === targetDay.stops.length) return plan;
-
-    const startTime = targetDay.stops[0]?.startTime ?? '09:00';
-    const edited = plan.days.map((d, dayIdx) => {
-      if (d.dayIndex !== dayIndex) return d;
-      const scheduled = recalculateDaySchedule(
-        remainingStops,
-        plan.input.preferredTransport,
-        startTime,
-        d.seaRisk,
-        mealWaitsFor(plan.input, d.skipMealWaits),
-        d.weekday
-      );
-      return {
-        ...d,
-        stops: scheduled.stops,
-        legs: mergePreservingRoundtripLegs(
-          d,
-          dayIdx,
-          plan.days.length,
-          scheduled.stops,
-          scheduled.legs
-        ),
-        googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
-      };
-    });
-    const days = withLocalFares(edited, plan.input);
-
-    const budget = addLocalFares(
-      calculateBudgetAndSplits(plan.input, undefined, computeAdvanceDays(plan.input.startDate)),
-      plan.input,
-      days
-    );
-    const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
-
-    return TripPlanResultSchema.parse({
-      ...plan,
-      days,
-      budget,
-      reviewWarnings,
-    });
+    const updated = removeDayStop(plan, dayIndex, stopId);
+    return updated === plan ? plan : TripPlanResultSchema.parse(updated);
   },
 
   /** 沒打關鍵字時推薦當天附近的熱門景點；有打就連當天的展覽一起找 */
@@ -520,11 +483,8 @@ export const engineMutations = {
     });
     const days = withLocalFares(edited, plan.input);
 
-    const budget = addLocalFares(
-      calculateBudgetAndSplits(plan.input, undefined, computeAdvanceDays(plan.input.startDate)),
-      plan.input,
-      days
-    );
+    // 沿用排行程當時的票價，只補當地車資差額；重算會把早鳥價換成今天的價格
+    const budget = addLocalFares(plan.budget, plan.input, days, plan.days);
     const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
 
     return TripPlanResultSchema.parse({
@@ -583,15 +543,18 @@ export const engineMutations = {
     mustVisitSpots?: CuratedSpot[],
     days: TripPlanResult['days'] = []
   ): BudgetTradeoffProposal {
+    const scheduledIds = new Set(days.flatMap((d) => d.stops.map((s) => s.spot.id)));
     return proposeBudgetTradeoffs(
       input,
       mustVisitSpots ??
         // 庫內景點的門票和餐費已含在每天的估算裡，只另外加庫外景點，總價才會和行程一致
         resolveMustVisitSpotsForInput({
           ...input,
-          mustVisit: input.mustVisit?.filter((ref) => ref.kind === 'external'),
+          mustVisit: input.mustVisit?.filter(
+            (ref) => ref.kind === 'external' && (days.length === 0 || scheduledIds.has(ref.spot.id))
+          ),
         }),
-      undefined,
+      HOLIDAYS,
       computeAdvanceDays(input.startDate),
       localFaresTwd(days)
     );
@@ -621,7 +584,7 @@ export const engineMutations = {
     const result = generateCompleteTripPlan(
       patchedInput,
       spots,
-      undefined,
+      HOLIDAYS,
       undefined,
       advanceDays,
       option.patch.preferFreeSideSpots

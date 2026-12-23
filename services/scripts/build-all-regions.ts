@@ -12,6 +12,7 @@ import { MAINLAND_EXTRA_SPOTS } from '../../data/curated/mainland_extra';
 import { EXPERIENCE_SPOTS } from '../../data/curated/experiences';
 import { parseOsmHours, toOpenHours } from '../../engine/openHours';
 import { pickMealTopUps } from './meal-coverage';
+import { applySpotCorrections } from './spot-corrections';
 import { canBorrowPhoto, withoutPlaceholders } from './photo-match';
 import { isFreeTicket, parseClosedDays, parseOpenHours } from './parse-open-time';
 import {
@@ -1495,7 +1496,9 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
 
   console.log('\n=== 各地區產出統計 ===');
   for (const region of ALL_22_REGIONS) {
-    const cands = candidatesByRegion.get(region) ?? [];
+    const cands = (candidatesByRegion.get(region) ?? []).flatMap((c) =>
+      applySpotCorrections([c.spot]).map((spot) => ({ ...c, spot }))
+    );
     const { selected: picked, breakdown } = selectDiverseRegionSpots(region, cands, 340, counters, audit);
     const selected = picked.map((s) => ({ ...s, name: cleanDisplayName(s.name) }));
     counts[region] = selected.length;

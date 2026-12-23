@@ -49,6 +49,10 @@ export function TakeawayToolbar({
 
   const handleSaveOffline = () => {
     const next = savePlanToOfflineList(plan);
+    if (!next) {
+      setStatusNotice('儲存空間滿了，這份行程沒有收藏成功。請先刪掉舊的收藏，或按「匯出與分享」下載行程檔。');
+      return;
+    }
     onSavedTripsChange?.(next);
     setStatusNotice('已加入我的收藏，沒訊號也能從右上角「收藏」打開！');
   };
