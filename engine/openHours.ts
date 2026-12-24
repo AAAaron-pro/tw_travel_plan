@@ -11,8 +11,10 @@ const toMin = (hhmm: string) => {
 const isMuseumLike = (spot: CuratedSpot) => spot.isIndoor && spot.category !== 'food' && !spot.isActivity;
 
 /** 有登記的營業時間；沒資料回傳 undefined。開到半夜的，結束時間會超過 1440 */
-export function openPeriodsOn(spot: CuratedSpot, weekday: number): Period[] | undefined {
-  const periods = (spot.openHours ?? [])
+export const openPeriodsOn = (spot: CuratedSpot, weekday: number) => periodsOn(spot.openHours, weekday);
+
+function periodsOn(hours: OpenPeriod[] | undefined, weekday: number): Period[] | undefined {
+  const periods = (hours ?? [])
     .filter((p) => !p.days || p.days.includes(weekday))
     .map((p) => {
       const start = toMin(p.open);
@@ -46,7 +48,7 @@ function planningPeriods(spot: CuratedSpot, weekday: number): Period[] | undefin
         : needsDaylight(spot)
           ? ASSUMED_DAYLIGHT
           : null;
-    byDay[weekday] = openPeriodsOn(spot, weekday) ?? assumed;
+    byDay[weekday] = openPeriodsOn(spot, weekday) ?? periodsOn(spot.planHours, weekday) ?? assumed;
     periodCache.set(spot, byDay);
   }
   return byDay[weekday] ?? undefined;

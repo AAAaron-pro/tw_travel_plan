@@ -15,6 +15,8 @@
 - 另有體驗活動 148 筆（`experiences.ts`）：人工查店家網站、觀光單位與報導，座標取自店家網頁或查自 OpenStreetMap Nominatim（`© OpenStreetMap contributors`，ODbL 1.0）。
 - 展覽由網頁直接讀[文化部展覽資訊](https://cloud.culture.tw/)（政府資料開放授權條款第 1 版），不存檔。
 
+- 另有在地店家與私房點 734 筆、逛街清單 62 區（`local_picks.json`）：介紹自行撰寫，每筆附查證網頁；座標取自 [Overture Maps](https://docs.overturemaps.org/attribution/) 地點資料（Meta、Microsoft 等，CDLA Permissive 2.0；Foursquare，Apache 2.0），少數查自 OpenStreetMap Nominatim（`© OpenStreetMap contributors`，ODbL 1.0）。
+
 ## 3. 政府開放資料與公開資訊（`source: "gov_open"`，共 185 筆）
 - **資料來源**：
   - 觀光署開放資料轉換景點（PR #36 `data/curated/gov_open.ts`）：由 `services/scripts/build-gov-open-spots.ts` 轉換併入。

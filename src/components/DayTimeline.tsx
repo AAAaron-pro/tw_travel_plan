@@ -264,6 +264,18 @@ const TEXT_ACTION =
 const EDIT_ACTION =
   'tactile-btn inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--border-strong)] px-3 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]';
 
+const HIGHLIGHTS_SHOWN = 4;
+const Highlights = ({ items }: { items: NonNullable<DayStop['spot']['highlights']> }) => (
+  <dl className="tabular-nums">
+    {items.map(({ name, note }) => (
+      <div key={name} className="border-b border-[var(--border-subtle)] py-2">
+        <dt className="text-[15px] font-semibold text-[var(--text-primary)]">{name}</dt>
+        <dd className="text-sm leading-relaxed text-[var(--text-secondary)]">{note}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
 export function DayTimeline({
   activeDay,
   group,
@@ -598,6 +610,21 @@ export function DayTimeline({
                   <p className="mt-3 max-w-prose whitespace-pre-line text-[15px] leading-relaxed text-[var(--text-primary)]">
                     {spot.tips}
                   </p>
+                )}
+
+                {spot.highlights && (
+                  <div className="mt-4 max-w-prose">
+                    <h4 className="text-[15px] font-bold text-[var(--text-primary)]">裡面可以逛</h4>
+                    <Highlights items={spot.highlights.slice(0, HIGHLIGHTS_SHOWN)} />
+                    {spot.highlights.length > HIGHLIGHTS_SHOWN && (
+                      <details className="no-print">
+                        <summary className="tactile-btn min-h-[44px] cursor-pointer py-3 text-sm font-semibold text-[var(--accent-primary-deep)]">
+                          再看 {spot.highlights.length - HIGHLIGHTS_SHOWN} 個
+                        </summary>
+                        <Highlights items={spot.highlights.slice(HIGHLIGHTS_SHOWN)} />
+                      </details>
+                    )}
+                  </div>
                 )}
 
                 {stop.backupSpot && (

@@ -29,7 +29,8 @@ describe('每天第一站與手工精選', () => {
   it.each(['penghu', 'taipei'] as RegionCode[])('%s 第 1 天排手工精選（分區資料的熱門度要蓋過內建那筆）', async (region) => {
     const plan = await engineMutations.generatePlan({ ...tripTo(region), foodBalance: 'more_sights' });
     const stops = plan.days[0].stops;
-    for (const stop of stops) expect(stop.spot.popularity).toBeGreaterThanOrEqual(90);
+    // 在地店家排在旁邊陪襯，分數本來就比較低
+    for (const stop of stops.filter((s) => !s.spot.isLocalPick)) expect(stop.spot.popularity).toBeGreaterThanOrEqual(90);
     expect(stops.filter((s) => ['curated', 'tdx_v2'].includes(s.spot.source)).length).toBeGreaterThanOrEqual(2);
   });
 });
