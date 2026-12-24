@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TripPlanResultSchema, type CuratedSpot, type TripInput, type TripPlanResult } from '../../schema/trip';
-import { engineMutations, getDefaultFutureStartDate } from '../../src/lib/engineAdapter';
+import { engineMutations } from '../../src/lib/engineAdapter';
 import {
   removeDayStop,
   reorderDayStops,
@@ -14,6 +14,9 @@ import {
   RAIN_BACKUP_MAX_DISTANCE_KM,
   isProperMeal,
 } from '../planner';
+
+// 出發日固定：室內點有公休日，跟著今天跑的話，雨備數量會變，測試會隨日期變紅
+const START_DATE = '2027-01-27';
 
 const BASE_GROUP = {
   adult: 2,
@@ -30,7 +33,7 @@ function makePenghuInput(days = 3): TripInput {
   return {
     origin: 'taipei_keelung',
     destination: 'penghu',
-    startDate: getDefaultFutureStartDate(30),
+    startDate: START_DATE,
     days,
     budgetPerPersonTwd: 12000,
     lodgingTier: 'standard',
@@ -47,7 +50,7 @@ function makePingtungInput(days = 3): TripInput {
   return {
     origin: 'taichung_changhua_nantou',
     destination: 'pingtung',
-    startDate: getDefaultFutureStartDate(30),
+    startDate: START_DATE,
     days,
     budgetPerPersonTwd: 10000,
     lodgingTier: 'standard',
