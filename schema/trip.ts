@@ -277,6 +277,8 @@ export const CuratedSpotSchema = z
     isActivity: z.boolean().optional(),
     // 逐家查證過近期還在營業的私人店家與在地人去的地方，排程時優先於一般名單
     isLocalPick: z.boolean().optional(),
+    // 在地店家的細分類（老屋咖啡、麵飯老攤…），畫面直接顯示，排程用來避免一趟都是同一種店
+    style: z.string().min(1).optional(),
     // 市集、老街、商圈裡面值得逛的店或東西
     highlights: z.array(z.object({ name: z.string().min(1), note: z.string().min(1) })).min(1).optional(),
     // 要自己湊滿幾人才開；跟別人併團的不填

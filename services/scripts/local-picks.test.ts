@@ -4,6 +4,7 @@ import type { CuratedSpot } from '../../schema/trip';
 import { loadLocalPicks, planHoursFor, toSpot, withHighlights, type LocalPlace } from './local-picks';
 
 const place: LocalPlace = {
+  style: '麵飯老攤',
   id: 'pick-tainan-99',
   name: '測試小店',
   region: 'tainan',
@@ -30,6 +31,12 @@ describe('在地店家轉成景點資料', () => {
     expect(toSpot({ ...place, kind: 'bar' }).isActivity).toBe(true);
     expect(toSpot({ ...place, kind: 'shop', isIndoor: false }).category).toBe('sightseeing');
     expect(toSpot({ ...place, closedDaysUnknown: true }).tips).toContain('公休日沒查到');
+    const lane = { ...place, kind: 'hidden_spot', isIndoor: false, closedDaysUnknown: true } as const;
+    expect(toSpot(lane).tips).not.toContain('沒查到');
+    expect(toSpot({ ...lane, isIndoor: true }).tips).toContain('開放時間沒查到');
+    // 介紹已經寫了就不重複講
+    expect(toSpot({ ...place, awards: ['500碗 2026'] }).tips).toContain('入選 500碗 2026。');
+    expect(toSpot({ ...place, why: '2026年入選500碗的麵攤。', awards: ['500碗 2026'] }).tips).not.toContain('入選 500碗');
   });
 
   it('查不到營業時間的，從介紹抓保守時段給排程用；查得到的不假設', () => {
@@ -51,6 +58,13 @@ describe('在地店家轉成景點資料', () => {
     const picks = [{ name: '布料行', note: '二樓剪布' }];
     const done = withHighlights([a, b], [{ spotId: 'b', name: '街', region: 'tainan', picks, sources: [] }]);
     expect(done.map((s) => s.highlights)).toEqual([undefined, picks]);
+
+    // 下午才開的商圈不排早上；景點自己有營業時間的不覆蓋
+    const street = { ...toSpot({ ...place, kind: 'shop' }), id: 'c' };
+    const guide = { spotId: 'c', name: '商圈', region: 'tainan' as const, picks, sources: [], planHours: [{ open: '14:00', close: '22:00' }] };
+    expect(withHighlights([street], [guide])[0].planHours).toEqual(guide.planHours);
+    const known = { ...street, openHours: [{ open: '08:00', close: '18:00' }] };
+    expect(withHighlights([known], [guide])[0].planHours).toBeUndefined();
   });
 
   it('資料檔：編號不重複、每家都有進到分區資料、每個逛街區都掛得上', () => {

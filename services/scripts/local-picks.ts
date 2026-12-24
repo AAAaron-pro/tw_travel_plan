@@ -17,8 +17,12 @@ export type LocalPlace = {
   lat: number;
   lng: number;
   kind: Kind;
+  // 細分類，清單在 check-local-picks.ts 的 STYLES
+  style: string;
   tags: SpotTag[];
   why: string;
+  // 網頁上查得到的名單，例如「500碗 2026」
+  awards?: string[];
   stayMinutes: number;
   costTwd: number;
   costEstimated?: boolean;
@@ -44,6 +48,8 @@ export type AreaGuide = {
   name: string;
   region: RegionCode;
   bestTime?: string;
+  // 店家多半有開的時段，給排程抓順序用；景點本身有營業時間的以它為準
+  planHours?: OpenPeriod[];
   picks: Array<{ name: string; note: string }>;
   sources: string[];
 };
@@ -73,9 +79,12 @@ export function toSpot(p: LocalPlace): CuratedSpot {
   if (!isFood) for (const t of ['meal', 'street_food', 'afternoon_tea'] as const) tags.delete(t);
   const tips = [
     p.why,
+    p.awards?.length && !p.awards.every((a) => p.why.includes(a.split(' ')[0])) && `入選 ${p.awards.join('、')}。`,
     p.seasonNote,
     p.needsBooking && '要先預約。',
-    p.closedDaysUnknown && '公休日沒查到，去之前先問店家。',
+    // 戶外的巷子、老樹、步道沒有店家可以問
+    p.closedDaysUnknown &&
+      (p.kind !== 'hidden_spot' ? '公休日沒查到，去之前先問店家。' : p.isIndoor && '開放時間沒查到，出發前先確認。'),
     p.address && `地址：${p.address}`,
   ];
   return CuratedSpotSchema.parse({
@@ -101,6 +110,7 @@ export function toSpot(p: LocalPlace): CuratedSpot {
     priceSource: p.costEstimated ? 'estimated_by_category' : 'curated',
     hoursVerified: false,
     isLocalPick: true,
+    style: p.style,
     ...(p.kind === 'experience' || p.kind === 'bar' ? { isActivity: true } : {}),
     ...(p.openMonths?.length ? { openMonths: p.openMonths } : {}),
   });
@@ -114,6 +124,7 @@ export function loadLocalPicks(): { places: LocalPlace[]; guides: AreaGuide[] } 
 export function withHighlights(spots: CuratedSpot[], guides: AreaGuide[]): CuratedSpot[] {
   return spots.map((s) => {
     const guide = guides.find((g) => (g.spotId ?? g.spot?.id) === s.id);
-    return guide ? { ...s, highlights: guide.picks } : s;
+    if (!guide) return s;
+    return { ...s, highlights: guide.picks, ...(guide.planHours && !s.openHours ? { planHours: guide.planHours } : {}) };
   });
 }

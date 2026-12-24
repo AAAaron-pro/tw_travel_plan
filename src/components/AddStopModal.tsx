@@ -136,8 +136,7 @@ export function AddStopModal({ plan, dayIndex, onSearch, onAdd, onClose }: AddSt
           ) : (
             <ul className="morandi-card divide-y divide-[var(--border-subtle)] overflow-hidden">
               {candidates.map(({ spot, nearestKm, isClosed, hours }) => {
-                const tags = [...new Set(spot.tags ?? [])]
-                  .map((tag) => SPOT_TAG_LABELS[tag])
+                const tags = [spot.style, ...[...new Set(spot.tags ?? [])].map((tag) => SPOT_TAG_LABELS[tag])]
                   .filter(Boolean)
                   .slice(0, 3);
                 const place = [

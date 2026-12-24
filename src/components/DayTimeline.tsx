@@ -547,7 +547,7 @@ export function DayTimeline({
           const showActions = isEditAll || expandedStopId === stop.stopId;
           const tags = [
             ...new Set((spot.tags ?? []).filter((t) => Boolean(SPOT_TAG_LABELS[t]))),
-          ].slice(0, 3);
+          ].slice(0, spot.style ? 2 : 3);
 
           return (
             <div
@@ -595,6 +595,7 @@ export function DayTimeline({
                       ? '免門票'
                       : `每人約 ${formatTwd(spot.estimatedCostTwd)}`}
                   </span>
+                  {spot.style && <span className="font-semibold text-[var(--text-primary)]">{spot.style}</span>}
                   {tags.map((tag) => (
                     <span key={tag}>{SPOT_TAG_LABELS[tag]}</span>
                   ))}
