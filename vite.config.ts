@@ -53,7 +53,7 @@ export default defineConfig({
           {
             urlPattern: /\/assets\/vision_[^/]+$|^https:\/\/storage\.googleapis\.com\/mediapipe-models\//,
             handler: 'CacheFirst',
-            options: { cacheName: 'cutout', expiration: { maxEntries: 6 }, cacheableResponse: { statuses: [200] } },
+            options: { cacheName: 'cutout', expiration: { maxEntries: 12 }, cacheableResponse: { statuses: [200] } },
           },
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,

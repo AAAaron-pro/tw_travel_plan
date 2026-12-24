@@ -6,6 +6,8 @@ import type { InteractiveSegmenter } from '@mediapipe/tasks-vision';
 import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
 import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
 
+/** 剪主角和找臉共用同一套工具 */
+export const VISION_WASM = { wasmLoaderPath, wasmBinaryPath };
 const MODEL =
   'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite';
 /** 照片長邊縮到這麼大再處理；主角會放大，太小會糊 */
@@ -313,7 +315,7 @@ function loadSegmenter(): Promise<InteractiveSegmenter> {
   segmenter ??= import('@mediapipe/tasks-vision')
     .then(({ InteractiveSegmenter: Segmenter }) =>
       Segmenter.createFromOptions(
-        { wasmLoaderPath, wasmBinaryPath },
+        VISION_WASM,
         { baseOptions: { modelAssetPath: MODEL, delegate: 'CPU' }, outputConfidenceMasks: true, outputCategoryMask: false },
       ),
     )
@@ -386,7 +388,7 @@ async function guessSubject(image: HTMLCanvasElement): Promise<Uint8ClampedArray
   return best.sure;
 }
 
-async function decode(source: Blob | HTMLImageElement): Promise<HTMLCanvasElement> {
+export async function decode(source: Blob | HTMLImageElement, maxSide = MAX_SIDE): Promise<HTMLCanvasElement> {
   let img = source as HTMLImageElement;
   if (source instanceof Blob) {
     const url = URL.createObjectURL(source);
@@ -394,7 +396,7 @@ async function decode(source: Blob | HTMLImageElement): Promise<HTMLCanvasElemen
     img.src = url;
     await img.decode().finally(() => URL.revokeObjectURL(url));
   }
-  const k = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
   const c = newCanvas(img.naturalWidth * k, img.naturalHeight * k);
   // 透明底的圖片墊白
   c.fillStyle = '#fff';
@@ -405,7 +407,7 @@ async function decode(source: Blob | HTMLImageElement): Promise<HTMLCanvasElemen
 
 /** 同一張照片、同樣的點只算一次；照片物件不用了，結果也跟著清掉 */
 const cache = new WeakMap<object, Map<string, Promise<unknown>>>();
-function once<T>(source: object, key: string, work: () => Promise<T>): Promise<T> {
+export function once<T>(source: object, key: string, work: () => Promise<T>): Promise<T> {
   const known = cache.get(source) ?? new Map<string, Promise<unknown>>();
   cache.set(source, known);
   let result = known.get(key) as Promise<T> | undefined;

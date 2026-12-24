@@ -95,3 +95,15 @@ export function buildPosterTrip(plan: TripPlanResult): PosterTrip {
 }
 
 export const stopsOf = (day: PosterDay) => day.rows.filter((r): r is PosterStop => r.type === 'stop');
+
+export const monthDay = (date: string) => {
+  const [, m, d] = date.split('-').map(Number);
+  return `${m}/${d}`;
+};
+export const dateRange = (t: PosterTrip) => {
+  const [a, b] = [monthDay(t.days[0].date), monthDay(t.days[t.days.length - 1].date)];
+  return a === b ? a : `${a} – ${b}`;
+};
+export const countStops = (t: PosterTrip) => t.days.reduce((n, d) => n + stopsOf(d).length, 0);
+export const stayText = (s: PosterStop) => `待到 ${s.end}${s.next ? `　接著${s.next}` : ''}`;
+export const legText = (r: { label: string; end: string }) => `${r.label}${r.end ? `　${r.end} 到` : ''}`;

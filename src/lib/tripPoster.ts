@@ -1,8 +1,11 @@
 import type { TripPlanResult } from '../../schema/trip';
+import { COLLAGE_FONTS, COLLAGE_STYLES, drawable, drawPage, planPages, type CollageId } from './collage';
+import { placeByTime } from './collageLayout';
 import { cutPhoto, readPhoto, type CutPhoto, type TapPoint } from './cutout';
+import { readShot, takenAt, type Shot } from './photoCheck';
 import { drawBreakout, drawSilver, inksOf, POSTER_INK, sceneWithoutSubject, SILVER_FONT, silverLayout, warmPaper, type SilverInks } from './photoPoster';
 import { cleanWord, dayWord, poemFor, splitWord, suggestWords } from './posterWords';
-import { buildPosterTrip, stopsOf, type PosterDay, type PosterStop, type PosterTrip } from './tripPosterData';
+import { buildPosterTrip, countStops, dateRange, legText, monthDay, stayText, stopsOf, type PosterDay, type PosterStop, type PosterTrip } from './tripPosterData';
 
 /** IG 直式貼文 4:5 */
 export const POSTER_W = 1080;
@@ -19,7 +22,9 @@ export const POSTER_STYLES = [
   { id: 'breakout', label: '巨字破框' },
   { id: 'silver', label: '銀白網點' },
 ] as const;
-export type PosterStyleId = (typeof POSTER_STYLES)[number]['id'];
+type DrawnStyleId = (typeof POSTER_STYLES)[number]['id'];
+export type PosterStyleId = DrawnStyleId | CollageId;
+export const isCollage = (style: PosterStyleId): style is CollageId => COLLAGE_STYLES.some((s) => s.id === style);
 
 /** 一定要有照片，而且要把主角剪下來的風格 */
 export const needsSubject = (style: PosterStyleId) => style === 'breakout' || style === 'silver';
@@ -55,7 +60,8 @@ const TYPED = '"Courier Prime","Courier New",monospace';
 const FONT_CSS =
   'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500..900&family=Noto+Sans+TC:wght@400..900' +
   '&family=LXGW+WenKai+TC:wght@700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@500' +
-  '&family=Anton&family=Archivo:wght@500&family=Playfair+Display:wght@900&family=Courier+Prime&display=swap';
+  '&family=Anton&family=Archivo:wght@500&family=Playfair+Display:wght@900&family=Courier+Prime' +
+  '&family=Chiron+GoRound+TC:wght@700;900&family=Iansui&display=swap';
 
 const STYLE_FONTS: Record<PosterStyleId, [number, string][]> = {
   ticket: [[900, SERIF], [500, SERIF], [500, MONO]],
@@ -65,10 +71,11 @@ const STYLE_FONTS: Record<PosterStyleId, [number, string][]> = {
   book: [[900, SERIF], [700, KAI], [600, NUM]],
   breakout: [[400, 'Anton'], [500, GROTESK], [400, SANS], [500, SANS], [900, SANS], [600, NUM]],
   silver: [[900, SILVER_FONT], [400, TYPED], [400, SANS], [500, SANS], [900, SERIF]],
+  ...COLLAGE_FONTS,
 };
 /** 圖上固定會出現的字，和行程內容一起先載好 */
 const FIXED_TEXT =
-  '0123456789:/.–→No旅行乘車券日間有效途中站隨時可以下車第天週條線待到接著等請保留本留作紀念月一二三四五六七八九十往還有其他後面幾張照片觀光署開放資料大眾運輸走路…︙、・，　';
+  '0123456789:/.–→No旅行乘車券日間有效途中站隨時可以下車第天週條線待到接著等請保留本留作紀念月一二三四五六七八九十往還有其他後面幾張照片觀光署開放資料大眾運輸走路出發自由安排…︙、・，　';
 
 const withTimeout = <T,>(work: Promise<T>, ms: number): Promise<T | undefined> =>
   Promise.race([work, new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), ms))]);
@@ -137,6 +144,10 @@ export interface PosterOptions {
   taps?: TapPoint[][];
   /** 巨字破框、銀白網點的大字；沒填就依行程建議 */
   word?: string;
+  /** 拼貼的配色，第幾組 */
+  theme?: number;
+  /** 拼貼：每張照片放在整趟的第幾站，-1 是只放封面；沒給就自動分 */
+  places?: number[];
 }
 
 /** 讀進照片；要剪主角的風格順便剪好。去背工具下載不到時照樣出圖，只是主角不會跳出來 */
@@ -170,6 +181,59 @@ async function loadPhotos(trip: PosterTrip, style: PosterStyleId, { photos = [],
   const cover = results.find(Boolean) ?? null;
   return { cover, days: results, credit: cover ? '照片：觀光署開放資料' : '' };
 }
+
+const allStops = (trip: PosterTrip) => trip.days.flatMap((d) => stopsOf(d).map((stop) => ({ day: d, stop })));
+
+/** 拼貼一次最多幾張；再多手機記憶體會不夠 */
+export const MAX_SHOTS = 24;
+
+/** 拼貼時可以選的每一站 */
+export const stopChoices = (plan: TripPlanResult) =>
+  allStops(buildPosterTrip(plan)).map(({ day, stop }) => ({ day: `第 ${day.n} 天　${monthDay(day.date)}`, name: `${stop.time} ${stop.name}` }));
+
+/** 照拍攝時間把照片放到當時正在逛的那一站；沒有時間的平均分給還沒有照片的站 */
+export async function placePhotos(plan: TripPlanResult, files: File[]): Promise<number[]> {
+  const times = await Promise.all(files.map(async (f) => takenAt(await f.slice(0, 262144).arrayBuffer())));
+  const slots = allStops(buildPosterTrip(plan)).map(({ day, stop }) => ({ start: `${day.date}T${stop.time}` }));
+  return placeByTime(times, slots);
+}
+
+/** 拼貼用的照片：自己的優先，沒有就用可以重複使用的景點照片。壞掉的檔案跳過，不影響其他張 */
+async function loadShots(plan: TripPlanResult, trip: PosterTrip, { photos = [], places }: PosterOptions) {
+  const stops = allStops(trip).map((s) => s.stop);
+  const sources: { source: () => Promise<Shot | null>; stop?: PosterStop }[] = [];
+  if (photos.length > 0) {
+    const at = places ?? (await placePhotos(plan, photos));
+    photos.forEach((file, i) => sources.push({ source: () => readShot(file), stop: stops[at[i]] }));
+  } else {
+    for (const stop of stops) {
+      const url = stop.photo;
+      if (url && isReusablePhoto(url)) sources.push({ stop, source: async () => { const img = await loadSpotPhoto(url); return img && readShot(img); } });
+    }
+  }
+  const shots: Shot[] = [];
+  const stopOf: (PosterStop | undefined)[] = [];
+  // 一張一張來，手機才不會卡住
+  for (const { source, stop } of sources) {
+    const shot = await source().catch(() => null);
+    if (!shot) continue;
+    shots.push(shot);
+    stopOf.push(stop);
+  }
+  return { shots, stopOf, credit: photos.length === 0 && shots.length > 0 ? '照片：觀光署開放資料' : '' };
+}
+
+/** 拿掉畫不出來的字，圖上才不會出現方塊 */
+const cleanTrip = (trip: PosterTrip): PosterTrip => ({
+  ...trip,
+  names: trip.names.map(drawable),
+  days: trip.days.map((d) => ({
+    ...d,
+    rows: d.rows.map((r) =>
+      r.type === 'stop' ? { ...r, name: drawable(r.name) } : { ...r, from: drawable(r.from), to: drawable(r.to), label: drawable(r.label) },
+    ),
+  })),
+});
 
 // ============================================================================
 // 畫圖工具
@@ -292,18 +356,6 @@ const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** 擠在一起的站只留一個點 */
 const sparse = (p: Point[], gap: number) =>
   p.reduce<Point[]>((kept, q) => (kept.some((o) => distance(o, q) < gap) ? kept : [...kept, q]), []);
-
-const monthDay = (date: string) => {
-  const [, m, d] = date.split('-').map(Number);
-  return `${m}/${d}`;
-};
-const dateRange = (t: PosterTrip) => {
-  const [a, b] = [monthDay(t.days[0].date), monthDay(t.days[t.days.length - 1].date)];
-  return a === b ? a : `${a} – ${b}`;
-};
-const countStops = (t: PosterTrip) => t.days.reduce((n, d) => n + stopsOf(d).length, 0);
-const stayText = (s: PosterStop) => `待到 ${s.end}${s.next ? `　接著${s.next}` : ''}`;
-const legText = (r: { label: string; end: string }) => `${r.label}${r.end ? `　${r.end} 到` : ''}`;
 
 /** 放不下就在整個地名後面收尾，不把名字切一半 */
 export function fitNames(names: string[], separator: string, fits: (t: string) => boolean): string {
@@ -1057,7 +1109,7 @@ function credit(c: Ctx, value: string) {
 // 產圖
 // ============================================================================
 
-const STYLES: Record<PosterStyleId, PosterStyle> = { ticket, red, metro, magazine, book, breakout, silver };
+const STYLES: Record<DrawnStyleId, PosterStyle> = { ticket, red, metro, magazine, book, breakout, silver };
 
 const ROWS_PER_PAGE = 10;
 /** 一天超過 10 列就拆成好幾張，字才看得清楚 */
@@ -1076,26 +1128,35 @@ export interface PosterPage {
 export const wordIdeas = (plan: TripPlanResult, style: PosterStyleId) =>
   suggestWords(buildPosterTrip(plan), style === 'silver' ? 'single' : 'pair');
 
+interface Drawing {
+  label: string;
+  name: string;
+  draw: (c: Ctx) => void;
+}
+
+async function collageDrawings(plan: TripPlanResult, trip: PosterTrip, style: CollageId, options: PosterOptions): Promise<Drawing[]> {
+  const [{ shots, stopOf, credit: from }] = await Promise.all([loadShots(plan, trip, options), loadFonts(style, trip)]);
+  if (shots.length === 0) return [];
+  const ruler = document.createElement('canvas').getContext('2d');
+  if (!ruler) throw new Error('這個瀏覽器不能畫圖');
+  const measure = (font: string, size: number, value: string) => {
+    ruler.font = font.replace('SIZE', `${size}px`);
+    return ruler.measureText(value).width;
+  };
+  return planPages(style, { trip, theme: options.theme ?? 0, shots, stopOf, measure }).map(({ label, name, page }) => ({
+    label,
+    name,
+    draw: (c) => {
+      drawPage(c, page, shots);
+      if (from && page.items.some((i) => i.kind === 'photo')) credit(c, from);
+    },
+  }));
+}
+
 /** 封面一張，之後一天一張；沒排東西的那天不出圖。需要照片卻沒有照片時，一張都不出 */
 export async function renderPosters(plan: TripPlanResult, style: PosterStyleId, options: PosterOptions = {}): Promise<PosterPage[]> {
-  const trip = buildPosterTrip(plan);
-  const word = cleanWord(options.word ?? '') || wordIdeas(plan, style)[0];
-  const [loaded] = await Promise.all([
-    style === 'magazine' || needsSubject(style) ? loadPhotos(trip, style, options) : { cover: null, days: [], credit: '' },
-    loadFonts(style, trip),
-  ]);
-  if (needsSubject(style) && !loaded.cover) return [];
-  const photos: PosterPhotos = { ...loaded, word };
-  const drawings: { label: string; name: string; draw: (c: Ctx) => void }[] = [
-    { label: '封面', name: 'cover', draw: (c) => STYLES[style].cover(c, trip, photos) },
-    ...trip.days.flatMap((d) =>
-      splitDay(d).map((part, i, parts) => ({
-        label: `第 ${d.n} 天${parts.length > 1 ? `（${i + 1}）` : ''}`,
-        name: `day${d.n}${parts.length > 1 ? `-${i + 1}` : ''}`,
-        draw: (c: Ctx) => STYLES[style].day(c, trip, part, photos),
-      })),
-    ),
-  ];
+  const trip = cleanTrip(buildPosterTrip(plan));
+  const drawings = isCollage(style) ? await collageDrawings(plan, trip, style, options) : await posterDrawings(plan, trip, style, options);
   const canvas = document.createElement('canvas');
   const pages: PosterPage[] = [];
   for (const { label, name, draw } of drawings) {
@@ -1106,7 +1167,31 @@ export async function renderPosters(plan: TripPlanResult, style: PosterStyleId, 
     draw(c);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('圖片產生失敗');
+    // 存出來的檔案真的打得開、大小也對，才交給使用者
+    const check = await createImageBitmap(blob);
+    if (check.width !== W || check.height !== H) throw new Error('圖片不完整');
+    check.close();
     pages.push({ label, file: new File([blob], `tw-trip-${plan.input.startDate}-${name}.png`, { type: 'image/png' }) });
   }
   return pages;
+}
+
+async function posterDrawings(plan: TripPlanResult, trip: PosterTrip, style: DrawnStyleId, options: PosterOptions): Promise<Drawing[]> {
+  const word = cleanWord(options.word ?? '') || wordIdeas(plan, style)[0];
+  const [loaded] = await Promise.all([
+    style === 'magazine' || needsSubject(style) ? loadPhotos(trip, style, options) : { cover: null, days: [], credit: '' },
+    loadFonts(style, trip),
+  ]);
+  if (needsSubject(style) && !loaded.cover) return [];
+  const photos: PosterPhotos = { ...loaded, word };
+  return [
+    { label: '封面', name: 'cover', draw: (c) => STYLES[style].cover(c, trip, photos) },
+    ...trip.days.flatMap((d) =>
+      splitDay(d).map((part, i, parts) => ({
+        label: `第 ${d.n} 天${parts.length > 1 ? `（${i + 1}）` : ''}`,
+        name: `day${d.n}${parts.length > 1 ? `-${i + 1}` : ''}`,
+        draw: (c: Ctx) => STYLES[style].day(c, trip, part, photos),
+      })),
+    ),
+  ];
 }
