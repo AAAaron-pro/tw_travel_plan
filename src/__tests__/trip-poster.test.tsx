@@ -5,6 +5,7 @@ import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { TripPlanResult } from '../../schema/trip';
 import { TripPosterDialog } from '../components/TripPosterDialog';
 import * as cutout from '../lib/cutout';
+import * as photoCheck from '../lib/photoCheck';
 import * as poster from '../lib/tripPoster';
 import { buildPosterTrip, stopsOf } from '../lib/tripPosterData';
 
@@ -136,6 +137,33 @@ describe('行程圖視窗', () => {
     expect(word().value).not.toBe('PENGHU TAIWAN');
     fireEvent.blur(word(), { target: { value: 'sea 海 side' } });
     await waitFor(() => expect(last().word).toBe('SEA SIDE'));
+  });
+
+  it('拼貼：沒照片先請人放，可以一張一張加、換站、拿掉、換底色', async () => {
+    vi.spyOn(photoCheck, 'readShot').mockRejectedValue(new Error('照片檔不完整'));
+    vi.mocked(poster.renderPosters).mockImplementation(async (_plan, _style, options) => (options?.photos?.length ? pages : []));
+    const last = () => vi.mocked(poster.renderPosters).mock.lastCall![2]!;
+    const photo = (n: string) => new File(['x'], `${n}.jpg`, { type: 'image/jpeg' });
+    render(<TripPosterDialog plan={plan} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('radio', { name: '四格拍貼' }));
+    expect(await screen.findByText(/放幾張這趟的照片/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('放自己的照片'), { target: { files: [photo('a'), photo('b')] } });
+    await waitFor(() => expect(last().photos).toHaveLength(2));
+    fireEvent.change(screen.getByLabelText('再加照片（已放 2 張）'), { target: { files: [photo('c')] } });
+    await waitFor(() => expect(last().photos).toHaveLength(3));
+    expect(last().places).toHaveLength(3);
+    // 壞掉的檔案要說出來
+    expect(await screen.findAllByText('檔案不完整或讀不出來，沒放進去')).toHaveLength(3);
+
+    fireEvent.change(screen.getByLabelText(/^第 2 張放在/), { target: { value: '-1' } });
+    await waitFor(() => expect(last().places![1]).toBe(-1));
+    fireEvent.click(screen.getByRole('button', { name: '拿掉第 1 張' }));
+    await waitFor(() => expect(last().photos!.map((f) => f.name)).toEqual(['b.jpg', 'c.jpg']));
+    expect(last().places![0]).toBe(-1);
+
+    fireEvent.click(screen.getByRole('radio', { name: '墨黑' }));
+    await waitFor(() => expect(last().theme).toBe(1));
   });
 
   it('手機可以直接分享圖片；自己關掉分享選單不顯示錯誤', async () => {
