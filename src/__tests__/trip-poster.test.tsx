@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockPenghuTripPlan } from '../../schema/mockTripData';
+import type { TripPlanResult } from '../../schema/trip';
+import { TripPosterDialog } from '../components/TripPosterDialog';
+import * as poster from '../lib/tripPoster';
+import { buildPosterTrip, stopsOf } from '../lib/tripPosterData';
+
+const plan = mockPenghuTripPlan;
+
+describe('行程圖的內容', () => {
+  it('每一站都寫進圖裡，景點之間的交通併到前一站', () => {
+    const trip = buildPosterTrip(plan);
+    trip.days.forEach((day, i) => {
+      expect(stopsOf(day)).toHaveLength(plan.days[i].stops.length);
+      const times = day.rows.map((r) => r.time);
+      expect(times).toEqual([...times].sort());
+    });
+    const first = plan.days[0];
+    const hop = first.legs.find((l) => l.from === first.stops[0].spot.name);
+    if (hop) expect(stopsOf(trip.days[0])[0].next).toContain(`${hop.estimatedMinutes} 分`);
+  });
+
+  it('跨縣市時，每天寫當天的縣市；括號裡的別名不寫', () => {
+    const multi: TripPlanResult = structuredClone(plan);
+    multi.input.destination = 'kaohsiung';
+    multi.input.route = [
+      { region: 'kaohsiung', days: 1 },
+      { region: 'pingtung', days: multi.input.days - 1 },
+    ];
+    multi.days[0].stops[0].spot.name = '高雄燈塔(旗津旗后燈塔)';
+    const trip = buildPosterTrip(multi);
+    expect(trip.names).toEqual(['高雄', '屏東']);
+    expect(trip.days.map((d) => d.place).slice(0, 2)).toEqual(['高雄', '屏東']);
+    expect(stopsOf(trip.days[0])[0].name).toBe('高雄燈塔');
+  });
+});
+
+describe('行程圖的排版', () => {
+  it('放不下時在整個地名後面收尾，並寫出共幾站', () => {
+    const fits = (t: string) => t.length <= 15;
+    expect(poster.fitNames(['安平古堡', '億載金城'], '、', fits)).toBe('安平古堡、億載金城');
+    expect(poster.fitNames(['安平古堡', '億載金城', '赤崁樓', '花園夜市'], '、', fits)).toBe('安平古堡、億載金城 等 4 站');
+    expect(poster.fitNames([], '、', fits)).toBe('自由安排');
+  });
+
+  it('縣市名不拆行', () => {
+    const names = ['台中', '南投', '嘉義', '台南', '高雄'];
+    const { lines, size } = poster.layoutTitle(names, 900, 500, 470);
+    expect(lines.join('・').split('・')).toEqual(names);
+    expect(size).toBeGreaterThan(100);
+  });
+
+  it('同一個地點或只有一站也算得出位置', () => {
+    const at = { lat: 23, lng: 120 };
+    expect(poster.projectStops([], 0, 0, 100, 100)).toEqual([]);
+    expect(poster.projectStops([at, at], 0, 0, 100, 100)).toEqual([[50, 50], [50, 50]]);
+  });
+
+  it('直排時連續英數算一格，中文數字正確', () => {
+    expect(poster.verticalUnits('高鐵 0603 次')).toEqual(['高', '鐵', '0603', '次']);
+    expect(poster.verticalUnits('Bite 2 Eat')).toEqual(['Bite 2 Eat']);
+    expect([1, 10, 12, 20, 30].map(poster.chineseNumber)).toEqual(['一', '十', '十二', '二十', '三十']);
+  });
+
+  it('一天太多站就拆成好幾張，一站都不漏；沒排東西的那天不出圖', () => {
+    const day = buildPosterTrip(plan).days[0];
+    const busy = { ...day, rows: Array.from({ length: 21 }, () => day.rows[0]) };
+    const parts = poster.splitDay(busy);
+    expect(parts.map((p) => p.rows.length)).toEqual([7, 7, 7]);
+    expect(poster.splitDay({ ...day, rows: [] })).toEqual([]);
+  });
+
+  it('只用准許重複使用的照片，其他網站的照片會讓圖片存不下來', () => {
+    expect(poster.isReusablePhoto('https://www.matsu-nsa.gov.tw/a.jpg')).toBe(true);
+    expect(poster.isReusablePhoto('https://www.twtainan.net/image/1/640x480')).toBe(false);
+  });
+});
+
+describe('行程圖視窗', () => {
+  const pages = ['封面', '第 1 天'].map((label, i) => ({ label, file: new File(['x'], `p${i}.png`, { type: 'image/png' }) }));
+
+  beforeEach(() => {
+    vi.spyOn(poster, 'renderPosters').mockResolvedValue(pages);
+    URL.createObjectURL = vi.fn(() => `blob:${Math.random()}`);
+    URL.revokeObjectURL = vi.fn();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(navigator, 'canShare');
+    Reflect.deleteProperty(navigator, 'share');
+  });
+
+  it('打開就畫好封面和每一天，換風格會重畫', async () => {
+    render(<TripPosterDialog plan={plan} onClose={() => {}} />);
+    expect(await screen.findByAltText('封面行程圖')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '全部存下來（2 張）' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: '攝影雜誌' }));
+    await waitFor(() => expect(poster.renderPosters).toHaveBeenLastCalledWith(plan, 'magazine', []));
+    expect(screen.getByLabelText('放自己的照片')).toBeTruthy();
+  });
+
+  it('手機可以直接分享圖片；自己關掉分享選單不顯示錯誤', async () => {
+    const share = vi.fn().mockRejectedValue(new DOMException('closed', 'AbortError'));
+    Object.assign(navigator, { canShare: () => true, share });
+    render(<TripPosterDialog plan={plan} onClose={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: '分享圖片' }));
+    await waitFor(() => expect(share).toHaveBeenCalledWith({ files: pages.map((p) => p.file) }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('畫失敗會說明，不會一直轉', async () => {
+    vi.mocked(poster.renderPosters).mockRejectedValue(new Error('x'));
+    render(<TripPosterDialog plan={plan} onClose={() => {}} />);
+    expect(await screen.findByText(/圖片沒有做成功/)).toBeTruthy();
+  });
+});
