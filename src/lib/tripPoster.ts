@@ -1,4 +1,7 @@
 import type { TripPlanResult } from '../../schema/trip';
+import { cutPhoto, readPhoto, type CutPhoto, type TapPoint } from './cutout';
+import { drawBreakout, drawSilver, inksOf, POSTER_INK, sceneWithoutSubject, SILVER_FONT, silverLayout, warmPaper, type SilverInks } from './photoPoster';
+import { cleanWord, dayWord, poemFor, splitWord, suggestWords } from './posterWords';
 import { buildPosterTrip, stopsOf, type PosterDay, type PosterStop, type PosterTrip } from './tripPosterData';
 
 /** IG 直式貼文 4:5 */
@@ -13,17 +16,24 @@ export const POSTER_STYLES = [
   { id: 'metro', label: '路線圖' },
   { id: 'magazine', label: '攝影雜誌' },
   { id: 'book', label: '直書小冊' },
+  { id: 'breakout', label: '巨字破框' },
+  { id: 'silver', label: '銀白網點' },
 ] as const;
 export type PosterStyleId = (typeof POSTER_STYLES)[number]['id'];
 
+/** 一定要有照片，而且要把主角剪下來的風格 */
+export const needsSubject = (style: PosterStyleId) => style === 'breakout' || style === 'silver';
+
 type Ctx = CanvasRenderingContext2D;
 type Point = [number, number];
-type Photo = HTMLImageElement | null;
+type Photo = CutPhoto | null;
 interface PosterPhotos {
   cover: Photo;
   /** 照天數排；沒有照片的那天是 null */
   days: Photo[];
   credit: string;
+  /** 巨字破框、銀白網點的大字 */
+  word: string;
 }
 interface PosterStyle {
   cover(c: Ctx, trip: PosterTrip, photos: PosterPhotos): void;
@@ -39,10 +49,13 @@ const SANS = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 const KAI = '"LXGW WenKai TC","BiauKai","DFKai-SB",serif';
 const NUM = '"Barlow Condensed","Arial Narrow",sans-serif';
 const MONO = '"DM Mono",Consolas,monospace';
+const GROTESK = 'Archivo,Arial,sans-serif';
+const TYPED = '"Courier Prime","Courier New",monospace';
 
 const FONT_CSS =
   'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500..900&family=Noto+Sans+TC:wght@400..900' +
-  '&family=LXGW+WenKai+TC:wght@700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@500&display=swap';
+  '&family=LXGW+WenKai+TC:wght@700&family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@500' +
+  '&family=Anton&family=Archivo:wght@500&family=Playfair+Display:wght@900&family=Courier+Prime&display=swap';
 
 const STYLE_FONTS: Record<PosterStyleId, [number, string][]> = {
   ticket: [[900, SERIF], [500, SERIF], [500, MONO]],
@@ -50,6 +63,8 @@ const STYLE_FONTS: Record<PosterStyleId, [number, string][]> = {
   metro: [[400, SANS], [500, SANS], [700, SANS], [900, SANS], [600, NUM], [700, NUM]],
   magazine: [[900, SERIF], [400, SANS], [500, SANS], [600, NUM], [700, NUM]],
   book: [[900, SERIF], [700, KAI], [600, NUM]],
+  breakout: [[400, 'Anton'], [500, GROTESK], [400, SANS], [500, SANS], [900, SANS], [600, NUM]],
+  silver: [[900, SILVER_FONT], [400, TYPED], [400, SANS], [500, SANS], [900, SERIF]],
 };
 /** 圖上固定會出現的字，和行程內容一起先載好 */
 const FIXED_TEXT =
@@ -77,7 +92,7 @@ function loadFontCss(): Promise<void> {
 
 async function loadFonts(style: PosterStyleId, trip: PosterTrip): Promise<void> {
   await withTimeout(loadFontCss(), 8000);
-  const text = [...new Set(JSON.stringify([trip.names, trip.from, trip.days]) + FIXED_TEXT)].join('');
+  const text = [...new Set(JSON.stringify([trip.names, trip.from, trip.days]) + FIXED_TEXT + 'ABCDEFGHIJKLMNOPQRSTUVWXYZº')].join('');
   await withTimeout(
     Promise.allSettled(STYLE_FONTS[style].map(([weight, family]) => document.fonts.load(`${weight} 40px ${family}`, text))),
     12000,
@@ -93,34 +108,67 @@ const REUSABLE_PHOTO_HOSTS = ['k241.noon360.com', 'athena.noon360.com', 'www.mat
 
 export const isReusablePhoto = (url: string) => REUSABLE_PHOTO_HOSTS.includes(new URL(url).host);
 
-const loadImage = (src: string) =>
-  withTimeout(
-    new Promise<Photo>((resolve) => {
+const spotPhotos = new Map<string, Promise<HTMLImageElement | null>>();
+/** 景點照片只抓一次，換字重畫時主角也不用重剪 */
+function loadSpotPhoto(url: string): Promise<HTMLImageElement | null> {
+  const known = spotPhotos.get(url);
+  if (known) return known;
+  const loading = withTimeout(
+    new Promise<HTMLImageElement | null>((resolve) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
-      img.src = src;
+      img.src = url;
     }),
     10000,
-  ).then((img) => img ?? null);
+  ).then((img) => {
+    if (!img) spotPhotos.delete(url);
+    return img ?? null;
+  });
+  spotPhotos.set(url, loading);
+  return loading;
+}
 
-/** 有放自己的照片就用自己的：第一張當封面，其餘依序給每一天 */
-async function loadPhotos(trip: PosterTrip, ownPhotos: File[]): Promise<PosterPhotos> {
-  if (ownPhotos.length > 0) {
-    const urls = ownPhotos.slice(0, trip.days.length + 1).map((f) => URL.createObjectURL(f));
-    const [cover, ...days] = await Promise.all(urls.map(loadImage));
-    urls.forEach((u) => URL.revokeObjectURL(u));
+export interface PosterOptions {
+  /** 使用者自己的照片：第一張當封面，其餘依序給每一天 */
+  photos?: File[];
+  /** 每張照片點過的主角位置；沒點就自動找 */
+  taps?: TapPoint[][];
+  /** 巨字破框、銀白網點的大字；沒填就依行程建議 */
+  word?: string;
+}
+
+/** 讀進照片；要剪主角的風格順便剪好。去背工具下載不到時照樣出圖，只是主角不會跳出來 */
+async function preparePhoto(source: Blob | HTMLImageElement, style: PosterStyleId, taps?: TapPoint[]): Promise<Photo> {
+  try {
+    if (needsSubject(style)) return await cutPhoto(source, taps);
+  } catch {
+    // 往下走，改用整張照片
+  }
+  return readPhoto(source).then(
+    (image) => ({ image }),
+    () => null,
+  );
+}
+
+async function loadPhotos(trip: PosterTrip, style: PosterStyleId, { photos = [], taps = [] }: PosterOptions): Promise<Omit<PosterPhotos, 'word'>> {
+  // 一張一張來：去背很吃力，同時做手機會卡住
+  const results: Photo[] = [];
+  if (photos.length > 0) {
+    for (const [i, file] of photos.slice(0, trip.days.length + 1).entries()) results.push(await preparePhoto(file, style, taps[i]));
+    const [cover, ...days] = results;
     return { cover, days, credit: '' };
   }
-  const days = await Promise.all(
+  const images = await Promise.all(
     trip.days.map((d) => {
       const url = stopsOf(d).find((s) => s.photo && isReusablePhoto(s.photo))?.photo;
-      return url ? loadImage(url) : null;
+      return url ? loadSpotPhoto(url) : null;
     }),
   );
-  const cover = days.find(Boolean) ?? null;
-  return { cover, days, credit: cover ? '照片：觀光署開放資料' : '' };
+  for (const img of images) results.push(img && (await preparePhoto(img, style)));
+  const cover = results.find(Boolean) ?? null;
+  return { cover, days: results, credit: cover ? '照片：觀光署開放資料' : '' };
 }
 
 // ============================================================================
@@ -196,7 +244,7 @@ function dot(c: Ctx, x: number, y: number, r: number, fill: string, stroke?: str
 }
 
 /** 照片填滿整格，多的裁掉 */
-function photoFill(c: Ctx, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+function photoFill(c: Ctx, img: HTMLCanvasElement, x: number, y: number, w: number, h: number) {
   const scale = Math.max(w / img.width, h / img.height);
   const sw = w / scale;
   const sh = h / scale;
@@ -328,12 +376,16 @@ interface TimetableOptions {
   nameSize: number;
   timeSize: number;
   timeColor: string;
+  nameFont?: string;
+  timeFont?: string;
+  ink?: string;
 }
 function timetable(c: Ctx, day: PosterDay, o: TimetableOptions) {
   const rh = Math.min(200, o.h / day.rows.length);
   // 站數多、列高不夠時整列一起縮
   const k = Math.min(1, rh / 104);
-  const [ink, sub] = ['#171a18', '#565b57'];
+  const { nameFont = SERIF, timeFont = NUM, ink = '#171a18' } = o;
+  const sub = '#565b57';
   const tx = o.x + 168;
   const max = o.w - 168;
   day.rows.forEach((r, i) => {
@@ -342,12 +394,12 @@ function timetable(c: Ctx, day: PosterDay, o: TimetableOptions) {
     const base = top + rh / 2 - (rh < 150 ? 8 * k : 0);
     const gap = (rh < 150 ? 38 : 50) * k;
     if (r.type === 'leg') {
-      text(c, r.time, o.x, base + 6 * k, { w: 600, f: NUM, s: o.timeSize * 0.72 * k, color: sub });
+      text(c, r.time, o.x, base + 6 * k, { w: 600, f: timeFont, s: o.timeSize * 0.72 * k, color: sub });
       text(c, `${r.from} → ${r.to}`, tx, base + k, { w: 500, s: 32 * k, color: ink, max, min: 24 * k });
       text(c, legText(r), tx, base + gap - 4 * k, { s: 25 * k, color: sub, max });
     } else {
-      text(c, r.time, o.x, base + 8 * k, { w: 600, f: NUM, s: o.timeSize * k, color: o.timeColor });
-      text(c, r.name, tx, base + 4 * k, { w: 900, f: SERIF, s: o.nameSize * k, color: ink, max, min: 30 * k });
+      text(c, r.time, o.x, base + 8 * k, { w: 600, f: timeFont, s: o.timeSize * k, color: o.timeColor });
+      text(c, r.name, tx, base + 4 * k, { w: 900, f: nameFont, s: o.nameSize * k, color: ink, max, min: 30 * k });
       text(c, stayText(r), tx, base + gap, { s: 25 * k, color: sub, max });
     }
   });
@@ -698,7 +750,7 @@ const magazine: PosterStyle = {
     // 照片下緣切過最後一行字：上半白、下半黑
     const edge = Math.round(bottom - size * 0.47);
     if (photos.cover) {
-      photoFill(c, photos.cover, 0, 0, W, edge);
+      photoFill(c, photos.cover.image, 0, 0, W, edge);
       // 天空、雪景太亮時白字會看不見
       const shade = c.createLinearGradient(0, edge - size * 1.06 * lines.length, 0, edge);
       shade.addColorStop(0, 'rgba(0,0,0,0)');
@@ -733,7 +785,7 @@ const magazine: PosterStyle = {
     const photo = photos.days[t.days.findIndex((x) => x.n === d.n)];
     // 站數多就讓照片矮一點
     const ph = photo ? Math.max(240, Math.min(560, H - 270 - d.rows.length * 108)) : 0;
-    if (photo) photoFill(c, photo, 0, 0, W, ph);
+    if (photo) photoFill(c, photo.image, 0, 0, W, ph);
     const y = photo ? ph + 150 : 210;
     text(c, monthDay(d.date), 66, y, { w: 700, s: 150, f: NUM, color: INK });
     const right = { w: 900, s: 44, f: SERIF, color: INK, align: 'right' as const };
@@ -892,10 +944,120 @@ const book: PosterStyle = {
 };
 
 // ============================================================================
+// 6 巨字破框
+// ============================================================================
+
+const tripFacts = (t: PosterTrip) => [t.names.join('・'), dateRange(t), `${t.days.length} 天`, `${countStops(t)} 站`];
+
+/** 右上角的圓和三角 */
+function mark(c: Ctx, right: number, y: number) {
+  dot(c, right - 30, y, 10, POSTER_INK);
+  c.fillStyle = POSTER_INK;
+  c.beginPath();
+  c.moveTo(right - 16, y + 10);
+  c.lineTo(right, y + 10);
+  c.lineTo(right, y - 10);
+  c.fill();
+}
+/** 期號：封面是 01，每天往下加 */
+const issue = (n: number) => `Nº ${String(n).padStart(2, '0')}`;
+
+const breakout: PosterStyle = {
+  cover(c, t, photos) {
+    warmPaper(c);
+    if (photos.cover) drawBreakout(c, photos.cover, splitWord(photos.word), { x: 48, y: 96, w: W - 96, h: 1126 });
+    text(c, issue(1), 48, 64, { w: 500, s: 22, f: GROTESK, color: POSTER_INK, spacing: 3 });
+    mark(c, W - 48, 56);
+    // 四段字左右撐滿，間隔一樣寬
+    const facts = tripFacts(t);
+    const o = { w: 500, s: 25, color: POSTER_INK, spacing: 5 };
+    setFont(c, o.w, o.s, SANS);
+    c.letterSpacing = `${o.spacing}px`;
+    const widths = facts.map((f) => c.measureText(f).width - o.spacing);
+    const free = (W - 96 - widths.reduce((a, b) => a + b, 0)) / (facts.length - 1);
+    let x = 48;
+    facts.forEach((f, i) => {
+      text(c, f, x, 1292, o);
+      x += widths[i] + free;
+    });
+    if (photos.credit) text(c, photos.credit, W - 48, 1328, { s: 18, color: '#565b57', align: 'right' });
+  },
+  day(c, t, d, photos) {
+    warmPaper(c);
+    const index = t.days.findIndex((x) => x.n === d.n);
+    const own = photos.days[index];
+    const photo = own ?? (photos.cover && { image: sceneWithoutSubject(photos.cover) });
+    // 站數多就讓大字矮一點，字表才看得清楚
+    const wordH = Math.max(300, Math.min(600, H - 190 - d.rows.length * 118));
+    if (photo) drawBreakout(c, photo, [dayWord(d.n)], { x: 48, y: 92, w: W - 96, h: wordH });
+    text(c, `${monthDay(d.date)}　週${d.weekday}　${d.place}`, 48, 66, { w: 500, s: 28, color: POSTER_INK, spacing: 2 });
+    mark(c, W - 48, 56);
+    const y = 92 + wordH + 24;
+    timetable(c, d, { x: 48, y, w: W - 96, h: H - y - 36, nameSize: 46, timeSize: 54, timeColor: POSTER_INK, nameFont: SANS, ink: POSTER_INK });
+    if (own && photos.credit) text(c, photos.credit, W - 48, H - 16, { s: 18, color: '#565b57', align: 'right' });
+  },
+};
+
+// ============================================================================
+// 7 銀白網點
+// ============================================================================
+
+const silver: PosterStyle = {
+  cover(c, t, photos) {
+    if (!photos.cover) return;
+    const inks = inksOf(photos.cover);
+    // 主角很寬會把字整個擋住，這時字往上移，只讓頭頂蓋到一點
+    const { image, subject } = photos.cover;
+    const { k } = silverLayout(image, subject?.box, { x: 0, y: 0, w: W, h: H }, 430);
+    const isWide = subject !== undefined && (subject.box.x1 - subject.box.x0) * k > W * 0.55;
+    drawSilver(c, {
+      photo: photos.cover,
+      inks,
+      top: isWide ? 600 : 430,
+      word: { text: photos.word, x: 48, y: isWide ? 390 : 612, w: W - 96, maxH: 320 },
+    });
+    const small = { s: 27, f: TYPED, color: inks.text };
+    const [names, dates, days, stops] = tripFacts(t);
+    text(c, names, 60, 96, { w: 900, s: 30, f: SERIF, color: inks.text, max: 420 });
+    text(c, dates, 60, 138, small);
+    text(c, `${days}，${stops}`, 60, 176, { ...small, w: 500, s: 24, f: SANS });
+    const poem = poemFor(photos.word);
+    setFont(c, 400, small.s, TYPED);
+    const left = W - 60 - Math.max(...poem.map((l) => c.measureText(l).width));
+    poem.forEach((l, i) => text(c, l, left, 252 + i * 44, small));
+    if (photos.credit) credit(c, photos.credit);
+  },
+  day(c, t, d, photos) {
+    if (!photos.cover) return;
+    const inks: SilverInks = inksOf(photos.cover);
+    const own = photos.days[t.days.findIndex((x) => x.n === d.n)];
+    const listY = 236;
+    // 照片至少留 300，字表用剩下的
+    const listH = Math.min(d.rows.length * 122, H - listY - 300);
+    drawSilver(c, { photo: own ?? photos.cover, inks, top: listY + listH + 30 });
+    const color = `rgb(${inks.word.join(',')})`;
+    text(c, monthDay(d.date), 56, 184, { w: 900, s: 150, f: SILVER_FONT, color });
+    const right = { w: 900, s: 40, f: SERIF, color: inks.text, align: 'right' as const };
+    text(c, `${d.place}　週${d.weekday}`, W - 60, 130, right);
+    text(c, `第 ${d.n} 天`, W - 60, 184, right);
+    timetable(c, d, { x: 60, y: listY, w: W - 120, h: listH, nameSize: 44, timeSize: 42, timeColor: color, timeFont: TYPED, ink: inks.text });
+    if (own && photos.credit) credit(c, photos.credit);
+  },
+};
+
+/** 照片出處壓在照片上，墊一小條紙色才看得到 */
+function credit(c: Ctx, value: string) {
+  setFont(c, 400, 18, SANS);
+  const w = c.measureText(value).width;
+  rect(c, W - w - 32, H - 34, w + 32, 34, '#eceef0');
+  text(c, value, W - 16, H - 11, { s: 18, color: '#3d423f', align: 'right' });
+}
+
+// ============================================================================
 // 產圖
 // ============================================================================
 
-const STYLES: Record<PosterStyleId, PosterStyle> = { ticket, red, metro, magazine, book };
+const STYLES: Record<PosterStyleId, PosterStyle> = { ticket, red, metro, magazine, book, breakout, silver };
 
 const ROWS_PER_PAGE = 10;
 /** 一天超過 10 列就拆成好幾張，字才看得清楚 */
@@ -910,13 +1072,20 @@ export interface PosterPage {
   file: File;
 }
 
-/** 封面一張，之後一天一張；沒排東西的那天不出圖 */
-export async function renderPosters(plan: TripPlanResult, style: PosterStyleId, ownPhotos: File[] = []): Promise<PosterPage[]> {
+/** 這趟適合的大字，最貼近的排前面 */
+export const wordIdeas = (plan: TripPlanResult, style: PosterStyleId) =>
+  suggestWords(buildPosterTrip(plan), style === 'silver' ? 'single' : 'pair');
+
+/** 封面一張，之後一天一張；沒排東西的那天不出圖。需要照片卻沒有照片時，一張都不出 */
+export async function renderPosters(plan: TripPlanResult, style: PosterStyleId, options: PosterOptions = {}): Promise<PosterPage[]> {
   const trip = buildPosterTrip(plan);
-  const [photos] = await Promise.all([
-    style === 'magazine' ? loadPhotos(trip, ownPhotos) : { cover: null, days: [], credit: '' },
+  const word = cleanWord(options.word ?? '') || wordIdeas(plan, style)[0];
+  const [loaded] = await Promise.all([
+    style === 'magazine' || needsSubject(style) ? loadPhotos(trip, style, options) : { cover: null, days: [], credit: '' },
     loadFonts(style, trip),
   ]);
+  if (needsSubject(style) && !loaded.cover) return [];
+  const photos: PosterPhotos = { ...loaded, word };
   const drawings: { label: string; name: string; draw: (c: Ctx) => void }[] = [
     { label: '封面', name: 'cover', draw: (c) => STYLES[style].cover(c, trip, photos) },
     ...trip.days.flatMap((d) =>

@@ -42,12 +42,18 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,json,woff2}'],
         // 旅宿名單 22 區共 2.4 MB，看過的那區才快取
-        globIgnores: ['**/registerSW.js', '**/lodging-*.js'],
+        // 去背工具 11 MB，用到照片風格才下載
+        globIgnores: ['**/registerSW.js', '**/lodging-*.js', '**/vision_*'],
         runtimeCaching: [
           {
             urlPattern: /\/assets\/lodging-[^/]+\.js$/,
             handler: 'CacheFirst',
             options: { cacheName: 'lodging', expiration: { maxEntries: 22 } },
+          },
+          {
+            urlPattern: /\/assets\/vision_[^/]+$|^https:\/\/storage\.googleapis\.com\/mediapipe-models\//,
+            handler: 'CacheFirst',
+            options: { cacheName: 'cutout', expiration: { maxEntries: 6 }, cacheableResponse: { statuses: [200] } },
           },
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
