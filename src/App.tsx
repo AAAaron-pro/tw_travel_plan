@@ -595,14 +595,16 @@ export function App({
   const handleCopySharedToLocal = () => {
     if (!plan) return;
     const nextSaved = savePlanToOfflineList(plan, '旅伴分享副本（可自由微調）');
-    setSavedEntries(nextSaved);
+    if (nextSaved) setSavedEntries(nextSaved);
     saveActivePlanCache(plan);
     setIsReadOnlyShare(false);
     if (typeof window !== 'undefined' && window.history?.replaceState) {
       window.history.replaceState({}, '', window.location.pathname);
     }
     setFeedbackMessage(
-      '已複製一份副本到你的裝置！現在可以自由替換景點、調順序或切換雨備。'
+      nextSaved
+        ? '已複製一份副本到你的裝置！現在可以自由替換景點、調順序或切換雨備。'
+        : '現在可以調整這份行程，但儲存空間滿了，沒有收藏到。改好後請按「匯出與分享」下載行程檔。'
     );
   };
 

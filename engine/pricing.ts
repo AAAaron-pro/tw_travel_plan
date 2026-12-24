@@ -521,7 +521,13 @@ export function resolveRoundtripTransport(
   const isSameHsrStation =
     (origin === 'kaohsiung' && destination === 'pingtung') ||
     (origin === 'pingtung' && destination === 'kaohsiung');
-  const preferredTransport = isSameHsrStation
+  // 宜花東沒有高鐵，和反方向去花東一樣改排台鐵；搭高鐵要先坐車到南港，那段不能漏掉
+  const isEastOrigin = origin === 'yilan_hualien_taitung';
+  const noHsrNote =
+    isEastOrigin && !isOffshoreRegion(destination) && chosenTransport.includes('hsr') && !chosenTransport.includes('tra')
+      ? { transferNote: '宜花東沒有高鐵，改排台鐵' }
+      : {};
+  const preferredTransport = isSameHsrStation || isEastOrigin
     ? chosenTransport.map((m) => (m === 'hsr' ? 'tra' : m))
     : chosenTransport;
   const originHubs = curatedRoutes.originHubs as Record<string, OriginHubEntry | undefined>;
@@ -564,23 +570,11 @@ export function resolveRoundtripTransport(
       }
     }
 
-    // 旅客有勾飛機或船但查無票價表時，保留所選運具並標記無票價資料
-    const chosenOffshore = preferredTransport.find(
-      (m): m is 'domestic_air' | 'ferry' => m === 'domestic_air' || m === 'ferry',
-    );
-    if (chosenOffshore) {
-      return {
-        mode: chosenOffshore,
-        originPoint: resolveOriginLabelForMode(hub, origin, chosenOffshore),
-        oneWayFullFarePerPersonTwd: null,
-        roundtripFullFarePerPersonTwd: 2400,
-        fareFound: false,
-        estimatedMinutes: chosenOffshore === 'domestic_air' ? 90 : 120,
-        source: 'distance_estimate',
-      };
-    }
-
-    // 旅客只勾本島／市區運具時，離島仍改以飛機或船銜接，優先命中既有票價表
+    // 勾的運具沒有這條路線，或只勾本島運具時，改用票價表裡真的有的飛機或船，不編不存在的班次
+    const noFerryNote =
+      preferredTransport.includes('ferry') && !preferredTransport.includes('domestic_air')
+        ? { transferNote: '這條路線查不到船班，改排飛機' }
+        : {};
     const airport = hub?.airportCode ?? extractAirportCode(hub?.airport);
     const fallbackAirOneWay = airport ? airTable[destination]?.[airport] : undefined;
     if (typeof fallbackAirOneWay === 'number' && fallbackAirOneWay > 0) {
@@ -592,11 +586,15 @@ export function resolveRoundtripTransport(
         fareFound: true,
         estimatedMinutes: 90,
         source: 'tdx_static',
+        ...noFerryNote,
       };
     }
     const fallbackFerry = findFerryFallbackRoute(origin, destination);
     if (fallbackFerry && fallbackFerry.faresTwd.adultRoundTrip > 0) {
-      return ferryResolution(fallbackFerry, origin);
+      const ferry = ferryResolution(fallbackFerry, origin);
+      return preferredTransport.includes('domestic_air') && !preferredTransport.includes('ferry')
+        ? { ...ferry, transferNote: ['出發地查不到直飛航班，改搭船', ferry.transferNote].filter(Boolean).join('；') }
+        : ferry;
     }
 
     return {
@@ -607,6 +605,7 @@ export function resolveRoundtripTransport(
       fareFound: false,
       estimatedMinutes: 90,
       source: 'distance_estimate',
+      ...noFerryNote,
     };
   }
 
@@ -640,6 +639,7 @@ export function resolveRoundtripTransport(
           fareFound: true,
           estimatedMinutes: estimateMainlandMinutes('tra', origin, destination),
           source: 'tdx_static',
+          ...noHsrNote,
         };
       }
     }
@@ -688,6 +688,7 @@ export function resolveRoundtripTransport(
     fareFound: false,
     estimatedMinutes: estimateMainlandMinutes(fallbackMainlandMode, origin, destination),
     source: 'distance_estimate',
+    ...(fallbackMainlandMode === 'tra' ? noHsrNote : {}),
   };
 }
 
@@ -874,6 +875,15 @@ export function groupFareByIdentity(group: TripInput['group'], farePerPerson: nu
   );
 }
 
+/** 門票和餐費：每人每天抓 900 元，團體再 95 折 */
+export function calculateActivityCost(input: TripInput) {
+  // 3 歲以下嬰兒不計入付費活動人數，避免未分攤金額流入尾差
+  const payers = Math.max(0, Math.max(1, countTravelers(input.group)) - input.group.infantUnder3);
+  const originalTwd = payers * input.days * 900;
+  const discountedTwd = Math.round(originalTwd * 0.95);
+  return { payers, originalTwd, discountedTwd, perPersonTwd: payers === 0 ? 0 : Math.round(discountedTwd / payers) };
+}
+
 export function calculateBudgetAndSplits(
   input: TripInput,
   holidays?: HolidayMap,
@@ -900,14 +910,9 @@ export function calculateBudgetAndSplits(
     holidays,
   );
 
-  // 3 歲以下嬰兒不計入付費活動人數，避免未分攤金額流入尾差
-  const payingActivityTravelers = Math.max(
-    0,
-    totalTravelers - input.group.infantUnder3,
-  );
-  const activityPerPayingPerson = input.days * 900;
-  const originalActivityTotal = payingActivityTravelers * activityPerPayingPerson;
-  const discountedActivityTotal = Math.round(originalActivityTotal * 0.95);
+  const activity = calculateActivityCost(input);
+  const originalActivityTotal = activity.originalTwd;
+  const discountedActivityTotal = activity.discountedTwd;
 
   const originalTotalTwd = Math.round(
     originalTransportTwd + lodgingInfo.originalLodgingTwd + originalActivityTotal,
@@ -971,9 +976,7 @@ export function calculateBudgetAndSplits(
       lodgingInfo.totalLodgingTwd / totalTravelers,
     );
     const activityPerPersonTwd =
-      key === 'infantUnder3' || payingActivityTravelers === 0
-        ? 0
-        : Math.round(discountedActivityTotal / payingActivityTravelers);
+      key === 'infantUnder3' ? 0 : activity.perPersonTwd;
     const totalPerPersonTwd = Math.round(
       transportPerPersonTwd + lodgingPerPersonTwd + activityPerPersonTwd,
     );

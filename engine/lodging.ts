@@ -33,7 +33,7 @@ export function pickLodging(
   const morning = next && islandKey(next) === island ? next : undefined;
 
   const ranked = places
-    .filter((p) => p.rooms >= roomCount && islandKey({ region, area: p.town }) === island)
+    .filter((p) => p.rooms >= roomCount && islandKey({ region, area: p.town, lat: p.lat, lng: p.lng }) === island)
     .map((p) => {
       const km = distanceKm(last, p);
       const detour = km + (morning ? distanceKm(p, morning) : 0);

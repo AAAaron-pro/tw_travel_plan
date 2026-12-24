@@ -196,10 +196,11 @@ export function loadSavedPlans(): SavedTripEntry[] {
   }
 }
 
+/** 空間滿了存不進去時回傳 null，畫面要講清楚沒存到 */
 export function savePlanToOfflineList(
   plan: TripPlanResult,
   customLabel?: string
-): SavedTripEntry[] {
+): SavedTripEntry[] | null {
   const existing = loadSavedPlans();
   const destLabel = tripLabel(plan.input);
   const label =
@@ -216,7 +217,7 @@ export function savePlanToOfflineList(
   try {
     localStorage.setItem(SAVED_PLANS_STORAGE_KEY, JSON.stringify(updated));
   } catch {
-    // ignore quota errors
+    return null;
   }
   return updated;
 }

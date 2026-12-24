@@ -20,7 +20,7 @@ const names = (places: LodgingPlace[], ...rest: [DayPlan?, number?]) =>
 describe('pickLodging', () => {
   it('只挑選定價位、房間夠、同一座島，近的在前', () => {
     const places = [
-      place('遠', { lat: 23.62 }),
+      place('遠', { lat: 23.6 }),
       place('近'),
       place('太貴', { lowTwd: 4500 }),
       place('太便宜', { lowTwd: 2199 }),

@@ -1,6 +1,6 @@
 ﻿import { type ReviewWarning, type TripPlanResult } from '../schema/trip';
 import { isOutsideKnownHours, openHoursText } from './openHours';
-import { hhMmToMinutes } from './planner';
+import { hhMmToMinutes, isGatewayIsland, islandKey } from './planner';
 
 export function reviewTripPlan(plan: TripPlanResult): ReviewWarning[] {
   const warnings: ReviewWarning[] = [];
@@ -54,6 +54,8 @@ export function reviewTripPlan(plan: TripPlanResult): ReviewWarning[] {
     }
   }
 
+  warnings.push(...islandHopWarnings(plan));
+
   if (plan.budget?.isOverBudget) {
     warnings.push({
       severity: 'amber',
@@ -62,5 +64,46 @@ export function reviewTripPlan(plan: TripPlanResult): ReviewWarning[] {
     });
   }
 
+  return warnings;
+}
+
+/** 換島要搭船，船班和船票都沒有排進行程，一定要講清楚 */
+function islandHopWarnings(plan: TripPlanResult): ReviewWarning[] {
+  const label = (key: string) => (key === 'main' ? '主島' : key);
+  const warnings: ReviewWarning[] = [];
+  // 早上就搭船回家的行程，最後一天是空的，要看前一天
+  const lastActiveDay = plan.days.findLast((d) => d.stops.length > 0);
+  let previous: TripPlanResult['days'][number]['stops'][number]['spot'] | undefined;
+  for (const day of plan.days) {
+    const spots = day.stops.map((s) => s.spot);
+    if (spots.length === 0) continue;
+    const last = spots[spots.length - 1];
+    // 第一天，或跨縣市剛到的那天，是從機場或碼頭那座島開始
+    let current =
+      previous?.region === last.region
+        ? islandKey(previous)
+        : isGatewayIsland(spots[0])
+          ? islandKey(spots[0])
+          : 'main';
+    const hops = spots.map(islandKey).filter((key) => {
+      const isHop = key !== current;
+      current = key;
+      return isHop;
+    });
+    const leaves = day === lastActiveDay && !isGatewayIsland(last);
+    if (hops.length > 0 || leaves) {
+      const parts = [
+        ...(hops.length > 0 ? [`要搭船到${[...new Set(hops)].map(label).join('、')}`] : []),
+        ...(leaves ? [`玩完還要從${label(islandKey(last))}搭船回主島，才能接回程`] : []),
+      ];
+      warnings.push({
+        severity: 'amber',
+        code: 'TIGHT_TRANSFER',
+        message: `第 ${day.dayIndex} 天${parts.join('，')}；船班時間和船票沒有算進來，請先查船班`,
+        dayIndex: day.dayIndex,
+      });
+    }
+    previous = last;
+  }
   return warnings;
 }

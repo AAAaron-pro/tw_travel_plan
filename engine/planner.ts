@@ -17,6 +17,7 @@ import { isOpenAt, openPeriodsOn, openWaitMinutes, stayMinutesAt } from './openH
 import { firstTrainAfter, lastTrainArrivingBy, originStation, trainsBetween, type Train } from './trains';
 import {
   arrivalHubs,
+  calculateActivityCost,
   calculateGroupTransportCost,
   ESTIMATED_FARE_PER_KM,
   groupFareByIdentity,
@@ -158,7 +159,50 @@ const SEPARATE_ISLAND_AREAS: Record<string, ReadonlySet<string> | 'all'> = {
   matsu: 'all',
   penghu: new Set(['七美鄉', '望安鄉']),
 };
-export function islandKey(s: Pick<CuratedSpot, 'region' | 'area'>): string {
+// 要另外搭船才到得了的小島：[名稱, 緯度, 經度, 半徑公里]，中心取自景點座標
+const ISLETS: Partial<Record<RegionCode, ReadonlyArray<readonly [string, number, number, number]>>> = {
+  penghu: [
+    ['吉貝嶼', 23.738, 119.608, 2], ['險礁嶼', 23.712, 119.608, 0.6], ['員貝嶼', 23.647, 119.633, 1],
+    ['目斗嶼', 23.785, 119.601, 0.8], ['姑婆嶼', 23.716, 119.556, 1], ['鳥嶼', 23.662, 119.659, 0.8],
+    ['小白沙嶼', 23.678, 119.667, 0.7], ['澎澎灘', 23.659, 119.64, 0.6], ['金嶼', 23.692, 119.595, 0.6],
+    ['大倉嶼', 23.619, 119.569, 0.8], ['虎井嶼', 23.485, 119.514, 1.2], ['桶盤嶼', 23.5125, 119.5216, 0.8],
+    ['錠鉤嶼', 23.619, 119.7, 0.7], ['雞善嶼', 23.627, 119.686, 0.7], ['將軍澳嶼', 23.367, 119.528, 1],
+    ['東吉嶼', 23.256, 119.671, 1.2], ['西吉嶼', 23.25, 119.613, 1.2], ['東嶼坪嶼', 23.259, 119.514, 1],
+    ['花嶼', 23.404, 119.323, 1], ['貓嶼', 23.325, 119.321, 1],
+  ],
+  matsu: [
+    ['大坵', 26.247, 120.001, 0.8], ['高登', 26.275, 119.985, 2], ['三連嶼', 26.236, 120.061, 0.5],
+    ['蛤蠣島', 26.195, 119.973, 0.6],
+  ],
+  keelung: [['基隆嶼', 25.193, 121.787, 1]],
+};
+// 座標落在碼頭或緊鄰大島，只能認名稱
+const ISLET_NAME_RE = /^(龜山島|林坳嶼|中流嶼|西牛嶼)$/;
+// 東莒、西莒同屬莒光鄉，兩島之間要搭船
+const EAST_JUGUANG_LNG = 119.95;
+
+type IslandSpot = Pick<CuratedSpot, 'region' | 'area'> & Partial<Pick<CuratedSpot, 'name' | 'lat' | 'lng'>>;
+
+/** 在小島上就回傳島名；這些島要另外訂船，不主動排 */
+export function isletOf(s: IslandSpot): string | undefined {
+  if (s.name && ISLET_NAME_RE.test(s.name)) return s.name;
+  const { lat, lng } = s;
+  if (lat === undefined || lng === undefined) return undefined;
+  return ISLETS[s.region]?.find(([, y, x, km]) => distanceKm({ lat: y, lng: x }, { lat, lng }) <= km)?.[0];
+}
+
+/** 有機場或本島船班靠岸的島，第一天和最後一天只能排這裡 */
+export function isGatewayIsland(s: IslandSpot, longHaulMode?: TransportPreference): boolean {
+  const key = islandKey(s);
+  if (s.region !== 'matsu') return key === 'main';
+  // 基隆開的船停南竿；飛機南竿、北竿都有
+  return key === 'main' || key === '南竿鄉' || (key === '北竿鄉' && longHaulMode !== 'ferry');
+}
+
+export function islandKey(s: IslandSpot): string {
+  const islet = isletOf(s);
+  if (islet) return islet;
+  if (s.area === '莒光鄉' && s.lng !== undefined) return s.lng > EAST_JUGUANG_LNG ? '東莒' : '西莒';
   const rule = SEPARATE_ISLAND_AREAS[s.region];
   if (!rule || !s.area) return 'main';
   return rule === 'all' || rule.has(s.area) ? s.area : 'main';
@@ -443,7 +487,27 @@ export const localFaresTwd = (days: DayPlan[]) => {
   return fuel + tickets;
 };
 
-/** 把去回程以外的車資（早上移動、景點之間）加進預算；budget 已含舊行程的車資時傳 previousDays，只補差額 */
+/**
+ * 使用者自己加的景點不在每天 900 元的估算裡，照填的費用另外算。
+ * 每次都從頭算「估算＋目前排著的自訂景點」，刪掉景點時費用才會跟著拿掉。
+ */
+function customSpotFees(input: TripInput, days: DayPlan[]) {
+  const customIds = new Set(
+    (input.mustVisit ?? []).flatMap((ref) => (ref.kind === 'external' ? [ref.spot.id] : [])),
+  );
+  if (customIds.size === 0) return undefined;
+  const perPerson = days
+    .flatMap((d) => d.stops)
+    .filter((s) => customIds.has(s.spot.id))
+    .reduce((sum, s) => sum + Math.round(s.spot.estimatedCostTwd), 0);
+  const base = calculateActivityCost(input);
+  return {
+    activityTwd: base.discountedTwd + perPerson * base.payers,
+    perPersonTwd: base.perPersonTwd + perPerson,
+  };
+}
+
+/** 把去回程以外的車資（早上移動、景點之間）和自訂景點的費用加進預算；budget 已含舊行程的車資時傳 previousDays，只補差額 */
 export function addLocalFares(
   budget: BudgetBreakdown,
   input: TripInput,
@@ -459,6 +523,8 @@ export function addLocalFares(
   const paid = ({ fuel, tickets }: Totals) => fuel + tickets;
   const fullPrice = ({ fuel, tickets }: Totals) =>
     fuel + Math.round((tickets * countTravelers(input.group) * 1000) / unitTotal);
+  const fees = customSpotFees(input, days);
+  const extraFees = fees ? fees.activityTwd - budget.activityAndFoodTwd : 0;
   const perIdentitySplit = budget.perIdentitySplit.map((s) => {
     const share = ({ fuel, tickets }: Totals) =>
       Math.round(
@@ -466,17 +532,20 @@ export function addLocalFares(
           (s.identity === 'infantUnder3' ? 0 : fuel / drivers),
       );
     const added = share(now) - share(before);
+    const addedFee = fees && s.identity !== 'infantUnder3' ? fees.perPersonTwd - s.activityPerPersonTwd : 0;
     return {
       ...s,
+      activityPerPersonTwd: s.activityPerPersonTwd + addedFee,
       transportPerPersonTwd: s.transportPerPersonTwd + added,
-      totalPerPersonTwd: s.totalPerPersonTwd + added,
+      totalPerPersonTwd: s.totalPerPersonTwd + added + addedFee,
     };
   });
-  const originalTotalTwd = budget.originalTotalTwd + fullPrice(now) - fullPrice(before);
-  const discountedTotalTwd = budget.discountedTotalTwd + paid(now) - paid(before);
+  const originalTotalTwd = budget.originalTotalTwd + fullPrice(now) - fullPrice(before) + extraFees;
+  const discountedTotalTwd = budget.discountedTotalTwd + paid(now) - paid(before) + extraFees;
   const budgetCap = input.budgetPerPersonTwd * countTravelers(input.group);
   return {
     ...budget,
+    activityAndFoodTwd: budget.activityAndFoodTwd + extraFees,
     originalTotalTwd,
     discountedTotalTwd,
     savedTotalTwd: Math.max(0, originalTotalTwd - discountedTotalTwd),
@@ -885,6 +954,7 @@ function assignMustVisits(
   dayBuckets: CuratedSpot[][],
   weekdays: number[],
   maxStopsPerDay: number,
+  isReachable: (spot: CuratedSpot, day: number) => boolean,
 ): void {
   const days = dayBuckets.length;
   const cap = Math.max(maxStopsPerDay, Math.ceil(spots.length / days));
@@ -894,6 +964,7 @@ function assignMustVisits(
       const same = (test: (s: CuratedSpot) => boolean) =>
         test(spot) ? bucket.filter(test).length : 0;
       return [
+        Number(!isReachable(spot, day)),
         Number(spot.closedDays.includes(weekdays[day])),
         Number(bucket.length >= cap),
         Number(same(isNightMarket) >= 1) + Number(same(isProperMeal) >= 2) + Number(same((s) => Boolean(s.isActivity)) >= 1),
@@ -1056,9 +1127,6 @@ export function buildDayPlans(
   );
   const popularity = (s: CuratedSpot) =>
     spotPopularityScore(s) + (isInSeason(s, input.startDate) ? SEASON_BONUS : 0);
-  const basePool = regionSpots.filter(
-    (s) => !s.isActivity || wantsActivity(s, preferredTags, input),
-  );
   const preferFreeSideSpots = options.preferFreeSideSpots ?? false;
   const preferIndoor =
     input.avoidRainOutdoor ||
@@ -1071,6 +1139,14 @@ export function buildDayPlans(
     input.destination,
   );
   const lockedIds = new Set(lockedMustVisits.map((s) => s.id));
+  // 要另外訂船的小島不主動排；使用者指定要去的那座，才拿同島的景點來補
+  const lockedIslets = new Set(lockedMustVisits.map(isletOf));
+  const basePool = regionSpots.filter((s) => {
+    const islet = isletOf(s);
+    return (
+      (!s.isActivity || wantsActivity(s, preferredTags, input)) && (!islet || lockedIslets.has(islet))
+    );
+  });
   const usedIds = new Set(lockedIds);
 
   const dayMeta = Array.from({ length: input.days }, (_, dayIdx) => {
@@ -1089,8 +1165,24 @@ export function buildDayPlans(
 
   const dayBuckets: CuratedSpot[][] = Array.from({ length: input.days }, () => []);
 
+  const single = segment ? undefined : calculateGroupTransportCost(input, options.advanceDays ?? 7);
+  const fareSplit = single ? Math.ceil(single.discountedTransportTwd / 2) : 0;
+  const outboundTrip =
+    segment?.outbound ?? (single && { resolution: single.resolution, fareTwd: fareSplit });
+  const inboundTrip =
+    segment?.inbound ??
+    (single && { resolution: single.resolution, fareTwd: single.discountedTransportTwd - fareSplit });
+  // 到達和回程那天要在有機場或碼頭的島上，不然接不上飛機和船
+  // 回程船早上就開的，前一晚就要回到那座島
+  const leavesEarly = (inboundTrip?.resolution.returnTimes?.departureTime ?? '12:00') < '12:00';
+  const isReachable = (spot: CuratedSpot, day: number) => {
+    const isLeaving = day >= input.days - (leavesEarly ? 2 : 1);
+    const trips = [day === 0 ? outboundTrip : undefined, isLeaving ? inboundTrip : undefined];
+    return trips.every((t) => !t || isGatewayIsland(spot, t.resolution.mode));
+  };
+
   // 1. 先分配鎖定的必去點到不同天（優先避開當日 closedDays，仍不剔除）
-  assignMustVisits(lockedMustVisits, dayBuckets, dayMeta.map((m) => m.weekday), maxStopsPerDay);
+  assignMustVisits(lockedMustVisits, dayBuckets, dayMeta.map((m) => m.weekday), maxStopsPerDay, isReachable);
 
   // 2. 各日剩餘空檔依當日營業狀態、雨備／海象與 preferredTags 排序補齊
   for (const meta of dayMeta) {
@@ -1139,7 +1231,9 @@ export function buildDayPlans(
     if (dayBuckets[dayIdx].length === 0 && fresh.length > 0) {
       // 有指定比例時第一站先排景點，餐廳再配合附近的
       const sights = mealTarget === undefined ? fresh : fresh.filter((s) => !isMealSpot(s));
-      const starters = sights.length > 0 ? sights : fresh;
+      const open = sights.length > 0 ? sights : fresh;
+      const reachable = open.filter((s) => !isletOf(s) && isReachable(s, dayIdx));
+      const starters = reachable.length > 0 ? reachable : open;
       const prevDay = dayBuckets[dayIdx - 1] ?? [];
       const prevLast = prevDay[prevDay.length - 1];
       const indoorFirst = preferIndoor;
@@ -1226,13 +1320,6 @@ export function buildDayPlans(
     }
   }
 
-  const single = segment ? undefined : calculateGroupTransportCost(input, options.advanceDays ?? 7);
-  const fareSplit = single ? Math.ceil(single.discountedTransportTwd / 2) : 0;
-  const outboundTrip =
-    segment?.outbound ?? (single && { resolution: single.resolution, fareTwd: fareSplit });
-  const inboundTrip =
-    segment?.inbound ??
-    (single && { resolution: single.resolution, fareTwd: single.discountedTransportTwd - fareSplit });
   const transferIn = segment?.transferIn;
   const excludedBackupIds = new Set<string>(dayBuckets.flat().map((s) => s.id));
 
