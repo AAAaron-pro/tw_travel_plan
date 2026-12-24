@@ -293,6 +293,22 @@ export const FOOD_BALANCE_OPTIONS: ReadonlyArray<{
   { value: 'more_sights', label: '景點多一點', description: '全部排景點，吃飯自己找' },
 ];
 
+export const TRIP_FOCUS_OPTIONS: ReadonlyArray<{
+  value: NonNullable<TripInput['tripFocus']>[number];
+  label: string;
+  description: string;
+  tags: SpotTag[];
+  foodBalance?: TripInput['foodBalance'];
+}> = [
+  { value: 'food', label: '吃好料', description: '午晚餐都認真吃，小吃夜市多排一點', tags: ['street_food', 'night_market'], foodBalance: 'more_food' },
+  { value: 'experience', label: '動手體驗', description: '做陶、烘焙、衝浪這類要親自玩的', tags: ['diy_experience', 'water_sports', 'adventure'] },
+  { value: 'together', label: '相處聊天', description: '能坐下來聊、一起玩的地方，不趕景點', tags: ['afternoon_tea', 'relax', 'family'] },
+  { value: 'scenery', label: '看風景', description: '山、海、步道和好拍的地方', tags: ['scenic', 'ocean_view', 'nature_walk'] },
+  { value: 'culture', label: '在地文化', description: '老街、古蹟、展覽和在地故事', tags: ['old_street', 'culture_history', 'exhibition'] },
+  { value: 'relax', label: '放空休息', description: '泡湯、海邊、慢慢走', tags: ['relax', 'hot_spring', 'beach'] },
+  { value: 'any', label: '都可以', description: '照熱門度排，之後再改', tags: [] },
+];
+
 export const INTEREST_OPTIONS: ReadonlyArray<{ label: string; tags: SpotTag[] }> = [
   { label: '老街夜市', tags: ['old_street', 'night_market'] },
   { label: '山林步道', tags: ['nature_walk'] },

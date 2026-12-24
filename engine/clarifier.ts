@@ -206,6 +206,7 @@ export function buildClarificationQuestions(
 
   // 優先 3：空檔風格偏好（最多取當地前 4 個熱門標籤，可複選）
   const hasPreferredTags =
+    partialInput.tripFocus !== undefined ||
     partialInput.foodBalance !== undefined ||
     (Array.isArray(partialInput.preferredTags) &&
       partialInput.preferredTags.length > 0);

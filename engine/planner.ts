@@ -216,7 +216,7 @@ const MAX_DIRECT_TRAIN_DELAY_MIN = 120;
 const EARLIEST_LAST_TRAIN = '15:00';
 const ARCHIPELAGO_REGIONS: ReadonlySet<string> = new Set(['penghu', 'kinmen', 'matsu']);
 // 直線距離換算道路距離的繞路係數
-const ROAD_DETOUR_FACTOR = 1.3;
+export const ROAD_DETOUR_FACTOR = 1.3;
 
 // 景點之間只用市區／區域內交通；高鐵、飛機、船只用在跨區去回程
 const LOCAL_MODES: Record<string, { kmh: number; overheadMin: number; minKm?: number; maxKm?: number }> = {

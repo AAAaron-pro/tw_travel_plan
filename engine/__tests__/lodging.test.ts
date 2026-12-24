@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadLodgingByRegion } from '../../data/lodging';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import { RegionCodeSchema, type DayPlan, type LodgingPlace } from '../../schema/trip';
-import { lodgingIntro, toLodgingPlace } from '../../services/scripts/build-lodging';
+import { lodgingFeatures, lodgingIntro, toLodgingPlace } from '../../services/scripts/build-lodging';
 import { pickLodging } from '../lodging';
 
 const spotAt = (lat: number, lng: number, area = '馬公市'): DayPlan => {
@@ -66,6 +66,22 @@ describe('旅宿名單', () => {
       expect(places.length, region).toBeGreaterThan(30);
       expect(places.every((p) => p.name && p.town && p.rooms > 0 && p.lowTwd >= 500 && p.highTwd >= p.lowTwd), region).toBe(true);
     }
+  });
+});
+
+describe('旅宿特色', () => {
+  const none = { stations: [], markets: [] };
+  const at = { lat: 25.04, lng: 121.53 };
+
+  it('只認這間自己有的，不把附近景點或膠囊咖啡機算進去', () => {
+    expect(lodgingFeatures('海景房，歡迎包棟，有溜滑梯，寵物友善旅宿', at, none)).toEqual(['海景', '親子', '寵物友善', '包棟']);
+    expect(lodgingFeatures('開車可到內灣老街、北埔古蹟、清泉溫泉風景區，附膠囊咖啡機', at, none)).toEqual([]);
+  });
+
+  it('離車站、夜市走得到才算', () => {
+    const near = { lat: 25.044, lng: 121.53 };
+    const far = { lat: 25.06, lng: 121.53 };
+    expect(lodgingFeatures('', at, { stations: [near], markets: [far] })).toEqual(['走路到車站']);
   });
 });
 
