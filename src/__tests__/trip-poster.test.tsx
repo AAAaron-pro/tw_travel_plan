@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { TripPlanResult } from '../../schema/trip';
 import { TripPosterDialog } from '../components/TripPosterDialog';
+import * as cutout from '../lib/cutout';
 import * as poster from '../lib/tripPoster';
 import { buildPosterTrip, stopsOf } from '../lib/tripPosterData';
 
@@ -98,8 +99,43 @@ describe('行程圖視窗', () => {
     expect(await screen.findByAltText('封面行程圖')).toBeTruthy();
     expect(screen.getByRole('button', { name: '全部存下來（2 張）' })).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: '攝影雜誌' }));
-    await waitFor(() => expect(poster.renderPosters).toHaveBeenLastCalledWith(plan, 'magazine', []));
+    await waitFor(() => expect(poster.renderPosters).toHaveBeenLastCalledWith(plan, 'magazine', expect.objectContaining({ photos: [] })));
     expect(screen.getByLabelText('放自己的照片')).toBeTruthy();
+  });
+
+  it('照片風格沒有照片時，請使用者先放一張', async () => {
+    vi.mocked(poster.renderPosters).mockResolvedValue([]);
+    render(<TripPosterDialog plan={plan} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('radio', { name: '巨字破框' }));
+    expect(await screen.findByText(/先放一張有主角的照片/)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('點照片可以選主角、再點補上、重選就清掉；大字可以換也可以自己打', async () => {
+    const image = document.createElement('canvas');
+    vi.spyOn(cutout, 'readPhoto').mockResolvedValue(image);
+    vi.spyOn(cutout, 'cutPhoto').mockResolvedValue({ image });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const last = () => vi.mocked(poster.renderPosters).mock.lastCall![2]!;
+    render(<TripPosterDialog plan={plan} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('radio', { name: '巨字破框' }));
+    const files = ['a', 'b'].map((n) => new File(['x'], `${n}.jpg`, { type: 'image/jpeg' }));
+    fireEvent.change(screen.getByLabelText('放自己的照片'), { target: { files } });
+
+    const second = await screen.findByRole('button', { name: '第 2 張照片，點一下主角' });
+    second.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect;
+    fireEvent.click(second, { detail: 1, clientX: 50, clientY: 20 });
+    fireEvent.click(second, { detail: 1, clientX: 100, clientY: 80 });
+    await waitFor(() => expect(last().taps).toEqual([[], [{ x: 0.25, y: 0.2 }, { x: 0.5, y: 0.8 }]]));
+    fireEvent.click(screen.getByRole('button', { name: '第 2 張照片重選主角' }));
+    await waitFor(() => expect(last().taps).toEqual([[], []]));
+
+    const word = () => screen.getByLabelText<HTMLInputElement>('大字');
+    expect(word().value).toBe('PENGHU TAIWAN');
+    fireEvent.click(screen.getByRole('button', { name: '換一個' }));
+    expect(word().value).not.toBe('PENGHU TAIWAN');
+    fireEvent.blur(word(), { target: { value: 'sea 海 side' } });
+    await waitFor(() => expect(last().word).toBe('SEA SIDE'));
   });
 
   it('手機可以直接分享圖片；自己關掉分享選單不顯示錯誤', async () => {

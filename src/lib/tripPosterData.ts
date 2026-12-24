@@ -1,4 +1,4 @@
-import { regionOfDay, tripSegments, type TripPlanResult } from '../../schema/trip';
+import { regionOfDay, tripSegments, type RegionCode, type SpotTag, type TripPlanResult } from '../../schema/trip';
 import { REGION_LABELS, WEEKDAY_NAMES } from '../constants/labels';
 import { legLabel } from './legDirections';
 
@@ -10,6 +10,7 @@ export interface PosterStop {
   lat: number;
   lng: number;
   photo?: string;
+  tags: SpotTag[];
   /** 怎麼去下一站，例如「走路 10 分」 */
   next: string;
 }
@@ -35,6 +36,7 @@ export interface PosterDay {
 
 export interface PosterTrip {
   names: string[];
+  regions: RegionCode[];
   /** 第一段移動的出發地；在自己縣市玩就沒有 */
   from?: string;
   days: PosterDay[];
@@ -60,6 +62,7 @@ export function buildPosterTrip(plan: TripPlanResult): PosterTrip {
         lat: stop.spot.lat,
         lng: stop.spot.lng,
         photo: stop.spot.category === 'food' ? undefined : stop.spot.photoUrl,
+        tags: stop.spot.tags ?? [],
         next: leg ? `${legLabel(leg)} ${leg.estimatedMinutes} 分` : '',
       };
     });
@@ -82,8 +85,10 @@ export function buildPosterTrip(plan: TripPlanResult): PosterTrip {
     };
   });
   const first = days[0]?.rows[0];
+  const regions = tripSegments(plan.input).map((s) => s.region);
   return {
-    names: tripSegments(plan.input).map((s) => REGION_LABELS[s.region]),
+    names: regions.map((r) => REGION_LABELS[r]),
+    regions,
     from: first?.type === 'leg' ? first.from : undefined,
     days,
   };

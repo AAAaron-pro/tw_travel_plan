@@ -1,29 +1,43 @@
-import { useEffect, useRef, useState } from 'react';
-import { Download, ImagePlus, Share2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Download, ImagePlus, RefreshCw, Share2, X } from 'lucide-react';
 import type { TripPlanResult } from '../../schema/trip';
+import type { TapPoint } from '../lib/cutout';
+import { cleanWord } from '../lib/posterWords';
 import { downloadBlob } from '../lib/takeaway';
-import { POSTER_H, POSTER_STYLES, POSTER_W, renderPosters, type PosterPage, type PosterStyleId } from '../lib/tripPoster';
+import { needsSubject, POSTER_H, POSTER_STYLES, POSTER_W, renderPosters, wordIdeas, type PosterPage, type PosterStyleId } from '../lib/tripPoster';
 import { useModalA11y } from '../lib/useModalA11y';
+import { SubjectPicker } from './SubjectPicker';
 
 interface TripPosterDialogProps {
   plan: TripPlanResult;
   onClose: () => void;
 }
 
+const NO_TAPS: TapPoint[] = [];
+
 export function TripPosterDialog({ plan, onClose }: TripPosterDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [style, setStyle] = useState<PosterStyleId>('ticket');
   const [ownPhotos, setOwnPhotos] = useState<File[]>([]);
+  const [taps, setTaps] = useState<TapPoint[][]>([]);
+  const [customWord, setCustomWord] = useState('');
   const [pages, setPages] = useState<(PosterPage & { url: string })[]>([]);
+  const [isDrawing, setIsDrawing] = useState(true);
   const [error, setError] = useState('');
   useModalA11y(true, dialogRef, onClose);
+
+  const isPhotoStyle = needsSubject(style);
+  const ideas = useMemo(() => wordIdeas(plan, style), [plan, style]);
+  const word = customWord || ideas[0];
+  const photosUsed = ownPhotos.slice(0, plan.days.length + 1);
 
   useEffect(() => {
     let isStale = false;
     let urls: string[] = [];
     setPages([]);
     setError('');
-    renderPosters(plan, style, ownPhotos)
+    setIsDrawing(true);
+    renderPosters(plan, style, { photos: ownPhotos, taps, word })
       .then((rendered) => {
         if (isStale) return;
         const next = rendered.map((p) => ({ ...p, url: URL.createObjectURL(p.file) }));
@@ -32,12 +46,15 @@ export function TripPosterDialog({ plan, onClose }: TripPosterDialogProps) {
       })
       .catch(() => {
         if (!isStale) setError('圖片沒有做成功，請換一種風格再試。');
+      })
+      .finally(() => {
+        if (!isStale) setIsDrawing(false);
       });
     return () => {
       isStale = true;
       urls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [plan, style, ownPhotos]);
+  }, [plan, style, ownPhotos, taps, word]);
 
   const files = pages.map((p) => p.file);
   const canShare = files.length > 0 && Boolean(navigator.canShare?.({ files }));
@@ -106,7 +123,10 @@ export function TripPosterDialog({ plan, onClose }: TripPosterDialogProps) {
                   name="poster-style"
                   value={s.id}
                   checked={style === s.id}
-                  onChange={() => setStyle(s.id)}
+                  onChange={() => {
+                    setStyle(s.id);
+                    setCustomWord('');
+                  }}
                   className="sr-only"
                 />
                 <span className={style === s.id ? 'border-b-2 border-current pb-0.5' : 'border-b-2 border-transparent pb-0.5'}>
@@ -117,59 +137,118 @@ export function TripPosterDialog({ plan, onClose }: TripPosterDialogProps) {
           </div>
         </fieldset>
 
-        {style === 'magazine' && (
-          <div className="px-5 pb-1 sm:px-8">
-            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--text-primary)] underline underline-offset-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--accent-primary)]">
-              <ImagePlus size={18} strokeWidth={1.5} aria-hidden="true" />
-              {ownPhotos.length > 0 ? `換照片（已放 ${ownPhotos.length} 張）` : '放自己的照片'}
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                className="sr-only"
-                onChange={(e) => {
-                  const chosen = Array.from(e.target.files ?? []);
-                  if (chosen.length > 0) setOwnPhotos(chosen);
-                }}
-              />
-            </label>
-            <p className="text-xs text-[var(--text-secondary)]">
-              第一張當封面，其他照順序放到每一天。照片只留在你的裝置，不會上傳。
-            </p>
-          </div>
-        )}
-
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label="行程圖預覽，可以左右捲動"
-          aria-busy={pages.length === 0 && !error}
-          className="flex min-h-0 flex-1 snap-x gap-4 overflow-x-auto bg-[var(--bg-muted)] px-5 py-5 sm:px-8"
-        >
-          {pages.length === 0 && (
-            <p role="status" className="flex h-[min(56dvh,560px)] w-full items-center justify-center text-sm text-[var(--text-secondary)]">
-              {error || '正在畫圖，第一次要先下載字體…'}
-            </p>
+        <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${isPhotoStyle ? 'md:flex-row md:overflow-hidden' : ''}`}>
+          {(style === 'magazine' || isPhotoStyle) && (
+            <div className={`shrink-0 px-5 pb-3 sm:px-8 ${isPhotoStyle ? 'md:w-80 md:overflow-y-auto md:pr-5' : ''}`}>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--text-primary)] underline underline-offset-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--accent-primary)]">
+                  <ImagePlus size={18} strokeWidth={1.5} aria-hidden="true" />
+                  {ownPhotos.length > 0 ? `換照片（已放 ${ownPhotos.length} 張）` : '放自己的照片'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="sr-only"
+                    onChange={(e) => {
+                      const chosen = Array.from(e.target.files ?? []);
+                      if (chosen.length > 0) {
+                        setOwnPhotos(chosen);
+                        setTaps([]);
+                      }
+                    }}
+                  />
+                </label>
+                {isPhotoStyle && (
+                  <div className="flex min-w-0 items-center gap-2">
+                    <label htmlFor="poster-word" className="shrink-0 text-sm font-semibold text-[var(--text-primary)]">
+                      大字
+                    </label>
+                    <input
+                      key={word}
+                      id="poster-word"
+                      defaultValue={word}
+                      maxLength={20}
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      spellCheck={false}
+                      title="英文或數字，空格會換行"
+                      onBlur={(e) => {
+                        const typed = cleanWord(e.target.value);
+                        e.target.value = typed || ideas[0];
+                        setCustomWord(typed);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.currentTarget.blur();
+                      }}
+                      className="min-h-[44px] w-44 min-w-0 shrink border-b border-[var(--text-primary)] bg-transparent text-base uppercase text-[var(--text-primary)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCustomWord(ideas[(ideas.indexOf(word) + 1) % ideas.length])}
+                      className="tactile-btn inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-1 text-sm text-[var(--text-primary)] underline underline-offset-4"
+                    >
+                      <RefreshCw size={16} strokeWidth={1.5} aria-hidden="true" />
+                      換一個
+                    </button>
+                  </div>
+                )}
+              </div>
+              <p className="text-xs text-[var(--text-secondary)]">
+                第一張當封面，其他照順序放到每一天。照片只留在你的裝置，不會上傳。
+                {isPhotoStyle && photosUsed.length > 0 && '點一下照片裡的主角，漏掉的地方再點一下補上。'}
+              </p>
+              {isPhotoStyle && photosUsed.length > 0 && (
+                <div className="mt-3 flex snap-x gap-4 overflow-x-auto md:flex-col md:gap-2 md:overflow-x-visible">
+                  {photosUsed.map((file, i) => (
+                    <SubjectPicker
+                      key={`${i}-${file.name}-${file.lastModified}`}
+                      file={file}
+                      number={i + 1}
+                      taps={taps[i] ?? NO_TAPS}
+                      onChange={(next) => setTaps((all) => photosUsed.map((_, k) => (k === i ? next : (all[k] ?? NO_TAPS))))}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           )}
-          {pages.map(({ label, file, url }) => (
-            <figure key={url} className="flex shrink-0 snap-center flex-col items-center">
-              <img
-                src={url}
-                width={POSTER_W}
-                height={POSTER_H}
-                alt={`${label}行程圖`}
-                className="h-[min(52dvh,560px)] w-auto max-w-none"
-              />
-              <button
-                type="button"
-                aria-label={`存${label}這張`}
-                onClick={() => downloadBlob(file, file.name)}
-                className="tactile-btn min-h-[44px] px-3 text-sm text-[var(--text-primary)] underline underline-offset-4"
-              >
-                存這張
-              </button>
-            </figure>
-          ))}
+
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="行程圖預覽，可以左右捲動"
+            aria-busy={isDrawing}
+            className="flex min-w-0 flex-1 shrink-0 snap-x gap-4 overflow-x-auto bg-[var(--bg-muted)] px-5 py-5 sm:px-8 md:shrink"
+          >
+            {pages.length === 0 && (
+              <p role="status" className="flex h-[min(56dvh,560px)] w-full items-center justify-center text-sm text-[var(--text-secondary)]">
+                {error ||
+                  (isDrawing
+                    ? `正在畫圖，第一次要先下載${isPhotoStyle ? '去背工具和' : ''}字體…`
+                    : '這個風格要用照片做，先放一張有主角的照片，人、動物、燈塔都可以。')}
+              </p>
+            )}
+            {pages.map(({ label, file, url }) => (
+              <figure key={url} className="flex shrink-0 snap-center flex-col items-center">
+                <img
+                  src={url}
+                  width={POSTER_W}
+                  height={POSTER_H}
+                  alt={`${label}行程圖`}
+                  className="h-[min(52dvh,560px)] w-auto max-w-none"
+                />
+                <button
+                  type="button"
+                  aria-label={`存${label}這張`}
+                  onClick={() => downloadBlob(file, file.name)}
+                  className="tactile-btn min-h-[44px] px-3 text-sm text-[var(--text-primary)] underline underline-offset-4"
+                >
+                  存這張
+                </button>
+              </figure>
+            ))}
+          </div>
+
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 px-5 py-4 sm:px-8">
