@@ -39,6 +39,8 @@ export const MORNING_MOVE_NOTE = '早上移動，從前一晚住處附近出發'
 const NO_DIRECT_TRAIN_NOTE = '這個時段沒有直達車，要轉車，請先查台鐵時刻';
 /** 選好住處後，出門和回去這兩段 */
 export const STAY_OUT_NOTE = '從住處出發（時間為估計）';
+/** 早上退房、晚上住別間 */
+export const MOVE_HOTEL_NOTE = '今天換住處';
 export const STAY_BACK_NOTE = '玩完回住處（時間為估計）';
 export const REGION_TRANSFER_TRAIN_NOTE = '跨縣市移動照平日時刻表，連假會加開或改點，訂票前再確認';
 export const FERRY_TIMETABLE_NOTE = '依船班時刻表，出發前請再確認';
@@ -526,6 +528,9 @@ export function withLocalFares(
         : undefined;
     if (back) legs.push(back);
     const morningStay = from?.category === 'lodging' && !isTransferDay ? from : undefined;
+    const moveHotel = morningStay && tonight && morningStay.id !== tonight.id
+      ? [`${MOVE_HOTEL_NOTE}，${preferredTransport.includes('rental_car') ? '行李記得放車上' : '行李可以先拿到下一間寄放'}`]
+      : [];
     const route =
       day.stops.length > 0 && (morningStay || tonight)
         ? { googleMapsRouteUrl: buildGoogleMapsRouteUrl(day.stops, morningStay, tonight) }
@@ -535,7 +540,7 @@ export function withLocalFares(
         departureTime: shiftHhMm(first.startTime, -minutes, first.startTime),
         arrivalTime: first.startTime,
       }));
-      if (out) legs.unshift(out);
+      if (out) legs.unshift({ ...out, discountNotes: [...out.discountNotes, ...moveHotel] });
     }
     if (!move || !from) return { ...day, ...route, legs };
     const details = move.legAt(first.startTime);
@@ -544,7 +549,7 @@ export function withLocalFares(
       from: from.name,
       to: first.spot.name,
       groupTotalFareTwd: estimateGroupFare(details.mode, from, first.spot, group),
-      discountNotes: [...details.discountNotes, `${details.mode in SELF_DRIVE ? '油錢' : '車資'}用距離估計，已算進總花費`],
+      discountNotes: [...details.discountNotes, `${details.mode in SELF_DRIVE ? '油錢' : '車資'}用距離估計，已算進總花費`, ...moveHotel],
     };
     return { ...day, ...route, legs: [leg, ...legs] };
   });

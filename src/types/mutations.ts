@@ -1,12 +1,11 @@
 import type { UnresolvedSpotCostInput } from '../../engine/clarifier';
-import type { BreakfastPick } from '../../engine/stay';
+import type { BreakfastPick, StayPlace } from '../../engine/stay';
 import type {
   BudgetTradeoffOption,
   BudgetTradeoffProposal,
   ClarificationQuestion,
   CuratedSpot,
   IdentityCounts,
-  LodgingPlace,
   LodgingTier,
   OriginRegion,
   RegionCode,
@@ -57,7 +56,7 @@ export interface TripMutationHandlers {
     dayIndex: number,
     keyword: string
   ) => Promise<AddStopCandidate[]>;
-  setStay?: (plan: TripPlanResult, dayIndex: number, place: LodgingPlace | null) => TripPlanResult;
+  setStay?: (plan: TripPlanResult, nights: number[], place: StayPlace | null) => TripPlanResult;
   findBreakfast?: (plan: TripPlanResult, dayIndex: number) => Promise<BreakfastPick[]>;
   addBreakfast?: (plan: TripPlanResult, dayIndex: number, spot: CuratedSpot) => TripPlanResult;
   toggleStopRainBackup: (

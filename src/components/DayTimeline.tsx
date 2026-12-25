@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -34,13 +34,16 @@ import { DayForecast } from './DayForecast';
 import type {
   DayPlan,
   DayStop,
+  Stay,
   TransportLeg,
   TransportPreference,
   TripInput,
 } from '../../schema/trip';
 import { adviseLeg, METRO_REGIONS } from '../../engine/legOptions';
 import { openHoursText } from '../../engine/openHours';
-import { WALK_NOTE } from '../../engine/planner';
+import { STAY_BACK_NOTE, STAY_OUT_NOTE, staySpot, WALK_NOTE } from '../../engine/planner';
+import { spotKind } from '../lib/spotKind';
+import type { MapLodging } from '../lib/mapLodging';
 import { SPOT_TAG_LABELS, WEEKDAY_NAMES } from '../constants/labels';
 
 const LazyTaiwanMap = lazy(() => import('./TaiwanMap'));
@@ -219,6 +222,12 @@ interface DayTimelineProps {
   group: TripInput['group'];
   highlightedStopId?: string | null;
   isReadOnlyShare?: boolean;
+  /** 昨晚和今晚選定的住處 */
+  lastNight?: Stay;
+  tonight?: Stay;
+  mapLodgings?: MapLodging[];
+  /** 排在第一站前面，放早餐建議 */
+  morningSlot?: ReactNode;
   onFocusStop?: (stopId: string | null) => void;
   onOpenMap?: () => void;
   onReplaceStop: (dayIndex: number, stopId: string) => void;
@@ -281,6 +290,10 @@ export function DayTimeline({
   group,
   highlightedStopId,
   isReadOnlyShare = false,
+  lastNight,
+  tonight,
+  mapLodgings,
+  morningSlot,
   onFocusStop,
   onOpenMap,
   onReplaceStop,
@@ -407,16 +420,20 @@ export function DayTimeline({
         </div>
       )}
 
+      {morningSlot}
+
       <div className="border-b border-[var(--border-strong)]">
         {timelineEntries.map((entry, entryIndex) => {
           if (entry.kind === 'leg') {
             const { leg } = entry;
             const prev = timelineEntries[entryIndex - 1];
             const next = timelineEntries[entryIndex + 1];
-            const fromSpot = prev?.kind === 'stop' ? prev.stop.spot : undefined;
-            const toSpot = next?.kind === 'stop' ? next.stop.spot : undefined;
+            const stayAt = (note: string, stay?: Stay) =>
+              stay && leg.discountNotes.includes(note) ? staySpot(stay) : undefined;
+            const fromSpot = prev?.kind === 'stop' ? prev.stop.spot : stayAt(STAY_OUT_NOTE, lastNight);
+            const toSpot = next?.kind === 'stop' ? next.stop.spot : stayAt(STAY_BACK_NOTE, tonight);
             // 夾在兩站之間的短程只寫怎麼去、多久，起訖站名留給讀屏
-            const isBetweenStops = Boolean(fromSpot && toSpot);
+            const isBetweenStops = prev?.kind === 'stop' && next?.kind === 'stop';
             const directionsUrl = legDirectionsUrl(leg, fromSpot, toSpot);
             const advice = fromSpot && toSpot ? adviseLeg(leg, fromSpot, toSpot, group) : undefined;
             return (
@@ -560,6 +577,7 @@ export function DayTimeline({
                   {stop.startTime}
                 </div>
                 <div className="text-sm text-[var(--text-secondary)]">第 {index + 1} 站</div>
+                <div className="text-sm font-semibold text-[var(--accent-primary-deep)]">{spotKind(spot)}</div>
               </div>
 
               <article id={`stop-card-${stop.stopId}`} className="scroll-mt-24">
@@ -646,6 +664,7 @@ export function DayTimeline({
                     >
                       <LazyTaiwanMap
                         day={activeDay}
+                        lodgings={mapLodgings}
                         highlightedStopId={highlightedStopId}
                         onSelectStop={onFocusStop}
                       />

@@ -1,10 +1,10 @@
 import {
+  regionOfDay,
   stayOfDay,
   type CuratedSpot,
   type DayPlan,
   type DayStop,
   type LodgingPlace,
-  type RegionCode,
   type Stay,
   type TripPlanResult,
 } from '../schema/trip';
@@ -31,8 +31,6 @@ import {
 } from './planner';
 import { arrivalHubs } from './pricing';
 
-// 連住好幾晚時，離那天最後一站在這個距離內就沿用同一間
-const SAME_STAY_KM = 15;
 // 省不到這麼多車程就不動使用者看過的順序
 const MIN_REORDER_SAVING_MIN = 15;
 const BREAKFAST_KM = 2;
@@ -44,7 +42,6 @@ const DRINKING_RE = /酒/;
 const BREAKFAST_ID = '-breakfast-';
 
 const isTransferDay = (day: DayPlan) => Boolean(day.legs[0]?.discountNotes.some((n) => n.startsWith('跨縣市移動')));
-const isSamePlace = (a: Stay | undefined, b: Stay | undefined) => a?.name === b?.name && a?.town === b?.town;
 
 /** 換掉一天的景點順序或開始時間，去回程留著 */
 function reschedule(plan: TripPlanResult, dayIdx: number, day: DayPlan, stops: DayStop[], start: string): DayPlan {
@@ -58,34 +55,59 @@ function reschedule(plan: TripPlanResult, dayIdx: number, day: DayPlan, stops: D
   };
 }
 
-/** 隔天從新的地方出發：重算幾點開始；能少跑很多路才換順序 */
-function startDayFrom(plan: TripPlanResult, dayIdx: number, day: DayPlan, from: CuratedSpot, canReorder: boolean): DayPlan {
+interface DayEnds {
+  /** 早上從哪出發；第 1 天沒有 */
+  from?: CuratedSpot;
+  /** 出發點換了，幾點開始要重算 */
+  isFromChanged: boolean;
+  canReorder: boolean;
+}
+
+/** 出發點或當晚住處換了：重算幾點開始；能少跑很多路才換順序 */
+function replanDay(plan: TripPlanResult, dayIdx: number, day: DayPlan, { from, isFromChanged, canReorder }: DayEnds): DayPlan {
   // 早餐是照舊住處挑的，換住處就拿掉
-  const stops = day.stops.filter((s) => !s.stopId.includes(BREAKFAST_ID));
+  const stops = isFromChanged ? day.stops.filter((s) => !s.stopId.includes(BREAKFAST_ID)) : day.stops;
   if (stops.length === 0 || isTransferDay(day)) return day;
   const { input } = plan;
+  const [first, ...others] = stops;
+  const breakfast = first.stopId.includes(BREAKFAST_ID) ? first : undefined;
   const startOf = (list: DayStop[]) =>
-    firstStopStart(from, list.map((s) => s.spot), input, day.weekday, day.skipMealWaits);
-  const current = reschedule(plan, dayIdx, day, stops, startOf(stops));
-  if (!canReorder || stops.length < 2) return current;
+    from && !breakfast
+      ? firstStopStart(from, list.map((s) => s.spot), input, day.weekday, day.skipMealWaits)
+      : day.stops[0].startTime;
+  const current = isFromChanged ? reschedule(plan, dayIdx, day, stops, startOf(stops)) : day;
+  const movable = breakfast ? others : stops;
+  if (!canReorder || movable.length < 2) return current;
 
   const isLastDay = dayIdx === plan.days.length - 1;
-  const backLeg = isLastDay ? day.legs.at(-1) : undefined;
+  const region = stops[0].spot.region;
+  const names = new Set(stops.map((s) => s.spot.name));
+  const [outbound, inbound] = [day.legs[0], day.legs.at(-1)];
+  const morning = breakfast?.spot ?? from;
+  const starts = morning
+    ? [morning]
+    : dayIdx === 0 && outbound && !names.has(outbound.from)
+      ? arrivalHubs(outbound.mode, region)
+      : [];
   const tonight = stayOfDay(input, day.dayIndex);
   const ends = tonight
     ? [staySpot(tonight)]
-    : backLeg && !stops.some((s) => s.spot.name === backLeg.to)
-      ? arrivalHubs(backLeg.mode, stops[0].spot.region)
+    : isLastDay && inbound && !names.has(inbound.to)
+      ? arrivalHubs(inbound.mode, region)
       : [];
-  const shortest = orderByShortestRoute(stops.map((s) => s.spot), [from], ends);
+  const shortest = orderByShortestRoute(movable.map((s) => s.spot), starts, ends);
   const marketLast = [...shortest.filter((s) => !isNightMarket(s)), ...shortest.filter(isNightMarket)];
-  const route = alignToHours(marketLast, current.stops[0].startTime, input, [from], ends, day.weekday);
-  const reordered = route.map((spot) => stops.find((s) => s.spot.id === spot.id)!);
+  const route = alignToHours(marketLast, current.stops[breakfast ? 1 : 0].startTime, input, starts, ends, day.weekday);
+  const reordered = [
+    ...(breakfast ? [breakfast] : []),
+    ...route.map((spot) => movable.find((s) => s.spot.id === spot.id)!),
+  ];
   const next = reschedule(plan, dayIdx, day, reordered, startOf(reordered));
 
   const travelMinutes = (d: DayPlan) => {
-    const points = [from, ...d.stops.map((s) => s.spot)];
+    const points = d.stops.map((s) => s.spot);
     return (
+      estimateShuttleMinutes(breakfast ? [] : starts, points[0], input.preferredTransport) +
       points.slice(1).reduce((sum, p, i) => sum + estimateLocalLeg(points[i], p, input.preferredTransport).minutes, 0) +
       estimateShuttleMinutes(ends, points.at(-1), input.preferredTransport)
     );
@@ -100,49 +122,79 @@ function startDayFrom(plan: TripPlanResult, dayIdx: number, day: DayPlan, from: 
   return isBetter ? next : current;
 }
 
+export type StayPlace = Pick<LodgingPlace, 'name' | 'city' | 'town' | 'lat' | 'lng'>;
+
 /**
- * 選定（或取消）某一晚的住處。後面幾晚原本住同一間、或還沒選而且不遠，就一起套用；
- * 隔天改從住處出發，時間、交通和車資跟著重算。
+ * 選定（或取消）指定那幾晚的住處，其他晚不動，所以每晚都能住不同間。
+ * 當天走到新住處、隔天從新住處出發，順序、時間、交通和車資跟著重算。
  */
-export function setStay(
-  plan: TripPlanResult,
-  dayIndex: number,
-  region: RegionCode,
-  place: Pick<LodgingPlace, 'name' | 'city' | 'town' | 'lat' | 'lng'> | null,
-): TripPlanResult {
-  const previous = stayOfDay(plan.input, dayIndex);
-  const nights = [dayIndex];
-  for (const day of plan.days.slice(dayIndex, -1)) {
-    const booked = stayOfDay(plan.input, day.dayIndex);
-    const last = day.stops.at(-1)?.spot;
-    const isSameRegion = last?.region === region;
-    const isNear =
-      !place ||
-      (last !== undefined &&
-        distanceKm(place, last) <= SAME_STAY_KM &&
-        islandKey(last) === islandKey({ region, area: place.town, lat: place.lat, lng: place.lng }));
-    const follows = booked ? isSamePlace(booked, previous) : place !== null;
-    if (!isSameRegion || !isNear || !follows) break;
-    nights.push(day.dayIndex);
-  }
+export function setStay(plan: TripPlanResult, nights: number[], place: StayPlace | null): TripPlanResult {
   const kept = (plan.input.stays ?? []).filter((s) => !nights.includes(s.dayIndex));
   const added = place
     ? nights.map((night): Stay => ({
-        dayIndex: night, region, name: place.name, city: place.city, town: place.town, lat: place.lat, lng: place.lng,
+        dayIndex: night, region: regionOfDay(plan.input, night),
+        name: place.name, city: place.city, town: place.town, lat: place.lat, lng: place.lng,
       }))
     : [];
   const stays = [...kept, ...added].sort((a, b) => a.dayIndex - b.dayIndex);
   const { stays: _old, ...rest } = plan.input;
   const next: TripPlanResult = { ...plan, input: stays.length > 0 ? { ...rest, stays } : rest };
-  const days = next.days.map((planned, i) => {
+  const days = [...next.days];
+  next.days.forEach((planned, i) => {
     // 路線連結可能還帶著舊住處，先還原，有住處的由 finalizePlan 補回去
     const day = { ...planned, googleMapsRouteUrl: buildGoogleMapsRouteUrl(planned.stops) };
-    if (!nights.includes(day.dayIndex - 1)) return day;
-    const stay = stayOfDay(next.input, day.dayIndex - 1);
-    const from = stay ? staySpot(stay) : next.days[i - 1]?.stops.at(-1)?.spot;
-    return from ? startDayFrom(next, i, day, from, stay !== undefined) : day;
+    const isFromChanged = nights.includes(day.dayIndex - 1);
+    const isEndChanged = nights.includes(day.dayIndex);
+    const lastNight = stayOfDay(next.input, day.dayIndex - 1);
+    // 前一天可能剛換過順序，要看換完的最後一站
+    const from = lastNight ? staySpot(lastNight) : days[i - 1]?.stops.at(-1)?.spot;
+    days[i] =
+      isFromChanged || isEndChanged
+        ? replanDay(next, i, day, {
+            from,
+            isFromChanged,
+            canReorder: Boolean((isFromChanged && lastNight) || (isEndChanged && stayOfDay(next.input, day.dayIndex))),
+          })
+        : day;
   });
   return finalizePlan(next, days, undefined, plan.days);
+}
+
+/** 接下來連續幾晚還沒選、又在同一區同一座島，可以一起住 */
+export function nightsToExtend(plan: TripPlanResult, dayIndex: number): number[] {
+  const stay = stayOfDay(plan.input, dayIndex);
+  if (!stay) return [];
+  const nights: number[] = [];
+  for (const day of plan.days.slice(dayIndex, -1)) {
+    const last = day.stops.at(-1)?.spot;
+    const isSameIsland = !last || islandKey(last) === islandKey(staySpot(stay));
+    if (stayOfDay(plan.input, day.dayIndex) || regionOfDay(plan.input, day.dayIndex) !== stay.region || !isSameIsland) break;
+    nights.push(day.dayIndex);
+  }
+  return nights;
+}
+
+/** 這一晚前後連住同一間的那幾晚，查房價要一起查 */
+export function bookedNights(plan: TripPlanResult, dayIndex: number): number[] {
+  const stay = stayOfDay(plan.input, dayIndex);
+  const isSame = (night: number) => {
+    const other = stayOfDay(plan.input, night);
+    return stay !== undefined && other?.name === stay.name && other.town === stay.town;
+  };
+  if (!stay) return [];
+  let [first, last] = [dayIndex, dayIndex];
+  while (isSame(first - 1)) first -= 1;
+  while (isSame(last + 1)) last += 1;
+  return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+}
+
+/** 前一晚選了住處，而且早上還沒排吃的，才需要找早餐 */
+export function breakfastHome(plan: TripPlanResult, dayIndex: number): Stay | undefined {
+  const day = plan.days.find((d) => d.dayIndex === dayIndex);
+  const first = day?.stops[0];
+  if (!day || !first || isTransferDay(day) || first.stopId.includes(BREAKFAST_ID)) return undefined;
+  if (first.spot.category === 'food' && first.startTime < '10:00') return undefined;
+  return stayOfDay(plan.input, dayIndex - 1);
 }
 
 export interface BreakfastPick {
@@ -155,9 +207,8 @@ export interface BreakfastPick {
 /** 住處附近早上吃得到的店；營業時間沒登記的，只留名稱或分類就是早餐店的 */
 export function pickBreakfast(plan: TripPlanResult, dayIndex: number, spots: CuratedSpot[], limit = 3): BreakfastPick[] {
   const day = plan.days.find((d) => d.dayIndex === dayIndex);
-  const stay = stayOfDay(plan.input, dayIndex - 1);
-  const first = day?.stops[0];
-  if (!day || !stay || !first || isTransferDay(day) || first.stopId.includes(BREAKFAST_ID)) return [];
+  const stay = breakfastHome(plan, dayIndex);
+  if (!day || !stay) return [];
   const home = staySpot(stay);
   const used = new Set(plan.days.flatMap((d) => d.stops.flatMap((s) => [s.spot.id, s.backupSpot?.id])));
   const isBreakfastShop = (s: CuratedSpot) => BREAKFAST_RE.test(s.name) || s.style === '早餐老店';

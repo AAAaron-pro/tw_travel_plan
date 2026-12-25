@@ -28,6 +28,7 @@ import {
   toggleRainBackup,
   type BreakfastPick,
   type HolidayMap,
+  type StayPlace,
 } from '../../engine';
 import { proposeBudgetTradeoffs } from '../../engine/budgetBalancer';
 import {
@@ -47,7 +48,6 @@ import {
   type CuratedSpot,
   type DayPlan,
   type IdentityCounts,
-  type LodgingPlace,
   type RegionCode,
   type SpotTag,
   type TripInput,
@@ -447,8 +447,8 @@ export const engineMutations = {
     return updated === plan ? plan : TripPlanResultSchema.parse(updated);
   },
 
-  setStay(plan: TripPlanResult, dayIndex: number, place: LodgingPlace | null): TripPlanResult {
-    return TripPlanResultSchema.parse(setStay(plan, dayIndex, regionOfDay(plan.input, dayIndex), place));
+  setStay(plan: TripPlanResult, nights: number[], place: StayPlace | null): TripPlanResult {
+    return TripPlanResultSchema.parse(setStay(plan, nights, place));
   },
 
   async findBreakfast(plan: TripPlanResult, dayIndex: number): Promise<BreakfastPick[]> {

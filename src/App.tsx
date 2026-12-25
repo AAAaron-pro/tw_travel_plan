@@ -4,6 +4,8 @@ import { mockPenghuTripPlan } from '../schema/mockTripData';
 import {
   countTravelers,
   regionOfDay,
+  stayOfDay,
+  type CuratedSpot,
   type BudgetTradeoffOption,
   type ClarificationOption,
   type ClarificationQuestion,
@@ -11,7 +13,10 @@ import {
   type TripPlanResult,
 } from '../schema/trip';
 import type { UnresolvedSpotCostInput } from '../engine/clarifier';
+import type { LodgingPick } from '../engine/lodging';
+import type { StayPlace } from '../engine/stay';
 import { AddStopModal } from './components/AddStopModal';
+import { BreakfastPicks } from './components/BreakfastPicks';
 import { BudgetOverview } from './components/BudgetOverview';
 import { BudgetTradeoffCards } from './components/BudgetTradeoffCards';
 import { ClarificationCards } from './components/ClarificationCards';
@@ -37,6 +42,7 @@ import {
   keepPlanStops,
 } from './lib/engineAdapter';
 import { tripLabel } from './constants/labels';
+import { mapLodgings } from './lib/mapLodging';
 import {
   defaultShareClient,
   deleteSavedPlan,
@@ -204,6 +210,8 @@ export function App({
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(1);
   const [dashboardTab, setDashboardTab] = useState<DashboardTab>('itinerary');
   const [highlightedStopId, setHighlightedStopId] = useState<string | null>(null);
+  const [shownLodging, setShownLodging] = useState<LodgingPick[]>([]);
+  const [focusedLodgingKey, setFocusedLodgingKey] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [isReadOnlyShare, setIsReadOnlyShare] = useState<boolean>(false);
   const [savedEntries, setSavedEntries] = useState<SavedTripEntry[]>(() =>
@@ -335,6 +343,15 @@ export function App({
   const activeDay = plan
     ? (plan.days.find((d) => d.dayIndex === selectedDayIndex) ?? plan.days[0])
     : null;
+
+  const activeDayIndex = activeDay?.dayIndex ?? 1;
+  const tonight = plan ? stayOfDay(plan.input, activeDayIndex) : undefined;
+  const lastNight = plan ? stayOfDay(plan.input, activeDayIndex - 1) : undefined;
+  const lodgingPins = useMemo(
+    () => mapLodgings(shownLodging, tonight, lastNight),
+    [shownLodging, tonight, lastNight]
+  );
+  const chosenPins = useMemo(() => mapLodgings([], tonight, lastNight), [tonight, lastNight]);
 
   const resetProgressiveState = () => {
     setClarificationRound(1);
@@ -543,6 +560,55 @@ export function App({
     const lateNotice = describeLateDay(day);
     setFeedbackMessage(
       `已加入「${stops[position].spot.name}」，排在第 ${position + 1} 站${lateNotice ? `。${lateNotice}` : ''}`
+    );
+  };
+
+  const handleSetStay = (nights: number[], place: StayPlace | null) => {
+    if (!plan) return;
+    const nextPlan = (mutations.setStay ?? engineMutations.setStay)(plan, nights, place);
+    commitEdit(nextPlan);
+    setDraftInput(structuredClone(nextPlan.input));
+    setFocusedLodgingKey(null);
+    const orderOf = (p: TripPlanResult) => p.days.map((d) => d.stops.map((s) => s.stopId).filter((id) => !id.includes('-breakfast-')).join());
+    const [before, after] = [orderOf(plan), orderOf(nextPlan)];
+    const reordered = after.flatMap((order, i) => (order === before[i] ? [] : [i + 1]));
+    const label = `第 ${nights.join('、')} 晚`;
+    applyPriceFeedback(
+      `${place ? `${label}先住「${place.name}」` : `已取消${label}的住處`}，前後兩天的交通重算好了${
+        reordered.length > 0 ? `，第 ${reordered.join('、')} 天換了順序比較順路` : ''
+      }`,
+      plan.budget.discountedTotalTwd,
+      nextPlan.budget.discountedTotalTwd
+    );
+  };
+
+  const handleSelectNight = (dayIndex: number) => {
+    setSelectedDayIndex(dayIndex);
+    setHighlightedStopId(null);
+    setFocusedLodgingKey(null);
+    // 每天的行程長度不同，換天後要捲回住宿這一段
+    window.requestAnimationFrame?.(() =>
+      document.getElementById('lodging-title')?.scrollIntoView?.({ block: 'start' })
+    );
+  };
+
+  const handleSelectLodging = (key: string) => {
+    setHighlightedStopId(null);
+    setFocusedLodgingKey(key);
+    if (isDesktopViewport()) {
+      document.getElementById(`lodging-${key}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  const handleAddBreakfast = (spot: CuratedSpot) => {
+    if (!plan || !activeDay) return;
+    const nextPlan = (mutations.addBreakfast ?? engineMutations.addBreakfast)(plan, activeDay.dayIndex, spot);
+    commitEdit(nextPlan);
+    const first = nextPlan.days.find((d) => d.dayIndex === activeDay.dayIndex)?.stops[0];
+    applyPriceFeedback(
+      `第 ${activeDay.dayIndex} 天 ${first?.startTime} 先去「${spot.name}」吃早餐`,
+      plan.budget.discountedTotalTwd,
+      nextPlan.budget.discountedTotalTwd
     );
   };
 
@@ -770,6 +836,7 @@ export function App({
   const handleSelectDay = (dayIndex: number) => {
     setSelectedDayIndex(dayIndex);
     setHighlightedStopId(null);
+    setFocusedLodgingKey(null);
     setViewMode('dashboard');
     if (dashboardTab === 'budget') setDashboardTab('itinerary');
     if (viewMode === 'dashboard' && dashboardTab === 'itinerary') {
@@ -778,6 +845,7 @@ export function App({
   };
 
   const handleSelectStopOnMap = (stopId: string) => {
+    setFocusedLodgingKey(null);
     setHighlightedStopId(stopId);
     // 桌機的日程就在地圖旁邊，捲到那一站
     if (isDesktopViewport()) {
@@ -936,6 +1004,19 @@ export function App({
                     group={plan.input.group}
                     highlightedStopId={highlightedStopId}
                     isReadOnlyShare={isReadOnlyShare}
+                    lastNight={lastNight}
+                    tonight={tonight}
+                    mapLodgings={chosenPins}
+                    morningSlot={
+                      !isReadOnlyShare && (
+                        <BreakfastPicks
+                          plan={plan}
+                          dayIndex={activeDay.dayIndex}
+                          findBreakfast={mutations.findBreakfast ?? engineMutations.findBreakfast}
+                          onAdd={handleAddBreakfast}
+                        />
+                      )
+                    }
                     onFocusStop={setHighlightedStopId}
                     onOpenMap={() => setDashboardTab('map')}
                     onReplaceStop={handleReplaceStop}
@@ -946,9 +1027,13 @@ export function App({
                     onToggleDayRainBackup={handleToggleDayRainBackup}
                   />
                   <LodgingPicks
-                    input={plan.input}
+                    plan={plan}
                     day={activeDay}
-                    nextDay={plan.days[activeDay.dayIndex]}
+                    isReadOnly={isReadOnlyShare}
+                    focusedKey={focusedLodgingKey}
+                    onShownChange={setShownLodging}
+                    onSetStay={handleSetStay}
+                    onSelectNight={handleSelectNight}
                   />
                 </div>
 
@@ -1006,8 +1091,19 @@ export function App({
                 activeDay={activeDay}
                 highlightedStopId={highlightedStopId}
                 onSelectStop={handleSelectStopOnMap}
-                onClearSelection={() => setHighlightedStopId(null)}
+                onClearSelection={() => {
+                  setHighlightedStopId(null);
+                  setFocusedLodgingKey(null);
+                }}
                 onViewStopInItinerary={handleViewStopInItinerary}
+                lodgings={lodgingPins}
+                focusedLodgingKey={focusedLodgingKey}
+                onSelectLodging={handleSelectLodging}
+                onChooseLodging={
+                  isReadOnlyShare
+                    ? undefined
+                    : ({ pick }) => pick && handleSetStay([activeDay.dayIndex], pick)
+                }
               />
             </aside>
           </div>

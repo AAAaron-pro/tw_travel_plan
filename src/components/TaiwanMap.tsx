@@ -11,6 +11,8 @@ import {
 } from 'react-leaflet';
 import { WifiOff } from 'lucide-react';
 import type { DayPlan } from '../../schema/trip';
+import type { MapLodging } from '../lib/mapLodging';
+import { spotKind, type SpotKind } from '../lib/spotKind';
 
 const NLSC_WMTS_EMAP_URL =
   'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}';
@@ -22,13 +24,20 @@ export interface TaiwanMapProps {
   highlightedStopId?: string | null;
   onSelectStop?: (stopId: string) => void;
   onClearSelection?: () => void;
+  lodgings?: MapLodging[];
+  focusedLodgingKey?: string | null;
+  onSelectLodging?: (key: string) => void;
 }
 
-function createNumberedIcon(orderNumber: number, isActive: boolean): L.DivIcon {
+const NO_LODGINGS: MapLodging[] = [];
+const LODGING_TITLE = { option: '住宿', tonight: '今晚住', lastNight: '昨晚住' } as const;
+
+/** 字是這站要做什麼，右上角小字是第幾站；住宿沒有站序 */
+function createPinIcon(kind: SpotKind | '住', isActive: boolean, order?: number, extraClass = ''): L.DivIcon {
   const activeClass = isActive ? ' tw-map-pin--active' : '';
   return L.divIcon({
     className: 'tw-map-pin-wrapper',
-    html: `<span class="tw-map-pin${activeClass}">${orderNumber}</span>`,
+    html: `<span class="tw-map-pin${activeClass}${extraClass}">${kind}${order ? `<b>${order}</b>` : ''}</span>`,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
   });
@@ -211,6 +220,9 @@ export default function TaiwanMap({
   highlightedStopId,
   onSelectStop,
   onClearSelection,
+  lodgings = NO_LODGINGS,
+  focusedLodgingKey,
+  onSelectLodging,
 }: TaiwanMapProps) {
   const [isOffline, setIsOffline] = useState<boolean>(
     typeof navigator !== 'undefined' ? !navigator.onLine : false
@@ -227,10 +239,14 @@ export default function TaiwanMap({
     };
   }, []);
 
-  const positions = useMemo<Array<[number, number]>>(
-    () => day.stops.map((s) => [s.spot.lat, s.spot.lng]),
-    [day.stops]
+  // 路線從昨晚的住處走到今晚的住處；還沒選的住宿不影響地圖範圍
+  const route = JSON.stringify(
+    [lodgings.find((l) => l.isStart), ...day.stops.map((s) => s.spot), lodgings.find((l) => l.state === 'tonight')]
+      .filter((p) => p !== undefined)
+      .map((p) => [p.lat, p.lng])
   );
+  // 內容沒變就用同一個陣列，免得清單多列幾間時地圖跳回原位
+  const positions = useMemo<Array<[number, number]>>(() => JSON.parse(route), [route]);
 
   const defaultCenter: [number, number] = positions[0] ?? [23.6978, 120.9605];
 
@@ -283,13 +299,37 @@ export default function TaiwanMap({
               />
             )}
 
+            {lodgings.map((l) => (
+              <Marker
+                key={l.key}
+                position={[l.lat, l.lng]}
+                icon={createPinIcon(
+                  '住',
+                  focusedLodgingKey === l.key,
+                  undefined,
+                  l.state === 'option' ? ' tw-map-pin--option' : ' tw-map-pin--stay'
+                )}
+                title={`${LODGING_TITLE[l.state]}：${l.name}`}
+                alt={`${LODGING_TITLE[l.state]}：${l.name}`}
+                zIndexOffset={l.state === 'option' ? -500 : 100}
+                eventHandlers={{
+                  click: (event) => {
+                    if (event.originalEvent) L.DomEvent.stopPropagation(event.originalEvent);
+                    onSelectLodging?.(l.key);
+                  },
+                }}
+              />
+            ))}
+
             {day.stops.map((stop, idx) => {
               const isActive = highlightedStopId === stop.stopId;
               return (
                 <Marker
                   key={stop.stopId}
                   position={[stop.spot.lat, stop.spot.lng]}
-                  icon={createNumberedIcon(idx + 1, isActive)}
+                  icon={createPinIcon(spotKind(stop.spot), isActive, idx + 1)}
+                  title={`第 ${idx + 1} 站：${stop.spot.name}`}
+                  alt={`第 ${idx + 1} 站：${stop.spot.name}`}
                   zIndexOffset={isActive ? 500 : 0}
                   eventHandlers={{
                     click: (event) => {
