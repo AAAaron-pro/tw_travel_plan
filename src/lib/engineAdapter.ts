@@ -1,6 +1,7 @@
 import { CURATED_SPOTS, loadSpotsByRegion } from '../../data/curated';
 import holidayData from '../../data/holidays.json';
 import {
+  addBreakfast,
   carryStopsOver,
   distanceKm,
   generateCompleteTripPlan,
@@ -10,6 +11,10 @@ import {
   mergePreservingRoundtripLegs,
   openHoursText,
   MORNING_MOVE_NOTE,
+  pickBreakfast,
+  setStay,
+  STAY_BACK_NOTE,
+  STAY_OUT_NOTE,
   recalculateDaySchedule,
   shiftHhMm,
   addLocalFares,
@@ -21,6 +26,7 @@ import {
   reviewTripPlan,
   spotPopularityScore,
   toggleRainBackup,
+  type BreakfastPick,
   type HolidayMap,
 } from '../../engine';
 import { proposeBudgetTradeoffs } from '../../engine/budgetBalancer';
@@ -41,6 +47,7 @@ import {
   type CuratedSpot,
   type DayPlan,
   type IdentityCounts,
+  type LodgingPlace,
   type RegionCode,
   type SpotTag,
   type TripInput,
@@ -265,11 +272,12 @@ export function describeLateDay(day: DayPlan): string | null {
   ) {
     return `最早的車 ${firstLeg.arrivalTime} 才到${firstLeg.train.toStation}站，趕不上第一站，建議換一個離車站近的點。`;
   }
-  if (firstLeg?.discountNotes[0]?.startsWith(MORNING_MOVE_NOTE) && (firstLeg.departureTime ?? '') < '07:00') {
+  const isMorningMove = [MORNING_MOVE_NOTE, STAY_OUT_NOTE].some((n) => firstLeg?.discountNotes[0]?.startsWith(n));
+  if (isMorningMove && !firstStop.stopId.includes('-breakfast-') && (firstLeg.departureTime ?? '') < '07:00') {
     return `第一站離前一晚的地方很遠，${firstLeg.departureTime} 就要出發，建議換一個近一點的第一站。`;
   }
   const lastLeg = day.legs.at(-1);
-  if (lastLeg?.from === lastStop.spot.name) {
+  if (lastLeg?.from === lastStop.spot.name && !lastLeg.discountNotes.includes(STAY_BACK_NOTE)) {
     if (lastLeg.departureTime && lastLeg.departureTime < shiftHhMm(lastStop.endTime, lastLeg.train ? shuttleOf(lastLeg) : 0, lastStop.endTime)) {
       return `最後一站玩到 ${lastStop.endTime}，會趕不上 ${lastLeg.departureTime} 的回程，建議刪掉一站。`;
     }
@@ -436,6 +444,19 @@ export const engineMutations = {
     const spot = pool.find((s) => s.id === spotId) ?? knownExhibitions.get(spotId);
     if (!spot) return plan;
     const updated = insertDayStop(plan, dayIndex, spot, pool);
+    return updated === plan ? plan : TripPlanResultSchema.parse(updated);
+  },
+
+  setStay(plan: TripPlanResult, dayIndex: number, place: LodgingPlace | null): TripPlanResult {
+    return TripPlanResultSchema.parse(setStay(plan, dayIndex, regionOfDay(plan.input, dayIndex), place));
+  },
+
+  async findBreakfast(plan: TripPlanResult, dayIndex: number): Promise<BreakfastPick[]> {
+    return pickBreakfast(plan, dayIndex, await ensureRegionSpots(regionOfDay(plan.input, dayIndex)));
+  },
+
+  addBreakfast(plan: TripPlanResult, dayIndex: number, spot: CuratedSpot): TripPlanResult {
+    const updated = addBreakfast(plan, dayIndex, spot);
     return updated === plan ? plan : TripPlanResultSchema.parse(updated);
   },
 

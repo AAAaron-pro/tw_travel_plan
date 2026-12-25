@@ -175,12 +175,18 @@ export function mergePreservingRoundtripLegs(
   ];
 }
 
-function finalizePlan(plan: TripPlanResult, editedDays: TripPlanResult['days'], holidays?: HolidayMap): TripPlanResult {
+/** plan.budget 是照 previousDays 算的；改了條件再重算時才要另外傳 */
+export function finalizePlan(
+  plan: TripPlanResult,
+  editedDays: TripPlanResult['days'],
+  holidays?: HolidayMap,
+  previousDays = plan.days,
+): TripPlanResult {
   // 未指定 holidays 時保留原預算，避免用預設 advanceDays 蓋掉原本的早鳥交通費
   const days = withLocalFares(editedDays, plan.input);
   const budget = holidays
     ? addLocalFares(calculateBudgetAndSplits(plan.input, holidays), plan.input, days)
-    : addLocalFares(plan.budget, plan.input, days, plan.days);
+    : addLocalFares(plan.budget, plan.input, days, previousDays);
   const reviewWarnings = reviewTripPlan({ ...plan, days, budget });
   return {
     ...plan,

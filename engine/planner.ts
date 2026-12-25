@@ -7,10 +7,12 @@
   type RegionCode,
   type SeaRiskLevel,
   type SpotTag,
+  type Stay,
   type TransportLeg,
   type TransportPreference,
   type TripInput,
   countTravelers,
+  stayOfDay,
   tripSegments,
 } from '../schema/trip';
 import { isOpenAt, openPeriodsOn, openWaitMinutes, stayMinutesAt } from './openHours';
@@ -35,6 +37,9 @@ export const ROUNDTRIP_TRAIN_NOTE = '去回程照平日時刻表，連假會加�
 // 開頭的「早上移動」是重算時認這一段用的，不能改掉
 export const MORNING_MOVE_NOTE = '早上移動，從前一晚住處附近出發';
 const NO_DIRECT_TRAIN_NOTE = '這個時段沒有直達車，要轉車，請先查台鐵時刻';
+/** 選好住處後，出門和回去這兩段 */
+export const STAY_OUT_NOTE = '從住處出發（時間為估計）';
+export const STAY_BACK_NOTE = '玩完回住處（時間為估計）';
 export const REGION_TRANSFER_TRAIN_NOTE = '跨縣市移動照平日時刻表，連假會加開或改點，訂票前再確認';
 export const FERRY_TIMETABLE_NOTE = '依船班時刻表，出發前請再確認';
 
@@ -90,7 +95,7 @@ function formatUtcDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-function minutesToHhMm(totalMinutes: number): string {
+export function minutesToHhMm(totalMinutes: number): string {
   const clamped = Math.max(0, Math.min(MAX_DAY_MINUTES, Math.round(totalMinutes)));
   const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
   const mm = String(clamped % 60).padStart(2, '0');
@@ -436,16 +441,61 @@ function estimateGroupFare(
 const isLongHaul = (leg: TransportLeg) =>
   leg.discountNotes.some((n) => n.includes('去回程') || n.startsWith('跨縣市移動') || n === FERRY_TIMETABLE_NOTE);
 
-/** 補上每天早上的長途移動和景點之間的車資；改過景點後重跑一次就會更新 */
+/** 把住處當成一個點，才能和景點用同一套算法 */
+export const staySpot = (stay: Stay): CuratedSpot => ({
+  id: `stay-${stay.town}-${stay.name}`,
+  region: stay.region,
+  name: stay.name,
+  category: 'lodging',
+  lat: stay.lat,
+  lng: stay.lng,
+  area: stay.town,
+  stayMinutes: 1,
+  closedDays: [],
+  isIndoor: true,
+  wheelchairAndStrollerFriendly: false,
+  estimatedCostTwd: 0,
+  source: 'gov_open',
+});
+
+/** 住處和景點之間的一段；要搭船才到得了的不列 */
+function stayLeg(
+  from: CuratedSpot,
+  to: CuratedSpot,
+  note: string,
+  { preferredTransport, group }: Pick<TripInput, 'preferredTransport' | 'group'>,
+  timesFor: (minutes: number) => Pick<TransportLeg, 'departureTime' | 'arrivalTime'>,
+): TransportLeg | undefined {
+  if (islandKey(from) !== islandKey(to)) return undefined;
+  const { mode } = estimateLocalLeg(from, to, preferredTransport);
+  const minutes = estimateShuttleMinutes([from], to, preferredTransport);
+  const isWalk = mode === 'taiwan_tourist_shuttle' && distanceKm(from, to) * ROAD_DETOUR_FACTOR <= WALK_ROAD_KM;
+  return {
+    mode,
+    from: from.name,
+    to: to.name,
+    ...timesFor(minutes),
+    estimatedMinutes: minutes,
+    source: 'distance_estimate',
+    groupTotalFareTwd: isWalk ? 0 : estimateGroupFare(mode, from, to, group),
+    discountNotes: isWalk ? [note, WALK_NOTE] : [note],
+  };
+}
+
+const isOvernightMove = (leg: TransportLeg) =>
+  leg.discountNotes.some((n) => n.startsWith(MORNING_MOVE_NOTE) || n === STAY_OUT_NOTE || n === STAY_BACK_NOTE);
+
+/** 補上每天早晚從住處來回的移動和景點之間的車資；改過景點後重跑一次就會更新 */
 export function withLocalFares(
   days: DayPlan[],
-  { preferredTransport, group }: Pick<TripInput, 'preferredTransport' | 'group'>,
+  input: TripInput,
 ): DayPlan[] {
+  const { preferredTransport, group } = input;
   let prevLast: CuratedSpot | undefined;
   return days.map((day) => {
     const spotOf = new Map(day.stops.map((s) => [s.spot.name, s.spot]));
     const legs = day.legs
-      .filter((l) => !l.discountNotes.some((n) => n.startsWith(MORNING_MOVE_NOTE)))
+      .filter((l) => !isOvernightMove(l))
       .map((l) => {
         const [a, b] = [spotOf.get(l.from), spotOf.get(l.to)];
         if (!a || !b || isLongHaul(l)) return l;
@@ -462,8 +512,32 @@ export function withLocalFares(
     const isTransferDay = legs[0]?.discountNotes.some((n) => n.startsWith('跨縣市移動'));
     const move = isTransferDay ? null : morningMove(prevLast, first?.spot, preferredTransport, day.weekday);
     const from = prevLast;
-    prevLast = day.stops.at(-1)?.spot ?? prevLast;
-    if (!move || !from) return { ...day, legs };
+    const last = day.stops.at(-1);
+    const stay = stayOfDay(input, day.dayIndex);
+    const tonight = stay && staySpot(stay);
+    prevLast = tonight ?? last?.spot ?? prevLast;
+    if (isTransferDay && from) legs[0] = { ...legs[0], from: from.name };
+    const back =
+      tonight && last
+        ? stayLeg(last.spot, tonight, STAY_BACK_NOTE, input, (minutes) => ({
+            departureTime: last.endTime,
+            arrivalTime: shiftHhMm(last.endTime, minutes, last.endTime),
+          }))
+        : undefined;
+    if (back) legs.push(back);
+    const morningStay = from?.category === 'lodging' && !isTransferDay ? from : undefined;
+    const route =
+      day.stops.length > 0 && (morningStay || tonight)
+        ? { googleMapsRouteUrl: buildGoogleMapsRouteUrl(day.stops, morningStay, tonight) }
+        : {};
+    if (!move && morningStay && first) {
+      const out = stayLeg(morningStay, first.spot, STAY_OUT_NOTE, input, (minutes) => ({
+        departureTime: shiftHhMm(first.startTime, -minutes, first.startTime),
+        arrivalTime: first.startTime,
+      }));
+      if (out) legs.unshift(out);
+    }
+    if (!move || !from) return { ...day, ...route, legs };
     const details = move.legAt(first.startTime);
     const leg: TransportLeg = {
       ...details,
@@ -472,7 +546,7 @@ export function withLocalFares(
       groupTotalFareTwd: estimateGroupFare(details.mode, from, first.spot, group),
       discountNotes: [...details.discountNotes, `${details.mode in SELF_DRIVE ? '油錢' : '車資'}用距離估計，已算進總花費`],
     };
-    return { ...day, legs: [leg, ...legs] };
+    return { ...day, ...route, legs: [leg, ...legs] };
   });
 }
 
@@ -663,17 +737,17 @@ export function buildGoogleMapsPlaceUrl(spot: CuratedSpot): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}${placeIdParam}`;
 }
 
-export function buildGoogleMapsRouteUrl(stops: DayStop[]): string {
+export function buildGoogleMapsRouteUrl(stops: DayStop[], start?: LatLng, end?: LatLng): string {
   if (stops.length === 0) {
     return 'https://www.google.com/maps/dir/?api=1&destination=Taiwan';
   }
-  const dest = `${stops[stops.length - 1].spot.lat},${stops[stops.length - 1].spot.lng}`;
-  const waypoints = stops
-    .slice(0, -1)
-    .map((s) => `${s.spot.lat},${s.spot.lng}`)
-    .join('|');
+  const text = (p: LatLng) => `${p.lat},${p.lng}`;
+  const points = [...stops.map((s) => s.spot), ...(end ? [end] : [])];
+  const dest = text(points[points.length - 1]);
+  const waypoints = points.slice(0, -1).map(text).join('|');
   const wpParam = waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : '';
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}${wpParam}`;
+  const originParam = start ? `&origin=${encodeURIComponent(text(start))}` : '';
+  return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${encodeURIComponent(dest)}${wpParam}`;
 }
 
 type MealTimes = NonNullable<TripInput['mealTimes']>;
@@ -757,7 +831,7 @@ function arrivalWaitMinutes(
 }
 
 /** 餐廳移到接近用餐時間、景點移到開門的時段；多繞的車程、等待和時間差距一起比 */
-function alignToHours(
+export function alignToHours(
   route: CuratedSpot[],
   startHhMm: string,
   input: TripInput,
@@ -834,6 +908,21 @@ function alignToHours(
   return best.map((i) => route[i]);
 }
 
+/** 早上從這裡出發，第一站幾點開始：來得及到、等到開門或用餐時間，最早 09:00 */
+export function firstStopStart(
+  from: CuratedSpot,
+  route: CuratedSpot[],
+  input: TripInput,
+  weekday: number,
+  skipMealWaits?: boolean,
+): string {
+  const readyAt = [morningMove(from, route[0], input.preferredTransport, weekday)?.readyAt ?? '09:00', '09:00'].sort()[1];
+  const wait = arrivalWaitMinutes(
+    route[0], hhMmToMinutes(readyAt), route.length === 1, false, mealWaitsFor(input, skipMealWaits), weekday, MAX_FIRST_OPEN_WAIT_MIN,
+  );
+  return minutesToHhMm(hhMmToMinutes(readyAt) + wait);
+}
+
 export function recalculateDaySchedule(
   stops: DayStop[],
   preferredTransport: TransportPreference[],
@@ -853,7 +942,8 @@ export function recalculateDaySchedule(
       const prev = updatedStops[idx - 1];
       const local = estimateLocalLeg(prev.spot, stop.spot, preferredTransport);
       // 空檔留在出發前，到餐廳就能吃
-      const hasEaten = stops.slice(0, idx).some((s) => isProperMeal(s.spot));
+      // 早餐不算，不然中午那餐會被當成晚餐
+      const hasEaten = updatedStops.some((s) => isProperMeal(s.spot) && !s.stopId.includes('-breakfast-'));
       const wait = arrivalWaitMinutes(
         stop.spot,
         cursorMin + local.minutes,
@@ -1013,7 +1103,7 @@ function assignMustVisits(
   rest.filter((s) => !seeds.includes(s)).forEach((s) => place(s, 0));
 }
 
-const isNightMarket = (spot: CuratedSpot) => Boolean(spot.tags?.includes('night_market'));
+export const isNightMarket = (spot: CuratedSpot) => Boolean(spot.tags?.includes('night_market'));
 // 部分夜市歸在 food，但去的人是去逛的，不算一餐
 const isMealSpot = (spot: CuratedSpot) => spot.category === 'food' && !isNightMarket(spot);
 // 只賣咖啡點心的店熱門度常比小吃高，排正餐時放後面
@@ -1410,6 +1500,11 @@ export function buildDayPlans(
 
   const days = dayMeta.map((meta) => {
     const isFirstDay = meta.dayIdx === 0;
+    const globalDay = (segment?.dayOffset ?? 0) + meta.dayIdx + 1;
+    const stay = input.lodgingTier === 'none'
+      ? undefined
+      : input.stays?.find((s) => s.dayIndex === globalDay && s.region === input.destination);
+    const tonight = stay && staySpot(stay);
     const isLastDay = meta.dayIdx === input.days - 1 && inboundTrip !== undefined;
     const inbound = isLastDay ? returnTimes : undefined;
     // 直達車太少、比轉車慢很多的路線不硬搭直達車，照估計時間排並寫明要轉車
@@ -1465,7 +1560,7 @@ export function buildDayPlans(
 
     const layOut = (spotsOfDay: CuratedSpot[], skipMealWaits: boolean) => {
       const starts = isFirstDay && arriveHubs.length > 0 ? arriveHubs : prevLast ? [prevLast] : [];
-      const ends = isLastDay ? leaveHubs : [];
+      const ends = isLastDay ? leaveHubs : tonight ? [tonight] : [];
       const shortest = orderByShortestRoute(spotsOfDay, starts, ends);
       // 夜市白天沒開，排在當天最後
       const marketLast = [
@@ -1719,7 +1814,7 @@ export function buildDayPlans(
       });
       if (!filled) break;
     }
-    prevLast = scheduled.stops[scheduled.stops.length - 1]?.spot ?? prevLast;
+    prevLast = tonight ?? scheduled.stops[scheduled.stops.length - 1]?.spot ?? prevLast;
 
     const stops = scheduled.stops.map((stop) => {
       const backupSpot = pickRainBackupSpot(
@@ -1789,7 +1884,8 @@ export function buildDayPlans(
       googleMapsRouteUrl: scheduled.googleMapsRouteUrl,
     };
   });
-  return withLocalFares(days, input);
+  // 跨縣市的每一段接起來後才補，住哪一晚才對得上
+  return segment ? days : withLocalFares(days, input);
 }
 
 /** 一段一段各自排，再接起來；每段的第一天早上先移動到下一個縣市 */
@@ -1806,6 +1902,7 @@ function buildMultiRegionDays(
   const days: DayPlan[] = [];
   segments.forEach(({ region, days: length }, i) => {
     const transfer = transfers[i - 1];
+    const lastNight = stayOfDay(input, days.length);
     days.push(
       ...buildDayPlans(
         {
@@ -1831,7 +1928,7 @@ function buildMultiRegionDays(
                   transferIn: {
                     ...transfer,
                     fareTwd: legFares[i],
-                    from: days.flatMap((d) => d.stops).at(-1)?.spot,
+                    from: lastNight ? staySpot(lastNight) : days.flatMap((d) => d.stops).at(-1)?.spot,
                   },
                 }
               : {}),
@@ -1840,7 +1937,7 @@ function buildMultiRegionDays(
       ),
     );
   });
-  return days;
+  return withLocalFares(days, input);
 }
 
 function buildRoundtripLegs(

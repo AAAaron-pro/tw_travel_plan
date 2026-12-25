@@ -918,7 +918,7 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
             destinationWord,
             !value.destination
           )}
-          玩{word('dates', '天數', `${value.days} 天`, false, '，')}
+          玩{word('dates', '天數', value.startDate || value.route ? `${value.days} 天` : '幾天', isMissing('dates'), '，')}
           {word('people', '人數', totalPeople > 0 ? `${totalPeople} 個人` : '幾個人', isMissing('people'), '，')}
           每人
           {word(

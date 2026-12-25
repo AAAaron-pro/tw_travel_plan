@@ -95,6 +95,8 @@ const fillTrip = (trip: {
 }) => {
   openWord('出發地');
   press(new RegExp(`^${trip.origin}`));
+  openWord('出發日期');
+  fireEvent.change(screen.getByLabelText('出發日期'), { target: { value: getLocalTodayDateString() } });
   openWord('目的地');
   press(trip.destination);
   openWord('人數');
@@ -599,8 +601,10 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     // 單選題選完自動開下一個還沒填的詞
     expect(screen.getByRole('heading', { name: '從哪裡出發' })).toBeTruthy();
     press(/^北北基/);
-    expect(screen.getByRole('heading', { name: '想去哪裡玩' })).toBeTruthy();
-    expect(document.activeElement?.textContent).toBe('想去哪裡玩');
+    expect(screen.getByRole('heading', { name: '哪天出發、玩幾天' })).toBeTruthy();
+    expect(document.activeElement?.textContent).toBe('哪天出發、玩幾天');
+    fireEvent.change(screen.getByLabelText('出發日期'), { target: { value: getLocalTodayDateString() } });
+    press('好了');
     press('金門');
     expect(screen.getByRole('heading', { name: '有誰一起去' })).toBeTruthy();
 
@@ -733,6 +737,9 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     press(/^北北基/);
     expect(screen.queryByRole('alert')).toBeNull();
     openWord('步調');
+    expectBlocked('請選擇出發日期', '哪天出發、玩幾天');
+    fireEvent.change(screen.getByLabelText('出發日期'), { target: { value: getLocalTodayDateString() } });
+    press('好了');
     expectBlocked('請選擇旅遊目的地', '想去哪裡玩');
     expect(document.activeElement?.textContent).toBe('想去哪裡玩');
     press('金門');
@@ -766,7 +773,8 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(dateInput.getAttribute('max')).toBeNull();
     expect(dateInput.disabled).toBe(false);
     expect(dateInput.readOnly).toBe(false);
-    expect(dateInput.value).toBe(today);
+    // 還沒選就是空的，填條件時才會問到
+    expect(dateInput.value).toBe('');
 
     // 點擊月曆按鈕或日期輸入框皆會呼叫 showPicker；若瀏覽器不支援則退回 focus()
     const originalShowPickerDescriptor = Object.getOwnPropertyDescriptor(

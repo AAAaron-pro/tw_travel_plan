@@ -56,7 +56,8 @@ import type {
 function createEmptyCustomDraft(): TripDraftInput {
   return {
     origin: undefined,
-    startDate: getLocalTodayDateString(),
+    // 留空才會問到；先填今天的話，表單會當成已經選好而跳過
+    startDate: '',
     days: 1,
     destination: undefined,
     budgetPerPersonTwd: undefined,
