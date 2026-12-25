@@ -53,4 +53,14 @@
      "https://<your-worker>.workers.dev/api/rail-live?mode=hsr&station=1000"
    ```
 
-前端讀取的 Worker 網址是 `VITE_LIVE_DATA_URL`（公開網址，不是金鑰），設在 Cloudflare Pages 專案的環境變數；舊網址用的那份在 `.github/workflows/deploy.yml`；本機沒設定時不顯示天氣。
+## 網站自己的天氣端點（`functions/api/weather.ts`）
+
+網站只用到天氣，所以由 Cloudflare Pages 專案直接提供 `/api/weather`，程式沿用 `services/proxy-worker/`，推到 `main` 就跟著網站一起部署，不必另外部署 Worker。Pages 專案的 Settings 要有：
+
+- KV 綁定 `CACHE_KV`（氣象資料快取 3 小時）
+- 密鑰 `CWA_API_KEY`（中央氣象署授權碼，類型選 Secret）
+- 環境變數 `VITE_LIVE_DATA_URL` = `https://tw-travel-plan.pages.dev`
+
+少了密鑰會回 503，網站只是不顯示天氣。上面那個獨立 Worker 只剩舊網址在用。
+
+前端讀取的網址是 `VITE_LIVE_DATA_URL`（公開網址，不是金鑰），設在 Cloudflare Pages 專案的環境變數；舊網址用的那份在 `.github/workflows/deploy.yml`；本機沒設定時不顯示天氣。
