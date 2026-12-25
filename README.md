@@ -49,7 +49,7 @@ uvicorn gateway.main:app --host 127.0.0.1 --port 8000
 ## 發布
 
 - 網站：Cloudflare Pages 專案 `tw-travel-plan`，推到 `main` 就自動發布（建置指令 `npm run build`，輸出資料夾 `dist`，環境變數 `VITE_LIVE_DATA_URL`）。
-- 即時資料 Worker 只接受名單內的網址，換網址時要改 `services/proxy-worker/wrangler.toml` 的 `ALLOWED_ORIGINS` 並重新部署。
+- 天氣由網站自己的 `functions/api/weather.ts` 提供，金鑰和快取設在 Pages 專案裡，說明見 `services/README.md`。
 
 ## 著作權
 

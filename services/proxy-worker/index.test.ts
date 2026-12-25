@@ -1,3 +1,4 @@
+import { onRequest } from '../../functions/api/weather';
 import { describe, expect, it, vi } from 'vitest';
 import {
   AIR_KV_TTL_SECONDS,
@@ -345,6 +346,22 @@ describe('Cloudflare Proxy Worker + KV caching & SeaRiskLevel', () => {
     const errText = await errRes.text();
     expect(errText).not.toContain(env.TDX_CLIENT_SECRET);
     expect(errText).not.toContain(env.CWA_API_KEY);
+  });
+
+  it('網站自己的 /api/weather：同站請求沒有 Origin 也能用，別的網站拿不到', async () => {
+    const { kv } = createMockKv();
+    await kv.put('cwa:weather:tainan', JSON.stringify({ region: 'tainan', townshipSummary: '多雲' }));
+    const env = { ...createTestEnv(kv), ALLOWED_ORIGINS: undefined };
+    const ask = (headers?: HeadersInit) =>
+      onRequest({
+        request: new Request('https://tw-travel-plan.pages.dev/api/weather?region=tainan', { headers }),
+        env,
+      });
+
+    const sameSite = await ask();
+    expect(sameSite.status).toBe(200);
+    expect(await sameSite.json()).toMatchObject({ townshipSummary: '多雲', source: 'cache' });
+    expect((await ask({ Origin: 'https://evil.example.com' })).status).toBe(403);
   });
 
   it('rejects non-whitelisted airport and rail station codes with HTTP 400', async () => {
