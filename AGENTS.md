@@ -22,7 +22,7 @@
 - 禁用 AI 翻譯腔與大陸互聯網黑話（禁止：「賦能、痛點、閉環、賽道、助力、抓手、該、此、予以、進行處理、讓我們拭目以待」），改用直白口語（如「學生票」「長輩 5 折」「船可能停開，幫你準備了雨備」）。
 
 ## 3. 系統架構與事實邊界（Option C 混合高可用）
-- **金鑰保護**：部署於 GitHub Pages 的前端程式碼不得包含 TDX `Client Secret` 或中央氣象署 API Key；須經由雲端 Serverless Proxy（Cloudflare Workers / Vercel）或 GitHub Actions 靜態快取資料。
+- **金鑰保護**：公開部署（Cloudflare Pages）的前端程式碼不得包含 TDX `Client Secret` 或中央氣象署 API Key；須經由雲端 Serverless Proxy（Cloudflare Workers / Vercel）或 GitHub Actions 靜態快取資料。
 - **AI 與規則分離**：本地小模型（如 Ollama）僅負責「口語需求解析成 JSON」與「自然文案整理」。時刻表、票價、海象風險、預算加總與身分優惠折扣，**必須**由官方 API 與確定性規則引擎計算，禁止讓 LLM 憑記憶編造數字。
 - **優雅降級**：當自架推論主機離線、逾時或排隊滿載時，前端必須自動無縫切換為純表單＋規則引擎排程，確保核心規劃功能 100% 可用。
 

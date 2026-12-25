@@ -3,7 +3,7 @@ main = "index.ts"
 compatibility_date = "2025-11-01"
 
 [vars]
-ALLOWED_ORIGINS = "https://aaaaron-pro.github.io,https://taiwan-trip-plans.pages.dev"
+ALLOWED_ORIGINS = "https://aaaaron-pro.github.io,https://taiwan-trip-plans.pages.dev,https://tw-travel-plan.pages.dev"
 
 [[kv_namespaces]]
 binding = "CACHE_KV"

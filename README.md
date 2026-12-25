@@ -45,3 +45,12 @@ uvicorn gateway.main:app --host 127.0.0.1 --port 8000
 
 1. 從 `main` 開出角色功能分支，命名格式為 `feat/<角色>-<主題>`。
 2. 確認 `npm run typecheck`、`npx vitest run`、`npm run build` 及 `git diff --stat` 皆符合目錄邊界後，依 `.github/pull_request_template.md` 模板發起 PR。
+
+## 發布
+
+- 網站：Cloudflare Pages 專案 `tw-travel-plan`，推到 `main` 就自動發布（建置指令 `npm run build`，輸出資料夾 `dist`，環境變數 `VITE_LIVE_DATA_URL`）。
+- 即時資料 Worker 只接受名單內的網址，換網址時要改 `services/proxy-worker/wrangler.toml` 的 `ALLOWED_ORIGINS` 並重新部署。
+
+## 著作權
+
+© 2026 台灣國內與離島旅遊規劃專案團隊，保留所有權利。本專案沒有以開源授權釋出，使用範圍見 [LICENSE](LICENSE)。

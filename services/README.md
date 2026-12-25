@@ -53,4 +53,4 @@
      "https://<your-worker>.workers.dev/api/rail-live?mode=hsr&station=1000"
    ```
 
-前端讀取的 Worker 網址寫在 `.github/workflows/deploy.yml` 的 `VITE_LIVE_DATA_URL`（公開網址，不是金鑰）；本機沒設定時不顯示天氣。
+前端讀取的 Worker 網址是 `VITE_LIVE_DATA_URL`（公開網址，不是金鑰），設在 Cloudflare Pages 專案的環境變數；舊網址用的那份在 `.github/workflows/deploy.yml`；本機沒設定時不顯示天氣。

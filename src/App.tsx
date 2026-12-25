@@ -822,6 +822,16 @@ export function App({
         </div>
       </header>
 
+      {window.location.hostname.endsWith('.github.io') && (
+        <p className="no-print border-b border-[var(--border-subtle)] px-5 py-3 text-sm leading-relaxed sm:px-10 xl:px-16">
+          網站搬到{' '}
+          <a href="https://tw-travel-plan.pages.dev/" className="font-semibold text-[var(--accent-primary-deep)] underline underline-offset-4">
+            tw-travel-plan.pages.dev
+          </a>
+          ，舊網址之後會停用。收藏不會自動搬過去：打開行程按「匯出與分享」下載行程檔，再到新網址匯入。
+        </p>
+      )}
+
       <main className="no-print">
         {viewMode === 'survey' || !plan || !activeDay ? (
           <div className="px-5 pt-6 sm:px-10 sm:pt-10 xl:px-16">
@@ -1002,6 +1012,16 @@ export function App({
           </div>
         )}
       </main>
+
+      <footer className="no-print border-t border-[var(--border-subtle)] px-5 py-6 text-xs leading-relaxed text-[var(--text-secondary)] sm:px-10 xl:px-16">
+        <p>&copy; 2026 台灣旅遊規劃，保留所有權利。排程規則、分類標籤、版面設計和我們自己寫的介紹，請勿轉載或大量擷取；自己排的行程和行程圖歡迎分享。</p>
+        <p>
+          政府開放資料、地圖、照片和其他來源的資料，依各自的授權使用。{' '}
+          <a href={`${import.meta.env.BASE_URL}osm-spots.json`} download className="underline underline-offset-4">
+            下載 OpenStreetMap 景點資料（ODbL 授權）
+          </a>
+        </p>
+      </footer>
 
       {plan && viewMode === 'dashboard' && feedbackMessage && (
         <div

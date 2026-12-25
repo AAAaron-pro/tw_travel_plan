@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # repo 改成私人後，免費帳號不能再用 GitHub Pages，網站改由 Cloudflare Pages 發布
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
