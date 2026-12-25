@@ -23,6 +23,7 @@ export const RAIL_LIVE_KV_TTL_SECONDS = 10 * 60; // 10 minutes
 export const DEFAULT_ALLOWED_ORIGINS = [
   'https://aaaaron-pro.github.io',
   'https://taiwan-trip-plans.pages.dev',
+  'https://tw-travel-plan.pages.dev',
 ] as const;
 
 const TDX_TOKEN_ENDPOINT =

@@ -1,0 +1,33 @@
+著作權聲明
+
+© 2026 台灣國內與離島旅遊規劃專案團隊。保留所有權利。
+
+本專案沒有以開源授權釋出。沒有團隊的書面同意，請不要：
+
+1. 複製、改作、散布或公開傳輸本專案的程式碼、介面設計與行程圖模板。
+2. 大量下載、擷取或轉載本專案整理的資料，包括自己寫的景點與店家介紹、
+   分類標籤、挑選與查證規則，以及編排後的名單。
+3. 把本專案或它的資料拿去做相同或類似的服務。
+
+個人使用網站排行程，以及分享自己排好的行程和行程圖，不受上面限制。
+
+以下內容依原本的授權使用，不在本聲明的範圍內：
+
+- 政府開放資料（交通部觀光署、交通部 TDX、中央氣象署等）
+- OpenStreetMap 資料，以及由它整理出來的景點資料
+  （data/regions/ 與 data/static/ 裡 source 是 osm 的項目），依 ODbL 1.0 提供，
+  網站頁尾可以下載。
+- Overture Maps 地點資料（CDLA Permissive 2.0、Apache 2.0）
+- 地圖、字型、照片與第三方套件
+- 店名、地址、營業時間等事實資訊
+
+----------------------------------------------------------------------------
+
+Copyright (c) 2026 Taiwan Trip Planner project team. All rights reserved.
+
+This project is not released under an open source licence. No part of the
+source code, design, templates or curated data may be copied, modified,
+redistributed, scraped in bulk or used to build a similar service without
+prior written permission. Third-party open data, maps, fonts, photos and
+packages remain under their own licences. Data derived from OpenStreetMap
+(entries with source "osm") is available under the ODbL 1.0.
