@@ -312,6 +312,18 @@ export const TripSegmentSchema = z.object({
 });
 export type TripSegment = z.infer<typeof TripSegmentSchema>;
 
+// 使用者先選定的住處；dayIndex 是住的那一晚（第幾天晚上）
+export const StaySchema = z.object({
+  dayIndex: z.number().int().min(1),
+  region: RegionCodeSchema,
+  name: z.string().min(1),
+  city: z.string(),
+  town: z.string(),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+export type Stay = z.infer<typeof StaySchema>;
+
 export const TripInputSchema = z.object({
   origin: OriginRegionSchema,
   destination: RegionCodeSchema,
@@ -326,6 +338,7 @@ export const TripInputSchema = z.object({
   budgetPerPersonTwd: z.number().int().min(0),
   lodgingTier: LodgingTierSchema,
   roomCount: z.number().int().min(1).optional(),
+  stays: z.array(StaySchema).optional(),
   group: IdentityCountsSchema,
   passes: TravelPassOwnedSchema,
   preferredTransport: z.array(TransportPreferenceSchema).min(1),
@@ -369,6 +382,15 @@ export function regionOfDay(input: Pick<TripInput, 'destination' | 'days' | 'rou
     if (dayIndex <= passed) return segment.region;
   }
   return input.destination;
+}
+
+/** 那天晚上住哪；換了目的地或天數後對不上的就不算 */
+export function stayOfDay(
+  input: Pick<TripInput, 'destination' | 'days' | 'route' | 'lodgingTier' | 'stays'>,
+  dayIndex: number,
+): Stay | undefined {
+  if (input.lodgingTier === 'none' || dayIndex >= input.days) return undefined;
+  return input.stays?.find((s) => s.dayIndex === dayIndex && s.region === regionOfDay(input, dayIndex));
 }
 
 // ============================================================================

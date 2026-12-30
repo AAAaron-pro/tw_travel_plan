@@ -11,6 +11,7 @@ import { reviewTripPlan } from './reviewer';
 export * from './pricing';
 export * from './planner';
 export * from './mutations';
+export * from './stay';
 export * from './reviewer';
 export * from './openHours';
 export * from './legOptions';

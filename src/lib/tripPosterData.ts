@@ -1,3 +1,4 @@
+import { STAY_BACK_NOTE, STAY_OUT_NOTE } from '../../engine/planner';
 import { regionOfDay, tripSegments, type RegionCode, type SpotTag, type TripPlanResult } from '../../schema/trip';
 import { REGION_LABELS, WEEKDAY_NAMES } from '../constants/labels';
 import { legLabel } from './legDirections';
@@ -66,15 +67,18 @@ export function buildPosterTrip(plan: TripPlanResult): PosterTrip {
         next: leg ? `${legLabel(leg)} ${leg.estimatedMinutes} 分` : '',
       };
     });
+    const stays = new Set((plan.input.stays ?? []).map((s) => s.name));
+    // 圖會公開貼出去，不寫住哪一間；早晚從住處來回的短程也不列
+    const place = (name: string) => (stays.has(name) ? '住處' : shortName(name));
     const legs = day.legs
-      .filter((l) => !between.includes(l))
+      .filter((l) => !between.includes(l) && !l.discountNotes.some((n) => n === STAY_OUT_NOTE || n === STAY_BACK_NOTE))
       .map((l): PosterLeg => ({
         type: 'leg',
         time: l.departureTime ?? '',
         end: l.arrivalTime ?? '',
         label: legLabel(l),
-        from: shortName(l.train?.fromStation ?? l.from),
-        to: shortName(l.train?.toStation ?? l.to),
+        from: place(l.train?.fromStation ?? l.from),
+        to: place(l.train?.toStation ?? l.to),
       }));
     return {
       n: day.dayIndex,

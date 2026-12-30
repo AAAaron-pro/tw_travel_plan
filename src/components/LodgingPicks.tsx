@@ -2,13 +2,26 @@ import { useEffect, useMemo, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { loadLodgingByRegion } from '../../data/lodging';
 import { pickLodging, type LodgingPick } from '../../engine/lodging';
-import { countTravelers, LODGING_FEATURES, regionOfDay, type LodgingFeature, type DayPlan, type IdentityCounts, type LodgingPlace, type RegionCode, type TripPlanResult } from '../../schema/trip';
+import { bookedNights, nightsToExtend, type StayPlace } from '../../engine/stay';
+import { countTravelers, LODGING_FEATURES, regionOfDay, stayOfDay, type LodgingFeature, type DayPlan, type IdentityCounts, type LodgingPlace, type RegionCode, type TripPlanResult } from '../../schema/trip';
+import { lodgingKey } from '../lib/mapLodging';
+import { StayPlan } from './StayPlan';
 
 interface LodgingPicksProps {
-  input: TripPlanResult['input'];
+  plan: TripPlanResult;
   day: DayPlan;
-  nextDay?: DayPlan;
+  isReadOnly?: boolean;
+  /** 在地圖上點到的那一間 */
+  focusedKey?: string | null;
+  /** 清單正在顯示的住宿，給地圖標出來 */
+  onShownChange?: (picks: LodgingPick[]) => void;
+  onSetStay: (nights: number[], place: StayPlace | null) => void;
+  onSelectNight: (dayIndex: number) => void;
 }
+
+const NO_PLACES: LodgingPlace[] = [];
+const LINK =
+  'tactile-btn inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4';
 
 const PAGE = 6;
 
@@ -21,7 +34,7 @@ const describe = (p: LodgingPick) =>
   ].filter(Boolean);
 
 /** 開訂房網站查當晚的房價，日期和人數都帶好 */
-const roomPriceUrl = (p: LodgingPick, checkin: string, checkout: string, group: IdentityCounts, rooms = 1) => {
+const roomPriceUrl = (p: Pick<LodgingPlace, 'name' | 'city'>, checkin: string, checkout: string, group: IdentityCounts, rooms = 1) => {
   const children = group.child3To12 + group.infantUnder3;
   const query = new URLSearchParams({
     ss: `${p.name} ${p.city}`,
@@ -34,7 +47,11 @@ const roomPriceUrl = (p: LodgingPick, checkin: string, checkout: string, group: 
   return `https://www.booking.com/searchresults.zh-tw.html?${query}`;
 };
 
-export function LodgingPicks({ input, day, nextDay }: LodgingPicksProps) {
+export function LodgingPicks({
+  plan, day, isReadOnly = false, focusedKey, onShownChange, onSetStay, onSelectNight,
+}: LodgingPicksProps) {
+  const { input } = plan;
+  const nextDay = plan.days[day.dayIndex] as DayPlan | undefined;
   const { lodgingTier, roomCount } = input;
   const destination = regionOfDay(input, day.dayIndex);
   const isNeeded = lodgingTier !== 'none' && nextDay !== undefined;
@@ -58,11 +75,9 @@ export function LodgingPicks({ input, day, nextDay }: LodgingPicksProps) {
 
   const places = loaded?.region === destination ? loaded.places : undefined;
   const { picks, tierMatched } = useMemo(
-    () => pickLodging(places ?? [], destination, day, nextDay, lodgingTier, roomCount),
+    () => pickLodging(places ?? NO_PLACES, destination, day, nextDay, lodgingTier, roomCount),
     [places, destination, day, nextDay, lodgingTier, roomCount]
   );
-
-  if (!isNeeded || places === undefined) return null;
 
   const counts = LODGING_FEATURES.map((name) => ({
     name,
@@ -70,20 +85,62 @@ export function LodgingPicks({ input, day, nextDay }: LodgingPicksProps) {
   })).filter((f) => f.count > 0);
   // 換一天後附近可能沒有原本選的特色
   const active = counts.some((f) => f.name === feature) ? feature : undefined;
-  const matched = active ? picks.filter((p) => p.features?.includes(active)) : picks;
+  const matched = useMemo(
+    () => (active ? picks.filter((p) => p.features?.includes(active)) : picks),
+    [active, picks]
+  );
+  const visible = useMemo(() => matched.slice(0, shown), [matched, shown]);
+  useEffect(() => onShownChange?.(visible), [onShownChange, visible]);
   const choose = (next?: LodgingFeature) => {
     setFeature(next);
     setShown(PAGE);
   };
 
+  if (!isNeeded || places === undefined) return null;
+
+  const stay = stayOfDay(input, day.dayIndex);
+  const stayKey = stay && lodgingKey(stay);
+  const more = nightsToExtend(plan, day.dayIndex);
+  const nights = bookedNights(plan, day.dayIndex);
+
   return (
     <section aria-labelledby="lodging-title" className="no-print mt-12">
       <h3
         id="lodging-title"
-        className="text-[22px] font-bold leading-tight text-[var(--text-primary)]"
+        className="scroll-mt-24 text-[22px] font-bold leading-tight text-[var(--text-primary)]"
       >
-        今晚住附近
+        今晚住哪
       </h3>
+      <StayPlan plan={plan} activeDayIndex={day.dayIndex} onSelectNight={onSelectNight} />
+      {stay && (
+        <div className="mt-4 bg-[var(--accent-soft)] px-4 py-3">
+          <p className="text-[17px] font-bold text-[var(--text-primary)]">第 {day.dayIndex} 晚先住{stay.name}</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+            今天走到這裡、明天從這裡出發，時間和交通都照它算。這裡只是先排，房間要自己訂。
+          </p>
+          <div className="flex flex-wrap gap-x-5 text-sm">
+            <a
+              href={roomPriceUrl(stay, plan.days[nights[0] - 1].date, plan.days[nights.at(-1)!].date, input.group, roomCount)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={LINK}
+            >
+              查{nights.length > 1 ? `這 ${nights.length} 晚` : ''}房價
+              <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+            {!isReadOnly && more.length > 0 && (
+              <button type="button" onClick={() => onSetStay(more, stay)} className={`${LINK} tabular-nums`}>
+                第 {more.join('、')} 晚也住這間
+              </button>
+            )}
+            {!isReadOnly && (
+              <button type="button" onClick={() => onSetStay([day.dayIndex], null)} className={LINK}>
+                取消這晚
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {picks.length === 0 ? (
         <p className="mt-2 text-sm text-[var(--text-secondary)]">
           {places === null
@@ -116,10 +173,11 @@ export function LodgingPicks({ input, day, nextDay }: LodgingPicksProps) {
             </div>
           )}
           <ul className="mt-4 border-b border-[var(--border-strong)]">
-            {matched.slice(0, shown).map((p) => (
+            {visible.map((p) => (
               <li
-                key={`${p.town}-${p.name}`}
-                className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-[var(--border-strong)] py-4"
+                key={lodgingKey(p)}
+                id={`lodging-${lodgingKey(p)}`}
+                className={`scroll-mt-24 ${focusedKey === lodgingKey(p) ? 'bg-[var(--accent-soft)] ' : ''}flex flex-wrap items-baseline justify-between gap-x-6 border-t border-[var(--border-strong)] py-4`}
               >
                 <div className="min-w-0">
                   <a
@@ -171,9 +229,25 @@ export function LodgingPicks({ input, day, nextDay }: LodgingPicksProps) {
                       </a>
                     </p>
                 </div>
-                <p className="tabular-nums text-[15px] font-semibold text-[var(--text-primary)]">
-                  登記價 NT$ {p.lowTwd.toLocaleString('zh-TW')} 起
-                </p>
+                <div className="flex flex-wrap items-center gap-x-5">
+                  <p className="tabular-nums text-[15px] font-semibold text-[var(--text-primary)]">
+                    登記價 NT$ {p.lowTwd.toLocaleString('zh-TW')} 起
+                  </p>
+                  {lodgingKey(p) === stayKey ? (
+                    <span className="text-[15px] font-bold text-[var(--accent-primary-deep)]">今晚選這間</span>
+                  ) : (
+                    !isReadOnly && (
+                      <button
+                        type="button"
+                        aria-label={`先住這間：${p.name}`}
+                        onClick={() => onSetStay([day.dayIndex], p)}
+                        className="tactile-btn min-h-[44px] rounded-[var(--radius-control)] border border-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--accent-primary-deep)]"
+                      >
+                        先住這間
+                      </button>
+                    )
+                  )}
+                </div>
               </li>
             ))}
           </ul>

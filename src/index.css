@@ -261,7 +261,8 @@
   background-color: var(--accent-primary);
   color: #ffffff;
   border: 2px solid #ffffff;
-  font-size: 13px;
+  position: relative;
+  font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 4px 12px rgba(59, 66, 59, 0.22);
@@ -271,8 +272,33 @@
     box-shadow 140ms ease-out;
 }
 
+/* 第幾站；站序和分類字分開，兩個都看得到 */
+.tw-map-pin b {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #171a18;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tw-map-pin--stay {
+  background-color: #171a18;
+}
+
+.tw-map-pin--option {
+  background-color: #ffffff;
+  border-color: #171a18;
+  color: #171a18;
+}
+
 .tw-map-pin--active {
   background-color: #171a18;
+  color: #ffffff;
   transform: scale(1.2);
   box-shadow:
     0 0 0 6px rgba(200, 50, 26, 0.28),
