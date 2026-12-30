@@ -34,7 +34,7 @@ export function BudgetOverview({
     >
       <div>
         <h2 className="text-[34px] font-bold leading-tight sm:text-[44px]">
-          花費與分帳
+          預估花費
         </h2>
         <p className="tabular-nums mt-1 text-sm text-[var(--text-secondary)]">
           {ORIGIN_LABELS[plan.input.origin]} → {tripLabel(plan.input)}，{totalPeople} 人

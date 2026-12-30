@@ -21,6 +21,7 @@ import { BudgetOverview } from './components/BudgetOverview';
 import { BudgetTradeoffCards } from './components/BudgetTradeoffCards';
 import { ClarificationCards } from './components/ClarificationCards';
 import { DayTimeline, isDesktopViewport } from './components/DayTimeline';
+import { ExpenseLedger } from './components/ExpenseLedger';
 import { ItineraryHeaderCard } from './components/ItineraryHeaderCard';
 import { LodgingPicks } from './components/LodgingPicks';
 import { LiveWeatherCard } from './components/LiveWeatherCard';
@@ -880,6 +881,9 @@ export function App({
   };
 
   const isBudgetView = dashboardTab === 'budget';
+  const hasStarted = plan !== null && plan.input.startDate <= getLocalTodayDateString();
+  // 換了行程就換一本帳
+  const ledger = plan && isBudgetView && <ExpenseLedger key={`${plan.input.startDate}-${plan.input.destination}`} plan={plan} />;
   const isMapView = dashboardTab === 'map';
 
   return (
@@ -1014,6 +1018,7 @@ export function App({
                   isReadOnly={isReadOnlyShare}
                   onSelectDay={handleSelectDay}
                   onApply={handleRescue}
+                  onOpenLedger={() => setDashboardTab('budget')}
                 />
                 <ItineraryHeaderCard
                   plan={plan}
@@ -1090,11 +1095,15 @@ export function App({
               </div>
 
               <div className={isBudgetView ? 'mx-auto max-w-5xl space-y-12' : 'hidden'}>
+                {/* 出發後最常用的是記帳，放前面；出發前先看預估 */}
+                {!isReadOnlyShare && hasStarted && ledger}
                 <BudgetOverview
                   plan={plan}
                   isReadOnlyShare={isReadOnlyShare}
                   onApplyWeekdayShift={handleApplyWeekdayShift}
                 />
+
+                {!isReadOnlyShare && !hasStarted && ledger}
 
                 {!isReadOnlyShare && (
                   <BudgetTradeoffCards

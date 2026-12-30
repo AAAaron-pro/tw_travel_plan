@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlarmClock, Armchair, Clock, Navigation, Umbrella } from 'lucide-react';
+import { AlarmClock, Armchair, Clock, Navigation, ReceiptText, Umbrella } from 'lucide-react';
 import { openHoursText } from '../../engine/openHours';
 import { hhMmToMinutes, localTransport, minutesToHhMm, STAY_BACK_NOTE, staySpot } from '../../engine/planner';
 import { dayProgress, rescueDay, spanText, type Situation } from '../../engine/today';
@@ -13,6 +13,7 @@ interface TodayPanelProps {
   isReadOnly: boolean;
   onSelectDay: (dayIndex: number) => void;
   onApply: (title: string, plan: TripPlanResult) => void;
+  onOpenLedger: () => void;
 }
 
 /** 半分鐘更新一次；手機鎖住再打開時馬上更新 */
@@ -45,7 +46,7 @@ const ON = 'border-[var(--accent-primary-deep)] bg-[var(--accent-primary-deep)] 
 const OFF = 'border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]';
 
 /** 旅途當天才出現：現在在哪、下一站怎麼去，計畫有變時給算好的選擇 */
-export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, onApply }: TodayPanelProps) {
+export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, onApply, onOpenLedger }: TodayPanelProps) {
   const now = useNow();
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const day = plan.days.find((d) => d.date === getLocalTodayDateString(now));
@@ -150,6 +151,16 @@ export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, on
           <Navigation size={20} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
           <span className="min-w-0 truncate">導航到{targetName}</span>
         </a>
+      )}
+      {!isReadOnly && (
+        <button
+          type="button"
+          onClick={onOpenLedger}
+          className="tactile-btn mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--accent-primary-deep)] underline decoration-[var(--border-strong)] underline-offset-4"
+        >
+          <ReceiptText size={17} strokeWidth={1.5} aria-hidden="true" />
+          記一筆花費
+        </button>
       )}
 
       {!isReadOnly && (next || current) && (
