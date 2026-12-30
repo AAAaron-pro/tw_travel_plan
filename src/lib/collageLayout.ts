@@ -379,3 +379,52 @@ export function placeByTime(takenAt: (string | undefined)[], slots: StopSlot[]):
   });
   return placed;
 }
+
+/** 只要哪段時間拍的；格式和拍攝時間一樣是 2027-01-13T10:20，頭尾都算 */
+export interface TimeRange {
+  from: string;
+  to: string;
+}
+
+export interface PhotoPick {
+  /** 挑中的是第幾張，照拍攝時間排 */
+  picked: number[];
+  /** 不在這段時間拍的張數 */
+  outside: number;
+  /** 沒有拍攝時間，不知道算不算的張數 */
+  undated: number;
+  /** 太多張而先沒放的張數 */
+  extra: number;
+}
+
+/** 從一大疊照片裡挑出這段時間拍的；太多張時每一站輪流挑，才不會全擠在同一站 */
+export function pickPhotos(takenAt: (string | undefined)[], slots: StopSlot[], range: TimeRange | null, max: number): PhotoPick {
+  const all = takenAt.map((_, i) => i);
+  const dated = all.filter((i) => takenAt[i]);
+  const inside = range ? dated.filter((i) => takenAt[i]! >= range.from && takenAt[i]! <= range.to) : dated;
+  const order = [...inside].sort((a, b) => takenAt[a]!.localeCompare(takenAt[b]!) || a - b);
+  const pool = range ? order : [...order, ...all.filter((i) => !takenAt[i])];
+  const counts = { outside: dated.length - inside.length, undated: range ? all.length - dated.length : 0, extra: Math.max(0, pool.length - max) };
+  if (counts.extra === 0) return { picked: pool, ...counts };
+
+  const places = placeByTime(pool.map((i) => takenAt[i]), slots);
+  const groups = new Map<number, number[]>();
+  pool.forEach((photo, k) => groups.set(places[k], [...(groups.get(places[k]) ?? []), photo]));
+  const quota = new Map([...groups.keys()].map((key) => [key, 0]));
+  for (let left = max; left > 0; ) {
+    for (const [key, photos] of groups) {
+      if (left > 0 && quota.get(key)! < photos.length) {
+        quota.set(key, quota.get(key)! + 1);
+        left--;
+      }
+    }
+  }
+  // 同一站裡平均挑，頭尾都有，連拍才不會全選到同一刻
+  const chosen = new Set(
+    [...groups].flatMap(([key, photos]) => {
+      const n = quota.get(key)!;
+      return Array.from({ length: n }, (_, k) => photos[Math.floor((k * photos.length) / n)]);
+    }),
+  );
+  return { picked: pool.filter((i) => chosen.has(i)), ...counts };
+}

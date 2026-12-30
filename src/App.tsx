@@ -31,6 +31,7 @@ import { SavedTripsModal } from './components/SavedTripsModal';
 import { SurveyWizard } from './components/SurveyWizard';
 import { TakeawayToolbar } from './components/TakeawayToolbar';
 import { TodayPanel } from './components/TodayPanel';
+import { TripPosterDialog } from './components/TripPosterDialog';
 import { TripRail } from './components/TripRail';
 import {
   applyClarificationAnswersToInput,
@@ -237,6 +238,8 @@ export function App({
     loadSavedPlans()
   );
   const [isSavedModalOpen, setIsSavedModalOpen] = useState<boolean>(false);
+  const [isMemoirOpen, setIsMemoirOpen] = useState<boolean>(false);
+  const closeMemoir = useCallback(() => setIsMemoirOpen(false), []);
   const [isAddStopOpen, setIsAddStopOpen] = useState<boolean>(false);
   const closeAddStop = useCallback(() => setIsAddStopOpen(false), []);
   const [clarificationRound, setClarificationRound] = useState<number>(1);
@@ -1019,6 +1022,7 @@ export function App({
                   onSelectDay={handleSelectDay}
                   onApply={handleRescue}
                   onOpenLedger={() => setDashboardTab('budget')}
+                  onOpenMemoir={() => setIsMemoirOpen(true)}
                 />
                 <ItineraryHeaderCard
                   plan={plan}
@@ -1228,6 +1232,8 @@ export function App({
           onClose={closeAddStop}
         />
       )}
+
+      {plan && isMemoirOpen && <TripPosterDialog plan={plan} title="做成回憶錄" initialStyle="journal" onClose={closeMemoir} />}
 
       {/* 列印專用全展開行程單 */}
       {plan && <PrintSheet plan={plan} />}

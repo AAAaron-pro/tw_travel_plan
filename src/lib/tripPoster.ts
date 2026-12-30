@@ -193,9 +193,15 @@ export const stopChoices = (plan: TripPlanResult) =>
 
 /** 照拍攝時間把照片放到當時正在逛的那一站；沒有時間的平均分給還沒有照片的站 */
 export async function placePhotos(plan: TripPlanResult, files: File[]): Promise<number[]> {
-  const times = await Promise.all(files.map(async (f) => takenAt(await f.slice(0, 262144).arrayBuffer())));
-  const slots = allStops(buildPosterTrip(plan)).map(({ day, stop }) => ({ start: `${day.date}T${stop.time}` }));
-  return placeByTime(times, slots);
+  return placeByTime(await photoTimes(files), stopSlots(plan));
+}
+export const stopSlots = (plan: TripPlanResult) =>
+  allStops(buildPosterTrip(plan)).map(({ day, stop }) => ({ start: `${day.date}T${stop.time}` }));
+/** 每張照片的拍攝時間；只讀檔頭，一次選幾百張也不會把記憶體塞滿 */
+export async function photoTimes(files: File[]): Promise<(string | undefined)[]> {
+  const times: (string | undefined)[] = [];
+  for (const file of files) times.push(await file.slice(0, 262144).arrayBuffer().then(takenAt, () => undefined));
+  return times;
 }
 
 /** 拼貼用的照片：自己的優先，沒有就用可以重複使用的景點照片。壞掉的檔案跳過，不影響其他張 */

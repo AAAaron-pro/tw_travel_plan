@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlarmClock, Armchair, Clock, Navigation, ReceiptText, Umbrella } from 'lucide-react';
+import { AlarmClock, Armchair, Clock, Images, Navigation, ReceiptText, Umbrella } from 'lucide-react';
 import { openHoursText } from '../../engine/openHours';
 import { hhMmToMinutes, localTransport, minutesToHhMm, STAY_BACK_NOTE, staySpot } from '../../engine/planner';
 import { dayProgress, rescueDay, spanText, type Situation } from '../../engine/today';
@@ -14,6 +14,7 @@ interface TodayPanelProps {
   onSelectDay: (dayIndex: number) => void;
   onApply: (title: string, plan: TripPlanResult) => void;
   onOpenLedger: () => void;
+  onOpenMemoir: () => void;
 }
 
 /** 半分鐘更新一次；手機鎖住再打開時馬上更新 */
@@ -40,13 +41,15 @@ const KINDS = [
 type Kind = (typeof KINDS)[number]['kind'];
 
 const DELAYS = [30, 60, 90, 120];
+const PRIMARY =
+  'tactile-btn flex min-h-[56px] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-5 text-[17px] font-bold text-white hover:bg-[var(--accent-primary-hover)] sm:w-auto sm:max-w-md';
 const TOGGLE =
   'tactile-btn tabular-nums inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] border px-3 text-[15px] font-semibold';
 const ON = 'border-[var(--accent-primary-deep)] bg-[var(--accent-primary-deep)] text-white';
 const OFF = 'border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]';
 
-/** 旅途當天才出現：現在在哪、下一站怎麼去，計畫有變時給算好的選擇 */
-export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, onApply, onOpenLedger }: TodayPanelProps) {
+/** 旅途當天：現在在哪、下一站怎麼去，計畫有變時給算好的選擇；玩完之後換成做回憶錄 */
+export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, onApply, onOpenLedger, onOpenMemoir }: TodayPanelProps) {
   const now = useNow();
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const day = plan.days.find((d) => d.date === getLocalTodayDateString(now));
@@ -67,6 +70,23 @@ export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, on
     [plan, dayIndex, nowMin, situation]
   );
 
+  const isOver = plan.days[plan.days.length - 1].date < getLocalTodayDateString(now);
+  if (isOver) {
+    return (
+      <section aria-labelledby="memoir-title" className="no-print border-b border-[var(--border-strong)] pb-8">
+        <h2 id="memoir-title" className="font-display text-[34px] leading-tight text-[var(--text-primary)] sm:text-[44px]">
+          這趟玩完了
+        </h2>
+        <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+          從相簿選這幾天的照片，照拍攝時間排到每一站，做成回憶錄。照片只留在你的裝置。
+        </p>
+        <button type="button" aria-haspopup="dialog" onClick={onOpenMemoir} className={`mt-5 ${PRIMARY}`}>
+          <Images size={20} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
+          做成回憶錄
+        </button>
+      </section>
+    );
+  }
   if (!day || day.stops.length === 0) return null;
   if (selectedDayIndex !== day.dayIndex) {
     return (
@@ -146,7 +166,7 @@ export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, on
           href={navigateUrl(target, navigateMode(leg?.train ? undefined : leg, modes))}
           target="_blank"
           rel="noopener noreferrer"
-          className="tactile-btn mt-5 flex min-h-[56px] w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-primary)] px-5 text-[17px] font-bold text-white hover:bg-[var(--accent-primary-hover)] sm:w-auto sm:max-w-md"
+          className={`mt-5 ${PRIMARY}`}
         >
           <Navigation size={20} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
           <span className="min-w-0 truncate">導航到{targetName}</span>
