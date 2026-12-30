@@ -835,7 +835,7 @@ function mealWaitMinutes(
 }
 
 /** 到之前要等多久：先看用餐時間，再看開門時間 */
-function arrivalWaitMinutes(
+export function arrivalWaitMinutes(
   spot: CuratedSpot,
   arriveMin: number,
   isLast: boolean,
@@ -953,16 +953,18 @@ export function recalculateDaySchedule(
   seaRisk?: SeaRiskInput,
   mealTimes?: MealTimes,
   weekday?: number,
+  /** 已經去過的站：時間不動，startHhMm 改成離開最後一站的時間，回傳的 legs 只有後面的 */
+  visited: DayStop[] = [],
 ): { stops: DayStop[]; legs: TransportLeg[]; googleMapsRouteUrl: string } {
   let cursorMin = Math.min(MAX_DAY_MINUTES, hhMmToMinutes(startHhMm));
-  const updatedStops: DayStop[] = [];
+  const updatedStops: DayStop[] = [...visited];
   const legs: TransportLeg[] = [];
 
   stops.forEach((stop, idx) => {
     const isLast = idx === stops.length - 1;
     // 第一站照傳入的時間開始，上下移再移回來時間才會一樣
-    if (idx > 0) {
-      const prev = updatedStops[idx - 1];
+    const prev = updatedStops.at(-1);
+    if (prev) {
       const local = estimateLocalLeg(prev.spot, stop.spot, preferredTransport);
       // 空檔留在出發前，到餐廳就能吃
       // 早餐不算，不然中午那餐會被當成晚餐

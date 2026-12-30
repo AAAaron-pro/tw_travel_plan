@@ -36,6 +36,24 @@ export function legDirectionsUrl(leg: TransportLeg, from?: CuratedSpot, to?: Cur
   return `https://www.google.com/maps/dir/?${query}`;
 }
 
+/** 從現在的位置導航過去：不給起點，Google 地圖就用手機定位 */
+export const navigateUrl = (
+  to: { lat: number; lng: number } | string,
+  travelmode: 'walking' | 'bicycling' | 'transit' | 'driving',
+) =>
+  `https://www.google.com/maps/dir/?${new URLSearchParams({
+    api: '1',
+    destination: typeof to === 'string' ? to : `${to.lat},${to.lng}`,
+    travelmode,
+  })}`;
+
+/** 這一段用哪種方式導航；火車、船、飛機是搭到站，之後看當地有沒有租車 */
+export const navigateMode = (leg: TransportLeg | undefined, localModes: TransportLeg['mode'][]) => {
+  if (leg && isWalk(leg)) return 'walking';
+  if (leg?.mode === 'youbike') return 'bicycling';
+  return localModes.some((m) => m === 'rental_car' || m === 'scooter') ? 'driving' : 'transit';
+};
+
 const OPTION_TRAVEL_MODE: Record<LegOptionKind, string> = {
   walk: 'walking',
   youbike: 'bicycling',

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Waves } from 'lucide-react';
 import { countTravelers, type TripPlanResult } from '../../schema/trip';
 import { WEEKDAY_NAMES } from '../constants/labels';
+import { getLocalTodayDateString } from '../lib/engineAdapter';
 
 interface TripRailProps {
   plan: TripPlanResult;
@@ -22,6 +23,7 @@ export function TripRail({
   onSelectDay,
   onOpenBudget,
 }: TripRailProps) {
+  const today = getLocalTodayDateString();
   const activeRef = useRef<HTMLButtonElement>(null);
   const perPersonTwd = Math.round(
     plan.budget.discountedTotalTwd / Math.max(1, countTravelers(plan.input.group))
@@ -49,12 +51,14 @@ export function TripRail({
               ref={isActive ? activeRef : undefined}
               type="button"
               aria-pressed={isActive}
-              aria-label={`第 ${day.dayIndex} 天，${month}/${date} 週${WEEKDAY_NAMES[day.weekday]}${hasSeaAlert ? '，海象注意' : ''}`}
+              aria-label={`第 ${day.dayIndex} 天，${day.date === today ? '今天，' : ''}${month}/${date} 週${WEEKDAY_NAMES[day.weekday]}${hasSeaAlert ? '，海象注意' : ''}`}
               onClick={() => onSelectDay(day.dayIndex)}
               className={`tactile-btn tabular-nums relative flex h-[68px] min-w-[60px] flex-1 flex-col items-center justify-center leading-none ${isActive ? ACTIVE : IDLE}`}
             >
               <span className="text-[24px] font-bold">{date}</span>
-              <span className="mt-1.5 text-xs">週{WEEKDAY_NAMES[day.weekday]}</span>
+              <span className="mt-1.5 text-xs">
+                {day.date === today ? '今天' : `週${WEEKDAY_NAMES[day.weekday]}`}
+              </span>
               {hasSeaAlert && (
                 <Waves
                   size={13}
