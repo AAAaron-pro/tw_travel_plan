@@ -245,9 +245,9 @@ export const TRANSPORT_OPTIONS: ReadonlyArray<{
   { value: 'domestic_air', label: '國內線飛機', hint: '澎金馬蘭綠快速直達・離島回程免稅' },
   { value: 'ferry', label: '客輪／交通船', hint: '小琉球・綠島・澎湖跳島航線' },
   { value: 'taiwan_tourist_shuttle', label: '公車／台灣好行', hint: '市區公車、客運與觀光路線，不用開車' },
-  { value: 'rental_car', label: '租汽車自駕', hint: '多人均攤划算・不怕風吹日曬' },
-  { value: 'scooter', label: '租機車', hint: '離島環島與老街鑽巷最機動' },
-  { value: 'youbike', label: 'YouBike 公共單車', hint: '市區短程漫遊・前 30 分鐘優惠' },
+  { value: 'rental_car', label: '租汽車自駕', hint: '多人均攤划算・到了當地整趟開車' },
+  { value: 'scooter', label: '租機車', hint: '離島環島最機動・到了當地整趟騎車' },
+  { value: 'youbike', label: 'YouBike 公共單車', hint: '市區短程用・同行有長輩或小孩就不排' },
 ];
 
 export const TRANSPORT_LABELS: Record<TransportPreference, string> = {

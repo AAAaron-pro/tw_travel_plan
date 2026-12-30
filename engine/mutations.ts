@@ -9,6 +9,7 @@ import {
   islandKey,
   mealWaitsFor,
   isInSeason,
+  localTransport,
   pickRainBackupSpot,
   recalculateDaySchedule,
   nearestStation,
@@ -61,11 +62,9 @@ export function mergePreservingRoundtripLegs(
   const fixed = (leg?: TripPlanResult['days'][number]['legs'][number]) =>
     Boolean(leg?.discountNotes.includes(FERRY_TIMETABLE_NOTE));
 
-  // 呼叫端沒傳交通偏好，從當天景點間實際用的運具推回；YouBike 有距離上限要先試
+  // 呼叫端沒傳交通偏好，從當天景點間實際用的運具推回
   const localLegs = [...day.legs.slice(isOutboundLeg ? 1 : 0, isInboundLeg ? -1 : undefined), ...nextLegs];
-  const localModes = localLegs
-    .map((l) => l.mode)
-    .sort((a, b) => Number(b === 'youbike') - Number(a === 'youbike'));
+  const localModes = localLegs.map((l) => l.mode);
   // 只有原本就算過接駁的去回程才重估（開車、同區出發沒有這句備註）
   const withShuttle = (
     leg: TripPlanResult['days'][number]['legs'][number],
@@ -229,7 +228,7 @@ export function toggleRainBackup(
 
     const scheduled = recalculateDaySchedule(
       updatedStops,
-      plan.input.preferredTransport,
+      localTransport(plan.input),
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
@@ -342,7 +341,7 @@ export function replaceStopWithNearbyBackup(
 
     const scheduled = recalculateDaySchedule(
       updatedStops,
-      plan.input.preferredTransport,
+      localTransport(plan.input),
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
@@ -389,7 +388,7 @@ export function reorderDayStops(
 
     const scheduled = recalculateDaySchedule(
       next,
-      plan.input.preferredTransport,
+      localTransport(plan.input),
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
@@ -428,7 +427,7 @@ export function removeDayStop(
     if (d.dayIndex !== dayNumber) return d;
     const scheduled = recalculateDaySchedule(
       remainingStops,
-      plan.input.preferredTransport,
+      localTransport(plan.input),
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
@@ -494,7 +493,7 @@ export function insertDayStop(
       ? estimateShuttleMinutes(
           arrivalHubs(outbound.mode, nextStops[0].spot.region),
           nextStops[0].spot,
-          plan.input.preferredTransport,
+          localTransport(plan.input),
         )
       : 0;
     // 刪景點時去程會跟著往前挪，再加回來也不能早於 06:30 出門；船班時刻固定，不受影響
@@ -518,7 +517,7 @@ export function insertDayStop(
     const afterArrival = shiftHhMm(arrivedAt, Math.max(30, shuttle + 15), '08:30');
     return recalculateDaySchedule(
       nextStops,
-      plan.input.preferredTransport,
+      localTransport(plan.input),
       d.stops[0]?.startTime ?? (afterArrival > '09:00' ? afterArrival : '09:00'),
       d.seaRisk,
       mealWaitsFor(plan.input, d.skipMealWaits),
@@ -588,7 +587,7 @@ export function carryStopsOver(
     });
     const scheduled = recalculateDaySchedule(
       stops,
-      fresh.input.preferredTransport,
+      localTransport(fresh.input),
       d.stops[0]?.startTime ?? '09:00',
       d.seaRisk,
       mealWaitsFor(fresh.input, d.skipMealWaits),
