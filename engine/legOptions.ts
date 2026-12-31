@@ -1,5 +1,5 @@
 import { countTravelers, type CuratedSpot, type RegionCode, type TransportLeg, type TripInput } from '../schema/trip';
-import { distanceKm, ROAD_DETOUR_FACTOR, WALK_NOTE } from './planner';
+import { canRideYoubike, distanceKm, ROAD_DETOUR_FACTOR, WALK_NOTE, YOUBIKE_REGIONS } from './planner';
 
 export type LegOptionKind = 'walk' | 'youbike' | 'transit' | 'taxi';
 export interface LegOption {
@@ -16,9 +16,6 @@ export interface LegAdvice {
 }
 
 export const METRO_REGIONS: ReadonlySet<RegionCode> = new Set(['taipei', 'new_taipei', 'taoyuan', 'taichung', 'kaohsiung']);
-const YOUBIKE_REGIONS: ReadonlySet<RegionCode> = new Set([
-  ...METRO_REGIONS, 'hsinchu', 'miaoli', 'chiayi', 'tainan', 'pingtung',
-]);
 // 小島上叫不到計程車，都是租機車或電動車
 const NO_TAXI_REGIONS: ReadonlySet<RegionCode> = new Set(['xiaoliuqiu', 'green_island', 'orchid_island']);
 
@@ -61,8 +58,6 @@ export function adviseLeg(
     minutes: nearest5(5 + (roadKm / 35) * 60),
     groupFareTwd: Math.round((taxiFare * cars) / 10) * 10,
   };
-  // YouBike 要自己騎得動，有小孩、長輩或行動不便的同伴就不列
-  const canRide = group.child3To12 + group.infantUnder3 + group.senior65Plus + group.disabled === 0;
   const youbike: LegOption = {
     kind: 'youbike',
     minutes: nearest5(3 + (roadKm / 12) * 60),
@@ -71,7 +66,7 @@ export function adviseLeg(
 
   const alternatives = [
     ...(canWalk ? [walk] : []),
-    ...(canRide && leg.mode !== 'youbike' && roadKm <= YOUBIKE_MAX_KM && YOUBIKE_REGIONS.has(from.region) ? [youbike] : []),
+    ...(canRideYoubike(group) && leg.mode !== 'youbike' && roadKm <= YOUBIKE_MAX_KM && YOUBIKE_REGIONS.has(from.region) ? [youbike] : []),
     ...(NO_TAXI_REGIONS.has(from.region) ? [] : [taxi]),
   ];
 

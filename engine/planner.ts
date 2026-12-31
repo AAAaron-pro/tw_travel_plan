@@ -229,31 +229,49 @@ const ARCHIPELAGO_REGIONS: ReadonlySet<string> = new Set(['penghu', 'kinmen', 'm
 export const ROAD_DETOUR_FACTOR = 1.3;
 
 // 景點之間只用市區／區域內交通；高鐵、飛機、船只用在跨區去回程
-const LOCAL_MODES: Record<string, { kmh: number; overheadMin: number; minKm?: number; maxKm?: number }> = {
+const LOCAL_MODES: Record<string, { kmh: number; overheadMin: number }> = {
   rental_car: { kmh: 40, overheadMin: 5 },
   scooter: { kmh: 35, overheadMin: 3 },
   taiwan_tourist_shuttle: { kmh: 25, overheadMin: 10 },
-  youbike: { kmh: 12, overheadMin: 3, maxKm: 5 },
+  youbike: { kmh: 12, overheadMin: 3 },
 };
+const YOUBIKE_LEG_MAX_KM = 5;
+export const YOUBIKE_REGIONS: ReadonlySet<RegionCode> = new Set<RegionCode>([
+  'taipei', 'new_taipei', 'taoyuan', 'hsinchu', 'miaoli', 'taichung', 'chiayi', 'tainan', 'kaohsiung', 'pingtung',
+]);
+/** YouBike 要自己騎得動，有小孩、長輩或行動不便的同伴就不排 */
+export const canRideYoubike = (group: TripInput['group']) =>
+  group.child3To12 + group.infantUnder3 + group.senior65Plus + group.disabled === 0;
+// 這麼近不用等公車
+const WALK_ROAD_KM = 0.8;
+
+/** 租了車就整趟用它，不和公車、YouBike 混，不然車會丟在半路；兩種都勾時用汽車 */
+const rentedVehicle = (modes: TransportPreference[]) =>
+  (['rental_car', 'scooter'] as const).find((m) => modes.includes(m));
+
+/** 當地能用的交通；有小孩、長輩或行動不便的同伴就不排 YouBike */
+export const localTransport = ({ preferredTransport, group }: Pick<TripInput, 'preferredTransport' | 'group'>) =>
+  canRideYoubike(group) ? preferredTransport : preferredTransport.filter((m) => m !== 'youbike');
 
 export function estimateLocalLeg(
-  from: LatLng,
-  to: LatLng,
+  from: LatLng & { region?: RegionCode },
+  to: LatLng & { region?: RegionCode },
   preferredTransport: TransportPreference[],
 ): { mode: TransportPreference; minutes: number } {
   const roadKm = distanceKm(from, to) * ROAD_DETOUR_FACTOR;
-  const fits = (m: TransportPreference) => {
-    const spec = LOCAL_MODES[m];
-    return Boolean(spec) && roadKm >= (spec.minKm ?? 0) && roadKm <= (spec.maxKm ?? Infinity);
-  };
-  // 原本就避開機車當預設；使用者沒勾可用的區域交通時，以公車（台灣好行）估算
+  const minutesBy = (m: TransportPreference) => LOCAL_MODES[m].overheadMin + (roadKm / LOCAL_MODES[m].kmh) * 60;
+  const region = to.region ?? from.region;
+  const canBike = roadKm <= YOUBIKE_LEG_MAX_KM && (!region || YOUBIKE_REGIONS.has(region));
+  // 沒租車就挑勾選的裡面最快的；近到用走的、或沒勾可用的，以公車（台灣好行）估算
   const mode =
-    preferredTransport.find((m) => m !== 'scooter' && fits(m)) ??
-    preferredTransport.find(fits) ??
+    rentedVehicle(preferredTransport) ??
+    (roadKm <= WALK_ROAD_KM
+      ? undefined
+      : preferredTransport
+          .filter((m) => m === 'taiwan_tourist_shuttle' || (m === 'youbike' && canBike))
+          .sort((a, b) => minutesBy(a) - minutesBy(b))[0]) ??
     'taiwan_tourist_shuttle';
-  const spec = LOCAL_MODES[mode];
-  const raw = spec.overheadMin + (roadKm / spec.kmh) * 60;
-  return { mode, minutes: Math.max(5, Math.round(raw / 5) * 5) };
+  return { mode, minutes: Math.max(5, Math.round(minutesBy(mode) / 5) * 5) };
 }
 
 const nearestHubKm = (hubs: LatLng[], spot: LatLng) =>
@@ -410,8 +428,6 @@ const SELF_DRIVE: Partial<Record<TransportPreference, { seats: number; fuelPerKm
   youbike: { seats: 1, fuelPerKm: 0 },
 };
 const MIN_BUS_FARE = 15;
-// 這麼近不用等公車
-const WALK_ROAD_KM = 0.8;
 export const WALK_NOTE = '走路就到';
 
 /** 自己開車、騎車時全團的油錢；搭車回傳 undefined */
@@ -465,12 +481,13 @@ function stayLeg(
   from: CuratedSpot,
   to: CuratedSpot,
   note: string,
-  { preferredTransport, group }: Pick<TripInput, 'preferredTransport' | 'group'>,
+  input: Pick<TripInput, 'preferredTransport' | 'group'>,
   timesFor: (minutes: number) => Pick<TransportLeg, 'departureTime' | 'arrivalTime'>,
 ): TransportLeg | undefined {
   if (islandKey(from) !== islandKey(to)) return undefined;
-  const { mode } = estimateLocalLeg(from, to, preferredTransport);
-  const minutes = estimateShuttleMinutes([from], to, preferredTransport);
+  const modes = localTransport(input);
+  const { mode } = estimateLocalLeg(from, to, modes);
+  const minutes = estimateShuttleMinutes([from], to, modes);
   const isWalk = mode === 'taiwan_tourist_shuttle' && distanceKm(from, to) * ROAD_DETOUR_FACTOR <= WALK_ROAD_KM;
   return {
     mode,
@@ -479,7 +496,7 @@ function stayLeg(
     ...timesFor(minutes),
     estimatedMinutes: minutes,
     source: 'distance_estimate',
-    groupTotalFareTwd: isWalk ? 0 : estimateGroupFare(mode, from, to, group),
+    groupTotalFareTwd: isWalk ? 0 : estimateGroupFare(mode, from, to, input.group),
     discountNotes: isWalk ? [note, WALK_NOTE] : [note],
   };
 }
@@ -492,7 +509,8 @@ export function withLocalFares(
   days: DayPlan[],
   input: TripInput,
 ): DayPlan[] {
-  const { preferredTransport, group } = input;
+  const { group } = input;
+  const preferredTransport = localTransport(input);
   let prevLast: CuratedSpot | undefined;
   return days.map((day) => {
     const spotOf = new Map(day.stops.map((s) => [s.spot.name, s.spot]));
@@ -817,7 +835,7 @@ function mealWaitMinutes(
 }
 
 /** 到之前要等多久：先看用餐時間，再看開門時間 */
-function arrivalWaitMinutes(
+export function arrivalWaitMinutes(
   spot: CuratedSpot,
   arriveMin: number,
   isLast: boolean,
@@ -847,10 +865,10 @@ export function alignToHours(
   const mealTimes = input.mealTimes ?? DEFAULT_MEAL_TIMES;
   const targets = [hhMmToMinutes(mealTimes.lunch), hhMmToMinutes(mealTimes.dinner)];
   const hop = (hubs: LatLng[], spot: CuratedSpot) =>
-    estimateShuttleMinutes(hubs as ArrivalHub[], spot, input.preferredTransport);
+    estimateShuttleMinutes(hubs as ArrivalHub[], spot, localTransport(input));
   const hopIn = route.map((s) => hop(starts, s));
   const hopOut = route.map((s) => hop(ends, s));
-  const travelMin = route.map((a) => route.map((b) => estimateLocalLeg(a, b, input.preferredTransport).minutes));
+  const travelMin = route.map((a) => route.map((b) => estimateLocalLeg(a, b, localTransport(input)).minutes));
   const isMeal = route.map(isProperMeal);
   const isMarket = route.map(isNightMarket);
 
@@ -921,7 +939,7 @@ export function firstStopStart(
   weekday: number,
   skipMealWaits?: boolean,
 ): string {
-  const readyAt = [morningMove(from, route[0], input.preferredTransport, weekday)?.readyAt ?? '09:00', '09:00'].sort()[1];
+  const readyAt = [morningMove(from, route[0], localTransport(input), weekday)?.readyAt ?? '09:00', '09:00'].sort()[1];
   const wait = arrivalWaitMinutes(
     route[0], hhMmToMinutes(readyAt), route.length === 1, false, mealWaitsFor(input, skipMealWaits), weekday, MAX_FIRST_OPEN_WAIT_MIN,
   );
@@ -935,16 +953,18 @@ export function recalculateDaySchedule(
   seaRisk?: SeaRiskInput,
   mealTimes?: MealTimes,
   weekday?: number,
+  /** 已經去過的站：時間不動，startHhMm 改成離開最後一站的時間，回傳的 legs 只有後面的 */
+  visited: DayStop[] = [],
 ): { stops: DayStop[]; legs: TransportLeg[]; googleMapsRouteUrl: string } {
   let cursorMin = Math.min(MAX_DAY_MINUTES, hhMmToMinutes(startHhMm));
-  const updatedStops: DayStop[] = [];
+  const updatedStops: DayStop[] = [...visited];
   const legs: TransportLeg[] = [];
 
   stops.forEach((stop, idx) => {
     const isLast = idx === stops.length - 1;
     // 第一站照傳入的時間開始，上下移再移回來時間才會一樣
-    if (idx > 0) {
-      const prev = updatedStops[idx - 1];
+    const prev = updatedStops.at(-1);
+    if (prev) {
       const local = estimateLocalLeg(prev.spot, stop.spot, preferredTransport);
       // 空檔留在出發前，到餐廳就能吃
       // 早餐不算，不然中午那餐會被當成晚餐
@@ -1538,7 +1558,7 @@ export function buildDayPlans(
     // 換縣市那天 09:00 從前一晚附近出發去車站
     const transferFrom = isFirstDay ? transferIn?.from : undefined;
     const transferHubs = transferIn && transferFrom ? arrivalHubs(transferIn.mode, transferFrom.region) : [];
-    const transferShuttle = estimateShuttleMinutes(transferHubs, transferFrom, input.preferredTransport);
+    const transferShuttle = estimateShuttleMinutes(transferHubs, transferFrom, localTransport(input));
     const transferReadyAt = shiftHhMm('09:00', transferShuttle + 15, '09:00');
     const transferTrains = (first?: CuratedSpot): Train[] => {
       if (!transferIn || !transferFrom) return [];
@@ -1573,14 +1593,14 @@ export function buildDayPlans(
         ...shortest.filter(isNightMarket),
       ];
       const shuttleTo = (hubs: ArrivalHub[], spot?: CuratedSpot) =>
-        estimateShuttleMinutes(hubs, spot, input.preferredTransport);
+        estimateShuttleMinutes(hubs, spot, localTransport(input));
       const startFor = (first?: CuratedSpot) => {
         const shuttleIn = isFirstDay ? shuttleTo(arriveHubs, first) : 0;
         const train = transferIn
           ? firstTrainAfter(transferTrains(first), transferReadyAt)
           : firstTrainAfter(outTrains(first), EARLIEST_DEPARTURE);
         const arrivedAt = !isFirstDay
-          ? (morningMove(prevLast, first, input.preferredTransport, meta.weekday)?.readyAt ?? '09:00')
+          ? (morningMove(prevLast, first, localTransport(input), meta.weekday)?.readyAt ?? '09:00')
           : train
             ? shiftHhMm(train.arrivalTime, shuttleIn + 15, '09:00')
           : transferIn
@@ -1637,7 +1657,7 @@ export function buildDayPlans(
       }));
       const scheduled = recalculateDaySchedule(
         rawStops,
-        input.preferredTransport,
+        localTransport(input),
         startHhMm,
         seaCondition,
         mealTimes,
@@ -1680,7 +1700,7 @@ export function buildDayPlans(
         (usedStyles.has(s.style) ? REPEATED_STYLE_PENALTY : 0) +
         scoreSpotForFill(s, preferredTags, preferFreeSideSpots) * 3 +
         popularity(s) -
-        near.reduce((sum, n) => sum + estimateLocalLeg(n, s, input.preferredTransport).minutes, 0);
+        near.reduce((sum, n) => sum + estimateLocalLeg(n, s, localTransport(input)).minutes, 0);
       return regionSpots
         .filter(
           (s) =>
@@ -1802,7 +1822,7 @@ export function buildDayPlans(
       const before = scheduled.stops[at].spot;
       const after = scheduled.stops[at + 1].spot;
       const travel = (a: CuratedSpot, b: CuratedSpot) =>
-        estimateLocalLeg(a, b, input.preferredTransport).minutes;
+        estimateLocalLeg(a, b, localTransport(input)).minutes;
       const options = nearbyUnused(
         [before, after],
         (s) =>
@@ -1846,8 +1866,9 @@ export function buildDayPlans(
       backTrains(stops[stops.length - 1]?.spot),
     );
     if (isFirstDay && transferIn && stops[0]) {
-      const shuttle = estimateShuttleMinutes(arriveHubs, stops[0].spot, input.preferredTransport);
+      const shuttle = estimateShuttleMinutes(arriveHubs, stops[0].spot, localTransport(input));
       const minutes = transferMinutes(stops[0].spot);
+      const vehicle = rentedVehicle(input.preferredTransport);
       const arrivalTime = shiftHhMm(stops[0].startTime, -15 - shuttle, '10:00');
       const train = lastTrainArrivingBy(
         transferTrains(stops[0].spot).filter((t) => t.departureTime >= transferReadyAt),
@@ -1873,6 +1894,9 @@ export function buildDayPlans(
               ? DRIVE_COST_NOTE
               : '查不到票價，費用依距離估',
           ...shuttleNotes('到站後', shuttle),
+          ...(vehicle && transferIn.mode !== vehicle
+            ? [`出發前先還${vehicle === 'scooter' ? '機車' : '車'}，到了再租一台`]
+            : []),
         ],
       });
     }
@@ -1980,7 +2004,7 @@ function buildRoundtripLegs(
   const endPoint = resolution.arrivalPoint ?? input.destination;
   const result: TransportLeg[] = [];
   if (isFirstDay) {
-    const shuttleIn = estimateShuttleMinutes(arriveHubs, scheduledStops[0]?.spot, input.preferredTransport);
+    const shuttleIn = estimateShuttleMinutes(arriveHubs, scheduledStops[0]?.spot, localTransport(input));
     const outArrival =
       outboundTimes?.arrivalTime ??
       shiftHhMm(scheduledStops[0]?.startTime, -15 - shuttleIn, '08:45');
@@ -2018,7 +2042,7 @@ function buildRoundtripLegs(
 
   if (isLastDay) {
     const lastStop = scheduledStops[scheduledStops.length - 1];
-    const shuttleOut = estimateShuttleMinutes(leaveHubs, lastStop?.spot, input.preferredTransport);
+    const shuttleOut = estimateShuttleMinutes(leaveHubs, lastStop?.spot, localTransport(input));
     const backDeparture =
       returnTimes?.departureTime ?? shiftHhMm(lastStop?.endTime, 15 + shuttleOut, '17:30');
     const train = firstTrainAfter(backTrains, backDeparture);

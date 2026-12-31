@@ -12,6 +12,8 @@ export * from './pricing';
 export * from './planner';
 export * from './mutations';
 export * from './stay';
+export * from './today';
+export * from './settle';
 export * from './reviewer';
 export * from './openHours';
 export * from './legOptions';

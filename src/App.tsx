@@ -21,6 +21,7 @@ import { BudgetOverview } from './components/BudgetOverview';
 import { BudgetTradeoffCards } from './components/BudgetTradeoffCards';
 import { ClarificationCards } from './components/ClarificationCards';
 import { DayTimeline, isDesktopViewport } from './components/DayTimeline';
+import { ExpenseLedger } from './components/ExpenseLedger';
 import { ItineraryHeaderCard } from './components/ItineraryHeaderCard';
 import { LodgingPicks } from './components/LodgingPicks';
 import { LiveWeatherCard } from './components/LiveWeatherCard';
@@ -29,6 +30,8 @@ import { PrintSheet } from './components/PrintSheet';
 import { SavedTripsModal } from './components/SavedTripsModal';
 import { SurveyWizard } from './components/SurveyWizard';
 import { TakeawayToolbar } from './components/TakeawayToolbar';
+import { TodayPanel } from './components/TodayPanel';
+import { TripPosterDialog } from './components/TripPosterDialog';
 import { TripRail } from './components/TripRail';
 import {
   applyClarificationAnswersToInput,
@@ -163,6 +166,14 @@ export interface AppProps {
   initialUnresolvedSpots?: UnresolvedSpotCostInput[];
 }
 
+const todayIndexOf = (plan: TripPlanResult) => {
+  const today = getLocalTodayDateString();
+  return plan.days.find((d) => d.date === today)?.dayIndex;
+};
+const isTravelling = (plan: TripPlanResult) => todayIndexOf(plan) !== undefined;
+/** 旅途中先看今天，其他時候從第 1 天看起 */
+const firstDayToShow = (plan: TripPlanResult | null) => (plan && todayIndexOf(plan)) ?? 1;
+
 export function App({
   mutations = engineMutations,
   shareClient = defaultShareClient,
@@ -170,29 +181,38 @@ export function App({
   initialPlan,
   initialUnresolvedSpots = [],
 }: AppProps = {}) {
+  // 重開網頁時讓使用者接回上次的行程
+  const [lastPlan] = useState<TripPlanResult | null>(() => loadActivePlanCache());
+  // 正在旅途中：打開就直接看今天，不用再按一次
+  const [resumedPlan] = useState<TripPlanResult | null>(() =>
+    !initialPlan && initialView === 'survey' && !window.location.search && !window.location.hash && lastPlan && isTravelling(lastPlan)
+      ? lastPlan
+      : null
+  );
   const [plan, setPlan] = useState<TripPlanResult | null>(() => {
     if (initialPlan) return structuredClone(initialPlan);
     if (initialView === 'dashboard') {
-      return loadActivePlanCache() ?? structuredClone(mockPenghuTripPlan);
+      return lastPlan ?? structuredClone(mockPenghuTripPlan);
     }
-    return null;
+    return resumedPlan;
   });
 
-  // 重開網頁時讓使用者接回上次的行程
-  const [lastPlan] = useState<TripPlanResult | null>(() => loadActivePlanCache());
   const [undoPlan, setUndoPlan] = useState<TripPlanResult | null>(null);
   // 使用者動過景點（或行程是匯入的）時，改日期或預算要保留景點，不整份重排
-  const [hasManualEdits, setHasManualEdits] = useState<boolean>(false);
+  const [hasManualEdits, setHasManualEdits] = useState<boolean>(resumedPlan !== null);
   const [keepStops, setKeepStops] = useState<boolean>(true);
 
   const [draftInput, setDraftInput] = useState<TripDraftInput>(() => {
     if (initialPlan) {
       return structuredClone(initialPlan.input);
     }
+    if (resumedPlan) return structuredClone(resumedPlan.input);
     return createEmptyCustomDraft();
   });
 
-  const [viewMode, setViewMode] = useState<'survey' | 'dashboard'>(initialView);
+  const [viewMode, setViewMode] = useState<'survey' | 'dashboard'>(
+    resumedPlan ? 'dashboard' : initialView
+  );
   const [loadingExample, setLoadingExample] = useState<'penghu' | 'tainan' | null>(null);
 
   const examplePresetButtons = useMemo(
@@ -207,7 +227,7 @@ export function App({
     []
   );
 
-  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(1);
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(() => firstDayToShow(plan));
   const [dashboardTab, setDashboardTab] = useState<DashboardTab>('itinerary');
   const [highlightedStopId, setHighlightedStopId] = useState<string | null>(null);
   const [shownLodging, setShownLodging] = useState<LodgingPick[]>([]);
@@ -218,11 +238,13 @@ export function App({
     loadSavedPlans()
   );
   const [isSavedModalOpen, setIsSavedModalOpen] = useState<boolean>(false);
+  const [isMemoirOpen, setIsMemoirOpen] = useState<boolean>(false);
+  const closeMemoir = useCallback(() => setIsMemoirOpen(false), []);
   const [isAddStopOpen, setIsAddStopOpen] = useState<boolean>(false);
   const closeAddStop = useCallback(() => setIsAddStopOpen(false), []);
   const [clarificationRound, setClarificationRound] = useState<number>(1);
   const [isClarificationDismissed, setIsClarificationDismissed] =
-    useState<boolean>(false);
+    useState<boolean>(resumedPlan !== null);
   const [unresolvedSpots, setUnresolvedSpots] = useState<UnresolvedSpotCostInput[]>(
     () => [...initialUnresolvedSpots]
   );
@@ -312,7 +334,7 @@ export function App({
         setPlan(shared);
         setUndoPlan(null);
         setDraftInput(structuredClone(shared.input));
-        setSelectedDayIndex(1);
+        setSelectedDayIndex(firstDayToShow(shared));
         setIsReadOnlyShare(true);
         setDashboardTab('itinerary');
         setViewMode('dashboard');
@@ -438,6 +460,12 @@ export function App({
     setAppliedTradeoffOptionId(null);
     setTradeoffFeedback(null);
     setFeedbackMessage('已復原上一步。');
+  };
+
+  const handleRescue = (title: string, next: TripPlanResult) => {
+    commitEdit(next);
+    setHighlightedStopId(null);
+    setFeedbackMessage(`今天改成「${title}」，時間都重新算好了。`);
   };
 
   const canKeepDraftStops =
@@ -692,7 +720,7 @@ export function App({
     setKeepStops(true);
     setPlan(cloned);
     setDraftInput(structuredClone(cloned.input));
-    setSelectedDayIndex(1);
+    setSelectedDayIndex(firstDayToShow(cloned));
     setIsReadOnlyShare(false);
     setFeedbackMessage(
       isPastLocalDate(cloned.input.startDate)
@@ -856,6 +884,9 @@ export function App({
   };
 
   const isBudgetView = dashboardTab === 'budget';
+  const hasStarted = plan !== null && plan.input.startDate <= getLocalTodayDateString();
+  // 換了行程就換一本帳
+  const ledger = plan && isBudgetView && <ExpenseLedger key={`${plan.input.startDate}-${plan.input.destination}`} plan={plan} />;
   const isMapView = dashboardTab === 'map';
 
   return (
@@ -984,6 +1015,15 @@ export function App({
               }
             >
               <div className={isBudgetView ? 'hidden' : 'space-y-12'}>
+                <TodayPanel
+                  plan={plan}
+                  selectedDayIndex={activeDay.dayIndex}
+                  isReadOnly={isReadOnlyShare}
+                  onSelectDay={handleSelectDay}
+                  onApply={handleRescue}
+                  onOpenLedger={() => setDashboardTab('budget')}
+                  onOpenMemoir={() => setIsMemoirOpen(true)}
+                />
                 <ItineraryHeaderCard
                   plan={plan}
                   onEditConditions={() => setViewMode('survey')}
@@ -1059,11 +1099,15 @@ export function App({
               </div>
 
               <div className={isBudgetView ? 'mx-auto max-w-5xl space-y-12' : 'hidden'}>
+                {/* 出發後最常用的是記帳，放前面；出發前先看預估 */}
+                {!isReadOnlyShare && hasStarted && ledger}
                 <BudgetOverview
                   plan={plan}
                   isReadOnlyShare={isReadOnlyShare}
                   onApplyWeekdayShift={handleApplyWeekdayShift}
                 />
+
+                {!isReadOnlyShare && !hasStarted && ledger}
 
                 {!isReadOnlyShare && (
                   <BudgetTradeoffCards
@@ -1188,6 +1232,8 @@ export function App({
           onClose={closeAddStop}
         />
       )}
+
+      {plan && isMemoirOpen && <TripPosterDialog plan={plan} title="做成回憶錄" initialStyle="journal" onClose={closeMemoir} />}
 
       {/* 列印專用全展開行程單 */}
       {plan && <PrintSheet plan={plan} />}

@@ -17,6 +17,7 @@ import {
   CHAIN_RE,
   distanceKm,
   estimateLocalLeg,
+  localTransport,
   estimateShuttleMinutes,
   firstStopStart,
   hhMmToMinutes,
@@ -46,7 +47,7 @@ const isTransferDay = (day: DayPlan) => Boolean(day.legs[0]?.discountNotes.some(
 /** 換掉一天的景點順序或開始時間，去回程留著 */
 function reschedule(plan: TripPlanResult, dayIdx: number, day: DayPlan, stops: DayStop[], start: string): DayPlan {
   const scheduled = recalculateDaySchedule(
-    stops, plan.input.preferredTransport, start, day.seaRisk, mealWaitsFor(plan.input, day.skipMealWaits), day.weekday,
+    stops, localTransport(plan.input), start, day.seaRisk, mealWaitsFor(plan.input, day.skipMealWaits), day.weekday,
   );
   return {
     ...day,
@@ -107,9 +108,9 @@ function replanDay(plan: TripPlanResult, dayIdx: number, day: DayPlan, { from, i
   const travelMinutes = (d: DayPlan) => {
     const points = d.stops.map((s) => s.spot);
     return (
-      estimateShuttleMinutes(breakfast ? [] : starts, points[0], input.preferredTransport) +
-      points.slice(1).reduce((sum, p, i) => sum + estimateLocalLeg(points[i], p, input.preferredTransport).minutes, 0) +
-      estimateShuttleMinutes(ends, points.at(-1), input.preferredTransport)
+      estimateShuttleMinutes(breakfast ? [] : starts, points[0], localTransport(input)) +
+      points.slice(1).reduce((sum, p, i) => sum + estimateLocalLeg(points[i], p, localTransport(input)).minutes, 0) +
+      estimateShuttleMinutes(ends, points.at(-1), localTransport(input))
     );
   };
   const closed = (d: DayPlan) =>
@@ -243,7 +244,7 @@ export function addBreakfast(plan: TripPlanResult, dayIndex: number, spot: Curat
   const first = day?.stops[0];
   if (!day || !first || plan.days.some((d) => d.stops.some((s) => s.spot.id === spot.id))) return plan;
   const stayMinutes = Math.min(spot.stayMinutes, BREAKFAST_STAY_MIN);
-  const { minutes } = estimateLocalLeg(spot, first.spot, plan.input.preferredTransport);
+  const { minutes } = estimateLocalLeg(spot, first.spot, localTransport(plan.input));
   const latest = hhMmToMinutes(first.startTime) - minutes - stayMinutes;
   const start = Math.max(EARLIEST_BREAKFAST, Math.min(latest, LATEST_BREAKFAST));
   const opensAt = openPeriodsOn(spot, day.weekday)?.find((p) => p.end > start)?.start ?? 0;

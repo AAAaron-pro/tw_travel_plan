@@ -3,18 +3,21 @@ import { X } from 'lucide-react';
 import type { TripPlanResult } from '../../schema/trip';
 import { readShot } from '../lib/photoCheck';
 import { stopChoices } from '../lib/tripPoster';
+import { monthDay } from '../lib/tripPosterData';
 
 interface CollagePhotosProps {
   plan: TripPlanResult;
   files: File[];
   /** 每張照片放整趟的第幾站，-1 是只放封面 */
   places: number[];
+  /** 拍攝時間，例如 2027-01-13T10:20；沒有的要請使用者自己確認 */
+  times: (string | undefined)[];
   onPlace: (index: number, place: number) => void;
   onRemove: (index: number) => void;
 }
 
 /** 每張照片一列：縮圖、放哪一站、拿掉 */
-export function CollagePhotos({ plan, files, places, onPlace, onRemove }: CollagePhotosProps) {
+export function CollagePhotos({ plan, files, places, times, onPlace, onRemove }: CollagePhotosProps) {
   const choices = useMemo(() => stopChoices(plan), [plan]);
   const days = useMemo(() => [...new Set(choices.map((c) => c.day))], [choices]);
   return (
@@ -36,6 +39,9 @@ export function CollagePhotos({ plan, files, places, onPlace, onRemove }: Collag
                 </optgroup>
               ))}
             </select>
+            <span className="tabular-nums mt-1 block">
+              {times[i] ? `${monthDay(times[i].slice(0, 10))} ${times[i].slice(11)} 拍` : '沒有拍攝時間，看一下放對站了嗎'}
+            </span>
           </label>
           <button
             type="button"
