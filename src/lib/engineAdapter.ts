@@ -18,7 +18,7 @@ import {
   recalculateDaySchedule,
   shiftHhMm,
   addLocalFares,
-  tripActivityPerPerson,
+  tripActivityCosts,
   localFaresTwd,
   withLocalFares,
   removeDayStop,
@@ -578,7 +578,7 @@ export const engineMutations = {
       HOLIDAYS,
       computeAdvanceDays(input.startDate),
       localFaresTwd(days),
-      days.length > 0 ? tripActivityPerPerson(days) : undefined
+      days.length > 0 ? tripActivityCosts(days, input.group) : undefined
     );
   },
 

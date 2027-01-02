@@ -2,9 +2,12 @@ import {
   countTravelers,
   type BudgetTradeoffOption,
   type BudgetTradeoffProposal,
-  type CuratedSpot,  type TripInput,
+  type CuratedSpot,
+  type IdentityKey,
+  type TripInput,
 } from '../schema/trip';
 import { calculateActivityCost, calculateBudgetAndSplits, type HolidayMap } from './pricing';
+import type { tripActivityCosts } from './planner';
 
 export type { BudgetTradeoffOption, BudgetTradeoffProposal };
 
@@ -16,7 +19,7 @@ function countPayingTravelers(group: TripInput["group"]): number {
 }
 
 type IdentityShareItem = {
-  identity: string;
+  identity: IdentityKey;
   count: number;
   transportPerPersonTwd: number;
   lodgingPerPersonTwd: number;
@@ -51,11 +54,12 @@ function applyDeltaToShare<T extends IdentityShareItem>(
 
 function addMustVisitToSplit<T extends IdentityShareItem[]>(
   split: T,
-  perPersonAdd: number,
+  addFor: (identity: IdentityKey) => number,
   targetTotalTwd?: number,
 ): T {
   const mapped: IdentityShareItem[] = split.map((item) => {
-    if (perPersonAdd === 0 || item.identity === 'infantUnder3') {
+    const perPersonAdd = item.identity === 'infantUnder3' ? 0 : addFor(item.identity);
+    if (perPersonAdd === 0) {
       return { ...item };
     }
     return {
@@ -148,18 +152,22 @@ export function proposeBudgetTradeoffs(
   advanceDays = 7,
   /** 行程裡已經算出來的當地車資；換方案時照樣要付 */
   localFaresTwd = 0,
-  /** 照排好的行程算的每人門票餐費（已含必去點）；沒給就用每天的估算，必去點另外加 */
-  activityPerPersonTwd?: number,
+  /** 照排好的行程算的門票餐費（已含必去點）；沒給就用每天的估算，必去點另外加 */
+  activity?: ReturnType<typeof tripActivityCosts>,
 ): BudgetTradeoffProposal {
   const lockedMustVisits = mustVisitSpots;
   const travelers = Math.max(1, countTravelers(input.group));
   const payingTravelers = countPayingTravelers(input.group);
-  const mustVisitFeeTwd =
-    activityPerPersonTwd !== undefined
-      ? activityPerPersonTwd - calculateActivityCost(input).perPersonTwd
-      : lockedMustVisits.reduce((sum, spot) => sum + Math.max(0, Math.round(spot.estimatedCostTwd)), 0);
-  const mustVisitPerPersonTwd = mustVisitFeeTwd + Math.floor(localFaresTwd / payingTravelers);
-  const mustVisitCostTwd = mustVisitFeeTwd * payingTravelers + localFaresTwd;
+  const estimate = calculateActivityCost(input);
+  const mustVisitFeeTwd = lockedMustVisits.reduce(
+    (sum, spot) => sum + Math.max(0, Math.round(spot.estimatedCostTwd)),
+    0,
+  );
+  const addFor = (identity: IdentityKey) =>
+    (activity ? activity.perPersonTwd[identity] - estimate.perPersonTwd : mustVisitFeeTwd) +
+    Math.floor(localFaresTwd / payingTravelers);
+  const mustVisitCostTwd =
+    (activity ? activity.totalTwd - estimate.totalTwd : mustVisitFeeTwd * payingTravelers) + localFaresTwd;
   const baselineBudget = calculateBudgetAndSplits(input, holidays, advanceDays);
   const currentProjectedTotalTwd = baselineBudget.discountedTotalTwd + mustVisitCostTwd;
   const budgetTotalTwd = input.budgetPerPersonTwd * travelers;
@@ -209,7 +217,7 @@ export function proposeBudgetTradeoffs(
         summary: `${keptMustVisitIds.length > 0 ? `保留 ${keptMustVisitIds.length} 個必去點，` : ''}住宿改平價並搭免費或銅板點，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(budgetLodgingCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
+        projectedPerIdentity: addMustVisitToSplit(budgetLodgingCalc.perIdentitySplit, addFor, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
@@ -239,7 +247,7 @@ export function proposeBudgetTradeoffs(
         summary: `維持原住宿等級與必去點，改搭較平價運具，預估總計 NT$${projectedTotalTwd.toLocaleString()}（省 NT$${savedTotalTwd.toLocaleString()}）`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(trainCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
+        projectedPerIdentity: addMustVisitToSplit(trainCalc.perIdentitySplit, addFor, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {
@@ -272,7 +280,7 @@ export function proposeBudgetTradeoffs(
         summary: `${hint.reason}，保住所有必去點，預估總計 NT$${projectedTotalTwd.toLocaleString()}`,
         projectedTotalTwd,
         savedTotalTwd,
-        projectedPerIdentity: addMustVisitToSplit(shiftedCalc.perIdentitySplit, mustVisitPerPersonTwd, projectedTotalTwd),
+        projectedPerIdentity: addMustVisitToSplit(shiftedCalc.perIdentitySplit, addFor, projectedTotalTwd),
         fitsBudget: projectedTotalTwd <= budgetTotalTwd,
         keptMustVisitIds,
         patch: {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { tripActivityPerPerson, islandKey, isGatewayIsland, isletOf } from '../../engine';
+import { tripActivityCosts, islandKey, isGatewayIsland, isletOf } from '../../engine';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { TripInput, TripPlanResult } from '../../schema/trip';
 import { TakeawayToolbar } from '../components/TakeawayToolbar';
@@ -64,7 +64,7 @@ describe('金額', () => {
 
   it('自己加的景點費用算進總額與分帳，刪掉就跟著拿掉，預算卡數字一致', async () => {
     const [base] = await ensureRegionSpots('kaohsiung');
-    const spot = { ...base, id: 'custom-x', name: '自訂體驗', estimatedCostTwd: 3000, closedDays: [] };
+    const spot = { ...base, id: 'custom-x', name: '自訂體驗', estimatedCostTwd: 3000, closedDays: [], source: 'user_input' as const, priceSource: 'user_input' as const };
     const group = { ...inputFor({}).group, infantUnder3: 1 };
     const plan = await engineMutations.generatePlan(
       inputFor({ group, mustVisit: [{ kind: 'external', spot }] })
@@ -72,7 +72,7 @@ describe('金額', () => {
     const panel = (p: TripPlanResult) =>
       engineMutations.proposeBudgetTradeoffs!(p.input, undefined, p.days).currentProjectedTotalTwd;
     // 兩位大人各 3,000，嬰兒不用付
-    expect(plan.budget.activityAndFoodTwd).toBe(2 * tripActivityPerPerson(plan.days));
+    expect(plan.budget.activityAndFoodTwd).toBe(tripActivityCosts(plan.days, group).totalTwd);
     expect(splitTotal(plan)).toBe(plan.budget.discountedTotalTwd);
     expect(panel(plan)).toBe(plan.budget.discountedTotalTwd);
 

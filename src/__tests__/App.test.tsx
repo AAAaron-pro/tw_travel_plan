@@ -12,7 +12,7 @@ import {
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadSpotsByRegion } from '../../data/curated';
-import { tripActivityPerPerson, generateCompleteTripPlan } from '../../engine';
+import { tripActivityCosts, generateCompleteTripPlan } from '../../engine';
 import { mockPenghuTripPlan, mockTainanTripPlan } from '../../schema/mockTripData';
 import { localFaresTwd } from '../../engine/planner';
 import { calculateBudgetAndSplits } from '../../engine/pricing';
@@ -586,7 +586,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     // 松山 TSA ↔ 澎湖單程全票 NT$ 2,260（來回 NT$ 4,520／人），2 大 2 小（兒童半價）機票合計 NT$ 13,560，另加當地車資
     expect(viaAdapter.budget.transportTwd).toBe(13560 + localFaresTwd(viaAdapter.days));
     expect(viaAdapter.budget.lodgingTwd).toBe(12800);
-    expect(viaAdapter.budget.activityAndFoodTwd).toBe(4 * tripActivityPerPerson(viaAdapter.days));
+    expect(viaAdapter.budget.activityAndFoodTwd).toBe(tripActivityCosts(viaAdapter.days, input.group).totalTwd);
     // 不含當地車資、門票餐費先抓每天 900 元的每人應付
     const { perIdentitySplit } = calculateBudgetAndSplits(input, undefined, computeAdvanceDays(input.startDate));
     expect(perIdentitySplit.find((s) => s.identity === 'adult')?.totalPerPersonTwd).toBe(10420);

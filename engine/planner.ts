@@ -12,6 +12,8 @@
   type TransportPreference,
   type TripInput,
   countTravelers,
+  IdentityKeySchema,
+  type IdentityKey,
   stayOfDay,
   tripSegments,
 } from '../schema/trip';
@@ -19,7 +21,6 @@ import { isOpenAt, openPeriodsOn, openWaitMinutes, stayMinutesAt } from './openH
 import { firstTrainAfter, lastTrainArrivingBy, originStation, trainsBetween, type Train } from './trains';
 import {
   arrivalHubs,
-  calculateActivityCost,
   calculateGroupTransportCost,
   ESTIMATED_FARE_PER_KM,
   groupFareByIdentity,
@@ -590,20 +591,48 @@ export const localFaresTwd = (days: DayPlan[]) => {
 const BREAKFAST_TWD = 80;
 const UNPLANNED_MEAL_TWD = 200;
 
+/** 進場要買的票才有身分優惠；吃的、逛街花的、體驗課程和使用者自己填的費用都算全價 */
+const isAdmission = (spot: CuratedSpot) =>
+  spot.category !== 'food' &&
+  !spot.isActivity &&
+  !spot.style &&
+  spot.priceSource !== 'user_input' &&
+  !isNightMarket(spot) &&
+  (/古堡/.test(spot.name) || !/街|商圈|市場|市集|夜市|魚市|市區|廟口|小吃|舊城|聚落|大道/.test(spot.name));
+
 /**
- * 排好的行程每人要付的門票和餐費：每一站的花費加總，早餐和沒排到的午晚餐另外抓。
- * shortcut: 一律用一般成人價，孩童、敬老票沒有另外算；要更準得先有各身分的票價
+ * 排好的行程要付的門票和餐費：每一站的花費加總，早餐和沒排到的午晚餐另外抓。
+ * 敬老、身障票依法至少半價；孩童票一般場館多是半價，300 元以上的樂園約七五折（2027-01-02 查六家的票價）。
+ * shortcut: 公營場館身障者其實免費、學生票各家不同，都沒算進去；要更準得先有各景點各身分的票價
  */
-export const tripActivityPerPerson = (days: DayPlan[]): number =>
-  days.reduce((total, { stops }) => {
+export function tripActivityCosts(days: DayPlan[], group: TripInput['group']) {
+  let spending = 0;
+  const tickets: number[] = [];
+  for (const { stops } of days) {
     const meals = stops.filter((s) => isProperMeal(s.spot) || isNightMarket(s.spot)).length;
-    return (
-      total +
-      BREAKFAST_TWD +
-      Math.max(0, 2 - meals) * UNPLANNED_MEAL_TWD +
-      stops.reduce((sum, s) => sum + Math.round(s.spot.estimatedCostTwd), 0)
-    );
-  }, 0);
+    spending += BREAKFAST_TWD + Math.max(0, 2 - meals) * UNPLANNED_MEAL_TWD;
+    for (const { spot } of stops) {
+      if (isAdmission(spot)) tickets.push(Math.round(spot.estimatedCostTwd));
+      else spending += Math.round(spot.estimatedCostTwd);
+    }
+  }
+  const priced = (rate: (ticket: number) => number) =>
+    spending + tickets.reduce((sum, t) => sum + Math.round(t * rate(t)), 0);
+  const full = priced(() => 1);
+  const half = priced(() => 0.5);
+  const perPersonTwd: Record<IdentityKey, number> = {
+    adult: full,
+    collegeStudent: full,
+    senior65Plus: half,
+    child3To12: priced((t) => (t >= 300 ? 0.75 : 0.5)),
+    infantUnder3: 0,
+    disabled: half,
+    // 依法每位身障者可有一位陪伴者同價；表單也限制最多一位
+    disabledCompanion: half,
+  };
+  const totalTwd = IdentityKeySchema.options.reduce((sum, key) => sum + group[key] * perPersonTwd[key], 0);
+  return { perPersonTwd, totalTwd };
+}
 
 /** 把去回程以外的車資（早上移動、景點之間）加進預算，門票餐費換成照行程算的；budget 已含舊行程的車資時傳 previousDays，只補差額 */
 export function addLocalFares(
@@ -621,9 +650,8 @@ export function addLocalFares(
   const paid = ({ fuel, tickets }: Totals) => fuel + tickets;
   const fullPrice = ({ fuel, tickets }: Totals) =>
     fuel + Math.round((tickets * countTravelers(input.group) * 1000) / unitTotal);
-  const { payers } = calculateActivityCost(input);
-  const activityPerPerson = tripActivityPerPerson(days);
-  const extraFees = activityPerPerson * payers - budget.activityAndFoodTwd;
+  const activity = tripActivityCosts(days, input.group);
+  const extraFees = activity.totalTwd - budget.activityAndFoodTwd;
   const perIdentitySplit = budget.perIdentitySplit.map((s) => {
     const share = ({ fuel, tickets }: Totals) =>
       Math.round(
@@ -631,7 +659,7 @@ export function addLocalFares(
           (s.identity === 'infantUnder3' ? 0 : fuel / drivers),
       );
     const added = share(now) - share(before);
-    const addedFee = s.identity === 'infantUnder3' ? 0 : activityPerPerson - s.activityPerPersonTwd;
+    const addedFee = activity.perPersonTwd[s.identity] - s.activityPerPersonTwd;
     return {
       ...s,
       activityPerPersonTwd: s.activityPerPersonTwd + addedFee,

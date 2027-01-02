@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { tripActivityPerPerson, distanceKm, estimateMainlandMinutes, islandKey } from '../../engine';
+import { tripActivityCosts, distanceKm, estimateMainlandMinutes, islandKey } from '../../engine';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
-import { countTravelers, RegionCodeSchema, type TripInput, type TripPlanResult } from '../../schema/trip';
+import { RegionCodeSchema, type TripInput, type TripPlanResult } from '../../schema/trip';
 import { App } from '../App';
 import { canKeepStops, engineMutations, keepPlanStops } from '../lib/engineAdapter';
 import {
@@ -147,7 +147,7 @@ describe('改條件保留景點', () => {
     const legFares = (p: typeof kept) => p.days.flatMap((d) => d.legs).reduce((sum, l) => sum + l.groupTotalFareTwd, 0);
     const others = (p: typeof kept) => p.budget.discountedTotalTwd - p.budget.activityAndFoodTwd - legFares(p);
     expect(others(kept)).toBe(others(fresh));
-    expect(kept.budget.activityAndFoodTwd).toBe(countTravelers(nextInput.group) * tripActivityPerPerson(kept.days));
+    expect(kept.budget.activityAndFoodTwd).toBe(tripActivityCosts(kept.days, nextInput.group).totalTwd);
     expect(kept.budget.lodgingTwd).toBe(fresh.budget.lodgingTwd);
     expect(kept.days[0].legs[0].to).toBe(kept.days[0].stops[0].spot.name);
     for (const d of kept.days)
