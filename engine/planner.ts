@@ -849,7 +849,7 @@ function mealWaitMinutes(
   const dinner = hhMmToMinutes(mealTimes.dinner);
   // 夜市白天沒開，排最後一站時一定等到晚餐時間
   if (isNightMarket(spot)) {
-    return isLast && arriveMin > lunch ? Math.max(0, dinner - arriveMin) : 0;
+    return isLast ? Math.max(0, dinner - arriveMin) : 0;
   }
   if (!isProperMeal(spot)) return 0;
   const eatEarlier = (wait: number) =>
@@ -1758,10 +1758,11 @@ export function buildDayPlans(
         next.fits && next.closedIds.length < scheduled.closedIds.length;
       const isReplaced = nearbyUnused(
         [spot],
+        // 等不到晚上的夜市，換哪個夜市都沒開，改去白天的景點
         (s) =>
+          !isNightMarket(s) &&
           isProperMeal(s) === isProperMeal(spot) &&
-          isMealSpot(s) === isMealSpot(spot) &&
-          isNightMarket(s) === isNightMarket(spot),
+          isMealSpot(s) === isMealSpot(spot),
       ).some((option) => {
         const swapped = bucket.map((s) => (s === spot ? option : s));
         const next = layOutToFit(swapped);

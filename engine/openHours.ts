@@ -27,6 +27,8 @@ function periodsOn(hours: OpenPeriod[] | undefined, weekday: number): Period[] |
 
 // 沒登記時間的室內展館和體驗店，先當一般上班時間排；餐廳和戶外差異太大，不假設
 const ASSUMED_MUSEUM: Period[] = [{ start: 9 * 60, end: 17 * 60 }];
+// 沒登記時間的夜市當成傍晚才開，不然會被排在早上
+const ASSUMED_NIGHT_MARKET: Period[] = [{ start: 17 * 60, end: DAY_END }];
 const ASSUMED_ACTIVITY: Period[] = [{ start: 10 * 60, end: 18 * 60 }];
 // 戶外景點天黑就看不到什麼；夜景、老街、逛街和泡湯晚上去也可以
 const ASSUMED_DAYLIGHT: Period[] = [{ start: 0, end: 19 * 60 }];
@@ -41,13 +43,15 @@ const periodCache = new WeakMap<CuratedSpot, Array<Period[] | null>>();
 function planningPeriods(spot: CuratedSpot, weekday: number): Period[] | undefined {
   const byDay = periodCache.get(spot) ?? [];
   if (byDay[weekday] === undefined) {
-    const assumed = isMuseumLike(spot)
-      ? ASSUMED_MUSEUM
-      : spot.isActivity && spot.isIndoor
-        ? ASSUMED_ACTIVITY
-        : needsDaylight(spot)
-          ? ASSUMED_DAYLIGHT
-          : null;
+    const assumed = spot.tags?.includes('night_market')
+      ? ASSUMED_NIGHT_MARKET
+      : isMuseumLike(spot)
+        ? ASSUMED_MUSEUM
+        : spot.isActivity && spot.isIndoor
+          ? ASSUMED_ACTIVITY
+          : needsDaylight(spot)
+            ? ASSUMED_DAYLIGHT
+            : null;
     byDay[weekday] = openPeriodsOn(spot, weekday) ?? periodsOn(spot.planHours, weekday) ?? assumed;
     periodCache.set(spot, byDay);
   }
