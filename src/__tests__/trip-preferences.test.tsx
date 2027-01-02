@@ -57,6 +57,35 @@ describe('美食與景點比例', () => {
     }
   });
 
+  it('選吃好料時，夜市不會排在白天，每天都有午餐', async () => {
+    for (const startDate of ['2027-01-19', '2027-01-20', '2027-01-22']) {
+      const plan = await engineMutations.generatePlan(
+        tripTo('tainan', {
+          startDate, days: 3, tripFocus: ['food'], foodBalance: 'more_food',
+          preferredTags: ['street_food', 'night_market'], preferredTransport: ['hsr'],
+        })
+      );
+      for (const day of plan.days) {
+        const label = `${startDate} 第 ${day.dayIndex} 天`;
+        for (const s of day.stops.filter((x) => isMarket(x.spot.tags))) expect(s.startTime >= '16:30', label).toBe(true);
+        expect(day.stops.some((s) => s.spot.category === 'food' && s.startTime >= '10:30' && s.startTime <= '13:30'), label).toBe(true);
+        expect(day.stops.length, label).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('自己指定的夜市留著，等不到晚上就提醒還沒擺攤', async () => {
+    const market = (await ensureRegionSpots('tainan')).find((s) => s.name.includes('武聖夜市'))!;
+    const plan = await engineMutations.generatePlan(
+      tripTo('tainan', { startDate: '2027-01-20', days: 1, mustVisit: [{ kind: 'library', spotId: market.id }] })
+    );
+    const stop = plan.days[0].stops.find((s) => s.spot.id === market.id)!;
+    expect(stop).toBeDefined();
+    const warned = plan.reviewWarnings.some((w) => w.code === 'CLOSED_HOURS' && w.message.includes(market.name));
+    expect(stop.startTime < '16:30').toBe(true);
+    expect(warned).toBe(true);
+  });
+
   it('表單選過比例就不再出風格反問卡；改比例要重新排景點', () => {
     const tags = [
       { tag: 'family' as const, label: '親子', count: 5 },

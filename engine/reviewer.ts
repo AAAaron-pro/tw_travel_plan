@@ -1,6 +1,6 @@
 ﻿import { type ReviewWarning, type TripPlanResult } from '../schema/trip';
-import { isOutsideKnownHours, openHoursText } from './openHours';
-import { hhMmToMinutes, isGatewayIsland, islandKey } from './planner';
+import { isOpenAt, isOutsideKnownHours, openHoursText } from './openHours';
+import { hhMmToMinutes, isGatewayIsland, islandKey, isNightMarket } from './planner';
 
 export function reviewTripPlan(plan: TripPlanResult): ReviewWarning[] {
   const warnings: ReviewWarning[] = [];
@@ -48,6 +48,13 @@ export function reviewTripPlan(plan: TripPlanResult): ReviewWarning[] {
           severity: 'amber',
           code: 'CLOSED_HOURS',
           message: `第 ${day.dayIndex} 天 ${stop.startTime} 到「${stop.spot.name}」可能沒開或快打烊（當天營業 ${openHoursText(stop.spot, day.weekday)}），可以調整順序或換點`,
+          dayIndex: day.dayIndex,
+        });
+      } else if (isNightMarket(stop.spot) && !isOpenAt(stop.spot, hhMmToMinutes(stop.startTime), day.weekday)) {
+        warnings.push({
+          severity: 'amber',
+          code: 'CLOSED_HOURS',
+          message: `第 ${day.dayIndex} 天 ${stop.startTime} 到「${stop.spot.name}」時多半還沒擺攤，夜市通常傍晚才開，可以改到別天晚上`,
           dayIndex: day.dayIndex,
         });
       }
