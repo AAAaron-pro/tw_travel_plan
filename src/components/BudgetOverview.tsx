@@ -72,8 +72,13 @@ export function BudgetOverview({
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-strong)] py-3.5">
-            <dt>門票與餐飲估算</dt>
-            <dd className="text-[20px] font-bold">
+            <dt>
+              門票與餐飲估算
+              <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
+                照排到的景點和餐廳加總，早餐和沒排到的正餐另外抓
+              </span>
+            </dt>
+            <dd className="shrink-0 text-[20px] font-bold">
               NT$ {budget.activityAndFoodTwd.toLocaleString('zh-TW')}
             </dd>
           </div>
