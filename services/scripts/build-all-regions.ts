@@ -14,6 +14,7 @@ import { loadLocalPicks, toSpot, withHighlights } from './local-picks';
 import { parseOsmHours, toOpenHours } from '../../engine/openHours';
 import { pickMealTopUps } from './meal-coverage';
 import { applySpotCorrections } from './spot-corrections';
+import { estimateStayMinutes } from './stay-time';
 import { canBorrowPhoto, withoutPlaceholders } from './photo-match';
 import { isFreeTicket, parseClosedDays, parseOpenHours } from './parse-open-time';
 import {
@@ -896,7 +897,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       category,
       lat: raw.PositionLat,
       lng: raw.PositionLon,
-      stayMinutes: isIndoor ? 70 : 75,
+      stayMinutes: estimateStayMinutes(name, isIndoor ? 70 : 60),
       closedDays,
       openHours,
       isIndoor,
@@ -1367,7 +1368,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         category,
         lat,
         lng,
-        stayMinutes: category === 'food' ? 60 : isIndoor ? 70 : 50,
+        stayMinutes: category === 'food' ? 60 : estimateStayMinutes(name, isIndoor ? 70 : 50),
         closedDays: osmHours?.closedDays ?? [],
         openHours: osmHours?.openHours,
         isIndoor,

@@ -9,6 +9,7 @@ import { HUALIEN_TAITUNG_SPOTS } from '../../data/curated/hualien_taitung';
 import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
 import { isFreeTicket, parseClosedDays } from './parse-open-time';
+import { estimateStayMinutes } from './stay-time';
 
 export { isFreeTicket, parseClosedDays };
 
@@ -620,7 +621,7 @@ export function buildGovOpenSpots(rawDir: string): {
     const lng = raw.PositionLon as number;
     const isIndoor = isIndoorAttraction(name);
     const category: CuratedSpot['category'] = isIndoor ? 'indoor_backup' : 'sightseeing';
-    const stayMinutes = isIndoor ? 70 : 75;
+    const stayMinutes = estimateStayMinutes(name, isIndoor ? 70 : 60);
 
     let closedResult = resolveClosedDays(raw.ServiceTimeInfo);
     const structuredTimes = attrServiceTimeMap.get(raw.AttractionID);
