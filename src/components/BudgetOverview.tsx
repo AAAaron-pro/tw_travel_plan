@@ -76,6 +76,9 @@ export function BudgetOverview({
               門票與餐飲估算
               <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
                 照排到的景點和餐廳加總，早餐和沒排到的正餐另外抓
+                {budget.perIdentitySplit.some((s) =>
+                  ['senior65Plus', 'child3To12', 'disabled', 'disabledCompanion'].includes(s.identity)
+                ) && '；孩童、敬老和身障門票照常見折扣估，實際以現場票價為準'}
               </span>
             </dt>
             <dd className="shrink-0 text-[20px] font-bold">

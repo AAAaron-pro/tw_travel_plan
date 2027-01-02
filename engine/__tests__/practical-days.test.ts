@@ -3,7 +3,7 @@ import { loadSpotsByRegion } from '../../data/curated/index';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { CuratedSpot, RegionCode, TransportPreference, TripInput } from '../../schema/trip';
 import { proposeBudgetTradeoffs } from '../budgetBalancer';
-import { tripActivityPerPerson, generateCompleteTripPlan } from '../index';
+import { tripActivityCosts, generateCompleteTripPlan } from '../index';
 import { isOpenAt, stayMinutesAt } from '../openHours';
 import { localFaresTwd, WALK_NOTE } from '../planner';
 import { calculateBudgetAndSplits } from '../pricing';
@@ -74,7 +74,7 @@ describe('照著走不會出包', () => {
       expect(p.budget.transportTwd).toBeGreaterThan(0);
       for (const l of legs) expect(l.groupTotalFareTwd === 0).toBe(l.discountNotes.includes(WALK_NOTE));
       expect(
-        proposeBudgetTradeoffs(p.input, [], undefined, 7, localFaresTwd(p.days), tripActivityPerPerson(p.days)).currentProjectedTotalTwd,
+        proposeBudgetTradeoffs(p.input, [], undefined, 7, localFaresTwd(p.days), tripActivityCosts(p.days, p.input.group)).currentProjectedTotalTwd,
       ).toBe(p.budget.discountedTotalTwd);
     },
   );
