@@ -610,7 +610,7 @@ export function DayTimeline({
                   {hours && <span>當天營業 {hours}</span>}
                   <span className="font-semibold text-[var(--text-primary)]">
                     {spot.estimatedCostTwd === 0
-                      ? '免門票'
+                      ? spot.priceSource === 'estimated_by_category' ? '通常免門票' : '免門票'
                       : `每人約 ${formatTwd(spot.estimatedCostTwd)}`}
                   </span>
                   {spot.style && <span className="font-semibold text-[var(--text-primary)]">{spot.style}</span>}

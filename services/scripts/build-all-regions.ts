@@ -14,9 +14,11 @@ import { loadLocalPicks, toSpot, withHighlights } from './local-picks';
 import { parseOsmHours, toOpenHours } from '../../engine/openHours';
 import { pickMealTopUps } from './meal-coverage';
 import { applySpotCorrections } from './spot-corrections';
+import { resolveAttractionPrice } from './build-gov-open-spots';
+import { estimateSpotCost } from './spot-cost';
 import { estimateStayMinutes } from './stay-time';
 import { canBorrowPhoto, withoutPlaceholders } from './photo-match';
-import { isFreeTicket, parseClosedDays, parseOpenHours } from './parse-open-time';
+import { parseClosedDays, parseOpenHours } from './parse-open-time';
 import {
   ALL_22_REGIONS,
   cleanDisplayName,
@@ -848,18 +850,14 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       parseOpenHours(raw.ServiceTimeInfo, closedDays) ??
       (raw.ServiceTimeInfo?.trim() ? undefined : structuredOpenHours(attrTimeMap.get(raw.AttractionID)));
 
-    const freeCheck = isFreeTicket(raw.FeeInfo);
-    let isFree = freeCheck === true;
-    if (!isFree && freeCheck === null && !(raw.FeeInfo ?? '').trim()) {
-      const fees = attrFeeMap.get(raw.AttractionID);
-      if (fees && fees.length > 0 && fees.every((f) => f.Price === 0 && (f.Name ?? '').includes('免費'))) {
-        isFree = true;
-      }
-    }
     const officialUrl = isValidHttpUrl(raw.WebsiteURL);
-    const priceSource: CuratedSpot['priceSource'] = isFree ? 'official' : 'estimated_by_category';
-    const estimatedCostTwd = isFree ? 0 : estimateCostForCategory(category);
-    const priceSourceUrl = isFree ? officialUrl ?? TOURISM_ATTR_URL : undefined;
+    const { estimatedCostTwd, priceSource, priceSourceUrl } = resolveAttractionPrice(
+      raw.FeeInfo,
+      attrFeeMap.get(raw.AttractionID),
+      raw.WebsiteURL,
+      category,
+      name
+    );
     const tips = truncateTips(raw.Description, 60);
     const area = normalizeTwText(raw.PostalAddress?.Town) || REGION_FALLBACK_AREA[region];
     const tags = classifySpotTags({
@@ -1178,6 +1176,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
       const officialCaseUrl = isValidHttpUrl(raw.caseUrl);
       const url = officialCaseUrl ?? bf.url;
       const isExplicitlyFree = raw.isCharge === false;
+      const costTwd = isExplicitlyFree ? 0 : raw.isCharge ? estimateCostForCategory(category) : estimateSpotCost(name, isIndoor ? 50 : 0);
       const bochInitialTags: SpotTag[] = /寺|廟|教堂|宗教/.test(typeNames)
         ? ['culture_history', 'temple']
         : ['culture_history'];
@@ -1187,7 +1186,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         category,
         source: 'gov_open',
         isIndoor,
-        estimatedCostTwd: isExplicitlyFree ? 0 : estimateCostForCategory(category),
+        estimatedCostTwd: costTwd,
         priceSource: isExplicitlyFree ? 'official' : 'estimated_by_category',
         existingTags: bochInitialTags,
       });
@@ -1218,7 +1217,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         openHours: parseOpenHours(raw.openUpTime, parsedTime.closedDays),
         isIndoor,
         wheelchairAndStrollerFriendly: false,
-        estimatedCostTwd: isExplicitlyFree ? 0 : estimateCostForCategory(category),
+        estimatedCostTwd: costTwd,
         source: 'gov_open',
         area,
         tags,
@@ -1331,6 +1330,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         normalizeTwText(areaRaw) ||
         pickNearestArea(lat, lng, townAnchorsByRegion.get(region) ?? [], REGION_FALLBACK_AREA[region]);
       const isFree = ot.fee === 'no';
+      const costTwd = isFree ? 0 : category === 'food' ? estimateCostForCategory(category) : estimateSpotCost(name, isIndoor ? 50 : 0);
       const url = `https://www.openstreetmap.org/${el.type}/${el.id}`;
       const tags = classifySpotTags({
         name,
@@ -1339,7 +1339,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         source: 'osm',
         osmTags: ot,
         isIndoor,
-        estimatedCostTwd: isFree ? 0 : estimateCostForCategory(category),
+        estimatedCostTwd: costTwd,
         priceSource: isFree ? 'official' : 'estimated_by_category',
       });
 
@@ -1373,7 +1373,7 @@ export async function runBuildAllRegions(options?: { skipNetwork?: boolean }): P
         openHours: osmHours?.openHours,
         isIndoor,
         wheelchairAndStrollerFriendly: ot.wheelchair === 'yes',
-        estimatedCostTwd: isFree ? 0 : estimateCostForCategory(category),
+        estimatedCostTwd: costTwd,
         source: 'osm',
         area,
         tags,

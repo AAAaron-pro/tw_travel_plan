@@ -9,6 +9,7 @@ import { HUALIEN_TAITUNG_SPOTS } from '../../data/curated/hualien_taitung';
 import { TAIPEI_SPOTS } from '../../data/curated/taipei';
 import { OTHER_ISLANDS_SPOTS } from '../../data/curated/islands_other';
 import { isFreeTicket, parseClosedDays } from './parse-open-time';
+import { adultTicketTwd, estimateSpotCost, KNOWN_PRICES } from './spot-cost';
 import { estimateStayMinutes } from './stay-time';
 
 export { isFreeTicket, parseClosedDays };
@@ -218,11 +219,13 @@ export function resolveAttractionPrice(
   feeInfo: string | null | undefined,
   structuredFees: RawAttractionFeeEntry[] | null | undefined,
   websiteUrl: string | null | undefined,
-  category: CuratedSpot['category']
+  category: CuratedSpot['category'],
+  name = ''
 ): Pick<CuratedSpot, 'estimatedCostTwd' | 'priceSource' | 'priceSourceUrl'> {
   const feeText = (feeInfo ?? '').trim();
   const freeResult = isFreeTicket(feeText);
-  let explicitlyFree = freeResult === true;
+  const ticketTwd = adultTicketTwd(feeText);
+  let explicitlyFree = ticketTwd === 0;
 
   if (!explicitlyFree && freeResult === null && !feeText && structuredFees && structuredFees.length > 0) {
     const allZeroFree = structuredFees.every(
@@ -240,9 +243,25 @@ export function resolveAttractionPrice(
     };
   }
 
-  const estimated = category === 'indoor_backup' ? 50 : category === 'food' ? 250 : 100;
+  if (ticketTwd !== undefined) {
+    return {
+      estimatedCostTwd: ticketTwd,
+      priceSource: 'official',
+      priceSourceUrl: isValidHttpUrl(websiteUrl) ?? ATTRACTION_DATASET_URL,
+    };
+  }
+
+  const known = KNOWN_PRICES[name];
+  if (known) {
+    return {
+      estimatedCostTwd: known.twd,
+      ...(known.url ? { priceSource: 'web_search', priceSourceUrl: known.url } : { priceSource: 'estimated_by_category' }),
+    };
+  }
+  const estimated = category === 'food' ? 250 : estimateSpotCost(name, category === 'indoor_backup' ? 50 : 0);
   return {
-    estimatedCostTwd: estimated,
+    // 只寫「收費入園」沒寫多少錢的，不能當成免費
+    estimatedCostTwd: /收費入園|付費搭乘|門票可抵/.test(feeText) ? Math.max(estimated, 100) : estimated,
     priceSource: 'estimated_by_category',
   };
 }
@@ -633,7 +652,8 @@ export function buildGovOpenSpots(rawDir: string): {
       raw.FeeInfo,
       attrFeeMap.get(raw.AttractionID),
       raw.WebsiteURL,
-      category
+      category,
+      name
     );
     const tips = extractTipSentence(raw.Description, 60);
 
