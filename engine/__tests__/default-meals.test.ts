@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { pickMealTopUps } from '../../services/scripts/meal-coverage';
+import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import { TripInputSchema, type CuratedSpot, type TripInput } from '../../schema/trip';
+import { loadSpotsByRegion } from '../../data/curated/index';
 import { generateCompleteTripPlan } from '../index';
 import { isProperMeal } from '../planner';
 
@@ -70,6 +72,20 @@ describe('沒選美食偏好時也要吃飯', () => {
       expect(more).toEqual([]);
     }
     for (const d of plan.days) expect(d.stops.filter((s) => !isProperMeal(s.spot)).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('景點離得遠的時候少排一站，也留時間吃午餐（屏東搭公車）', async () => {
+    const plan = generateCompleteTripPlan(
+      {
+        ...mockPenghuTripPlan.input,
+        origin: 'taipei_keelung', destination: 'pingtung', days: 3, startDate: '2027-07-10', pace: 'balanced',
+        mustVisit: undefined, avoidRainOutdoor: false, budgetPerPersonTwd: 20000, preferredTransport: ['tra', 'taiwan_tourist_shuttle'],
+        group: { adult: 2, collegeStudent: 0, senior65Plus: 0, child3To12: 0, infantUnder3: 0, disabled: 0, disabledCompanion: 0, offshoreResidentCount: 0 },
+      },
+      await loadSpotsByRegion('pingtung'),
+    );
+    const times = mealTimesOf(plan)[2];
+    expect(times.some((t) => t >= '10:30' && t <= '14:00'), times.join()).toBe(true);
   });
 
   it('只挑那個時間有開的店', () => {

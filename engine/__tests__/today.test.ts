@@ -121,12 +121,14 @@ describe('有狀況時重排今天', () => {
   });
 
   it('累了只逛兩站時，吃飯照舊；一定要去的會留著', () => {
-    const day = tainan.days[1];
-    const sights = day.stops.slice(1).filter((s) => !isProperMeal(s.spot));
+    const sightsOf = (d: DayPlan) => d.stops.slice(1).filter((s) => !isProperMeal(s.spot));
+    // 只有三個景點時，「只逛兩站」和「少去一站」是同一件事，不會另外列
+    const day = tainan.days.find((d) => sightsOf(d).length > 3)!;
+    const sights = sightsOf(day);
     const least = [...sights].sort((a, b) => (a.spot.popularity ?? 0) - (b.spot.popularity ?? 0))[0];
     const plan = { ...tainan, input: { ...tainan.input, mustVisit: [{ kind: 'library' as const, spotId: least.spot.id }] } };
-    const { options } = rescueDay(plan, 2, at(day.stops[0].startTime), { kind: 'tired' });
-    const few = options.find((o) => o.id === 'few')!.plan.days[1].stops;
+    const { options } = rescueDay(plan, day.dayIndex, at(day.stops[0].startTime), { kind: 'tired' });
+    const few = options.find((o) => o.id === 'few')!.plan.days[day.dayIndex - 1].stops;
     expect(few.map((s) => s.spot.id)).toContain(least.spot.id);
     expect(few.some((s) => isProperMeal(s.spot))).toBe(true);
     expect(few.slice(1).filter((s) => !isProperMeal(s.spot))).toHaveLength(2);

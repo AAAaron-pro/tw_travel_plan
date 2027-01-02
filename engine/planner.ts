@@ -795,6 +795,7 @@ const CLOSED_COST = 300;
 // 這趟排過同一種店（例如麵攤）就往後排，約等於多走 15 分鐘
 const REPEATED_STYLE_PENALTY = 15;
 const MAX_FILL_TRIES = 12;
+const MIN_FILL_POPULARITY = 50;
 const MAX_MEAL_TRIES = 6;
 // 到處都有的連鎖店排後面；偏遠地方可能只剩這些，所以不刪掉
 export const CHAIN_RE =
@@ -1807,8 +1808,7 @@ export function buildDayPlans(
         const kept = withoutStrays(lunch);
         if (!addMeal(lunch, kept) && kept.length > 2) {
           // 時間不夠時，少排一個景點也要留時間吃午餐
-          const dropped = kept.findLast((s) => !lockedIds.has(s.id));
-          if (dropped) addMeal(lunch, kept.filter((s) => s !== dropped));
+          kept.filter((s) => !lockedIds.has(s.id)).reverse().some((dropped) => addMeal(lunch, kept.filter((s) => s !== dropped)));
         }
       }
       if (!eatsAround(scheduled.stops, dinner)) addMeal(dinner, withoutStrays(dinner));
@@ -1828,6 +1828,8 @@ export function buildDayPlans(
         (s) =>
           !isMealSpot(s) &&
           !isNightMarket(s) &&
+          // 沒什麼人去的地方不拿來填空檔，寧可留著休息
+          popularity(s) >= MIN_FILL_POPULARITY &&
           travel(before, s) + s.stayMinutes + travel(s, after) <= idle + travel(before, after),
       );
       const filled = options.some((spot) => {
