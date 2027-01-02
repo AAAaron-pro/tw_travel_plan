@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Calendar, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { REGION_SPOT_COUNTS } from '../../data/regions';
 import { DEFAULT_MEAL_TIMES } from '../../engine';
 import {
@@ -41,6 +41,7 @@ import {
 } from '../lib/engineAdapter';
 import { addRegion, removeRegion, resizeSegments, toRoutePatch } from '../lib/tripRoute';
 import type { TripDraftInput } from '../types/mutations';
+import { DateCalendar } from './DateCalendar';
 import { MustVisitPicker } from './MustVisitPicker';
 
 interface SurveyWizardProps {
@@ -222,7 +223,6 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
   const [openField, setOpenField] = useState<Field | null>(() => getMissing(value)[0]?.field ?? null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [autoPaceHint, setAutoPaceHint] = useState<string | null>(null);
-  const dateInputRef = useRef<HTMLInputElement>(null);
   const panelTitleRef = useRef<HTMLHeadingElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
   const [wantsMulti, setIsMulti] = useState(false);
@@ -235,7 +235,8 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     shouldMoveFocus.current = false;
     const target = openField ? panelTitleRef.current : submitRef.current;
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView?.({ block: openField ? 'center' : 'nearest' });
+    // 整個面板都要看得到，只露出標題的話會以為沒東西要選
+    (target?.closest('section') ?? target)?.scrollIntoView?.({ block: 'nearest' });
   }, [openField]);
 
   const goTo = (field: Field | null) => {
@@ -268,20 +269,6 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     [value.startDate, value.destination]
   );
   const dateRangeSummary = formatTripDateRangeSummary(value.startDate, value.days);
-
-  const openDatePicker = () => {
-    const input = dateInputRef.current;
-    if (!input) return;
-    if (typeof input.showPicker === 'function') {
-      try {
-        input.showPicker();
-        return;
-      } catch {
-        // 瀏覽器拒絕或未支援 showPicker 時退回聚焦輸入框
-      }
-    }
-    input.focus();
-  };
 
   const segments: TripSegment[] = value.destination
     ? tripSegments({ ...value, destination: value.destination })
@@ -567,29 +554,10 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
     ),
     dates: () => (
       <>
-        <div className="relative">
-          <input
-            ref={dateInputRef}
-            type="date"
-            aria-label="出發日期"
-            min={today}
-            aria-invalid={isStartDatePast || !value.startDate ? 'true' : undefined}
-            value={value.startDate}
-            onClick={openDatePicker}
-            onChange={(e) => update({ startDate: e.target.value })}
-            className={`tactile-field tactile-date-input tabular-nums h-[52px] w-full min-w-0 py-2 pr-11 pl-3 text-lg ${
-              isStartDatePast ? 'field-missing-ring' : ''
-            }`}
-          />
-          <button
-            type="button"
-            aria-label="開啟出發日期月曆"
-            onClick={openDatePicker}
-            className="tactile-btn absolute top-1 right-0 z-10 flex items-center justify-center text-[var(--accent-primary)]"
-          >
-            <Calendar size={18} strokeWidth={1.5} aria-hidden="true" />
-          </button>
-        </div>
+        <p className={`mb-2 text-sm ${validationError ? 'font-semibold text-[var(--status-red-text)]' : 'text-[var(--text-secondary)]'}`}>
+          {value.startDate ? '想改就直接點別天。' : '點一下出發那天。'}
+        </p>
+        <DateCalendar value={value.startDate} days={value.days} today={today} onSelect={(startDate) => update({ startDate })} />
         <StepperRow
           label="玩幾天"
           name="旅遊天數"
@@ -1011,7 +979,12 @@ export function SurveyWizard({ value, onChange, onSubmit }: SurveyWizardProps) {
               </h3>
               <button
                 type="button"
-                onClick={() => goTo(missing.find((m) => m.field !== openField)?.field ?? null)}
+                onClick={() => {
+                  // 日期沒選就往下問，很容易整份填完才發現漏了
+                  const unset = openField === 'dates' && missing.find((m) => m.field === 'dates');
+                  if (unset) setValidationError(unset.message);
+                  else goTo(missing.find((m) => m.field !== openField)?.field ?? null);
+                }}
                 className="tactile-btn rounded-[var(--radius-control)] border border-[var(--accent-primary)] px-5 font-semibold text-[var(--accent-primary-deep)] hover:bg-[var(--accent-soft)]"
               >
                 好了
