@@ -4,7 +4,7 @@ import {
   type BudgetTradeoffProposal,
   type CuratedSpot,  type TripInput,
 } from '../schema/trip';
-import { calculateBudgetAndSplits, type HolidayMap } from './pricing';
+import { calculateActivityCost, calculateBudgetAndSplits, type HolidayMap } from './pricing';
 
 export type { BudgetTradeoffOption, BudgetTradeoffProposal };
 
@@ -55,7 +55,7 @@ function addMustVisitToSplit<T extends IdentityShareItem[]>(
   targetTotalTwd?: number,
 ): T {
   const mapped: IdentityShareItem[] = split.map((item) => {
-    if (perPersonAdd <= 0 || item.identity === 'infantUnder3') {
+    if (perPersonAdd === 0 || item.identity === 'infantUnder3') {
       return { ...item };
     }
     return {
@@ -148,14 +148,16 @@ export function proposeBudgetTradeoffs(
   advanceDays = 7,
   /** 行程裡已經算出來的當地車資；換方案時照樣要付 */
   localFaresTwd = 0,
+  /** 照排好的行程算的每人門票餐費（已含必去點）；沒給就用每天的估算，必去點另外加 */
+  activityPerPersonTwd?: number,
 ): BudgetTradeoffProposal {
   const lockedMustVisits = mustVisitSpots;
   const travelers = Math.max(1, countTravelers(input.group));
   const payingTravelers = countPayingTravelers(input.group);
-  const mustVisitFeeTwd = lockedMustVisits.reduce(
-    (sum, spot) => sum + Math.max(0, Math.round(spot.estimatedCostTwd)),
-    0,
-  );
+  const mustVisitFeeTwd =
+    activityPerPersonTwd !== undefined
+      ? activityPerPersonTwd - calculateActivityCost(input).perPersonTwd
+      : lockedMustVisits.reduce((sum, spot) => sum + Math.max(0, Math.round(spot.estimatedCostTwd)), 0);
   const mustVisitPerPersonTwd = mustVisitFeeTwd + Math.floor(localFaresTwd / payingTravelers);
   const mustVisitCostTwd = mustVisitFeeTwd * payingTravelers + localFaresTwd;
   const baselineBudget = calculateBudgetAndSplits(input, holidays, advanceDays);

@@ -875,13 +875,12 @@ export function groupFareByIdentity(group: TripInput['group'], farePerPerson: nu
   );
 }
 
-/** 門票和餐費：每人每天抓 900 元，團體再 95 折 */
+/** 行程還沒排好時的門票和餐費：每人每天先抓 900 元；排好後改用 tripActivityPerPerson */
 export function calculateActivityCost(input: TripInput) {
   // 3 歲以下嬰兒不計入付費活動人數，避免未分攤金額流入尾差
   const payers = Math.max(0, Math.max(1, countTravelers(input.group)) - input.group.infantUnder3);
-  const originalTwd = payers * input.days * 900;
-  const discountedTwd = Math.round(originalTwd * 0.95);
-  return { payers, originalTwd, discountedTwd, perPersonTwd: payers === 0 ? 0 : Math.round(discountedTwd / payers) };
+  const perPersonTwd = payers === 0 ? 0 : input.days * 900;
+  return { payers, perPersonTwd, totalTwd: payers * perPersonTwd };
 }
 
 export function calculateBudgetAndSplits(
@@ -911,14 +910,12 @@ export function calculateBudgetAndSplits(
   );
 
   const activity = calculateActivityCost(input);
-  const originalActivityTotal = activity.originalTwd;
-  const discountedActivityTotal = activity.discountedTwd;
 
   const originalTotalTwd = Math.round(
-    originalTransportTwd + lodgingInfo.originalLodgingTwd + originalActivityTotal,
+    originalTransportTwd + lodgingInfo.originalLodgingTwd + activity.totalTwd,
   );
   const discountedTotalTwd = Math.round(
-    discountedTransportTwd + lodgingInfo.totalLodgingTwd + discountedActivityTotal,
+    discountedTransportTwd + lodgingInfo.totalLodgingTwd + activity.totalTwd,
   );
   const savedTotalTwd = Math.max(0, originalTotalTwd - discountedTotalTwd);
 
@@ -1005,7 +1002,7 @@ export function calculateBudgetAndSplits(
     savedTotalTwd,
     transportTwd: discountedTransportTwd,
     lodgingTwd: lodgingInfo.totalLodgingTwd,
-    activityAndFoodTwd: discountedActivityTotal,
+    activityAndFoodTwd: activity.totalTwd,
     isOverBudget: budgetCap > 0 ? discountedTotalTwd > budgetCap : false,
     weekdayShiftSavingHint: lodgingInfo.weekdayShiftSavingHint,
     perIdentitySplit,

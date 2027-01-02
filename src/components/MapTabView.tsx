@@ -119,7 +119,7 @@ export function MapTabView({
                     <span>·</span>
                     <span>
                       {selectedStop.spot.estimatedCostTwd === 0
-                        ? '免門票'
+                        ? selectedStop.spot.priceSource === 'estimated_by_category' ? '通常免門票' : '免門票'
                         : `預估每人 NT$ ${selectedStop.spot.estimatedCostTwd.toLocaleString(
                             'zh-TW'
                           )}`}

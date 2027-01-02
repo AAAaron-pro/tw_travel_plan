@@ -587,27 +587,25 @@ export const localFaresTwd = (days: DayPlan[]) => {
   return fuel + tickets;
 };
 
-/**
- * 使用者自己加的景點不在每天 900 元的估算裡，照填的費用另外算。
- * 每次都從頭算「估算＋目前排著的自訂景點」，刪掉景點時費用才會跟著拿掉。
- */
-function customSpotFees(input: TripInput, days: DayPlan[]) {
-  const customIds = new Set(
-    (input.mustVisit ?? []).flatMap((ref) => (ref.kind === 'external' ? [ref.spot.id] : [])),
-  );
-  if (customIds.size === 0) return undefined;
-  const perPerson = days
-    .flatMap((d) => d.stops)
-    .filter((s) => customIds.has(s.spot.id))
-    .reduce((sum, s) => sum + Math.round(s.spot.estimatedCostTwd), 0);
-  const base = calculateActivityCost(input);
-  return {
-    activityTwd: base.discountedTwd + perPerson * base.payers,
-    perPersonTwd: base.perPersonTwd + perPerson,
-  };
-}
+const BREAKFAST_TWD = 80;
+const UNPLANNED_MEAL_TWD = 200;
 
-/** 把去回程以外的車資（早上移動、景點之間）和自訂景點的費用加進預算；budget 已含舊行程的車資時傳 previousDays，只補差額 */
+/**
+ * 排好的行程每人要付的門票和餐費：每一站的花費加總，早餐和沒排到的午晚餐另外抓。
+ * shortcut: 一律用一般成人價，孩童、敬老票沒有另外算；要更準得先有各身分的票價
+ */
+export const tripActivityPerPerson = (days: DayPlan[]): number =>
+  days.reduce((total, { stops }) => {
+    const meals = stops.filter((s) => isProperMeal(s.spot) || isNightMarket(s.spot)).length;
+    return (
+      total +
+      BREAKFAST_TWD +
+      Math.max(0, 2 - meals) * UNPLANNED_MEAL_TWD +
+      stops.reduce((sum, s) => sum + Math.round(s.spot.estimatedCostTwd), 0)
+    );
+  }, 0);
+
+/** 把去回程以外的車資（早上移動、景點之間）加進預算，門票餐費換成照行程算的；budget 已含舊行程的車資時傳 previousDays，只補差額 */
 export function addLocalFares(
   budget: BudgetBreakdown,
   input: TripInput,
@@ -623,8 +621,9 @@ export function addLocalFares(
   const paid = ({ fuel, tickets }: Totals) => fuel + tickets;
   const fullPrice = ({ fuel, tickets }: Totals) =>
     fuel + Math.round((tickets * countTravelers(input.group) * 1000) / unitTotal);
-  const fees = customSpotFees(input, days);
-  const extraFees = fees ? fees.activityTwd - budget.activityAndFoodTwd : 0;
+  const { payers } = calculateActivityCost(input);
+  const activityPerPerson = tripActivityPerPerson(days);
+  const extraFees = activityPerPerson * payers - budget.activityAndFoodTwd;
   const perIdentitySplit = budget.perIdentitySplit.map((s) => {
     const share = ({ fuel, tickets }: Totals) =>
       Math.round(
@@ -632,7 +631,7 @@ export function addLocalFares(
           (s.identity === 'infantUnder3' ? 0 : fuel / drivers),
       );
     const added = share(now) - share(before);
-    const addedFee = fees && s.identity !== 'infantUnder3' ? fees.perPersonTwd - s.activityPerPersonTwd : 0;
+    const addedFee = s.identity === 'infantUnder3' ? 0 : activityPerPerson - s.activityPerPersonTwd;
     return {
       ...s,
       activityPerPersonTwd: s.activityPerPersonTwd + addedFee,

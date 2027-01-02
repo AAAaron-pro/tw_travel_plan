@@ -18,6 +18,7 @@ import {
   recalculateDaySchedule,
   shiftHhMm,
   addLocalFares,
+  tripActivityPerPerson,
   localFaresTwd,
   withLocalFares,
   removeDayStop,
@@ -568,7 +569,6 @@ export const engineMutations = {
     return proposeBudgetTradeoffs(
       input,
       mustVisitSpots ??
-        // 庫內景點的門票和餐費已含在每天的估算裡，只另外加庫外景點，總價才會和行程一致
         resolveMustVisitSpotsForInput({
           ...input,
           mustVisit: input.mustVisit?.filter(
@@ -577,7 +577,8 @@ export const engineMutations = {
         }),
       HOLIDAYS,
       computeAdvanceDays(input.startDate),
-      localFaresTwd(days)
+      localFaresTwd(days),
+      days.length > 0 ? tripActivityPerPerson(days) : undefined
     );
   },
 

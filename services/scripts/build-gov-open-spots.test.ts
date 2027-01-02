@@ -123,7 +123,7 @@ describe('resolveAttractionPrice & helpers', () => {
     expect(freeNoUrl.priceSourceUrl).toBe('https://data.gov.tw/dataset/7777');
   });
 
-  it('含收費但書（例如免費身分或全票80元）改依分類估價', () => {
+  it('含收費但書（例如免費身分或全票80元）用寫的全票價', () => {
     const paid = resolveAttractionPrice(
       '全票：80元；免費身分：65歲以上',
       null,
@@ -131,9 +131,17 @@ describe('resolveAttractionPrice & helpers', () => {
       'indoor_backup'
     );
     expect(paid).toEqual({
-      estimatedCostTwd: 50,
-      priceSource: 'estimated_by_category',
+      estimatedCostTwd: 80,
+      priceSource: 'official',
+      priceSourceUrl: 'https://example.tw/',
     });
+  });
+
+  it('沒寫票價時照類型估；只寫收費入園的不能當成免費', () => {
+    const priceOf = (name: string, fee = '') => resolveAttractionPrice(fee, null, '', 'sightseeing', name);
+    expect(priceOf('外埔漁港')).toEqual({ estimatedCostTwd: 0, priceSource: 'estimated_by_category' });
+    expect(priceOf('紙教堂新故鄉見學園區', '收費入園，詳情請洽官網').estimatedCostTwd).toBe(100);
+    expect(priceOf('赤崁樓')).toMatchObject({ estimatedCostTwd: 70, priceSource: 'web_search' });
   });
 
   it('tips 擷取不超過 60 字且空字串省略為 undefined', () => {

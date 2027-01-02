@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { islandKey, isGatewayIsland, isletOf } from '../../engine';
+import { tripActivityPerPerson, islandKey, isGatewayIsland, isletOf } from '../../engine';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
 import type { TripInput, TripPlanResult } from '../../schema/trip';
 import { TakeawayToolbar } from '../components/TakeawayToolbar';
@@ -72,7 +72,7 @@ describe('金額', () => {
     const panel = (p: TripPlanResult) =>
       engineMutations.proposeBudgetTradeoffs!(p.input, undefined, p.days).currentProjectedTotalTwd;
     // 兩位大人各 3,000，嬰兒不用付
-    expect(plan.budget.activityAndFoodTwd).toBe(2 * 2 * 900 * 0.95 + 6000);
+    expect(plan.budget.activityAndFoodTwd).toBe(2 * tripActivityPerPerson(plan.days));
     expect(splitTotal(plan)).toBe(plan.budget.discountedTotalTwd);
     expect(panel(plan)).toBe(plan.budget.discountedTotalTwd);
 
@@ -82,7 +82,7 @@ describe('金額', () => {
       day.dayIndex,
       day.stops.find((s) => s.spot.id === 'custom-x')!.stopId
     );
-    expect(removed.budget.activityAndFoodTwd).toBe(2 * 2 * 900 * 0.95);
+    expect(plan.budget.activityAndFoodTwd - removed.budget.activityAndFoodTwd).toBe(6000);
     expect(splitTotal(removed)).toBe(removed.budget.discountedTotalTwd);
     expect(panel(removed)).toBe(removed.budget.discountedTotalTwd);
   });

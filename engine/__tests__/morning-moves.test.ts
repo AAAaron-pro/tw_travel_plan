@@ -72,7 +72,9 @@ describe('隔天早上的長途移動', () => {
       const fares = localFaresTwd(before.days);
       expect(fares).toBeGreaterThan(0);
       expect(before.budget.transportTwd).toBe(base.transportTwd + fares);
-      expect(before.budget.discountedTotalTwd).toBe(base.discountedTotalTwd + fares);
+      expect(before.budget.discountedTotalTwd).toBe(
+        base.discountedTotalTwd - base.activityAndFoodTwd + before.budget.activityAndFoodTwd + fares,
+      );
       const infant = (b: typeof base) => b.perIdentitySplit.find((s) => s.identity === 'infantUnder3')!.transportPerPersonTwd;
       expect(infant(before.budget)).toBe(infant(base));
 
