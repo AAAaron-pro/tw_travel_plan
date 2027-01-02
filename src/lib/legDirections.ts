@@ -36,16 +36,23 @@ export function legDirectionsUrl(leg: TransportLeg, from?: CuratedSpot, to?: Cur
   return `https://www.google.com/maps/dir/?${query}`;
 }
 
+/** 經緯度，或車站這類直接用名字查的地方 */
+export type Place = { lat: number; lng: number } | string;
+type NavigateMode = 'walking' | 'bicycling' | 'transit' | 'driving';
+const placeText = (place: Place) => (typeof place === 'string' ? place : `${place.lat},${place.lng}`);
+
 /** 從現在的位置導航過去：不給起點，Google 地圖就用手機定位 */
-export const navigateUrl = (
-  to: { lat: number; lng: number } | string,
-  travelmode: 'walking' | 'bicycling' | 'transit' | 'driving',
-) =>
-  `https://www.google.com/maps/dir/?${new URLSearchParams({
-    api: '1',
-    destination: typeof to === 'string' ? to : `${to.lat},${to.lng}`,
-    travelmode,
+export const navigateUrl = (to: Place, travelmode: NavigateMode) =>
+  `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination: placeText(to), travelmode })}`;
+
+/** 放在頁面裡的 Google 路線圖；網站沒設定金鑰時不顯示 */
+export function routeMapUrl(from: Place, to: Place, mode: NavigateMode): string | null {
+  const key = import.meta.env.VITE_GOOGLE_MAPS_EMBED_KEY?.trim();
+  if (!key) return null;
+  return `https://www.google.com/maps/embed/v1/directions?${new URLSearchParams({
+    key, origin: placeText(from), destination: placeText(to), mode, language: 'zh-TW', region: 'TW',
   })}`;
+}
 
 /** 這一段用哪種方式導航；火車、船、飛機是搭到站，之後看當地有沒有租車 */
 export const navigateMode = (leg: TransportLeg | undefined, localModes: TransportLeg['mode'][]) => {

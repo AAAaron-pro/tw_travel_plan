@@ -4,18 +4,20 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { loadSpotsByRegion } from '../../data/curated/index';
 import { generateCompleteTripPlan } from '../../engine/index';
 import { mockPenghuTripPlan } from '../../schema/mockTripData';
-import type { TripPlanResult } from '../../schema/trip';
+import type { CuratedSpot, TripPlanResult } from '../../schema/trip';
 import App from '../App';
 import { saveActivePlanCache } from '../lib/takeaway';
 
 let plan: TripPlanResult;
+let spots: CuratedSpot[];
 beforeAll(async () => {
+  spots = await loadSpotsByRegion('tainan');
   plan = generateCompleteTripPlan(
     {
       ...mockPenghuTripPlan.input, origin: 'taipei_keelung', destination: 'tainan', days: 3, startDate: '2027-01-12',
       mustVisit: undefined, preferredTransport: ['hsr', 'rental_car'],
     },
-    await loadSpotsByRegion('tainan'),
+    spots,
   );
 });
 beforeEach(() => {
@@ -24,12 +26,47 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
 });
 const setNow = (date: string, hhmm: string) => vi.setSystemTime(new Date(`${date}T${hhmm}:00`));
 const panel = () => within(screen.getByRole('region', { name: /站|正在前往|今天|接下來/ }));
 
 describe('旅途當天', () => {
+  it('有設定金鑰才放路線圖，從上一站或昨晚的住處出發', () => {
+    const day = plan.days[1];
+    const route = () => {
+      cleanup();
+      render(<App />);
+      const frame = screen.queryByTitle(/的路線圖$/);
+      return frame && new URL(frame.getAttribute('src')!).searchParams;
+    };
+    const at = ({ lat, lng }: { lat: number; lng: number }) => `${lat},${lng}`;
+    setNow(day.date, day.stops[1].startTime);
+    saveActivePlanCache(plan);
+    vi.stubEnv('VITE_GOOGLE_MAPS_EMBED_KEY', '');
+    expect(route()).toBeNull();
+
+    vi.stubEnv('VITE_GOOGLE_MAPS_EMBED_KEY', 'test-key');
+    expect(route()!.get('origin')).toBe(at(day.stops[1].spot));
+    expect(route()!.get('destination')).toBe(at(day.stops[2].spot));
+    expect(route()!.get('key')).toBe('test-key');
+
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    expect(route()).toBeNull();
+    online.mockRestore();
+
+    // 第一天還在家，不知道從哪裡出發
+    setNow(plan.days[0].date, '05:00');
+    expect(route()).toBeNull();
+
+    const stay = { dayIndex: 1, region: 'tainan' as const, name: '測試旅館', city: '臺南市', town: '中西區', lat: 22.99, lng: 120.2 };
+    const withStay = generateCompleteTripPlan({ ...plan.input, stays: [stay] }, spots);
+    setNow(day.date, '06:00');
+    saveActivePlanCache(withStay);
+    expect(route()!.get('origin')).toBe('22.99,120.2');
+  });
+
   it('出發前打開是填條件的畫面，不會出現今天模式', () => {
     setNow('2027-01-10', '10:00');
     saveActivePlanCache(plan);
