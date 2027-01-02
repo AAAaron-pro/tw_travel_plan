@@ -5,7 +5,7 @@ import { hhMmToMinutes, localTransport, minutesToHhMm, STAY_BACK_NOTE, staySpot 
 import { dayProgress, rescueDay, spanText, type Situation } from '../../engine/today';
 import { stayOfDay, type TripPlanResult } from '../../schema/trip';
 import { getLocalTodayDateString } from '../lib/engineAdapter';
-import { legLabel, navigateMode, navigateUrl } from '../lib/legDirections';
+import { legLabel, navigateMode, navigateUrl, routeMapUrl } from '../lib/legDirections';
 
 interface TodayPanelProps {
   plan: TripPlanResult;
@@ -104,11 +104,18 @@ export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, on
   const modes = localTransport(plan.input);
   const tonight = stayOfDay(plan.input, day.dayIndex);
   const isGoingHome = !next && leg?.discountNotes.includes(STAY_BACK_NOTE);
-  const railStation = leg?.train && !isOnTheWay
-    ? `${leg.mode === 'hsr' ? '高鐵' : ''}${leg.train.fromStation}${leg.mode === 'hsr' ? '站' : '車站'}`
-    : undefined;
+  const stationName = (name: string) => (leg?.mode === 'hsr' ? `高鐵${name}站` : `${name}車站`);
+  const railStation = leg?.train && !isOnTheWay ? stationName(leg.train.fromStation) : undefined;
   const target = railStation ?? next?.spot ?? (isGoingHome && tonight ? staySpot(tonight) : undefined);
   const targetName = railStation ?? next?.spot.name ?? (isGoingHome ? tonight?.name : undefined);
+  // 路線圖的起點：剛下車的車站、上一站，或昨晚的住處；第一天從家裡出發就不知道
+  const lastNight = stayOfDay(plan.input, day.dayIndex - 1);
+  const start = leg?.train && isOnTheWay
+    ? stationName(leg.train.toStation)
+    : day.stops.find((s) => s.spot.name === leg?.from)?.spot ?? (lastNight && lastNight.name === leg?.from ? staySpot(lastNight) : undefined);
+  const travelMode = navigateMode(leg?.train ? undefined : leg, modes);
+  const isByRoad = leg?.mode !== 'domestic_air' && leg?.mode !== 'ferry';
+  const routeMap = start && target && isByRoad && navigator.onLine ? routeMapUrl(start, target, travelMode) : null;
   // 車已經到站，剩下的就是從車站過去
   const hasArrived = isOnTheWay && leg?.arrivalTime !== undefined && hhMmToMinutes(leg.arrivalTime) <= nowMin;
   const isDone = !next && !current && (!leg || hasArrived);
@@ -161,9 +168,19 @@ export function TodayPanel({ plan, selectedDayIndex, isReadOnly, onSelectDay, on
           <p className="text-[var(--text-secondary)]">明天 {tomorrow.startTime} 從{tomorrow.spot.name}開始</p>
         )}
       </div>
+      {routeMap && !isDone && (
+        <iframe
+          title={`到${targetName}的路線圖`}
+          src={routeMap}
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          className="mt-5 block h-[300px] w-full border border-[var(--border-strong)]"
+        />
+      )}
       {target && !isDone && (
         <a
-          href={navigateUrl(target, navigateMode(leg?.train ? undefined : leg, modes))}
+          href={navigateUrl(target, travelMode)}
           target="_blank"
           rel="noopener noreferrer"
           className={`mt-5 ${PRIMARY}`}

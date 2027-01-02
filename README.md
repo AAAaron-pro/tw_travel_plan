@@ -51,6 +51,14 @@ uvicorn gateway.main:app --host 127.0.0.1 --port 8000
 - 網站：Cloudflare Pages 專案 `tw-travel-plan`，推到 `main` 就自動發布（建置指令 `npm run build`，輸出資料夾 `dist`，環境變數 `VITE_LIVE_DATA_URL`）。
 - 天氣由網站自己的 `functions/api/weather.ts` 提供，金鑰和快取設在 Pages 專案裡，說明見 `services/README.md`。
 
+### Google 路線圖金鑰（可不設）
+
+今天模式的路線圖讀建置時的環境變數 `VITE_GOOGLE_MAPS_EMBED_KEY`；沒設定就只顯示導航按鈕。
+
+1. 在 Google Cloud 開一個已開通帳單的專案，啟用 [Maps Embed API](https://console.cloud.google.com/apis/library/maps-embed-backend.googleapis.com)。
+2. 建立 API 金鑰，「API 限制」只選 Maps Embed API，「網站限制」只填 `https://tw-travel-plan.pages.dev/*`。金鑰會出現在網頁裡，任何人都看得到，這兩項限制不能省。
+3. 到 Cloudflare Pages 專案的環境變數加上 `VITE_GOOGLE_MAPS_EMBED_KEY`，再重新部署一次。
+
 ## 著作權
 
 © 2026 台灣國內與離島旅遊規劃專案團隊，保留所有權利。本專案沒有以開源授權釋出，使用範圍見 [LICENSE](LICENSE)。
