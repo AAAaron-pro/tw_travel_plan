@@ -32,25 +32,6 @@
   }
 
   /* 將原生月曆點擊區保留於右側 44px（以 opacity: 0 隱藏而非 display: none），避免阻擋原生日曆展開 */
-  .tactile-date-input {
-    position: relative;
-    color-scheme: light;
-    cursor: pointer;
-  }
-
-  .tactile-date-input::-webkit-calendar-picker-indicator {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 44px;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    color: transparent;
-    opacity: 0;
-    cursor: pointer;
-  }
 }
 
 @layer components {
@@ -112,11 +93,6 @@
     background-color: var(--bg-subtle);
     color: var(--text-muted);
     cursor: not-allowed;
-  }
-
-  .field-missing-ring {
-    border-color: var(--accent-rose-text);
-    background-color: var(--accent-rose-soft);
   }
 
   /* 韓系純白奶油卡片（柔和擴散陰影＋暖米細框） */

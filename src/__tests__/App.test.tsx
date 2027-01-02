@@ -86,6 +86,15 @@ const openWord = (name: string) => {
 const press = (name: string | RegExp, times = 1) => {
   for (let i = 0; i < times; i++) fireEvent.click(screen.getByRole('button', { name }));
 };
+/** 在月曆上翻到那個月再點那一天 */
+const pickDate = (iso: string) => {
+  const [year, month, day] = iso.split('-').map(Number);
+  const calendar = within(screen.getByRole('group', { name: '出發日期' }));
+  for (let i = 0; i < 24 && !calendar.queryByText(`${year} 年 ${month} 月`); i++) {
+    fireEvent.click(calendar.getByRole('button', { name: '下個月' }));
+  }
+  fireEvent.click(calendar.getByRole('button', { name: new RegExp(`^${month} 月 ${day} 日`) }));
+};
 const fillTrip = (trip: {
   origin: string;
   destination: string;
@@ -96,7 +105,7 @@ const fillTrip = (trip: {
   openWord('出發地');
   press(new RegExp(`^${trip.origin}`));
   openWord('出發日期');
-  fireEvent.change(screen.getByLabelText('出發日期'), { target: { value: getLocalTodayDateString() } });
+  pickDate(getLocalTodayDateString());
   openWord('目的地');
   press(trip.destination);
   openWord('人數');
@@ -603,7 +612,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     press(/^北北基/);
     expect(screen.getByRole('heading', { name: '哪天出發、玩幾天' })).toBeTruthy();
     expect(document.activeElement?.textContent).toBe('哪天出發、玩幾天');
-    fireEvent.change(screen.getByLabelText('出發日期'), { target: { value: getLocalTodayDateString() } });
+    pickDate(getLocalTodayDateString());
     press('好了');
     press('金門');
     expect(screen.getByRole('heading', { name: '有誰一起去' })).toBeTruthy();
@@ -738,7 +747,7 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     openWord('步調');
     expectBlocked('請選擇出發日期', '哪天出發、玩幾天');
-    fireEvent.change(screen.getByLabelText('出發日期'), { target: { value: getLocalTodayDateString() } });
+    pickDate(getLocalTodayDateString());
     press('好了');
     expectBlocked('請選擇旅遊目的地', '想去哪裡玩');
     expect(document.activeElement?.textContent).toBe('想去哪裡玩');
@@ -762,86 +771,46 @@ describe('台灣國內與離島旅遊規劃 UI 元件與互動測試', () => {
     expect(generateSpy).not.toHaveBeenCalled();
   });
 
-  it('12. 出發日期不可早於今天且可自由選明天／下個月，並同步更新回程摘要', () => {
-    const today = getLocalTodayDateString();
-    render(<App initialView="survey" />);
-    openWord('出發日期');
-
-    const dateInput = screen.getByLabelText('出發日期') as HTMLInputElement;
-    const calendarBtn = screen.getByRole('button', { name: '開啟出發日期月曆' });
-    expect(dateInput.getAttribute('min')).toBe(today);
-    expect(dateInput.getAttribute('max')).toBeNull();
-    expect(dateInput.disabled).toBe(false);
-    expect(dateInput.readOnly).toBe(false);
-    // 還沒選就是空的，填條件時才會問到
-    expect(dateInput.value).toBe('');
-
-    // 點擊月曆按鈕或日期輸入框皆會呼叫 showPicker；若瀏覽器不支援則退回 focus()
-    const originalShowPickerDescriptor = Object.getOwnPropertyDescriptor(
-      dateInput,
-      'showPicker'
-    );
-    const showPickerSpy = vi.fn();
-    Object.defineProperty(dateInput, 'showPicker', {
-      configurable: true,
-      writable: true,
-      value: showPickerSpy,
-    });
+  it('12. 選完出發地就攤開月曆，沒選日期不能跳過；過去的日期不能選', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-01-30T10:00:00'));
     try {
-      fireEvent.click(calendarBtn);
-      expect(showPickerSpy).toHaveBeenCalledTimes(1);
-      fireEvent.click(dateInput);
-      expect(showPickerSpy).toHaveBeenCalledTimes(2);
+      const { unmount } = render(<App initialView="survey" />);
+      press(/^北北基/);
+      expect(screen.getByText('2027 年 1 月')).toBeTruthy();
+      const dayButton = (name: RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
+      expect(dayButton(/^1 月 29 日週五$/).disabled).toBe(true);
+      expect(dayButton(/^1 月 30 日週六，今天$/).disabled).toBe(false);
+      expect(dayButton(/^上個月$/).disabled).toBe(true);
 
-      Object.defineProperty(dateInput, 'showPicker', {
-        configurable: true,
-        writable: true,
-        value: undefined,
-      });
-      (document.activeElement as HTMLElement | null)?.blur?.();
-      fireEvent.click(calendarBtn);
-      expect(document.activeElement).toBe(dateInput);
+      press('好了');
+      expect(screen.getByRole('alert').textContent).toBe('請選擇出發日期');
+      expect(screen.getByRole('heading', { name: '哪天出發、玩幾天' })).toBeTruthy();
+
+      // 跨月、閏年以外的二月都要對
+      pickDate('2027-01-31');
+      expect(screen.queryByRole('alert')).toBeNull();
+      press('增加旅遊天數', 2);
+      expect(screen.getByTestId('trip-date-range-summary').textContent).toBe(formatTripDateRangeSummary('2027-01-31', 3));
+      press('下個月');
+      expect(dayButton(/^2 月 2 日/).className).toContain('accent-soft');
+      expect(dayButton(/^2 月 3 日/).className).not.toContain('accent-soft');
+      expect(screen.queryByRole('button', { name: /^2 月 29 日/ })).toBeNull();
+      pickDate('2027-02-28');
+      expect(dayButton(/^2 月 28 日/).getAttribute('aria-pressed')).toBe('true');
+      press('好了');
+      expect(screen.getByRole('heading', { name: '想去哪裡玩' })).toBeTruthy();
+      unmount();
+
+      // 改舊行程時，過去的日期一樣擋下
+      const old = { ...mockPenghuTripPlan, input: { ...mockPenghuTripPlan.input, startDate: '2026-01-01' } };
+      render(<App initialPlan={old} initialView="survey" />);
+      expect(screen.getByTestId('start-date-past-warning').textContent).toBe('出發日期不能早於今天');
+      press('開始排行程、算優惠');
+      expect(screen.getByRole('alert').textContent).toBe('出發日期不能早於今天');
     } finally {
-      if (originalShowPickerDescriptor) {
-        Object.defineProperty(dateInput, 'showPicker', originalShowPickerDescriptor);
-      } else {
-        delete (dateInput as { showPicker?: () => void }).showPicker;
-      }
+      vi.useRealTimers();
     }
-
-    // 過去日期與空白日期都擋下
-    fireEvent.change(dateInput, { target: { value: '2020-01-01' } });
-    expect(screen.queryByTestId('trip-date-range-summary')).toBeNull();
-    expect(screen.getByTestId('start-date-past-warning').textContent).toBe('出發日期不能早於今天');
-    openWord('出發地');
-    press(/^北北基/);
-    press('開始排行程、算優惠');
-    expect(screen.getByRole('alert').textContent).toBe('出發日期不能早於今天');
-    fireEvent.change(screen.getByLabelText('出發日期'), { target: { value: '' } });
-    press('開始排行程、算優惠');
-    expect(screen.getByRole('alert').textContent).toBe('請選擇出發日期');
-
-    // 選擇明天與下個月日期皆可自由更新並同步更新回程摘要（無 max 上限）
-    const [ty, tm, td] = today.split('-').map(Number);
-    const tomorrow = getLocalTodayDateString(new Date(ty, tm - 1, td + 1));
-    const nextMonthDate = getLocalTodayDateString(new Date(ty, tm - 1, td + 32));
-
-    fireEvent.change((screen.getByLabelText('出發日期') as HTMLInputElement), { target: { value: tomorrow } });
-    expect((screen.getByLabelText('出發日期') as HTMLInputElement).value).toBe(tomorrow);
-    expect(screen.getByTestId('trip-date-range-summary').textContent).toBe(
-      formatTripDateRangeSummary(tomorrow, 1)
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: '增加旅遊天數' }));
-    fireEvent.click(screen.getByRole('button', { name: '增加旅遊天數' }));
-    fireEvent.change((screen.getByLabelText('出發日期') as HTMLInputElement), { target: { value: nextMonthDate } });
-    expect((screen.getByLabelText('出發日期') as HTMLInputElement).value).toBe(nextMonthDate);
-    expect(screen.getByTestId('trip-date-range-summary').textContent).toBe(
-      formatTripDateRangeSummary(nextMonthDate, 3)
-    );
-    expect(screen.getByTestId('trip-date-range-summary').textContent).toContain(
-      '回程 · 3 天 2 夜'
-    );
   });
 
   it('13. 試看範例、看花費與改條件時一律捲回 top: 0', async () => {
